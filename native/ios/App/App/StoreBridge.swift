@@ -135,7 +135,18 @@ final class Store: ObservableObject {
     /// nothing. It becomes true in the release that ships with the products
     /// live in App Store Connect, and not before — an enforced paywall with
     /// nothing purchasable behind it is a locked door with no key.
+    ///
+    /// A test build (installed over the cable, or run in the simulator) is
+    /// never locked. It talks to Apple's test store, which knows nothing of
+    /// what was bought or redeemed in the real one, so a founding member's
+    /// own phone showed "Your 14 free days have ended" the day the trial
+    /// date passed. The build that goes to Apple is a Release build and
+    /// keeps the lock.
+    #if DEBUG
+    static let enforced = false
+    #else
     static let enforced = true
+    #endif
 
     enum Load { case loading, ready, unavailable }
 
