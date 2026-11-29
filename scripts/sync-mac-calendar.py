@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 FEED = ("https://gist.githubusercontent.com/ahmedmohsen18/"
         "1f3e9c2d3186c395b62391c6b62f0358/raw/reminders.ics")
@@ -35,11 +35,15 @@ def parse_events(ics):
     for block in ics.split("BEGIN:VEVENT")[1:]:
         block = block.split("END:VEVENT")[0]
         summary = re.search(r"^SUMMARY:(.*)$", block, re.M)
-        start = re.search(r"^DTSTART:(\d{8}T\d{6})$", block, re.M)
+        start = re.search(r"^DTSTART:(\d{8}T\d{6})(Z?)$", block, re.M)
         if not summary or not start:
             continue
         text = summary.group(1).strip().replace("\\,", ",").replace("\\;", ";")
         when = datetime.strptime(start.group(1), "%Y%m%dT%H%M%S")
+        if start.group(2):
+            # Since version 1.2 the feed is written in UTC, so it means the
+            # same instant in every zone. Calendar wants this Mac's clock.
+            when = when.replace(tzinfo=timezone.utc).astimezone().replace(tzinfo=None)
         events.append((text, when))
     return events
 

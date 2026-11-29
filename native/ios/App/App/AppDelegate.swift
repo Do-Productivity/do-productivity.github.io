@@ -1,4 +1,5 @@
 import UIKit
+import StoreKit
 import Capacitor
 
 @UIApplicationMain
@@ -7,7 +8,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Apple's own install attribution (SKAdNetwork). When someone installs
+        // Do. after tapping an ad, Apple tells that ad network an install
+        // happened, never who installed. No identifier leaves the phone, the
+        // app asks for no tracking permission and carries no advertiser's code.
+        if #available(iOS 16.1, *) {
+            SKAdNetwork.updatePostbackConversionValue(0, coarseValue: .low, lockWindow: false) { _ in }
+        } else if #available(iOS 15.4, *) {
+            SKAdNetwork.updatePostbackConversionValue(0) { _ in }
+        } else {
+            SKAdNetwork.registerAppForAdNetworkAttribution()
+        }
         return true
     }
 

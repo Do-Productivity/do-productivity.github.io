@@ -9,9 +9,11 @@ function grab(startMarker, endMarker) {
   if (a === -1 || b === -1) throw new Error('markers not found: ' + startMarker);
   return html.slice(a, b);
 }
+// The reader leans on the time-zone helpers, which live with the repeat model.
+const zones = grab('  // ── Time zones', '  var REP_UNITS');
 const src = grab('  function icsUnfold(text)', '  // ── Fetching ──');
 const startOfDay = (ts, plus) => { const d = new Date(ts); d.setHours(0,0,0,0); if (plus) d.setDate(d.getDate()+plus); return d.getTime(); };
-const mod = new Function('startOfDay', src + '; return {icsParse, icsExpand, icsTime, icsUnfold};')(startOfDay);
+const mod = new Function('startOfDay', zones + src + '; return {icsParse, icsExpand, icsTime, icsUnfold, icsZone};')(startOfDay);
 
 let pass = 0, fail = 0;
 function check(name, got, want) {
@@ -74,6 +76,38 @@ evs = mod.icsParse(['BEGIN:VCALENDAR',
   'BEGIN:VEVENT','SUMMARY:Two','DTSTART:20261110T110000Z','END:VEVENT',
   'END:VCALENDAR'].join('\r\n'));
 check('two events parsed', evs.map(e => e.summary), ['One','Two']);
+
+// 11. a time with a TZID is on that zone's clock, wherever this runs
+const cairo = mod.icsTime('20261201T140000', ['DTSTART', 'TZID=Africa/Cairo']);
+check('TZID=Africa/Cairo 14:00 in December is 12:00 UTC', cairo.ts, Date.UTC(2026,11,1,12,0,0));
+const cairoSummer = mod.icsTime('20260701T140000', ['DTSTART', 'TZID=Africa/Cairo']);
+check('TZID=Africa/Cairo 14:00 in July (summer time) is 11:00 UTC', cairoSummer.ts, Date.UTC(2026,6,1,11,0,0));
+const outlook = mod.icsTime('20261201T090000', ['DTSTART', 'TZID="China Standard Time"']);
+check('an Outlook zone name is understood', outlook.ts, Date.UTC(2026,11,1,1,0,0));
+check('Outlook: Egypt Standard Time', mod.icsZone('Egypt Standard Time'), 'Africa/Cairo');
+check('Outlook: Eastern Standard Time', mod.icsZone('"Eastern Standard Time"'), 'America/New_York');
+const unknown = mod.icsTime('20261201T090000', ['DTSTART', 'TZID=Mars/Olympus']);
+check('an unknown zone falls back to this device\'s clock', unknown.ts, new Date(2026,11,1,9,0,0).getTime());
+
+// 12. the calendar's own zone covers times that name none
+evs = mod.icsParse(['BEGIN:VCALENDAR','X-WR-TIMEZONE:Asia/Hong_Kong',
+  'BEGIN:VEVENT','SUMMARY:Review','DTSTART:20261201T140000','END:VEVENT','END:VCALENDAR'].join('\n'));
+check('X-WR-TIMEZONE applies to a bare time', evs[0].start, Date.UTC(2026,11,1,6,0,0));
+
+// 13. a whole day keeps its date
+evs = mod.icsParse('BEGIN:VEVENT\nSUMMARY:Offsite\nDTSTART;VALUE=DATE:20261203\nDTEND;VALUE=DATE:20261204\nEND:VEVENT');
+check('all-day carries its date', evs[0].day, [2026, 11, 3]);
+check('all-day starts at this device\'s midnight', mod.icsExpand(evs[0], Date.UTC(2026,11,1), Date.UTC(2026,11,10)), [new Date(2026,11,3).getTime()]);
+// stored as midnight somewhere else (an import made before a flight): the date still wins
+const moved = { summary: 'Offsite', allDay: true, day: [2026, 11, 3], start: Date.UTC(2026,11,2,16,0,0), end: Date.UTC(2026,11,3,16,0,0) };
+check('an all-day event read in another zone is drawn on its own date', mod.icsExpand(moved, Date.UTC(2026,11,1), Date.UTC(2026,11,10)), [new Date(2026,11,3).getTime()]);
+
+// 14. a repeat is counted on the event's own clock, across its clock change
+// New York leaves summer time on 1 November 2026: 10:00 there is 14:00 UTC before, 15:00 UTC after.
+const ny = mod.icsParse(['BEGIN:VEVENT','SUMMARY:Weekly','DTSTART;TZID=America/New_York:20261026T100000',
+  'RRULE:FREQ=WEEKLY;COUNT=3','END:VEVENT'].join('\n'))[0];
+check('weekly 10:00 New York stays 10:00 there', mod.icsExpand(ny, Date.UTC(2026,9,1), Date.UTC(2026,11,1)),
+  [Date.UTC(2026,9,26,14,0,0), Date.UTC(2026,10,2,15,0,0), Date.UTC(2026,10,9,15,0,0)]);
 
 console.log(pass + '/' + (pass+fail) + ' ICS checks passed');
 process.exit(fail ? 1 : 0);

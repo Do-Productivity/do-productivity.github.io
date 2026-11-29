@@ -27,6 +27,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(CalendarBridgePlugin())
         bridge?.registerPluginInstance(SecureStorePlugin())
         bridge?.registerPluginInstance(StoreBridgePlugin())
+        bridge?.registerPluginInstance(ShareBridgePlugin())
     }
 
     // MARK: The folded iPhone Duo's status pill

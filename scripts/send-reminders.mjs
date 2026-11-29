@@ -2,6 +2,7 @@
 // due time has passed since the last run, and sends a Web Push notification
 // to every subscribed device. State lives in the gist alongside the tasks.
 import webpush from "web-push";
+import { reminderBody } from "./reminder-text.mjs";
 
 const { GIST_TOKEN, GIST_ID, VAPID_PRIVATE_KEY } = process.env;
 const VAPID_PUBLIC_KEY = "BJUYqeW4BwJljjm3uodpK1Vdq9nPl8qiQNDrqMUKwDsJ8RFQw3rhlNddzd5XtFv8ZWQxWGF7RkhxE48hha6962o";
@@ -71,25 +72,18 @@ if (dueEvents.length === 0) {
 
 webpush.setVapidDetails("mailto:hello.doproductivity@gmail.com", VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
-const fmt = (ts) =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: "Africa/Cairo",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  }).format(ts);
-
 const deadEndpoints = new Set();
 for (const ev of dueEvents) {
-  const payload = JSON.stringify({
-    title: `⏰ ${ev.listName} — due now`,
-    body: `${ev.task.text}\nDue ${fmt(ev.task.due)}`,
-    tag: `todo-push-${ev.sentKey}`
-  });
   for (const sub of subs) {
+    // Each device reads the time on its own clock: the zone it reported
+    // when it subscribed (sub.tz). See reminder-text.mjs for the fallbacks.
+    const payload = JSON.stringify({
+      title: `⏰ ${ev.listName} — due now`,
+      body: reminderBody(ev.task, sub.tz),
+      tag: `todo-push-${ev.sentKey}`
+    });
     try {
-      await webpush.sendNotification(sub, payload);
+      await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload);
       console.log(`sent "${ev.task.text.slice(0, 40)}" -> ${sub.endpoint.slice(0, 50)}…`);
     } catch (err) {
       const code = err && err.statusCode;

@@ -185,7 +185,104 @@ REPEATS.forEach(function (c) {
   }
 });
 
-var total = CASES.length + REPEATS.length;
+// ── time zones ────────────────────────────────────────────────────────
+// "2pm Cairo time" has to come out as the same instant whatever zone this
+// test runs in (try TZ=Asia/Hong_Kong node test-due-dates.js), so the
+// expected answers are written in UTC. November 2026 is winter time in
+// Cairo (+2), London (+0) and New York (-5); July 2027 is summer time in
+// all three (+3, +1, -4).
+function utc(y, m, d, h, min) { return Date.UTC(y, m - 1, d, h, min || 0); }
+// with no day named: the next time a UTC clock reads h:min after NOW
+function nextUtc(h, min) {
+  var d = new Date(NOW), t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - 1, h, min || 0);
+  while (t < NOW + 6e4) t += 864e5;
+  return t;
+}
+var ZONES = [
+  // [typed text, expected instant, text left behind, zone kept on the task]
+  ["Call Sara tomorrow 2pm Cairo time",    utc(2026, 11, 6, 12),     "Call Sara",      "Africa/Cairo"],
+  ["standup 9am HKT tomorrow",             utc(2026, 11, 6, 1),      "standup",        "Asia/Hong_Kong"],
+  ["demo tomorrow 3pm New York time",      utc(2026, 11, 6, 20),     "demo",           "America/New_York"],
+  ["review tomorrow 14:00 London",         utc(2026, 11, 6, 14),     "review",         "Europe/London"],
+  ["sync tomorrow 5pm GMT+2",              utc(2026, 11, 6, 15),     "sync",           "UTC+02:00"],
+  ["deploy tomorrow 9am UTC",              utc(2026, 11, 6, 9),      "deploy",         "UTC"],
+  ["call the bank 10am EST tomorrow",      utc(2026, 11, 6, 15),     "call the bank",  "America/New_York"],
+  ["flight check 6 nov 5:30pm India time", utc(2026, 11, 6, 12),     "flight check",   "Asia/Kolkata"],
+  ["webinar tomorrow 8pm UTC+5:30",        utc(2026, 11, 6, 14, 30), "webinar",        "UTC+05:30"],
+  ["sync tomorrow 4pm (Dubai time)",       utc(2026, 11, 6, 12),     "sync",           "Asia/Dubai"],
+  ["call tomorrow 9am Pacific",            utc(2026, 11, 6, 17),     "call",           "America/Los_Angeles"],
+  ["call tomorrow 9am eastern time",       utc(2026, 11, 6, 14),     "call",           "America/New_York"],
+  ["Cairo time 2pm tomorrow call Sara",    utc(2026, 11, 6, 12),     "call Sara",      "Africa/Cairo"],
+  ["9am PT tomorrow review",               utc(2026, 11, 6, 17),     "review",         "America/Los_Angeles"],
+  ["ping Omar 2pm Cairo time",             nextUtc(12),              "ping Omar",      "Africa/Cairo"],
+  ["ping Mei 9am Hong Kong time",          nextUtc(1),               "ping Mei",       "Asia/Hong_Kong"],
+  // summer time, on the task's own date
+  ["call 1 july 2027 2pm Cairo time",      utc(2027, 7, 1, 11),      "call",           "Africa/Cairo"],
+  ["call 1 july 2027 3pm New York time",   utc(2027, 7, 1, 19),      "call",           "America/New_York"],
+  ["call 1 july 2027 14:00 London",        utc(2027, 7, 1, 13),      "call",           "Europe/London"],
+  // a repeat keeps its zone
+  ["standup every monday 9am New York time", utc(2026, 11, 9, 14),   "standup",        "America/New_York"]
+];
+ZONES.forEach(function (c) {
+  var r = parseNaturalDue(c[0], NOW);
+  var ok = r && r.due === c[1] && r.text === c[2] && r.tz === c[3];
+  if (!ok) {
+    failed++;
+    console.log("FAIL  zone: " + JSON.stringify(c[0]));
+    console.log("      expected " + new Date(c[1]).toISOString() + '  "' + c[2] + '"  ' + c[3]);
+    console.log("      got      " + (r ? new Date(r.due).toISOString() + '  "' + r.text + '"  ' + r.tz : "no date"));
+  }
+});
+
+// A place is a zone only straight after the time with nothing following,
+// or with "time" after it. Everything here is an ordinary local time and
+// the place stays in the task's name.
+var NOT_ZONES = [
+  ["Lunch in Paris tomorrow 2pm",          "Fri 6/11 14:00",  "Lunch in Paris"],
+  ["call tomorrow 3pm London office",      "Fri 6/11 15:00",  "call London office"],
+  ["book Cairo flights tomorrow 9am",      "Fri 6/11 09:00",  "book Cairo flights"],
+  ["meet tomorrow 2pm austin",             "Fri 6/11 14:00",  "meet austin"],
+  ["tomorrow 9am pt review",               "Fri 6/11 09:00",  "pt review"],
+  ["feed the cat tomorrow 9am",            "Fri 6/11 09:00",  "feed the cat"],
+  ["best time to call is tomorrow 9am",    "Fri 6/11 09:00",  "best time to call"],
+  ["call mum tomorrow 6pm",                "Fri 6/11 18:00",  "call mum"]
+];
+NOT_ZONES.forEach(function (c) {
+  var r = parseNaturalDue(c[0], NOW);
+  var ok = r && stamp(r.due) === c[1] && r.text === c[2] && r.tz === undefined;
+  if (!ok) {
+    failed++;
+    console.log("FAIL  not a zone: " + JSON.stringify(c[0]));
+    console.log("      expected " + c[1] + '  "' + c[2] + '"  no zone');
+    console.log("      got      " + (r ? stamp(r.due) + '  "' + r.text + '"  ' + r.tz : "no date"));
+  }
+});
+
+// A repeat typed with a zone is counted on that zone's clock, so it keeps
+// its time there when the clocks change (New York: 1 November 2026).
+var ZONE_REPEATS = [
+  ["weekly 9am New York, across the end of summer time",
+   utc(2026, 10, 26, 13), { unit: "week", n: 1 }, utc(2026, 10, 26, 14), "America/New_York", utc(2026, 11, 2, 14)],
+  ["daily 2pm Cairo, across the end of summer time (29 October 2026)",
+   utc(2026, 10, 29, 11), { unit: "day", n: 1 }, utc(2026, 10, 29, 12), "Africa/Cairo", utc(2026, 10, 30, 12)],
+  ["monthly on the 31st, by the zone's own date",
+   // 31 October 04:00 in Hong Kong is still the 30th in UTC: the 31st is read there
+   utc(2026, 10, 30, 20), { unit: "month", n: 1, day: 31 }, utc(2026, 10, 30, 21), "Asia/Hong_Kong", utc(2026, 11, 29, 20)],
+  ["a fixed offset never shifts",
+   utc(2026, 10, 26, 13), { unit: "week", n: 1 }, utc(2026, 10, 26, 14), "UTC+02:00", utc(2026, 11, 2, 13)]
+];
+ZONE_REPEATS.forEach(function (c) {
+  var got = nextOccurrence(c[1], c[2], c[3], c[4]);
+  if (got !== c[5]) {
+    failed++;
+    console.log("FAIL  zone repeat: " + c[0]);
+    console.log("      expected " + new Date(c[5]).toISOString());
+    console.log("      got      " + new Date(got).toISOString());
+  }
+});
+
+var total = CASES.length + REPEATS.length + ZONES.length + NOT_ZONES.length + ZONE_REPEATS.length;
 console.log((total - failed) + "/" + total + " passed  (" +
-  CASES.length + " reading, " + REPEATS.length + " repeat arithmetic)");
+  CASES.length + " reading, " + REPEATS.length + " repeat arithmetic, " +
+  (ZONES.length + NOT_ZONES.length + ZONE_REPEATS.length) + " time zones)");
 process.exit(failed ? 1 : 0);

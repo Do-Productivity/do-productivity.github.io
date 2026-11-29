@@ -12,7 +12,7 @@
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
      somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m98fL6kQfXbCxz/36gmZosjUa34R0TqMyGAj3GzGotg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/PoOruQ+6cU4BAdFqU9jcomChhL/Dxv55XJ8UrBOTEM=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9">
 <link rel="manifest" href="manifest.json">
@@ -791,7 +791,9 @@
   body.nl-tip-done .smart-due.tip { display: none !important; }
 
   .task-due { cursor: pointer; }
-  .task-due.today { color: #b3701f; font-weight: 700; }
+  /* display: the Today screen's own ".today { display: none }" above also
+     matched this line, so a task due today lost its date in the lists. */
+  .task-due.today { display: block; color: #b3701f; font-weight: 700; }
   .task-due.overdue { color: var(--red); font-weight: 700; }
   .due-bell {
     background: none;
@@ -832,6 +834,19 @@
     outline: none;
   }
   .task-rep { color: var(--ink-faint); }
+  /* The note moves to the next line whole ("· 9:00 PM Hong Kong"), not split
+     through a place's name; it still wraps inside if a line is too short for it. */
+  .task-tz { color: var(--ink-faint); display: inline-block; max-width: 100%; margin-left: .3em; }
+  /* The same note on the Today screen and in the calendar. In the calendar
+     it shares one line with the title, so it gives way first: it shrinks to
+     nothing before the title loses a letter, and goes when lanes are tight. */
+  .today-tz { color: var(--ink-faint); }
+  .cal-tz {
+    flex: 0 1000 auto; min-width: 0;
+    font-family: var(--sans); font-size: 10.5px; color: var(--ink-faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cal-item.tight .cal-tz { display: none; }
   .due-edit-row .due-input { flex: 1; }
   .due-clear {
     font-family: var(--sans);
@@ -921,6 +936,28 @@
     background: rgba(43, 38, 32, .05);
     border-radius: 8px; padding: 2px;
     align-self: flex-start;
+  }
+  /* Day / Week on the left, the door to the calendars on the right. A
+     button, not a grey line: connecting a calendar is the one thing a new
+     person must not miss on this page. */
+  .cal-modesrow {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin: 0 0 7px;
+  }
+  .cal-modesrow .cal-modes { margin: 0; }
+  .cal-connect {
+    font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .2px;
+    color: #fff; background: var(--tint, #358a87);
+    border: 1px solid var(--tint, #358a87); border-radius: 999px;
+    padding: 0 13px; min-height: 32px; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-connect.quiet { color: var(--tint, #358a87); background: transparent; }
+  .cal-writebox.low { border-bottom: none; margin-bottom: 0; padding-bottom: 2px; }
+  .cal-feedhead {
+    font-family: var(--sans); font-size: 10px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase; color: var(--ink-soft);
+    margin: 4px 0 0;
   }
   .cal-mode {
     font-family: var(--sans); font-size: 10px; font-weight: 700;
@@ -1996,11 +2033,68 @@
   .modal-x:active { transform: scale(.94); }
   .modal-top + h2 { padding-right: 30px; }
   #membership { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 14px; }
+  /* ── Share a copy ── */
+  .share-copy-btn {
+    color: var(--ink-soft); background: none; border: none; cursor: pointer;
+    font-family: var(--sans); font-size: 12px; text-decoration: underline;
+    padding: 0; margin-right: auto; transition: color 0.15s;
+  }
+  .share-copy-btn:hover { color: var(--blue); }
+  .panel-footer > span:first-child + .share-copy-btn { margin-left: 14px; }
+  .note-sharebtn {
+    font-family: var(--sans); font-size: 10.5px; color: var(--ink-faint);
+    background: none; border: none; text-decoration: underline; cursor: pointer; padding: 2px 4px;
+  }
+  .note-sharebtn:hover { color: var(--blue); }
+  .modal .share-what { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); margin: 0 0 10px; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  .share-switch {
+    display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer;
+    font-family: var(--sans); font-size: 13.5px; color: var(--ink);
+  }
+  .share-switch input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
+  .modal .modal-btn.share-way { text-align: left; display: flex; flex-direction: column; gap: 2px; }
+  .modal .share-way-t { font-size: 14px; }
+  .modal .share-way-d { font-size: 11.5px; font-weight: 500; letter-spacing: 0; color: var(--ink-soft); }
+  .modal #share-msg { min-height: 1.2em; color: var(--ink); }
+  .modal .copy-name { font-family: var(--serif); color: var(--ink); font-size: 19px; margin: 2px 0 10px; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  .modal .copy-name small { font-family: var(--sans); font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+  .copy-rows { border-top: 1px solid var(--rule); max-height: 38vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .copy-row { display: flex; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 14px; line-height: 1.4; }
+  .copy-row .copy-box { flex: none; width: 15px; height: 15px; margin-top: 2px; border: 1.5px solid var(--ink-soft); border-radius: 50%; }
+  .copy-row.done .copy-box { background: var(--ink-soft); }
+  .copy-row.done .copy-text { color: var(--ink-soft); text-decoration: line-through; }
+  .copy-row .copy-body { flex: 1; min-width: 0; }
+  .copy-text { overflow-wrap: anywhere; white-space: pre-wrap; unicode-bidi: plaintext; }
+  .copy-due { font-size: 11px; color: var(--ink-faint); margin-top: 1px; }
+  a.modal-btn { text-decoration: none; box-sizing: border-box; }
+  #print-copy { display: none; }
+  @media print {
+    html.print-copy body > *:not(#print-copy) { display: none !important; }
+    html.print-copy #print-copy { display: block !important; }
+    html.print-copy, html.print-copy body { background: #fff !important; }
+  }
+  /* One quiet line at the top of the sheet. It is a way to say thanks, not
+     the reason anyone opened Sync, so it is drawn lighter than the buttons
+     below it and takes one finger-height and no more. */
+  .modal a.rate-row {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 44px; box-sizing: border-box; padding: 0 12px; margin: 4px 0 14px;
+    border: 1px solid var(--rule); border-radius: 8px;
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--ink-soft); text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rate-row:active { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .rate-star { flex: none; color: #c98a2b; font-size: 15px; line-height: 1; }
+  .rate-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rate-go { flex: none; color: var(--ink-faint); font-size: 18px; line-height: 1; }
   /* ── Founding members ── */
   /* Invitations are put away in version 1.0: the 25% discount was cancelled,
      and referrals (a free month for both) replace them in the next update. */
   #founder-invite-block, #invite-none, #invite-on { display: none !important; }
   #member-box { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 14px; }
+  /* Refer a friend sits above the founding seats since 1.2, so a friend arriving with a code finds it without scrolling. */
+  #referral-box { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 14px; }
   .founder-card {
     border: 1.5px solid #b8893a; border-radius: 14px; padding: 14px 16px 13px; margin: 10px 0 14px;
     background: linear-gradient(135deg, #fcf5e2 0%, #f1dfb4 100%); color: #4a3511;
@@ -3101,6 +3195,7 @@
   }
   .guide-art { width: 200px; height: 150px; margin-bottom: 26px; flex: none; }
   .guide-art svg { width: 100%; height: 100%; display: block; }
+  .guide-tag { font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--red); margin: 0 0 10px; }
   .guide-title { font: 700 27px/1.15 var(--serif); margin: 0 0 12px; }
   .guide-title .dot { color: var(--red); }
   .guide-body { font-size: 16px; line-height: 1.5; color: var(--ink-soft); margin: 0; max-width: 340px; }
@@ -3127,6 +3222,10 @@
   .guide-dot i { display: block; width: 8px; height: 8px; border-radius: 999px; background: var(--ink-faint); opacity: .55; transition: width .25s, background .25s, opacity .25s; }
   .guide-dot[aria-current="step"] { width: 30px; }
   .guide-dot[aria-current="step"] i { width: 22px; background: var(--ink); opacity: 1; }
+  .guide-dots.many .guide-dot { width: 10px; }
+  .guide-dots.many .guide-dot i { width: 6px; height: 6px; }
+  .guide-dots.many .guide-dot[aria-current="step"] { width: 22px; }
+  .guide-dots.many .guide-dot[aria-current="step"] i { width: 16px; }
   .guide-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   /* on a phone the guide is the screen, not a card on it */
   @media (max-width: 600px) {
@@ -3150,6 +3249,19 @@
     .guide-art { width: 150px; height: 104px; margin-bottom: 14px; }
     .guide-title { font-size: 23px; margin-bottom: 8px; }
     .guide-body { font-size: 15px; }
+  }
+  /* A phone on its side: too short for the drawing above the words, so
+     the drawing stands beside them and the page needs no scrolling. */
+  @media (min-width: 601px) and (max-height: 480px) {
+    .guide-sheet { width: min(620px, calc(100vw - 32px)); height: calc(100vh - 24px); height: calc(100dvh - 24px); }
+    .guide-top { padding-top: 4px; }
+    .guide-page {
+      display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 24px;
+      align-content: center; justify-items: start; text-align: left; padding: 0 30px 4px;
+    }
+    .guide-art { grid-column: 1; grid-row: 1 / span 4; align-self: center; margin: 0; }
+    .guide-tag, .guide-title, .guide-body { grid-column: 2; }
+    .guide-nav { padding-top: 6px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .guide-track, .guide-dot i { transition: none; }
@@ -3179,6 +3291,20 @@
        390px-tall phone held sideways it would eat the list instead. */
     .add-input, .task-edit { font-size: 15px; padding: 8px 10px; }
     .add-row { margin-bottom: 5px; }
+  }
+  /* An iPhone on its side has its Dynamic Island (or notch) halfway down
+     one short edge, and the first or last column ran under it: the "Due"
+     label and the first letters of each row were hidden. The side padding
+     above is capped at 20px for the Duo, whose insets are far larger than
+     what they protect, so the cap stays; the one side that really has the
+     island (the script marks which, from the way the phone is turned) pays
+     its whole inset instead, and the toolbar gives back the share it was
+     paying on its own. Where the inset is 20px or less this changes nothing. */
+  @media (min-width: 601px) and (max-width: 980px) and (max-height: 480px) and (orientation: landscape) {
+    html.island-left:not(.has-pill):not(.pill-top) .layout { padding-left: max(12px, env(safe-area-inset-left, 0px)); }
+    html.island-left:not(.has-pill):not(.pill-top) .toolbar { padding-left: 0; }
+    html.island-right:not(.has-pill):not(.pill-top) .layout { padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+    html.island-right:not(.has-pill):not(.pill-top) .toolbar { padding-right: 0; }
   }
 
   /* ── Short phones: buy the list a row back ────────────────────────────
@@ -3401,6 +3527,7 @@
   <div class="modal">
     <div class="modal-top"><button class="modal-x" id="sync-modal-x" aria-label="Close">&times;</button></div>
     <h2>Sync across devices</h2>
+    <a class="rate-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-star" aria-hidden="true">&#9733;</span><span class="rate-label">Rate Do. on the App Store</span><span class="rate-go" aria-hidden="true">&#8250;</span></a>
 
     <div id="cloud-account">
       <div id="vault-box">
@@ -3532,6 +3659,36 @@
           <p class="modal-hint" id="cloud-delete-msg" role="status"></p>
         </details>
       </div>
+      <div id="referral-box" style="display:none">
+        <h3 class="member-h">Refer a friend</h3>
+        <div id="ref-friend" style="display:none">
+          <p id="ref-friend-line"></p>
+          <div id="ref-friend-rewards"></div>
+          <button class="modal-btn primary" id="ref-friend-plans" style="display:none">See the plans</button>
+        </div>
+        <div id="ref-mine">
+          <p><b>Give a month, get a month.</b> Share your code. When a friend subscribes with it, you both get a free month. Every 10 friends, you get a free year.</p>
+          <div class="vault-code" id="ref-code">&nbsp;</div>
+          <button class="modal-btn" id="ref-share-btn">Share my code</button>
+          <p class="modal-hint" id="ref-tally" role="status"></p>
+          <div id="ref-rewards"></div>
+        </div>
+        <div id="ref-enter">
+          <div class="cloud-or">Have a friend's code?</div>
+          <p class="modal-hint">Enter it before you subscribe to get your first month free.</p>
+          <input class="sync-token" id="ref-input" placeholder="Referral code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="modal-btn" id="ref-use-btn">Use this code</button>
+          <p class="modal-hint" id="ref-msg" role="status"></p>
+        </div>
+        <details class="modal-details" id="ref-how">
+          <summary>How it works</summary>
+          <p class="modal-hint">Your friend enters your code in Do. before they subscribe, monthly or yearly. Their free month appears in the app as soon as they subscribe, to redeem in the App Store. Yours appears 14 days after their first payment, as long as it was not refunded. Every 10 friends who count this way, you also get a free year.</p>
+          <p class="modal-hint">Free months and years are Apple codes, redeemed in the App Store. Each works once and has to be redeemed within six months. After a free month or year the plan renews at its usual price unless you cancel it in Settings › Apple Account › Subscriptions. One referral per friend; a code cannot be used by the person it belongs to. No names or email addresses are involved: your code is a code.</p>
+          <p class="modal-hint">Stopping deletes your code and its rewards from the server. Friends already counted stay counted, and the code stops working for anyone new. If you open this again later, you get a new code.</p>
+          <button class="modal-btn danger" id="ref-forget-btn">Stop using my referral code</button>
+          <p class="modal-hint" id="ref-forget-msg" role="status"></p>
+        </details>
+      </div>
       <div id="member-box" style="display:none">
         <h3 class="member-h">Founding members</h3>
         <div id="founder-none">
@@ -3653,38 +3810,9 @@
       <button class="modal-btn" id="member-manage-btn" style="display:none">Manage or cancel the subscription</button>
       <button class="modal-btn quiet" id="member-restore-btn">Restore purchases</button>
       <p class="modal-hint">Payment is taken by Apple. Do. never asks for a card and never sees one. Whatever happens, your lists stay yours to read and export.</p>
-      <div id="referral-box" style="display:none">
-        <h3 class="member-h">Refer a friend</h3>
-        <div id="ref-friend" style="display:none">
-          <p id="ref-friend-line"></p>
-          <div id="ref-friend-rewards"></div>
-          <button class="modal-btn primary" id="ref-friend-plans" style="display:none">See the plans</button>
-        </div>
-        <div id="ref-mine">
-          <p><b>Give a month, get a month.</b> Share your code. When a friend subscribes with it, you both get a free month. Every 10 friends, you get a free year.</p>
-          <div class="vault-code" id="ref-code">&nbsp;</div>
-          <button class="modal-btn" id="ref-share-btn">Share my code</button>
-          <p class="modal-hint" id="ref-tally" role="status"></p>
-          <div id="ref-rewards"></div>
-        </div>
-        <div id="ref-enter">
-          <div class="cloud-or">Have a friend's code?</div>
-          <p class="modal-hint">Enter it before you subscribe to get your first month free.</p>
-          <input class="sync-token" id="ref-input" placeholder="Referral code" autocomplete="off" autocapitalize="characters" spellcheck="false">
-          <button class="modal-btn" id="ref-use-btn">Use this code</button>
-          <p class="modal-hint" id="ref-msg" role="status"></p>
-        </div>
-        <details class="modal-details" id="ref-how">
-          <summary>How it works</summary>
-          <p class="modal-hint">Your friend enters your code in Do. before they subscribe, monthly or yearly. Their free month appears in the app as soon as they subscribe, to redeem in the App Store. Yours appears 14 days after their first payment, as long as it was not refunded. Every 10 friends who count this way, you also get a free year.</p>
-          <p class="modal-hint">Free months and years are Apple codes, redeemed in the App Store. Each works once and has to be redeemed within six months. After a free month or year the plan renews at its usual price unless you cancel it in Settings › Apple Account › Subscriptions. One referral per friend; a code cannot be used by the person it belongs to. No names or email addresses are involved: your code is a code.</p>
-          <p class="modal-hint">Stopping deletes your code and its rewards from the server. Friends already counted stay counted, and the code stops working for anyone new. If you open this again later, you get a new code.</p>
-          <button class="modal-btn danger" id="ref-forget-btn">Stop using my referral code</button>
-          <p class="modal-hint" id="ref-forget-msg" role="status"></p>
-        </details>
-      </div>
     </div>
     <p class="modal-hint" id="secrets-line" style="display:none"></p>
+    <button class="modal-btn quiet" id="news-replay">See what is new</button>
     <button class="modal-btn quiet" id="guide-replay">Show the quick tour again</button>
     <p class="modal-hint version-line" id="version-line"></p>
     <div class="modal-actions">
@@ -3707,6 +3835,41 @@
     </div>
   </div>
 </div>
+
+<div class="modal-overlay" id="share-modal">
+  <div class="modal">
+    <div class="modal-top"><button class="modal-x" id="share-x" aria-label="Close">&times;</button></div>
+    <h2>Share a copy</h2>
+    <p class="share-what" id="share-what"></p>
+    <label class="share-switch" id="share-done-row"><input type="checkbox" id="share-done"><span>Include done items</span></label>
+    <button class="modal-btn share-way" id="share-text-btn"><span class="share-way-t">Text</span><span class="share-way-d">Words you can paste into any message.</span></button>
+    <button class="modal-btn share-way" id="share-pdf-btn"><span class="share-way-t">PDF</span><span class="share-way-d">A page to print, file or email.</span></button>
+    <button class="modal-btn share-way" id="share-link-btn"><span class="share-way-t">Do. link</span><span class="share-way-d">They open it in Do. and keep their own copy.</span></button>
+    <p class="modal-hint" id="share-msg" role="status"></p>
+    <p class="modal-hint">It is a copy: what they change never changes yours. Nothing leaves this device until you choose where to send it.</p>
+    <div class="modal-actions">
+      <button class="toolbar-btn" id="share-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="copy-modal">
+  <div class="modal">
+    <div class="modal-top"><button class="modal-x" id="copy-x" aria-label="Close">&times;</button></div>
+    <h2 id="copy-head">A list was shared with you</h2>
+    <p class="copy-name" id="copy-name"></p>
+    <div class="copy-rows" id="copy-rows"></div>
+    <p class="modal-hint" id="copy-more"></p>
+    <button class="modal-btn primary" id="copy-add-btn">Add to my lists</button>
+    <button class="modal-btn" id="copy-app-btn" style="display:none">Open in the Do. app</button>
+    <a class="modal-btn" id="copy-store-btn" style="display:none" href="https://apps.apple.com/app/id6834582863" target="_blank" rel="noopener noreferrer">Get Do. on the App Store</a>
+    <p class="modal-hint" id="copy-hint"></p>
+    <div class="modal-actions">
+      <button class="toolbar-btn" id="copy-not-btn">Not now</button>
+    </div>
+  </div>
+</div>
+<div id="print-copy" aria-hidden="true"></div>
 
 <div class="modal-overlay search-overlay" id="search-modal">
   <div class="search-sheet">
@@ -3830,6 +3993,21 @@
   // Everything else — every pixel, every feature — is the same code.
   var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform &&
                   window.Capacitor.isNativePlatform());
+
+  // iOS zooms the page in when a text field smaller than 16px takes focus,
+  // and does not zoom back out. In the iPhone app pinching is off, so on the
+  // wide layouts (phone on its side, Duo open) people were left zoomed in with
+  // no way back. A maximum scale of 1 stops that jump. Safari still lets a
+  // person pinch by hand; other browsers are left alone so they keep zoom.
+  (function () {
+    var ios = NATIVE || /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (!ios) return;
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.setAttribute("content",
+      "width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover");
+  })();
+
   function plug(name) {
     return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
   }
@@ -4214,6 +4392,9 @@
   // does the teaching the starter tasks used to. SEED stays as the record
   // of what was shown before, and FIRST_VISIT still reads its keys.
   var FIRST_VISIT = Object.keys(SEED).every(function (key) { return localStorage.getItem(key) === null; });
+  // Someone arriving by a shared copy came for that list. The tour waits for
+  // their next visit rather than standing in front of it.
+  var COPY_AT_LAUNCH = /^#copy=/.test(location.hash || "");
 
   // ── Storage ──────────────────────────────────────────────
 
@@ -4231,6 +4412,312 @@
   // devices that tick the same task while offline invent the SAME id and
   // the ordinary per-id merge folds them into one instead of leaving a
   // duplicate behind.
+
+  // ── Time zones ───────────────────────────────────────────
+  // A due date is an instant (milliseconds since 1970), so it is the same
+  // moment on every device and each one draws it on its own clock. What
+  // lives here is the rest: turning "2pm Cairo time" into that instant,
+  // saying what the time was where it was typed, and stepping a repeat by
+  // the wall clock of the zone it belongs to.
+  //
+  // A zone is an IANA name ("Africa/Cairo"), "UTC", or a fixed offset
+  // written "UTC+05:30". Daylight saving comes from the device's own zone
+  // database through Intl, so nothing here has to know anybody's rules.
+  var tzFormatters = {};
+  // Minutes east of UTC for a fixed zone, or null when the zone is a place.
+  function tzFixedOffset(tz) {
+    if (tz === "UTC") return 0;
+    var m = /^UTC([+-])(\d{2}):(\d{2})$/.exec(tz || "");
+    return m ? (m[1] === "-" ? -1 : 1) * (+m[2] * 60 + +m[3]) : null;
+  }
+  function tzFormatter(tz) {
+    if (tzFormatters[tz] !== undefined) return tzFormatters[tz];
+    var f = null;
+    try {
+      f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23",
+        year: "numeric", month: "numeric", day: "numeric",
+        hour: "numeric", minute: "numeric", second: "numeric" });
+    } catch (e) { f = null; }
+    tzFormatters[tz] = f;
+    return f;
+  }
+  // A zone this device can work with. Anything else is treated as no zone.
+  function tzKnown(tz) {
+    if (typeof tz !== "string" || !tz || tz.length > 40) return false;
+    return tzFixedOffset(tz) !== null || !!tzFormatter(tz);
+  }
+  function deviceZone() {
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; }
+  }
+  // The wall clock a zone shows at an instant: y, mo (0-11), d, h, mi and
+  // wd (0 is Sunday). An unknown zone reads as the device's own.
+  function tzParts(ts, tz) {
+    var fixed = tzFixedOffset(tz), u = null;
+    if (fixed !== null) u = new Date(ts + fixed * 6e4);
+    else {
+      var f = tzFormatter(tz);
+      if (f) {
+        var p = {};
+        f.formatToParts(new Date(ts)).forEach(function (x) { p[x.type] = x.value; });
+        u = new Date(Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second));
+      }
+    }
+    if (!u) {
+      var l = new Date(ts);
+      return { y: l.getFullYear(), mo: l.getMonth(), d: l.getDate(), h: l.getHours(), mi: l.getMinutes(), wd: l.getDay() };
+    }
+    return { y: u.getUTCFullYear(), mo: u.getUTCMonth(), d: u.getUTCDate(),
+             h: u.getUTCHours(), mi: u.getUTCMinutes(), wd: u.getUTCDay() };
+  }
+  // Minutes east of UTC that a zone is at an instant.
+  function tzOffset(ts, tz) {
+    var fixed = tzFixedOffset(tz);
+    if (fixed !== null) return fixed;
+    var p = tzParts(ts, tz);
+    return Math.round((Date.UTC(p.y, p.mo, p.d, p.h, p.mi) - Math.floor(ts / 6e4) * 6e4) / 6e4);
+  }
+  // The instant at which a zone's wall clock reads y-mo-d h:mi. Days and
+  // months out of range roll over as they do in Date. A time the clocks
+  // skip when they go forward lands an hour later, as a phone's alarm does.
+  function tzInstant(y, mo, d, h, mi, tz) {
+    var wall = Date.UTC(y, mo, d, h, mi);
+    var a = wall - tzOffset(wall, tz) * 6e4;
+    var offA = tzOffset(a, tz);
+    if (wall - offA * 6e4 === a) return a;
+    var b = wall - offA * 6e4;
+    if (wall - tzOffset(b, tz) * 6e4 === b) return b;
+    return Math.max(a, b);
+  }
+
+  // City or country to zone, as "Label|names". The label is what a task
+  // prints after the time it was typed with ("2:00 PM Cairo"). A name
+  // ending in * is also somebody's name or an ordinary word, so it is a
+  // zone only when "time" follows it.
+  var TZ_PLACES = {
+    "Africa/Cairo": "Cairo|cairo,egypt,alexandria",
+    "Africa/Johannesburg": "Johannesburg|johannesburg,south africa,cape town",
+    "Africa/Lagos": "Lagos|lagos,nigeria",
+    "Africa/Nairobi": "Nairobi|nairobi,kenya",
+    "Africa/Casablanca": "Casablanca|casablanca,morocco,rabat",
+    "Africa/Tunis": "Tunis|tunis,tunisia",
+    "Africa/Algiers": "Algiers|algiers,algeria",
+    "Africa/Tripoli": "Tripoli|tripoli,libya",
+    "Africa/Accra": "Accra|accra,ghana",
+    "Africa/Addis_Ababa": "Addis Ababa|addis ababa,ethiopia",
+    "Asia/Riyadh": "Riyadh|riyadh,saudi arabia,saudi,ksa,jeddah,mecca,makkah,medina",
+    "Asia/Dubai": "Dubai|dubai,uae,abu dhabi,emirates",
+    "Asia/Qatar": "Doha|doha,qatar",
+    "Asia/Kuwait": "Kuwait|kuwait",
+    "Asia/Bahrain": "Bahrain|bahrain,manama",
+    "Asia/Muscat": "Muscat|muscat,oman",
+    "Asia/Amman": "Amman|amman",
+    "Asia/Beirut": "Beirut|beirut,lebanon",
+    "Asia/Baghdad": "Baghdad|baghdad,iraq",
+    "Asia/Damascus": "Damascus|damascus,syria",
+    "Asia/Jerusalem": "Jerusalem|jerusalem,tel aviv,israel*",
+    "Asia/Hebron": "Ramallah|ramallah,palestine,gaza",
+    "Asia/Tehran": "Tehran|tehran,iran",
+    "Asia/Karachi": "Karachi|karachi,pakistan,lahore,islamabad",
+    "Asia/Kolkata": "India|india,delhi,new delhi,mumbai,bangalore,bengaluru,kolkata,chennai,hyderabad",
+    "Asia/Dhaka": "Dhaka|dhaka,bangladesh",
+    "Asia/Colombo": "Colombo|colombo,sri lanka",
+    "Asia/Kathmandu": "Kathmandu|kathmandu,nepal",
+    "Asia/Bangkok": "Bangkok|bangkok,thailand",
+    "Asia/Ho_Chi_Minh": "Ho Chi Minh City|ho chi minh city,ho chi minh,saigon,hanoi,vietnam",
+    "Asia/Jakarta": "Jakarta|jakarta",
+    "Asia/Singapore": "Singapore|singapore",
+    "Asia/Kuala_Lumpur": "Kuala Lumpur|kuala lumpur,malaysia",
+    "Asia/Manila": "Manila|manila,philippines",
+    "Asia/Hong_Kong": "Hong Kong|hong kong,hongkong,hk",
+    "Asia/Shanghai": "China|china,beijing,shanghai,shenzhen,guangzhou",
+    "Asia/Taipei": "Taipei|taipei,taiwan",
+    "Asia/Seoul": "Seoul|seoul,south korea,korea",
+    "Asia/Tokyo": "Tokyo|tokyo,japan,osaka",
+    "Australia/Sydney": "Sydney|sydney,melbourne,canberra",
+    "Australia/Brisbane": "Brisbane|brisbane,queensland",
+    "Australia/Adelaide": "Adelaide|adelaide*",
+    "Australia/Perth": "Perth|perth",
+    "Pacific/Auckland": "Auckland|auckland,new zealand,wellington",
+    "Europe/London": "London|london,uk,united kingdom,britain,england,scotland,edinburgh,manchester",
+    "Europe/Dublin": "Dublin|dublin,ireland",
+    "Europe/Lisbon": "Lisbon|lisbon,portugal",
+    "Europe/Paris": "Paris|paris,france",
+    "Europe/Madrid": "Madrid|madrid,spain,barcelona",
+    "Europe/Berlin": "Berlin|berlin,germany,munich,frankfurt,hamburg",
+    "Europe/Rome": "Rome|rome,italy,milan",
+    "Europe/Amsterdam": "Amsterdam|amsterdam,netherlands,holland",
+    "Europe/Brussels": "Brussels|brussels,belgium",
+    "Europe/Zurich": "Zurich|zurich,geneva,switzerland",
+    "Europe/Vienna": "Vienna|vienna,austria",
+    "Europe/Stockholm": "Stockholm|stockholm,sweden",
+    "Europe/Oslo": "Oslo|oslo,norway",
+    "Europe/Copenhagen": "Copenhagen|copenhagen,denmark",
+    "Europe/Helsinki": "Helsinki|helsinki,finland",
+    "Europe/Warsaw": "Warsaw|warsaw,poland",
+    "Europe/Prague": "Prague|prague,czechia,czech republic",
+    "Europe/Budapest": "Budapest|budapest,hungary",
+    "Europe/Athens": "Athens|athens,greece",
+    "Europe/Bucharest": "Bucharest|bucharest,romania",
+    "Europe/Kiev": "Kyiv|kyiv,kiev,ukraine",
+    "Europe/Istanbul": "Istanbul|istanbul,ankara,t\u00fcrkiye,turkiye",
+    "Europe/Moscow": "Moscow|moscow",
+    "America/New_York": "New York|new york,nyc,ny,eastern,east coast,boston,washington dc,miami,atlanta,philadelphia",
+    "America/Toronto": "Toronto|toronto,ottawa,montreal",
+    "America/Chicago": "Chicago|chicago,central,dallas*,houston*,austin*",
+    "America/Denver": "Denver|denver*,mountain*",
+    "America/Phoenix": "Phoenix|phoenix*,arizona",
+    "America/Los_Angeles": "Los Angeles|los angeles,la*,pacific,west coast,san francisco,sf,seattle,california,silicon valley,las vegas",
+    "America/Vancouver": "Vancouver|vancouver",
+    "America/Anchorage": "Alaska|alaska,anchorage",
+    "Pacific/Honolulu": "Hawaii|hawaii,honolulu",
+    "America/Mexico_City": "Mexico City|mexico city,mexico",
+    "America/Bogota": "Bogot\u00e1|bogota,bogot\u00e1,colombia",
+    "America/Lima": "Lima|lima*,peru",
+    "America/Santiago": "Santiago|santiago*,chile*",
+    "America/Argentina/Buenos_Aires": "Buenos Aires|buenos aires,argentina",
+    "America/Sao_Paulo": "S\u00e3o Paulo|sao paulo,s\u00e3o paulo,brazil,rio de janeiro,rio"
+  };
+  // The letters people write after a time. The summer and winter forms of
+  // one region lead to the same place: "10am EST" said in July means ten
+  // o'clock in New York, which is how it is nearly always meant.
+  var TZ_ABBR = {
+    utc: "UTC", gmt: "UTC",
+    et: "America/New_York", est: "America/New_York", edt: "America/New_York",
+    ct: "America/Chicago", cst: "America/Chicago", cdt: "America/Chicago",
+    mt: "America/Denver", mst: "America/Denver", mdt: "America/Denver",
+    pt: "America/Los_Angeles", pst: "America/Los_Angeles", pdt: "America/Los_Angeles",
+    akst: "America/Anchorage", akdt: "America/Anchorage", hst: "Pacific/Honolulu",
+    bst: "Europe/London", wet: "Europe/Lisbon",
+    cet: "Europe/Berlin", cest: "Europe/Berlin", eet: "Europe/Athens", eest: "Europe/Athens",
+    msk: "Europe/Moscow", trt: "Europe/Istanbul", sast: "Africa/Johannesburg",
+    gst: "Asia/Dubai", pkt: "Asia/Karachi", ist: "Asia/Kolkata", ict: "Asia/Bangkok",
+    wib: "Asia/Jakarta", sgt: "Asia/Singapore", pht: "Asia/Manila", hkt: "Asia/Hong_Kong",
+    jst: "Asia/Tokyo", kst: "Asia/Seoul",
+    aest: "Australia/Sydney", aedt: "Australia/Sydney", aet: "Australia/Sydney",
+    acst: "Australia/Adelaide", acdt: "Australia/Adelaide", awst: "Australia/Perth",
+    nzst: "Pacific/Auckland", nzdt: "Pacific/Auckland"
+  };
+  // Some letters are shared by places that change their clocks on
+  // different days. Someone in Cairo writing "EET" means Cairo, so when the
+  // device is itself in one of the places the letters cover, it is taken
+  // to mean here.
+  var TZ_ABBR_HERE = {
+    eet: "Africa/Cairo,Africa/Tripoli,Asia/Beirut,Europe/Helsinki,Europe/Kiev,Europe/Kyiv,Europe/Bucharest,Europe/Sofia,Europe/Riga,Europe/Vilnius,Europe/Tallinn,Asia/Nicosia",
+    cet: "Europe/Paris,Europe/Madrid,Europe/Rome,Europe/Amsterdam,Europe/Brussels,Europe/Zurich,Europe/Vienna,Europe/Stockholm,Europe/Oslo,Europe/Copenhagen,Europe/Warsaw,Europe/Prague,Europe/Budapest,Africa/Tunis,Africa/Algiers",
+    est: "America/Toronto,America/Detroit", cst: "Asia/Shanghai,Asia/Taipei,America/Mexico_City,America/Winnipeg",
+    mst: "America/Phoenix,America/Edmonton", pst: "America/Vancouver",
+    ist: "Europe/Dublin,Asia/Jerusalem", gst: "Asia/Muscat", bst: ""
+  };
+  TZ_ABBR_HERE.eest = TZ_ABBR_HERE.eet; TZ_ABBR_HERE.cest = TZ_ABBR_HERE.cet;
+  TZ_ABBR_HERE.edt = TZ_ABBR_HERE.et = TZ_ABBR_HERE.est;
+  TZ_ABBR_HERE.pdt = TZ_ABBR_HERE.pt = TZ_ABBR_HERE.pst;
+
+  var tzTableBuilt = null;
+  function tzTable() {
+    if (tzTableBuilt) return tzTableBuilt;
+    var names = {}, labels = {}, all = [];
+    Object.keys(TZ_PLACES).forEach(function (tz) {
+      var bits = TZ_PLACES[tz].split("|");
+      labels[tz] = bits[0];
+      bits[1].split(",").forEach(function (n) {
+        var star = /\*$/.test(n);
+        if (star) n = n.slice(0, -1);
+        names[n] = { tz: tz, needsTime: star };
+        all.push(n);
+      });
+    });
+    // longest first, so "new york" is not read as far as "ny"
+    all.sort(function (a, b) { return b.length - a.length; });
+    var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+"); };
+    var place = "(" + all.map(esc).join("|") + ")(?![a-z0-9\u00c0-\u024f])";
+    var abbr = "(" + Object.keys(TZ_ABBR).sort(function (a, b) { return b.length - a.length; }).join("|") + ")(?![a-z0-9])";
+    var off = "(?:gmt|utc)\\s?([+\\-\u2212])\\s?(\\d{1,2})(?::?([0-5]\\d))?(?![\\d:])";
+    tzTableBuilt = {
+      names: names, labels: labels,
+      placeAt: new RegExp("^" + place), abbrAt: new RegExp("^" + abbr), offAt: new RegExp("^" + off),
+      named: new RegExp("(?:^|[^a-z0-9\u00c0-\u024f])(?:" + place + "|" + abbr + ")\\s+time(?![a-z])")
+    };
+    return tzTableBuilt;
+  }
+  // What to call a zone in a line of text: "Cairo", "UTC", "GMT+5:30".
+  function tzLabel(tz) {
+    var fixed = tzFixedOffset(tz);
+    if (fixed !== null) {
+      if (!fixed) return "UTC";
+      var a = Math.abs(fixed), mm = a % 60;
+      return "GMT" + (fixed < 0 ? "-" : "+") + Math.floor(a / 60) + (mm ? ":" + ("0" + mm).slice(-2) : "");
+    }
+    return tzTable().labels[tz] || String(tz).split("/").pop().replace(/_/g, " ");
+  }
+  var TZ_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // "2:00 PM Cairo": the time as it reads where the task was typed for.
+  // Empty when no zone was named, or when that clock and this device's
+  // agree at that moment and there is nothing to add.
+  function tzNote(ts, tz) {
+    if (!tz || !tzKnown(tz)) return "";
+    if (tzOffset(ts, tz) === -new Date(ts).getTimezoneOffset()) return "";
+    var p = tzParts(ts, tz), here = new Date(ts);
+    var out = (p.h % 12 || 12) + ":" + ("0" + p.mi).slice(-2) + " " + (p.h >= 12 ? "PM" : "AM");
+    if (p.d !== here.getDate() || p.mo !== here.getMonth()) {
+      out = TZ_MONTHS[p.mo] + " " + p.d + " at " + out;
+    }
+    return out + " " + tzLabel(tz);
+  }
+
+  // Looks for a zone in the typed text, which arrives lower-cased with
+  // everything already understood blanked out. It is a zone when it comes
+  // straight after the time ("2pm Cairo", "9am HKT", "5pm GMT+2") and the
+  // sentence ends there, or when the word "time" follows it anywhere
+  // ("Cairo time"). So "lunch in Paris 2pm" is lunch, in Paris, at two.
+  // Returns { tz, start, end } or null.
+  function tzRead(masked, raw, timeEnd) {
+    var T = tzTable();
+    function offsetZone(sign, hh, mm) {
+      var h = +hh, mi = mm ? +mm : 0;
+      if (h > 14) return null;
+      if (!h && !mi) return "UTC";
+      return "UTC" + (sign === "+" ? "+" : "-") + ("0" + h).slice(-2) + ":" + ("0" + mi).slice(-2);
+    }
+    function abbrZone(a) {
+      var here = deviceZone();
+      if (here && TZ_ABBR_HERE[a] && TZ_ABBR_HERE[a].split(",").indexOf(here) !== -1) return here;
+      return TZ_ABBR[a];
+    }
+    var found = null;
+    if (typeof timeEnd === "number") {
+      var lead = /^[\s,(]*/.exec(masked.slice(timeEnd))[0].length;
+      var at = timeEnd + lead, rest = masked.slice(at), m, tz = null, len = 0, kind = "", needsTime = false;
+      if ((m = T.offAt.exec(rest))) { tz = offsetZone(m[1], m[2], m[3]); len = m[0].length; kind = "off"; }
+      else if ((m = T.abbrAt.exec(rest))) { tz = abbrZone(m[1]); len = m[0].length; kind = "abbr"; }
+      else if ((m = T.placeAt.exec(rest))) {
+        var hit = T.names[m[1].replace(/\s+/g, " ")];
+        tz = hit.tz; needsTime = hit.needsTime; len = m[0].length; kind = "place";
+      }
+      if (tz) {
+        var word = raw.slice(at, at + len);
+        var after = masked.slice(at + len);
+        var said = /^\s+time(?![a-z])/.exec(after);
+        if (said) { len += said[0].length; after = masked.slice(at + len); }
+        var ends = /^\s*(?:$|[,.;:!?)\u2013\u2014-])/.test(after);
+        var ok = kind === "off" || !!said ||
+          (kind === "abbr" && (ends || word === word.toUpperCase())) ||
+          (kind === "place" && ends && !needsTime);
+        if (ok) {
+          var close = /^\s*\)/.exec(after);
+          found = { tz: tz, start: timeEnd, end: at + len + (close && /\(/.test(masked.slice(timeEnd, at)) ? close[0].length : 0) };
+        }
+      }
+    }
+    if (!found) {
+      var n = T.named.exec(masked);
+      if (n) {
+        var name = n[1] || n[2];
+        var start = n.index + n[0].indexOf(name);
+        found = { tz: n[1] ? T.names[n[1].replace(/\s+/g, " ")].tz : abbrZone(n[2]), start: start, end: n.index + n[0].length };
+      }
+    }
+    return (found && tzKnown(found.tz)) ? found : null;
+  }
 
   var REP_UNITS = { day: 1, week: 1, month: 1, year: 1, weekday: 1 };
 
@@ -4262,7 +4749,26 @@
     return d;
   }
 
-  function stepOnce(ts, r) {
+  // A task typed with a zone ("9am New York time every monday") repeats on
+  // that zone's wall clock, so it stays nine in New York when the clocks
+  // there change. Without one it repeats on this device's clock, as ever.
+  function stepOnceIn(ts, r, tz) {
+    var p = tzParts(ts, tz), n = r.n || 1;
+    var u = new Date(Date.UTC(p.y, p.mo, p.d, p.h, p.mi));
+    if (r.unit === "weekday") {
+      do { u.setUTCDate(u.getUTCDate() + 1); } while (u.getUTCDay() === 0 || u.getUTCDay() === 6);
+    } else if (r.unit === "day") u.setUTCDate(u.getUTCDate() + n);
+    else if (r.unit === "week") u.setUTCDate(u.getUTCDate() + 7 * n);
+    else {
+      var y = p.y, m = p.mo + (r.unit === "month" ? n : 12 * n);
+      var lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      u = new Date(Date.UTC(y, m, Math.min(r.day || p.d, lastDay), p.h, p.mi));
+    }
+    return tzInstant(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes(), tz);
+  }
+
+  function stepOnce(ts, r, tz) {
+    if (tz && tzKnown(tz)) return stepOnceIn(ts, r, tz);
     var d = new Date(ts), n = r.n || 1;
     if (r.unit === "weekday") {
       do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6);
@@ -4277,11 +4783,16 @@
   // Counted from the date it was due, not from now, so a weekly task ticked
   // late still lands on its own weekday. Then walked forward until it is
   // ahead of us, because a repeat that arrives already overdue is no use.
-  function nextOccurrence(from, r, now) {
+  function nextOccurrence(from, r, now, tz) {
     if (!r) return null;
-    var ts = stepOnce(from, r), guard = 0;
-    while (ts <= now && guard++ < 500) ts = stepOnce(ts, r);
+    var ts = stepOnce(from, r, tz), guard = 0;
+    while (ts <= now && guard++ < 500) ts = stepOnce(ts, r, tz);
     return ts;
+  }
+
+  // The day of the month a date falls on, read where the task belongs.
+  function repAnchorDay(ts, tz) {
+    return (tz && tzKnown(tz)) ? tzParts(ts, tz).d : new Date(ts).getDate();
   }
 
   // A repeat needs a date to count from. Nine in the morning, or the next
@@ -4325,14 +4836,14 @@
   function reanchorRep(task) {
     if (!task.rep || !task.due) return;
     if (task.rep.unit !== "month" && task.rep.unit !== "year") return;
-    task.rep.day = new Date(task.due).getDate();
+    task.rep.day = repAnchorDay(task.due, task.tz);
   }
 
   function nextTaskFor(task, now) {
     if (!task.rep || !task.due) return null;
-    var due = nextOccurrence(task.due, task.rep, now);
+    var due = nextOccurrence(task.due, task.rep, now, task.tz);
     if (!due) return null;
-    return {
+    var next = {
       text: task.text,
       done: false,
       // deterministic, so two devices ticking the same task agree
@@ -4341,6 +4852,8 @@
       rep: normalizeRep(task.rep),
       mt: now
     };
+    if (task.tz) next.tz = task.tz;      // the next one belongs to the same zone
+    return next;
   }
 
   // ── Scheduled tasks ──────────────────────────────────────
@@ -4566,6 +5079,8 @@
       var task = { text: t.text, done: !!t.done };
       if (t.done && typeof t.completedAt === "number") task.completedAt = t.completedAt;
       if (typeof t.due === "number") task.due = t.due;
+      // the zone a time was typed with, if one was named; see "Time zones"
+      if (task.due && tzKnown(t.tz)) task.tz = t.tz;
       if (t.notified) task.notified = true;
       if (t.deleted) {
         task.deleted = true;
@@ -4857,7 +5372,11 @@
       // "6.11.2026" from being read as 6:11.
       function () {
         return take(/\b(?:at|@|by|around|from)?\s*(\d{1,2})[:.](\d{2})\s*(a\.?m\.?|p\.?m\.?)?(?![\d:.])/,
-          function (m) { return setClock(m[1], +m[2], m[3]); });
+          function (m) {
+            // "8pm UTC+5:30": that 5:30 is how far the zone is from UTC, not a clock
+            if (/(?:gmt|utc)\s?[+\-\u2212]\s?$/.test(masked.slice(0, m.index + m[0].search(/\d/)))) return false;
+            return setClock(m[1], +m[2], m[3]);
+          });
       },
       // "6pm", "6 PM"
       function () {
@@ -4870,7 +5389,10 @@
           function (m) { return setClock(m[1], 0, null); });
       }
     ];
-    for (var t = 0; t < timeRules.length; t++) if (timeRules[t]()) break;
+    var timeEnd = null;      // where the clock ended in the text; a zone may follow it
+    for (var t = 0; t < timeRules.length; t++) {
+      if (timeRules[t]()) { if (time) timeEnd = spans[spans.length - 1][1]; break; }
+    }
 
     // A time named in words, if no clock was given.
     if (!time) {
@@ -4880,6 +5402,7 @@
       if (wm) {
         var spec = NL_TIMEWORDS[wm[1]];
         time = [spec[0], spec[1]];
+        timeEnd = wm.index + wm[0].length;
         // The meals keep their place in the task text; only the purely
         // temporal words are taken out of it.
         if (!spec[2]) {
@@ -5026,6 +5549,21 @@
 
     // ── put it together ──
     if (exact !== null && dayStart) exact = null;   // a stated day beats "in 2 hours"
+
+    // ── a zone, last ──
+    // "2pm Cairo time", "9am HKT", "5pm GMT+2". Read after the day, because
+    // by now the day's words are blanked out and "10am EST tomorrow" has
+    // the zone standing straight after the time. Only a clock time can be
+    // in a zone: "in 20 minutes" is the same twenty minutes everywhere.
+    var zone = null;
+    if (time && exact === null) {
+      var z = tzRead(masked, raw, timeEnd);
+      if (z) {
+        zone = z.tz;
+        spans.push([z.start, z.end]);
+        masked = masked.slice(0, z.start) + new Array(z.end - z.start + 1).join(" ") + masked.slice(z.end);
+      }
+    }
     var due;
     if (exact !== null) {
       due = Math.round(exact / 6e4) * 6e4;
@@ -5036,7 +5574,19 @@
         return finish(defaultDue(now));
       }
       var d = dayStart ? new Date(dayStart.getTime()) : new Date(now);
-      if (time) {
+      if (time && zone) {
+        // The day as this device counts it, at that time on the zone's
+        // clock. With no day named it is the next time that clock reads
+        // so, which can be this device's yesterday or tomorrow.
+        var zy = d.getFullYear(), zm = d.getMonth(), zd = d.getDate();
+        var zt = tzInstant(zy, zm, zd, time[0], time[1], zone);
+        if (!dayStart) {
+          var zg = 0;
+          while (zt - 864e5 >= now + 6e4 && zg++ < 2) zt = tzInstant(zy, zm, --zd, time[0], time[1], zone);
+          while (zt < now + 6e4 && zg++ < 6) zt = tzInstant(zy, zm, ++zd, time[0], time[1], zone);
+        }
+        d = new Date(zt);
+      } else if (time) {
         d.setHours(time[0], time[1], 0, 0);
         // A time with no day means the next time it comes round.
         if (!dayStart && d.getTime() < now + 6e4) d.setDate(d.getDate() + 1);
@@ -5086,11 +5636,12 @@
     if (!out) out = raw.trim();   // "tomorrow 6pm" on its own is still the task's name
 
     var result = { due: due, text: out, phrase: phrase };
+    if (zone) result.tz = zone;
     if (repeat) {
       result.rep = { unit: repeat.unit };
       if (repeat.n) result.rep.n = repeat.n;
       if (repeat.unit === "month" || repeat.unit === "year") {
-        result.rep.day = new Date(due).getDate();
+        result.rep.day = repAnchorDay(due, zone);
       }
     }
     return result;
@@ -5105,9 +5656,6 @@
 
   function icsEscape(s) {
     return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-  }
-  function icsLocal(ts) {
-    return toLocalInputValue(ts).replace(/[-:]/g, "");
   }
   // DTSTAMP / LAST-MODIFIED must be UTC per RFC 5545
   function icsUTC(ts) {
@@ -5168,9 +5716,14 @@
           // haven't actually changed.
           "DTSTAMP:" + icsUTC(modified),
           "LAST-MODIFIED:" + icsUTC(modified),
-          "DTSTART:" + icsLocal(task.due) + "00",
+          // The instant, in UTC. These used to be written as bare local
+          // times, which a subscriber reads on its own clock: a task due at
+          // 2 pm in Hong Kong showed, and rang, at 2 pm in Cairo, six hours
+          // late. Two devices in different zones also wrote two different
+          // feeds for the same tasks.
+          "DTSTART:" + icsUTC(task.due),
           // zero duration — shows as a point-in-time marker, not a 30-min block
-          "DTEND:" + icsLocal(task.due) + "00",
+          "DTEND:" + icsUTC(task.due),
           "SUMMARY:" + icsEscape("To do: " + task.text),
           "DESCRIPTION:" + icsEscape("From My To Do List (" + list.name + ")"),
           "BEGIN:VALARM",
@@ -5201,9 +5754,10 @@
       "METHOD:PUBLISH",
       "BEGIN:VEVENT",
       "UID:" + uid,
-      "DTSTAMP:" + icsLocal(Date.now()) + "00",
-      "DTSTART:" + icsLocal(task.due) + "00",
-      "DTEND:" + icsLocal(task.due) + "00",
+      "DTSTAMP:" + icsUTC(Date.now()),
+      // UTC, so the reminder keeps its instant if the phone changes zones
+      "DTSTART:" + icsUTC(task.due),
+      "DTEND:" + icsUTC(task.due),
       "SUMMARY:" + icsEscape("To do: " + task.text),
       "DESCRIPTION:" + icsEscape("From My To Do List (" + listTitle + ")"),
       "BEGIN:VALARM",
@@ -5390,7 +5944,9 @@
         return;
       }
       smartText.textContent = "";
+      var smartZone = tzNote(smart.due, smart.tz);
       smartText.appendChild(el("span", null, "Due " + formatDateTime(smart.due) +
+        (smartZone ? " (" + smartZone + ")" : "") +
         (smart.rep ? " \u21bb " + repLabel(smart.rep) : "") + " "));
       smartText.appendChild(el("span", "sd-from", "\u2014 from \u201c" + smart.phrase + "\u201d"));
       smartOff.textContent = "Not a date";
@@ -5449,7 +6005,11 @@
     var footer = el("div", "panel-footer");
     var countLabel = el("span", null, "0 to do");
     var clearBtn = el("button", "clear-completed", "Clear completed");
+    var shareBtn = el("button", "share-copy-btn", "Share a copy");
+    shareBtn.title = "Send someone a copy of this list";
+    shareBtn.addEventListener("click", function () { openShareSheet({ kind: "list", id: config.id }); });
     footer.appendChild(countLabel);
+    footer.appendChild(shareBtn);
     footer.appendChild(clearBtn);
     panel.appendChild(footer);
 
@@ -5484,6 +6044,7 @@
       } else if (read) {
         task.text = read.text;      // the phrase has done its job
         task.due = read.due;
+        if (read.tz) task.tz = read.tz;
         if (read.rep) task.rep = read.rep;
         // The alarm is the point of a due date, so ask for permission at the
         // moment one is first set this way rather than while typing.
@@ -5502,6 +6063,7 @@
       if (task.due) outlook(task);
       if (read) {
         flashStatus("Due " + formatDateTime(read.due) +
+          (tzNote(read.due, read.tz) ? " (" + tzNote(read.due, read.tz) + ")" : "") +
           (read.rep ? ", " + repLabel(read.rep) : "") +
           " \u2014 read from \u201c" + read.phrase + "\u201d");
       }
@@ -5577,6 +6139,7 @@
         var dateWasSet = false;
         if (clearing) {
           delete task.due;
+          delete task.tz;
           delete task.notified;
           delete task.rep;
           task.mt = Date.now();
@@ -5595,6 +6158,7 @@
           }
         } else {
           delete task.due;
+          delete task.tz;
           delete task.notified;
         }
         var choice = repSelect.value;
@@ -5606,7 +6170,7 @@
             if (!task.due) { task.due = defaultDue(Date.now()); dateWasSet = true; }
             var r = { unit: picked.unit };
             if (picked.n) r.n = picked.n;
-            if (r.unit === "month" || r.unit === "year") r.day = new Date(task.due).getDate();
+            if (r.unit === "month" || r.unit === "year") r.day = repAnchorDay(task.due, task.tz);
             task.rep = r;
           } else {
             delete task.rep;
@@ -5652,7 +6216,9 @@
       var circle = el("button", "task-circle");
       circle.title = task.deleted ? "Restore task" : (task.done ? "Retrieve task" : "Complete task");
       circle.addEventListener("click", function () {
+        var wasOpen = !task.done && !task.deleted;
         toggleTaskState(tasks, task);
+        if (wasOpen && task.done) rateTicked();
         persist();
         render();
         outlook(task);
@@ -5678,6 +6244,9 @@
         var dueText = el("span", null,
           (task.due < now ? "Overdue — was due " : "Due ") + formatDateTime(task.due));
         dueText.title = "Change date";
+        // typed with a zone, and that clock reads differently from this one
+        var zoneNote = tzNote(task.due, task.tz);
+        if (zoneNote) dueText.appendChild(el("span", "task-tz", " \u00b7 " + zoneNote));
         if (task.rep) {
           var repNote = el("span", "task-rep", " \u21bb " + repLabel(task.rep));
           repNote.title = "Repeats — ticking it off sets the next one";
@@ -5868,7 +6437,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-11-26-1521";
+  var BUILD = "2026-11-29-1645";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -5942,7 +6511,7 @@
   var buildTextEl = document.getElementById("build-text");
   if (buildTextEl) buildTextEl.textContent = BUILD;
 
-  // The version line at the foot of Sync: "Do. 1.1 (5)" on iPhone, the web build elsewhere.
+  // The version line at the foot of Sync: "Do. 1.2 (6) for iPhone" on iPhone, the web build elsewhere.
   (function () {
     var el = document.getElementById("version-line");
     if (!el) return;
@@ -5951,6 +6520,89 @@
     if (app && app.getInfo) app.getInfo().then(function (i) {
       if (i && i.version) el.textContent = "Do. " + i.version + (i.build ? " (" + i.build + ")" : "") + " for iPhone";
     }, function () {});
+  })();
+
+  // ── Asking for a rating ──────────────────────────────────
+  // Apple's own prompt and nothing around it: no "are you enjoying Do.?"
+  // first, no reward, no asking for stars. It is asked on the iPhone app
+  // only, once for each version, a moment after a task is ticked, and
+  // only of someone who has used Do. for a week and ticked five things,
+  // with nothing else open on the screen. Never twice inside 120 days.
+  // The counts live on this device and go nowhere.
+  var RATE_KEY = "dia_todo_rate_v1";
+  var RATE_URL = "https://apps.apple.com/app/id6834582863?action=write-review";
+  var RATE_AGE = 7 * 24 * 3600 * 1000, RATE_TICKS = 5, RATE_REST = 120 * 24 * 3600 * 1000, RATE_WAIT = 1500;
+  var rateTimer = null;
+  function rateRead() {
+    try { var s = JSON.parse(localStorage.getItem(RATE_KEY) || "null"); return (s && typeof s === "object") ? s : {}; }
+    catch (e) { return {}; }
+  }
+  function rateWrite(s) { try { localStorage.setItem(RATE_KEY, JSON.stringify(s)); } catch (e) {} }
+  // The first time this runs it writes down when Do. was first used here.
+  // Someone who had lists before this version is not a newcomer: their
+  // oldest trace (a task's id carries the moment it was typed; a tick or
+  // an edit carries its own) stands in for the day they started, and the
+  // ticks already on their lists count.
+  function rateState() {
+    var s = rateRead();
+    if (typeof s.first === "number") return s;
+    var now = Date.now(), first = now, ticks = 0;
+    if (!FIRST_VISIT) {
+      try {
+        taskLists().forEach(function (l) {
+          loadTasks(l.storageKey).forEach(function (t) {
+            if (t.done && !t.deleted) ticks++;
+            var born = /^n[0-9a-z]{12}$/.test(t.id || "") ? parseInt(t.id.slice(1, 9), 36) : NaN;
+            [born, t.completedAt, t.mt].forEach(function (at) {
+              if (typeof at === "number" && at > 1577836800000 && at < first) first = at;   // after 2020
+            });
+          });
+        });
+      } catch (e) { /* counted from today instead */ }
+    }
+    s.first = first;
+    s.ticks = Math.max(s.ticks || 0, ticks);
+    rateWrite(s);
+    return s;
+  }
+  function rateBusy() {
+    if (document.hidden) return true;
+    if (document.querySelector(".modal-overlay.show, .guide.show, .cal-new")) return true;
+    var a = document.activeElement;
+    return !!(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable));
+  }
+  function rateDue(s, now, version) {
+    return now - s.first >= RATE_AGE && (s.ticks || 0) >= RATE_TICKS &&
+           s.version !== version && !(s.asked && now - s.asked < RATE_REST);
+  }
+  // Called when a person ticks a task off.
+  function rateTicked() {
+    var s = rateState();
+    s.ticks = (s.ticks || 0) + 1;
+    rateWrite(s);
+    var SB = NATIVE && plug("StoreBridge");
+    if (!SB || typeof SB.requestReview !== "function") return;     // the web never asks
+    if (rateTimer) clearTimeout(rateTimer);
+    rateTimer = setTimeout(function () {
+      rateTimer = null;
+      var app = plug("App");
+      var info = (app && app.getInfo) ? app.getInfo() : Promise.resolve(null);
+      Promise.resolve(info).then(function (i) { return (i && i.version) || BUILD; }, function () { return BUILD; })
+      .then(function (version) {
+        var st = rateState(), now = Date.now();
+        if (!rateDue(st, now, version) || rateBusy()) return null;
+        return Promise.resolve(SB.requestReview()).then(function (r) {
+          if (r && r.asked === false) return;      // something native was in the way: another time
+          st.asked = now; st.version = version;
+          rateWrite(st);
+        });
+      }).catch(function () { /* no prompt this time */ });
+    }, RATE_WAIT);
+  }
+  setTimeout(rateState, 0);     // once everything above and below has been set up
+  (function () {
+    var row = document.getElementById("rate-row");
+    if (row) row.addEventListener("click", function (e) { e.preventDefault(); openExternal(RATE_URL); });
   })();
 
   checkForUpdate();
@@ -6366,6 +7018,12 @@
         foot.appendChild(el("span", "note-date",
           note.done && note.doneAt ? "Done " + formatDateTime(note.doneAt)
                                    : formatDateTime(note.created)));
+        if (!note.deleted) {
+          var shareNote = el("button", "note-sharebtn", "Share");
+          shareNote.title = "Send someone a copy of this note";
+          shareNote.addEventListener("click", function () { openShareSheet({ kind: "note", id: note.id }); });
+          foot.appendChild(shareNote);
+        }
         body.appendChild(foot);
         row.appendChild(body);
 
@@ -6943,6 +7601,48 @@
     try { localStorage.removeItem(LINK_EV_KEY); } catch (e) {}
   }
 
+  // ── When this device changes zones ───────────────────────
+  // After a flight, or when the clocks change, every time on screen has to
+  // be drawn again on the new clock. The tasks need nothing else: a due
+  // date is an instant. The two caches above do, because they are filed
+  // under this device's days, and those are different days now; they are
+  // emptied and read again. Checked when the app comes back to the front
+  // and once a minute while it is open.
+  var ZONE_KEY = "dia_todo_zone_v1";
+  function zoneStamp() { return deviceZone() + "|" + new Date().getTimezoneOffset(); }
+  var zoneSeen = zoneStamp();
+  function forgetCalendarDays() {
+    msEvents = {}; msEventsAt = {};
+    try { localStorage.removeItem(MS_EV_KEY); } catch (e) {}
+    forgetLinkEvents();
+  }
+  (function () {
+    try {
+      var was = localStorage.getItem(ZONE_KEY);
+      if (was && was !== zoneSeen) forgetCalendarDays();   // closed in one zone, opened in another
+      localStorage.setItem(ZONE_KEY, zoneSeen);
+    } catch (e) { /* storage refused: the caches refill within minutes anyway */ }
+  })();
+  function zoneCheck() {
+    var z = zoneStamp();
+    if (z === zoneSeen) return false;
+    zoneSeen = z;
+    try { localStorage.setItem(ZONE_KEY, z); } catch (e) {}
+    forgetCalendarDays();
+    panelReloaders.forEach(function (r) { r(); });
+    noteReloaders.forEach(function (r) { r(); });
+    refreshScheduled();
+    renderToday();
+    // on the phone: the reminders' wording, the widget and the Do. calendar
+    if (onSyncApplied) { try { onSyncApplied(); } catch (e) {} }
+    // on the web: tell the push sender which clock to write times on
+    try { refreshPushZone(); } catch (e) {}
+    return true;
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) zoneCheck(); });
+  window.addEventListener("focus", zoneCheck);
+  setInterval(zoneCheck, 60000);
+
   // Every reader of a calendar ends here. One function rather than three
   // copies of the same two lines, because something outside this file's
   // view of the world needs to hear about it: the lock-screen widget only
@@ -7014,9 +7714,14 @@
     list.slice(0, 3000).forEach(function (ev) {
       if (!ev || typeof ev.s !== "number" || !isFinite(ev.s)) return;
       var e = (typeof ev.e === "number" && isFinite(ev.e) && ev.e >= ev.s) ? ev.e : ev.s + 1800000;
-      out.push({ s: ev.s, e: e, a: !!ev.a,
+      var o = { s: ev.s, e: e, a: !!ev.a,
                  t: String(ev.t || "").slice(0, 300), w: String(ev.w || "").slice(0, 200),
-                 c: String(ev.c || "").slice(0, 100), k: /^#[0-9a-f]{3,8}$/i.test(ev.k || "") ? ev.k : "" });
+                 c: String(ev.c || "").slice(0, 100), k: /^#[0-9a-f]{3,8}$/i.test(ev.k || "") ? ev.k : "" };
+      // d: the date of a whole-day event, as the phone's calendar has it.
+      // Its start is the phone's midnight, which is the evening before on a
+      // laptop further west, so the date travels and the start is not used.
+      if (o.a && /^\d{4}-\d{2}-\d{2}$/.test(ev.d || "")) o.d = ev.d;
+      out.push(o);
     });
     return out;
   }
@@ -7032,9 +7737,16 @@
     if (!v) return [];
     var key = dayKey(dayStart), out = [];
     v.events.forEach(function (ev) {
-      if (dayKey(ev.a ? ev.s + 60000 : ev.s) !== key) return;
+      var st = ev.s, en = ev.e;
+      if (ev.a && ev.d) {
+        // a whole day is that date here: this device's midnight, not the phone's
+        var q = ev.d.split("-");
+        st = new Date(+q[0], +q[1] - 1, +q[2]).getTime();
+        en = st + (ev.e - ev.s);
+      }
+      if (dayKey(ev.a ? st + 60000 : st) !== key) return;
       out.push({ id: "p:" + ev.s + ":" + ev.t, subject: ev.t || "(no title)",
-                 start: ev.s, end: ev.e, allDay: ev.a, where: ev.w, colour: ev.k,
+                 start: st, end: en, allDay: ev.a, where: ev.w, colour: ev.k,
                  calendar: ev.c, account: "From your iPhone", editable: false });
     });
     return out;
@@ -7273,19 +7985,75 @@
     return String(text || "").replace(/\r\n/g, "\n").replace(/\n[ \t]/g, "");
   }
 
+  // Outlook and Exchange name zones their own way ("Egypt Standard Time").
+  // These are the ones a work calendar is likely to carry.
+  var ICS_WINDOWS_ZONES = {
+    "utc": "UTC", "gmt standard time": "Europe/London", "greenwich standard time": "Atlantic/Reykjavik",
+    "w. europe standard time": "Europe/Berlin", "central europe standard time": "Europe/Budapest",
+    "central european standard time": "Europe/Warsaw", "romance standard time": "Europe/Paris",
+    "e. europe standard time": "Europe/Bucharest", "fle standard time": "Europe/Helsinki",
+    "gtb standard time": "Europe/Athens", "turkey standard time": "Europe/Istanbul",
+    "russian standard time": "Europe/Moscow", "egypt standard time": "Africa/Cairo",
+    "south africa standard time": "Africa/Johannesburg", "w. central africa standard time": "Africa/Lagos",
+    "e. africa standard time": "Africa/Nairobi", "morocco standard time": "Africa/Casablanca",
+    "israel standard time": "Asia/Jerusalem", "jordan standard time": "Asia/Amman",
+    "middle east standard time": "Asia/Beirut", "syria standard time": "Asia/Damascus",
+    "arab standard time": "Asia/Riyadh", "arabic standard time": "Asia/Baghdad",
+    "arabian standard time": "Asia/Dubai", "iran standard time": "Asia/Tehran",
+    "pakistan standard time": "Asia/Karachi", "india standard time": "Asia/Kolkata",
+    "bangladesh standard time": "Asia/Dhaka", "se asia standard time": "Asia/Bangkok",
+    "singapore standard time": "Asia/Singapore", "china standard time": "Asia/Shanghai",
+    "taipei standard time": "Asia/Taipei", "tokyo standard time": "Asia/Tokyo",
+    "korea standard time": "Asia/Seoul", "w. australia standard time": "Australia/Perth",
+    "cen. australia standard time": "Australia/Adelaide", "aus eastern standard time": "Australia/Sydney",
+    "e. australia standard time": "Australia/Brisbane", "new zealand standard time": "Pacific/Auckland",
+    "eastern standard time": "America/New_York", "central standard time": "America/Chicago",
+    "mountain standard time": "America/Denver", "us mountain standard time": "America/Phoenix",
+    "pacific standard time": "America/Los_Angeles", "alaskan standard time": "America/Anchorage",
+    "hawaiian standard time": "Pacific/Honolulu", "atlantic standard time": "America/Halifax",
+    "central standard time (mexico)": "America/Mexico_City", "sa pacific standard time": "America/Bogota",
+    "argentina standard time": "America/Argentina/Buenos_Aires", "e. south america standard time": "America/Sao_Paulo"
+  };
+  // The zone a calendar names, as one this device can use, or "" if it
+  // names none we know: an IANA name, a Windows name, or "(UTC+02:00) ...".
+  function icsZone(name) {
+    var n = String(name || "").trim().replace(/^"|"$/g, "");
+    if (!n) return "";
+    if (/^(?:utc|gmt|z|etc\/utc|etc\/gmt)$/i.test(n)) return "UTC";
+    var w = ICS_WINDOWS_ZONES[n.toLowerCase()];
+    if (w && tzKnown(w)) return w;
+    if (/^[A-Za-z_]+\/[A-Za-z0-9_+\-\/]+$/.test(n) && tzKnown(n)) return n;
+    var o = /^\(?(?:utc|gmt)\s?([+-])(\d{2}):?(\d{2})\)?/i.exec(n);
+    if (o) return (+o[2] || +o[3]) ? "UTC" + o[1] + o[2] + ":" + o[3] : "UTC";
+    return "";
+  }
+
   // "20261110T140000Z", "20261110T140000", or "20261110" for a whole day.
-  function icsTime(value, params) {
+  // params: the pieces before the colon ("DTSTART", "TZID=Africa/Cairo").
+  // fallback: the zone the calendar gives for the whole file, if it does.
+  function icsTime(value, params, fallback) {
     if (!value) return null;
     var m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/.exec(value.trim());
     if (!m) return null;
     var y = +m[1], mo = +m[2] - 1, d = +m[3];
-    if (!m[4]) return { ts: new Date(y, mo, d).getTime(), allDay: true };
+    // A whole day is a date, not an instant: the 10th is the 10th on every
+    // clock. It is kept as that date and drawn at this device's midnight.
+    if (!m[4]) return { ts: new Date(y, mo, d).getTime(), allDay: true, day: [y, mo, d] };
     var hh = +m[4], mi = +m[5], ss = +m[6];
-    // Z means UTC. Without it the time is in the TZID the event names, and
-    // guessing that from a browser is worse than taking it as local — which
-    // is right whenever the calendar and the reader share a timezone, and
-    // that is the overwhelmingly common case for one person's own diary.
-    if (m[7]) return { ts: Date.UTC(y, mo, d, hh, mi, ss), allDay: false };
+    // Z means UTC.
+    if (m[7]) return { ts: Date.UTC(y, mo, d, hh, mi, ss), allDay: false, tz: "UTC" };
+    // Otherwise the time is on the clock of the zone the event names. A
+    // meeting set for 10:00 in New York is 5 pm in Cairo, and reading it as
+    // 10:00 here (which this used to do) is right only for a calendar kept
+    // in the reader's own zone.
+    var tz = "";
+    (params || []).forEach(function (p) {
+      var kv = /^TZID=(.*)$/i.exec(p);
+      if (kv) tz = icsZone(kv[1]);
+    });
+    if (!tz && fallback) tz = icsZone(fallback);
+    if (tz) return { ts: tzInstant(y, mo, d, hh, mi, tz) + ss * 1000, allDay: false, tz: tz };
+    // No zone named anywhere, or one nobody knows: this device's clock.
     return { ts: new Date(y, mo, d, hh, mi, ss).getTime(), allDay: false };
   }
 
@@ -7293,8 +8061,10 @@
     var lines = icsUnfold(text).split("\n");
     var out = [];
     var cur = null;
+    var calZone = "";       // X-WR-TIMEZONE: the zone of times that name none
     lines.forEach(function (raw) {
       var line = raw.replace(/\s+$/, "");
+      if (!cur && /^X-WR-TIMEZONE:/i.test(line)) { calZone = line.slice(line.indexOf(":") + 1); return; }
       if (line === "BEGIN:VEVENT") { cur = {}; return; }
       if (line === "END:VEVENT") {
         if (cur && cur.start) out.push(cur);
@@ -7314,10 +8084,14 @@
       else if (name === "RRULE") cur.rrule = value;
       else if (name === "STATUS") cur.status = value;
       else if (name === "DTSTART") {
-        var a = icsTime(value, parts);
-        if (a) { cur.start = a.ts; cur.allDay = a.allDay; }
+        var a = icsTime(value, parts, calZone);
+        if (a) {
+          cur.start = a.ts; cur.allDay = a.allDay;
+          if (a.tz) cur.tz = a.tz;         // repeats are counted on this clock
+          if (a.day) cur.day = a.day;      // a whole day keeps its date
+        }
       } else if (name === "DTEND") {
-        var b = icsTime(value, parts);
+        var b = icsTime(value, parts, calZone);
         if (b) cur.end = b.ts;
       }
     });
@@ -7343,10 +8117,18 @@
   // than silently absent.
   function icsExpand(ev, fromTs, toTs) {
     var span = (ev.end || ev.start) - ev.start;
+    // A whole-day event kept from an earlier read (an imported file) was
+    // stored as midnight where the phone then was. Its date is the truth,
+    // so it starts at midnight where the phone is now.
+    var first = (ev.allDay && ev.day) ? new Date(ev.day[0], ev.day[1], ev.day[2]).getTime() : ev.start;
     if (!ev.rrule) {
-      if (ev.start < toTs && (ev.end || ev.start) > fromTs) return [ev.start];
+      if (first < toTs && first + span > fromTs) return [first];
       return [];
     }
+    // A repeat is counted on the clock of the zone the event was made in:
+    // "every Monday 10:00 New York" stays ten in New York when their clocks
+    // change, and so moves by an hour here. With no zone, this device's.
+    var tz = (!ev.allDay && ev.tz && tzKnown(ev.tz)) ? ev.tz : "";
     var rule = {};
     ev.rrule.split(";").forEach(function (bit) {
       var kv = bit.split("=");
@@ -7370,29 +8152,39 @@
 
     var hits = [];
     var seen = 0;
-    var cursor = new Date(ev.start);
+    // With a zone, the cursor holds that zone's wall clock in its UTC
+    // fields, so the same calendar arithmetic serves both cases.
+    var cursor;
+    if (tz) {
+      var p0 = tzParts(first, tz);
+      cursor = new Date(Date.UTC(p0.y, p0.mo, p0.d, p0.h, p0.mi));
+    } else cursor = new Date(first);
+    var secs = tz ? first % 60000 : 0;
+    function instant() {
+      return tz ? tzInstant(cursor.getUTCFullYear(), cursor.getUTCMonth(), cursor.getUTCDate(),
+                            cursor.getUTCHours(), cursor.getUTCMinutes(), tz) + secs
+                : cursor.getTime();
+    }
+    function addDays(n) { if (tz) cursor.setUTCDate(cursor.getUTCDate() + n); else cursor.setDate(cursor.getDate() + n); }
     // A hard ceiling on iterations: a malformed rule must not spin for ever
     // on the main thread, and nobody needs more than a few years of a daily
     // meeting to draw one week.
     for (var guard = 0; guard < 4000; guard++) {
-      var ts = cursor.getTime();
+      var ts = instant();
       if (ts > until || seen >= count) break;
       if (ts > toTs + span) break;
       var matches = true;
       if (freq === "WEEKLY" && days && days.length) {
-        matches = days.indexOf(cursor.getDay()) !== -1;
+        matches = days.indexOf(tz ? cursor.getUTCDay() : cursor.getDay()) !== -1;
       }
       if (matches) {
         seen++;
         if (ts + span > fromTs && ts < toTs) hits.push(ts);
       }
-      if (freq === "DAILY") cursor.setDate(cursor.getDate() + interval);
-      else if (freq === "WEEKLY") {
-        if (days && days.length) cursor.setDate(cursor.getDate() + 1);
-        else cursor.setDate(cursor.getDate() + 7 * interval);
-      }
-      else if (freq === "MONTHLY") cursor.setMonth(cursor.getMonth() + interval);
-      else if (freq === "YEARLY") cursor.setFullYear(cursor.getFullYear() + interval);
+      if (freq === "DAILY") addDays(interval);
+      else if (freq === "WEEKLY") addDays(days && days.length ? 1 : 7 * interval);
+      else if (freq === "MONTHLY") { if (tz) cursor.setUTCMonth(cursor.getUTCMonth() + interval); else cursor.setMonth(cursor.getMonth() + interval); }
+      else if (freq === "YEARLY") { if (tz) cursor.setUTCFullYear(cursor.getUTCFullYear() + interval); else cursor.setFullYear(cursor.getFullYear() + interval); }
       else break;
     }
     return hits;
@@ -7506,7 +8298,8 @@
       if (!ev.rrule && (ev.start > to || (ev.end || ev.start) < from)) return;
       out.push({
         uid: ev.uid, summary: ev.summary, where: ev.where,
-        start: ev.start, end: ev.end, allDay: ev.allDay, rrule: ev.rrule
+        start: ev.start, end: ev.end, allDay: ev.allDay, rrule: ev.rrule,
+        tz: ev.tz, day: ev.day
       });
     });
     return out;
@@ -7826,7 +8619,14 @@
     var keyHint = el("span", "cal-keys", "D  W  T  \u2190 \u2192");
     keyHint.title = "D day \u00b7 W week \u00b7 T today \u00b7 arrows to step";
     modes.appendChild(keyHint);
-    panel.appendChild(modes);
+    var modesRow = el("div", "cal-modesrow");
+    modesRow.appendChild(modes);
+    // Only in the app: the web follows the iPhone and connects nothing.
+    var connectBtn = el("button", "cal-connect", "+ Connect a calendar");
+    connectBtn.type = "button";
+    connectBtn.style.display = "none";
+    modesRow.appendChild(connectBtn);
+    panel.appendChild(modesRow);
 
     // Things with a date but no hour. They have no place on an hour grid
     // and squeezing them in as a block from midnight to midnight would bury
@@ -7857,7 +8657,7 @@
       // where the meetings come from: the iPhone.
       var open = feedBox.style.display === "none";
       feedBox.style.display = open ? "" : "none";
-      if (open) { paintFeeds(); paintImport(); paintCalWrite(); paintMeetShare(); paintCalendars(); }
+      if (open) openCalBox();
     });
     panel.appendChild(source);
 
@@ -8016,6 +8816,45 @@
       // The web follows the iPhone: no links, no files, no tip about them.
       [feedRow, importRow, feedHint].forEach(function (n) { n.style.display = "none"; });
     }
+    // In the app the panel reads top to bottom as: the calendars on this
+    // iPhone, then a link for one that is not on it, then the rest.
+    var linkHead = el("div", "cal-feedhead", "Connect another calendar");
+    var otherHead = el("div", "cal-feedhead", "Other options");
+    linkHead.style.display = "none";
+    otherHead.style.display = "none";
+    if (calBridge()) {
+      feedBox.insertBefore(linkHead, feedList);
+      feedBox.appendChild(otherHead);
+      feedBox.appendChild(writeBox);
+      feedBox.appendChild(shareBox);
+      writeBox.classList.add("low");
+      shareBox.classList.add("low");
+    }
+    function openCalBox() {
+      feedBox.style.display = "";
+      paintFeeds(); paintImport(); paintCalWrite(); paintMeetShare(); paintCalendars();
+      if (calBridge()) {
+        // The link field is shown, not folded away: this is where the
+        // button said it would lead.
+        if (typeof addMore !== "undefined" && addMore) addMore.style.display = "none";
+        [feedRow, importRow, feedHint].forEach(function (n) { n.style.display = ""; });
+        linkHead.style.display = "";
+        otherHead.style.display = (writeBox.style.display !== "none" || shareBox.style.display !== "none") ? "" : "none";
+      }
+    }
+    connectBtn.addEventListener("click", function () {
+      var cb = calBridge();
+      if (!cb) return;
+      if (feedBox.style.display !== "none") { feedBox.style.display = "none"; return; }
+      // Before the first Allow the tap is also the request for this
+      // iPhone's own calendars, which is what most people mean by it.
+      if (!nativeAsked && localStorage.getItem(CAL_PERM_KEY) !== "1") {
+        source.click();
+        setTimeout(function () { if (feedBox.style.display !== "none") paintCalendars(); }, 1500);
+        setTimeout(function () { if (feedBox.style.display !== "none") paintCalendars(); }, 5000);
+      }
+      openCalBox();
+    });
     panel.appendChild(feedBox);
 
     // The tick list of calendars on this phone. Grouped by the account
@@ -8319,7 +9158,8 @@
           if (t.done || t.deleted || !t.due) return;
           if (t.due < dayStart || t.due >= dayEnd) return;
           out.push({ kind: "task", text: t.text, start: t.due, end: t.due,
-                     listId: l.id, listTitle: l.title, tint: l.tint || "amber" });
+                     listId: l.id, listTitle: l.title, tint: l.tint || "amber",
+                     zone: tzNote(t.due, t.tz) });
         });
       });
       loadScheduled().forEach(function (w) {
@@ -8579,12 +9419,15 @@
           (it.end - it.start >= MIN_SLOT ? "\u2013" + clock(it.end) : ""));
         box.appendChild(when);
         box.appendChild(el("span", "cal-text", it.text));
-        box.title = it.text + "  \u00b7  " + it.listTitle;
+        // typed with a zone: the time as it reads there, after the title,
+        // and the first thing to give way when the row is short of room
+        if (it.zone) box.appendChild(el("span", "cal-tz", "\u00b7 " + it.zone));
+        box.title = it.text + "  \u00b7  " + it.listTitle + (it.zone ? "  \u00b7  " + it.zone : "");
         box.addEventListener("click", function () {
           if (it.ev) { showEvent(it.ev); return; }
           if (!it.listId) { flashStatus(clock(it.start) + " \u2014 " + it.text); return; }
           setMobileTab(it.listId);
-          flashStatus(it.text + " \u2014 " + it.listTitle);
+          flashStatus(it.text + " \u2014 " + it.listTitle + (it.zone ? " \u00b7 " + it.zone : ""));
         });
         itemsLayer.appendChild(box);
       });
@@ -8647,12 +9490,13 @@
             if (it.start < Date.now()) line.classList.add("cal-past");
             line.appendChild(el("span", "cal-wtime", clock(it.start)));
             line.appendChild(el("span", "cal-wtext", it.text));
-            line.title = it.text + "  \u00b7  " + it.listTitle;
+            if (it.zone) line.appendChild(el("span", "cal-tz", "\u00b7 " + it.zone));
+            line.title = it.text + "  \u00b7  " + it.listTitle + (it.zone ? "  \u00b7  " + it.zone : "");
             line.addEventListener("click", function () {
               if (it.ev) { showEvent(it.ev); return; }
               if (!it.listId) { flashStatus(clock(it.start) + " \u2014 " + it.text); return; }
               setMobileTab(it.listId);
-              flashStatus(it.text + " \u2014 " + it.listTitle);
+              flashStatus(it.text + " \u2014 " + it.listTitle + (it.zone ? " \u00b7 " + it.zone : ""));
             });
             lines.appendChild(line);
           });
@@ -8885,7 +9729,21 @@
       openComposer(tsFor(e.clientY - box.top, lastSpan));
     });
 
+    function paintConnect() {
+      if (!calBridge()) { connectBtn.style.display = "none"; return; }
+      var linked = icsFeeds().length;
+      var reading = localStorage.getItem(CAL_PERM_KEY) === "1";
+      connectBtn.style.display = "";
+      if (linked || reading) {
+        connectBtn.textContent = "Calendars" + (linked ? " \u00b7 " + linked + " linked" : "");
+        connectBtn.className = "cal-connect quiet";
+      } else {
+        connectBtn.textContent = "+ Connect a calendar";
+        connectBtn.className = "cal-connect";
+      }
+    }
     function paintSource() {
+      paintConnect();
       // Inside the app the calendars come from the phone, so the advice is
       // iOS Settings rather than an app registration. Giving someone the
       // wrong instruction is worse than giving them none.
@@ -8916,12 +9774,14 @@
         // moment somebody wanted to switch a calendar off, because it is
         // the only door to that list. Quiet and present beats tidy and
         // unreachable.
+        // The button beside Day / Week is the door now. The line stays
+        // only while it has something to say: that calendars are hidden.
         var off = calendarsOff().length;
         source.textContent = off
           ? "Calendars \u2014 " + off + " hidden, tap to choose"
           : "Calendars \u2014 tap to choose which ones show";
         source.className = "cal-source";
-        source.style.display = "";
+        source.style.display = off ? "" : "none";
         return;
       }
       if (!msConnected()) {
@@ -9456,7 +10316,7 @@
           out.push({
             kind: "task", text: t.text, id: t.id, listId: l.id, listTitle: l.title,
             state: t.deleted ? "deleted" : (t.done ? "done" : "open"),
-            due: t.due || null
+            due: t.due || null, tz: t.tz || ""
           });
         });
       });
@@ -9526,7 +10386,10 @@
       if (r.kind === "step") bits.push("step in \u201c" + r.parent + "\u201d");
       if (r.state === "done") bits.push("completed");
       if (r.state === "deleted") bits.push("deleted");
-      if (r.due) bits.push("due " + formatDateTime(r.due));
+      if (r.due) {
+        var zn = tzNote(r.due, r.tz);
+        bits.push("due " + formatDateTime(r.due) + (zn ? " \u00b7 " + zn : ""));
+      }
       return bits;
     }
 
@@ -9899,7 +10762,9 @@
     var arr = loadTasks(key);
     var t = arr.filter(function (x) { return x.id === item.task.id; })[0];
     if (!t) return;
+    var wasOpen = !t.done && !t.deleted;
     toggleTaskState(arr, t);
+    if (wasOpen && t.done) rateTicked();
     saveTasks(key, arr);
     scheduleSyncPush();
     cascadeNotesToTask(t.id, !!t.done);
@@ -9937,6 +10802,9 @@
     if (due < now) cls += " is-overdue";
     else if (due < startOfDay(now, 1)) cls += " is-soon";
     meta.appendChild(el("span", cls, formatDateTime(due)));
+    // typed with a zone, and that clock reads differently from this one
+    var zoneNote = tzNote(due, item.task.tz);
+    if (zoneNote) meta.appendChild(el("span", "today-tz", "\u00b7 " + zoneNote));
 
     var tag = el("span", "today-tag", item.listTitle);
     tag.title = "Open this list";
@@ -11314,6 +12182,10 @@
   // It explains only what is on their screen: the cards on a phone, the
   // columns where lists stand side by side.
   var GUIDE_KEY = "dia_todo_onboarded_v1";
+  // The same sheet also says what is new, once, to somebody who already had
+  // Do. before this version (openGuide("news")). NEWS_VERSION changes only
+  // when there is something worth stopping a person for.
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.2";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -11324,7 +12196,7 @@
     var skipBtn = document.getElementById("guide-skip");
     var live = document.getElementById("guide-live");
     if (!root) return function () {};
-    var page = 0, pages = [], lastFocus = null;
+    var page = 0, pages = [], lastFocus = null, mode = "tour";
 
     function phone() { return window.matchMedia("(max-width: 600px)").matches; }
     function calConnected() { try { return localStorage.getItem(CAL_PERM_KEY) === "1"; } catch (e) { return false; } }
@@ -11378,11 +12250,35 @@
       columns: '<svg ' + S + '><rect x="14" y="20" width="54" height="112" rx="10" fill="#fffdf7" stroke="#c8553d" stroke-width="2.4"/><rect x="73" y="20" width="54" height="112" rx="10" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2.4"/><rect x="132" y="20" width="54" height="112" rx="10" fill="#fffdf7" stroke="#4a8a5c" stroke-width="2.4" stroke-dasharray="6 5"/><path d="M24 40h30M83 40h30M142 40h30" stroke="#2b2620" stroke-width="3"/><path d="M24 60h34M24 76h26M83 60h34M83 76h22M142 60h30" stroke="#a89f93" stroke-width="2.2"/></svg>',
       today: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="38" y="40" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="17" fill="#2b2620" stroke="none">Today<tspan fill="#c8553d">.</tspan></text><path d="M38 58v20" stroke="#3d6b8c" stroke-width="4"/><path d="M48 62h20" stroke="#a89f93" stroke-width="2.4"/><path d="M48 73h80" stroke="#2b2620" stroke-width="3"/><path d="M38 92v20" stroke="#c8553d" stroke-width="4"/><path d="M48 96h20" stroke="#a89f93" stroke-width="2.4"/><path d="M48 107h64" stroke="#2b2620" stroke-width="3"/></svg>',
       cal: '<svg ' + S + '><rect x="50" y="22" width="100" height="106" rx="16" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M50 50h100" stroke="#c8553d" stroke-width="2"/><rect x="51" y="23" width="98" height="26" rx="15" fill="#c8553d" stroke="none"/><text x="100" y="41" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="12" font-weight="700" fill="#fffdf7" stroke="none" letter-spacing="1.5">TODAY</text><rect x="64" y="62" width="72" height="18" rx="5" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.6"/><rect x="64" y="86" width="52" height="14" rx="5" fill="#dfeadf" stroke="#4a8a5c" stroke-width="1.6"/><circle cx="72" cy="114" r="5" stroke="#c8553d" stroke-width="2"/><path d="M82 114h40" stroke="#2b2620" stroke-width="2.6"/></svg>',
+      zone: '<svg ' + S + '><rect x="18" y="26" width="164" height="98" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="60" r="8" stroke="#c8553d" stroke-width="2.4"/><path d="M58 60h52" stroke="#2b2620" stroke-width="3"/><circle cx="150" cy="58" r="17" fill="#d3dee6" stroke="#3d6b8c" stroke-width="2.2"/><path d="M133 58h34M150 41c-7 5-7 29 0 34M150 41c7 5 7 29 0 34" stroke="#3d6b8c" stroke-width="1.8"/><text x="34" y="100" font-family="-apple-system, Helvetica, Arial" font-size="12" font-weight="700" fill="#b8702a" stroke="none">12:00 PM</text><text x="94" y="100" font-family="-apple-system, Helvetica, Arial" font-size="10.5" fill="#8a8176" stroke="none">\u00b7 2:00 PM Cairo</text></svg>',
+      share: '<svg ' + S + '><rect x="16" y="24" width="92" height="104" rx="12" fill="#fffdf7" stroke="#c8553d" stroke-width="2.4"/><path d="M30 44h44" stroke="#2b2620" stroke-width="3"/><circle cx="34" cy="68" r="5" stroke="#c8553d" stroke-width="2"/><path d="M46 68h44" stroke="#a89f93" stroke-width="2.4"/><circle cx="34" cy="88" r="5" stroke="#c8553d" stroke-width="2"/><path d="M46 88h34" stroke="#a89f93" stroke-width="2.4"/><circle cx="34" cy="108" r="5" stroke="#c8553d" stroke-width="2"/><path d="M46 108h40" stroke="#a89f93" stroke-width="2.4"/><path d="M114 76h14M122 69l7 7-7 7" stroke="#2b2620" stroke-width="2.4"/><rect x="136" y="30" width="48" height="24" rx="7" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="160" y="46" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2b2620" stroke="none">Text</text><rect x="136" y="64" width="48" height="24" rx="7" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="160" y="80" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2b2620" stroke="none">PDF</text><rect x="136" y="98" width="48" height="24" rx="7" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="160" y="114" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2b2620" stroke="none">Link</text></svg>',
+      connect: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="36" y="30" width="24" height="16" rx="5" fill="#2b2620" stroke="none"/><rect x="64" y="30" width="24" height="16" rx="5" stroke="#d9d2c2" stroke-width="1.8"/><rect x="98" y="27" width="68" height="22" rx="11" fill="#3f8f8a" stroke="none"/><path d="M108 38h8M112 34v8" stroke="#fffdf7" stroke-width="2.2"/><path d="M122 38h36" stroke="#fffdf7" stroke-width="2.6"/><path d="M36 66h130M36 90h130M36 114h130" stroke="#e7e0d0" stroke-width="1.6"/><rect x="54" y="70" width="80" height="16" rx="5" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.6"/><rect x="54" y="94" width="58" height="16" rx="5" fill="#fbe6d4" stroke="#d98a3d" stroke-width="1.6"/></svg>',
+      friend: '<svg ' + S + '><rect x="26" y="14" width="148" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="40" y="28" width="120" height="24" rx="7" stroke="#d9d2c2" stroke-width="2"/><path d="M54 33l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#e6b93c" stroke="#b8902a" stroke-width="1.2"/><path d="M70 40h50" stroke="#2b2620" stroke-width="2.6"/><path d="M148 36l4 4-4 4" stroke="#a89f93" stroke-width="2"/><path d="M40 68h46" stroke="#a89f93" stroke-width="2.4"/><rect x="40" y="80" width="120" height="40" rx="8" stroke="#c8553d" stroke-width="2" stroke-dasharray="5 5"/><path d="M62 100h18M88 100h4M100 100h18M126 100h12" stroke="#2b2620" stroke-width="4"/></svg>',
       find: '<svg ' + S + '><rect x="22" y="24" width="122" height="34" rx="17" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="41" r="7" stroke="#2b2620" stroke-width="2.4"/><path d="M47 46l5 5" stroke="#2b2620" stroke-width="2.4"/><path d="M60 41h50" stroke="#a89f93" stroke-width="2.4"/><rect x="104" y="76" width="74" height="54" rx="12" fill="#fffdf7" stroke="#4a8a5c" stroke-width="2.2"/><rect x="128" y="96" width="26" height="22" rx="4" fill="#dfeadf" stroke="#4a8a5c" stroke-width="2"/><path d="M134 96v-6a7 7 0 0 1 14 0v6" stroke="#4a8a5c" stroke-width="2.2"/><path d="M52 92c16 0 30 6 44 14" stroke="#a89f93" stroke-width="2" stroke-dasharray="4 5"/></svg>'
     };
 
+    // The pages about what came in this version. They are in the tour for
+    // everybody, and on their own (marked "New in ...") for somebody who
+    // already had Do. and will not take the tour again. Only what this
+    // device has: the calendar button and referrals are in the iPhone app,
+    // so the web does not promise them.
+    function canRefer() { try { return typeof refOn === "function" && refOn(); } catch (e) { return false; } }
+    var ZONE_PAGE = { art: "zone", title: "Times that follow you",
+      body: "Type a time with a place, like <b>2pm Cairo time</b>. Do. puts it on your own clock and keeps the place beside it, in your lists, in Today and in the Calendar." };
+    var SHARE_PAGE = { art: "share", title: "Share a copy",
+      body: "Tap <b>Share a copy</b> under a list to send it as <b>text</b>, a <b>PDF</b> or a <b>Do. link</b>. It is a copy: what they change never changes yours." };
+    function newsPages() {
+      var out = [ZONE_PAGE, SHARE_PAGE];
+      if (calBridge()) out.push({ art: "connect", title: "Connect a calendar",
+        body: "The <b>Calendar</b> has a new button beside Day and Week. One tap shows the calendars on this iPhone, with calendar links in the same place." });
+      if (canRefer()) out.push({ art: "friend", title: "Give a month, get a month",
+        body: "<b>Refer a friend</b> is now near the top of <b>Sync</b>: when a friend subscribes with your code, you both get a free month. Enjoying Do.? <b>Rate Do.</b> is the first line there." });
+      return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, tag: "New in " + NEWS_VERSION }; });
+    }
+
     function build() {
       var lists;
+      if (mode === "news") { pages = newsPages(); draw(); return; }
       if (phone()) {
         lists = { art: "cards", title: "One list at a time",
           body: "<b>Swipe the cards</b> to move between your lists. <b>Tap them</b> to spread them all out: from there you can add a list, and rename one or change its colour under <b>Colours &amp; more</b>." };
@@ -11399,12 +12295,16 @@
           body: "Type what needs doing and tap <b>Add</b>. <b>Tap the circle</b> when it is done. Finished tasks wait under <b>Completed</b>, and a deleted one can be brought back for 30 days." },
         { art: "date", title: "Give it a day",
           body: "Tap the <b>calendar</b> beside a task to give it a date and a time. A <b>bell</b> means Do. will remind you when it is due." },
+        ZONE_PAGE,
         lists,
+        SHARE_PAGE,
         { art: "today", title: "Your day, in order",
           body: "<b>Today</b> puts every dated task in time order. The <b>Calendar</b> shows your meetings beside your tasks, so you can see the whole day at once." },
         { art: "find", title: "Find it. Keep it with you.",
           body: "<b>Search</b> finds any task, note or step, even finished ones. <b>Sync</b> is optional and needs no account: your lists are encrypted on your device before they leave it." }
       ];
+      if (canRefer()) pages.push({ art: "friend", title: "Give a month, get a month",
+        body: "Like Do.? Share your code from <b>Refer a friend</b> in <b>Sync</b>. When a friend subscribes with it, you both get a free month." });
       // In the app, the last page asks for the phone's calendar: the day
       // is only whole with the meetings in it. The words come before
       // Apple's sheet, because a permission that appears out of nowhere
@@ -11415,7 +12315,12 @@
             ? "Your iPhone’s calendar is connected. Your meetings show in the <b>Calendar</b> and in <b>Today</b>, beside your tasks."
             : "Show your meetings beside your tasks. Do. reads the calendars already on this iPhone: iCloud, Google, Outlook, whatever the Calendar app has. They are read on this phone, and stay on it unless you choose to share them with your other devices." });
       }
+      draw();
+    }
+    function draw() {
       track.textContent = ""; dotsEl.textContent = "";
+      // more pages than the row has room for at full size, beside Back and a long last button
+      dotsEl.classList.toggle("many", pages.length > 7);
       pages.forEach(function (pg, i) {
         var sec = el("section", "guide-page");
         sec.setAttribute("aria-roledescription", "page");
@@ -11424,7 +12329,9 @@
         var h = el("h2", "guide-title"); h.innerHTML = pg.title; h.id = "guide-h" + i;
         var p = el("p", "guide-body"); p.innerHTML = pg.body;
         sec.setAttribute("aria-labelledby", h.id);
-        sec.appendChild(art); sec.appendChild(h); sec.appendChild(p);
+        sec.appendChild(art);
+        if (pg.tag) sec.appendChild(el("p", "guide-tag", pg.tag));
+        sec.appendChild(h); sec.appendChild(p);
         track.appendChild(sec);
         var d = el("button", "guide-dot"); d.appendChild(el("i"));
         d.setAttribute("aria-label", "Page " + (i + 1) + " of " + pages.length);
@@ -11451,7 +12358,7 @@
       backBtn.setAttribute("aria-hidden", first ? "true" : "false");
       backBtn.tabIndex = first ? -1 : 0;
       var asking = calPage() && !calConnected() && calAnswer !== "no";
-      nextBtn.textContent = asking ? "Connect calendar" : (last ? "Get started" : "Next");
+      nextBtn.textContent = asking ? "Connect calendar" : (last ? (mode === "news" ? "Done" : "Get started") : "Next");
       // on the calendar page the top button is the way to say no
       skipBtn.textContent = asking ? "Not now" : "Skip";
       skipBtn.style.visibility = last && !asking ? "hidden" : "";
@@ -11460,11 +12367,13 @@
         document.getElementById("guide-h" + page).textContent;
     }
     function finish() {
-      try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
+      // either way they have now seen this version: the tour covers it
+      try { localStorage.setItem(NEWS_KEY, NEWS_VERSION); if (mode !== "news") localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
       root.classList.remove("show");
       document.body.classList.remove("guide-open");
       document.removeEventListener("keydown", onKey, true);
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+      if (mode === "news") return;
       // the cards' own first-run nudge, held back until now
       setTimeout(function () {
         if (typeof playFanHint === "function") playFanHint(localStorage.getItem(MTAB_KEY) || PANEL_IDS[0]);
@@ -11530,7 +12439,9 @@
     viewport.addEventListener("pointerup", release);
     viewport.addEventListener("pointercancel", release);
 
-    return function open() {
+    return function open(what) {
+      mode = what === "news" ? "news" : "tour";
+      root.setAttribute("aria-label", mode === "news" ? "What is new in Do. " + NEWS_VERSION : "Welcome to Do.");
       lastFocus = document.activeElement;
       calAnswer = null;
       build();
@@ -11556,7 +12467,34 @@
     // (the starter tasks are written on that same start, so counting tasks
     // would not tell).
     if (!FIRST_VISIT) { try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {} return; }
+    if (COPY_AT_LAUNCH) return;
     openGuide();
+  })();
+
+  // What is new, once, for somebody who had Do. before this version. A
+  // first visit gets the tour instead, and is not then told what changed in
+  // an app they have never seen. It waits its turn: a shared list or a
+  // friend's code that opened the app is what the person came for, and it
+  // is shown the next time instead.
+  (function () {
+    var news = document.getElementById("news-replay");
+    if (news) {
+      news.textContent = "See what is new in " + NEWS_VERSION;
+      news.addEventListener("click", function () {
+        document.getElementById("sync-modal").classList.remove("show");
+        openGuide("news");
+      });
+    }
+    var seen = null;
+    try { seen = localStorage.getItem(NEWS_KEY); } catch (e) { return; }
+    if (seen === NEWS_VERSION) return;
+    if (FIRST_VISIT) { try { localStorage.setItem(NEWS_KEY, NEWS_VERSION); } catch (e) {} return; }
+    if (COPY_AT_LAUNCH || /^#ref=/.test(location.hash || "")) return;
+    // once everything below has been set up: the pages ask what this device has
+    setTimeout(function () {
+      if (document.querySelector(".modal-overlay.show, .guide.show, .cal-new")) return;
+      openGuide("news");
+    }, 0);
   })();
 
   function fanCountText(id) {
@@ -11982,6 +12920,7 @@
     setMobileTab(def.id);
     scheduleSyncPush();
     flashStatus("\u201c" + title + "\u201d added.");
+    return def.id;
   }
 
   function deleteList(id, title) {
@@ -12107,7 +13046,556 @@
     }, { passive: true });
   })();
 
-  // ── Export ───────────────────────────────────────────────
+  // ── Share a copy ─────────────────────────────────────────
+  // A list or a note, handed to someone as words, as a page, or as a link
+  // they open in Do. to keep a copy of their own. It is a copy: nothing
+  // they do to it comes back. And it is made here: the words go to the
+  // share sheet and the link carries the list inside itself, after the #,
+  // which is the part of an address a browser never sends to a server. So
+  // there is nothing on a server to leak, expire or take down.
+  //
+  // What a copy holds is the name, and for each task its words, whether it
+  // is done, when it is due and on whose clock, how it repeats, and the
+  // notes attached to it. Nothing about the person or the device.
+  var STORE_URL = "https://apps.apple.com/app/id6834582863";
+  var COPY_SCHEME = "doproductivity://copy#";
+  var COPY_LINK_MAX = 6000;                       // longer than this and messengers cut it short
+  var COPY_TASKS_MAX = 300, COPY_TEXT_MAX = 2000, COPY_NOTES_MAX = 20, COPY_NOTE_MAX = 4000;
+  var COPY_NAME_MAX = 60, COPY_BYTES_MAX = 200000;
+  var COPY_SIGN = "Shared from Do., the to-do list for iPhone: " + STORE_URL;
+
+  function copyOfList(listId, withDone) {
+    var l = taskLists().filter(function (x) { return x.id === listId; })[0];
+    if (!l) return null;
+    var notes = loadNotes().filter(function (n) { return !n.deleted && n.taskId && (withDone || !n.done); });
+    var tasks = loadTasks(l.storageKey).filter(function (t) { return !t.deleted && (withDone || !t.done); });
+    tasks = tasks.filter(function (t) { return !t.done; }).concat(tasks.filter(function (t) { return t.done; }));
+    return {
+      k: "list", name: l.title,
+      tasks: tasks.map(function (t) {
+        var o = { text: t.text };
+        if (t.done) o.done = true;
+        if (t.due) {
+          o.due = t.due;
+          if (t.tz && tzKnown(t.tz)) o.tz = t.tz;
+          var r = normalizeRep(t.rep);
+          if (r) o.rep = r;
+        }
+        var mine = notes.filter(function (n) { return n.taskId === t.id; }).map(function (n) { return n.text; });
+        if (mine.length) o.notes = mine;
+        return o;
+      })
+    };
+  }
+  function copyOfNote(noteId) {
+    var n = loadNotes().filter(function (x) { return x.id === noteId && !x.deleted; })[0];
+    return n ? { k: "note", text: n.text } : null;
+  }
+  // How many open and done, for the line under the heading.
+  function copyCount(c) {
+    if (c.k === "note") return "A note";
+    var done = c.tasks.filter(function (t) { return t.done; }).length, n = c.tasks.length;
+    return n + (n === 1 ? " task" : " tasks") + (done ? ", " + done + " done" : "");
+  }
+
+  // A time, for a reader who may be anywhere: on the clock the task was
+  // typed for if it named one, else on this device's, and saying which.
+  function copyWhen(ts, tz) {
+    var zone = (tz && tzKnown(tz)) ? tz : deviceZone();
+    var d = new Date(ts);
+    var p = zone ? tzParts(ts, zone) : { y: d.getFullYear(), mo: d.getMonth(), d: d.getDate(), h: d.getHours(), mi: d.getMinutes() };
+    var out = TZ_MONTHS[p.mo] + " " + p.d + (p.y !== new Date().getFullYear() ? ", " + p.y : "") +
+      " at " + (p.h % 12 || 12) + ":" + ("0" + p.mi).slice(-2) + " " + (p.h >= 12 ? "PM" : "AM");
+    if (!zone) return out;
+    var label = tzLabel(zone);
+    return out + " (" + label + (/^(UTC|GMT)/.test(label) ? "" : " time") + ")";
+  }
+  function copyDueLine(t) {
+    return t.due ? "due " + copyWhen(t.due, t.tz) + (t.rep ? ", " + repLabel(t.rep) : "") : "";
+  }
+
+  // ── as words ──
+  function copyText(c) {
+    if (c.k === "note") return c.text + "\n\n" + COPY_SIGN;
+    var lines = [c.name, ""];
+    c.tasks.forEach(function (t) {
+      var due = copyDueLine(t);
+      lines.push((t.done ? "☑ " : "☐ ") + t.text.replace(/\s*\n\s*/g, " ") + (due ? " — " + due : ""));
+      (t.notes || []).forEach(function (n) { lines.push("    – " + n.replace(/\s*\n\s*/g, " ")); });
+    });
+    if (!c.tasks.length) lines.push("(nothing on this list yet)");
+    lines.push("", COPY_SIGN);
+    return lines.join("\n");
+  }
+
+  // ── as a page ──
+  // Built as elements and filled with textContent, so whatever a task says
+  // is words on the page and never markup. The browser's own type does the
+  // Arabic and the emoji; each line finds its own direction.
+  var COPY_CSS =
+    "#print-copy{font-family:-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;color:#2b2620;font-size:12pt;line-height:1.45;background:#fff}" +
+    "#print-copy .pc{max-width:520pt;margin:0 auto}" +
+    "#print-copy .pc-mark{font-family:Georgia,'Times New Roman',serif;font-size:20pt;font-weight:700;letter-spacing:-.5px}" +
+    "#print-copy .pc-dot{color:#c8553d}" +
+    "#print-copy .pc-name{font-family:Georgia,'Times New Roman',serif;font-size:22pt;font-weight:700;margin:14pt 0 2pt;line-height:1.2;unicode-bidi:plaintext;overflow-wrap:anywhere}" +
+    "#print-copy .pc-sub{font-size:9.5pt;color:#6b6259;margin-bottom:8pt;padding-bottom:10pt;border-bottom:1px solid #d9d2c2}" +
+    "#print-copy .pc-task{display:flex;gap:9pt;padding:6pt 0;border-bottom:1px solid #ece6d8;break-inside:avoid;page-break-inside:avoid}" +
+    "#print-copy .pc-box{flex:none;width:10pt;height:10pt;border:1.2pt solid #6b6259;border-radius:50%;margin-top:3.5pt}" +
+    "#print-copy .pc-task.done .pc-box{background:#6b6259}" +
+    "#print-copy .pc-task.done .pc-text{color:#6b6259;text-decoration:line-through}" +
+    "#print-copy .pc-body{flex:1;min-width:0}" +
+    "#print-copy .pc-text{unicode-bidi:plaintext;overflow-wrap:anywhere;white-space:pre-wrap}" +
+    "#print-copy .pc-due{font-size:9.5pt;color:#6b6259;margin-top:1pt}" +
+    "#print-copy .pc-notes{margin:3pt 0 0;padding:0 0 0 13pt;font-size:10pt;color:#4a433b}" +
+    "#print-copy .pc-notes li{unicode-bidi:plaintext;overflow-wrap:anywhere;margin:1pt 0}" +
+    "#print-copy .pc-note{font-size:13pt;white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere;margin-top:14pt}" +
+    "#print-copy .pc-foot{margin-top:18pt;font-size:8.5pt;color:#8a8177}";
+  function copyPage(c) {
+    var root = el("div", "pc");
+    var mark = el("div", "pc-mark", "Do");
+    mark.appendChild(el("span", "pc-dot", "."));
+    root.appendChild(mark);
+    var today = new Date();
+    var dated = TZ_MONTHS[today.getMonth()] + " " + today.getDate() + ", " + today.getFullYear();
+    if (c.k === "note") {
+      root.appendChild(el("div", "pc-sub", "A note · " + dated));
+      var body = el("div", "pc-note", c.text);
+      body.setAttribute("dir", "auto");
+      root.appendChild(body);
+    } else {
+      var name = el("h1", "pc-name", c.name);
+      name.setAttribute("dir", "auto");
+      root.appendChild(name);
+      root.appendChild(el("div", "pc-sub", copyCount(c) + " · " + dated));
+      c.tasks.forEach(function (t) {
+        var row = el("div", "pc-task" + (t.done ? " done" : ""));
+        row.appendChild(el("span", "pc-box"));
+        var b = el("div", "pc-body");
+        var text = el("div", "pc-text", t.text);
+        text.setAttribute("dir", "auto");
+        b.appendChild(text);
+        var due = copyDueLine(t);
+        if (due) b.appendChild(el("div", "pc-due", due.charAt(0).toUpperCase() + due.slice(1)));
+        if (t.notes && t.notes.length) {
+          var ul = el("ul", "pc-notes");
+          t.notes.forEach(function (n) { var li = el("li", null, n); li.setAttribute("dir", "auto"); ul.appendChild(li); });
+          b.appendChild(ul);
+        }
+        row.appendChild(b);
+        root.appendChild(row);
+      });
+      if (!c.tasks.length) root.appendChild(el("div", "pc-due", "Nothing on this list yet."));
+    }
+    root.appendChild(el("div", "pc-foot", "Shared from Do., the to-do list for iPhone · apps.apple.com/app/id6834582863"));
+    return root;
+  }
+  // The whole page as one string, for the phone to turn into a PDF.
+  function copyDoc(c) {
+    return "<!doctype html><html><head><meta charset=\"utf-8\">" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+      "<style>html,body{margin:0;padding:0;background:#fff}" + COPY_CSS + "</style></head><body>" +
+      "<div id=\"print-copy\">" + copyPage(c).outerHTML + "</div></body></html>";
+  }
+  function copyPdfWay() {
+    if (NATIVE) {
+      var sb = plug("ShareBridge");
+      return (sb && typeof sb.sharePdf === "function") ? "native" : "";
+    }
+    return typeof window.print === "function" ? "print" : "";
+  }
+  function copyPrint(c) {
+    var holder = document.getElementById("print-copy");
+    if (!document.getElementById("print-copy-css")) {
+      var st = document.createElement("style");
+      st.id = "print-copy-css";
+      st.textContent = COPY_CSS;
+      document.head.appendChild(st);
+    }
+    holder.textContent = "";
+    holder.appendChild(copyPage(c));
+    document.documentElement.classList.add("print-copy");
+    var tidy = function () {
+      document.documentElement.classList.remove("print-copy");
+      holder.textContent = "";
+      window.removeEventListener("afterprint", tidy);
+    };
+    window.addEventListener("afterprint", tidy);
+    try { window.print(); } catch (e) { tidy(); throw e; }
+  }
+
+  // ── as a link ──
+  function copyB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function copyUnB64(str) {
+    var raw = atob(str.replace(/-/g, "+").replace(/_/g, "/"));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  // Reads a stream to the end, giving up the moment it is larger than a
+  // list could honestly be: a few bytes can be made to unpack into a great
+  // many, and nobody is owed the memory to find out how many.
+  function copyDrain(stream, max) {
+    var reader = stream.getReader(), parts = [], size = 0;
+    function step() {
+      return reader.read().then(function (r) {
+        if (r.done) {
+          var out = new Uint8Array(size), at = 0;
+          parts.forEach(function (p) { out.set(p, at); at += p.length; });
+          return out;
+        }
+        size += r.value.length;
+        if (size > max) { try { reader.cancel(); } catch (e) {} throw new Error("too big"); }
+        parts.push(r.value);
+        return step();
+      });
+    }
+    return step();
+  }
+  function copyWire(c) {
+    if (c.k === "note") return { v: 1, k: "n", x: c.text };
+    return { v: 1, k: "l", n: c.name, t: c.tasks.map(function (t) {
+      var o = { x: t.text };
+      if (t.done) o.c = 1;
+      if (t.due) o.d = t.due;
+      if (t.tz) o.z = t.tz;
+      if (t.rep) o.r = t.rep;
+      if (t.notes && t.notes.length) o.n = t.notes;
+      return o;
+    }) };
+  }
+  // "z…" is squeezed, "j…" is not: an older phone can still write a link,
+  // only a longer one.
+  function copyPack(c) {
+    var raw = new TextEncoder().encode(JSON.stringify(copyWire(c)));
+    var plain = function () { return "j" + copyB64(raw); };
+    if (typeof CompressionStream !== "function") return Promise.resolve(plain());
+    try {
+      var squeezed = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      return copyDrain(squeezed, COPY_BYTES_MAX).then(function (bytes) { return "z" + copyB64(bytes); }, plain);
+    } catch (e) { return Promise.resolve(plain()); }
+  }
+  function copyUnpack(packed) {
+    return Promise.resolve().then(function () {
+      if (typeof packed !== "string" || !/^[zj][A-Za-z0-9_-]+$/.test(packed) || packed.length > 12000) throw new Error("shape");
+      var bytes = copyUnB64(packed.slice(1));
+      if (packed.charAt(0) === "j") {
+        if (bytes.length > COPY_BYTES_MAX) throw new Error("too big");
+        return bytes;
+      }
+      if (typeof DecompressionStream !== "function") { var e = new Error("old"); e.old = true; throw e; }
+      return copyDrain(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")), COPY_BYTES_MAX);
+    }).then(function (bytes) {
+      return copyClean(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+    });
+  }
+  // What arrives is somebody else's file. Only the fields a copy is made
+  // of are read, each must be the kind of thing it claims to be, and
+  // anything that is not is refused whole rather than repaired.
+  function copyClean(w) {
+    var bad = function () { throw new Error("shape"); };
+    var obj = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
+    var words = function (v, max, oneLine) {
+      if (typeof v !== "string") bad();
+      v = v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u2028\u2029]/g, "").replace(/\r\n?/g, "\n");
+      if (oneLine) v = v.replace(/\s*\n\s*/g, " ");
+      v = v.trim();
+      if (!v || v.length > max) bad();
+      return v;
+    };
+    if (!obj(w) || w.v !== 1) bad();
+    if (w.k === "n") return { k: "note", text: words(w.x, COPY_NOTE_MAX, false) };
+    if (w.k !== "l" || !Array.isArray(w.t) || w.t.length > COPY_TASKS_MAX) bad();
+    return {
+      k: "list", name: words(w.n, COPY_NAME_MAX, true),
+      tasks: w.t.map(function (t) {
+        if (!obj(t)) bad();
+        var o = { text: words(t.x, COPY_TEXT_MAX, true) };
+        if (t.c !== undefined) { if (t.c !== 1) bad(); o.done = true; }
+        if (t.d !== undefined) {
+          if (typeof t.d !== "number" || !isFinite(t.d) || t.d < 946684800000 || t.d > 4102444800000) bad();   // 2000 to 2100
+          o.due = Math.round(t.d);
+        }
+        if (t.z !== undefined) {
+          if (typeof t.z !== "string" || t.z.length > 40 || !/^[A-Za-z0-9_+\-\/:]+$/.test(t.z)) bad();
+          if (o.due && tzKnown(t.z)) o.tz = t.z;         // a zone this device has never heard of is left off
+        }
+        if (t.r !== undefined) {
+          var r = normalizeRep(t.r);
+          if (!r) bad();
+          if (o.due) o.rep = r;
+        }
+        if (t.n !== undefined) {
+          if (!Array.isArray(t.n) || t.n.length > COPY_NOTES_MAX) bad();
+          if (t.n.length) o.notes = t.n.map(function (n) { return words(n, COPY_NOTE_MAX, false); });
+        }
+        return o;
+      })
+    };
+  }
+
+  // ── handing it over ──
+  function copyHand(payload, said) {
+    var clip = function () {
+      var all = payload.text + (payload.url ? "\n" + payload.url : "");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(all).then(function () { said("Copied. Paste it into a message."); },
+          function () { said("This device would not share or copy it."); });
+      }
+      said("This device cannot share from here.");
+      return Promise.resolve();
+    };
+    if (!navigator.share) return clip();
+    return navigator.share(payload).then(function () { said(""); }, function (e) {
+      if (e && e.name === "AbortError") { said(""); return null; }     // they closed the share sheet
+      return clip();
+    });
+  }
+
+  var shareNow = null;       // { kind, id, copy, link, linking }
+  function shareSay(text) { var m = document.getElementById("share-msg"); if (m) m.textContent = text || ""; }
+  function shareRefresh() {
+    if (!shareNow) return;
+    var withDone = document.getElementById("share-done").checked;
+    var c = shareNow.kind === "note" ? copyOfNote(shareNow.id) : copyOfList(shareNow.id, withDone);
+    shareNow.copy = c;
+    shareNow.link = null;
+    var what = document.getElementById("share-what");
+    if (!c) { what.textContent = "This is no longer here."; return; }
+    what.textContent = c.k === "note" ? "“" + (c.text.length > 80 ? c.text.slice(0, 80) + "…" : c.text) + "”"
+                                       : "“" + c.name + "” · " + copyCount(c);
+    shareSay("");
+    // The link is made ahead of the tap: sharing has to start inside the
+    // tap itself, and squeezing the list takes a moment.
+    var job = copyPack(c).then(function (packed) {
+      if (shareNow && shareNow.linking === job) shareNow.link = WEB_URL + "#copy=" + packed;
+      return WEB_URL + "#copy=" + packed;
+    });
+    shareNow.linking = job;
+  }
+  function openShareSheet(what) {
+    shareNow = { kind: what.kind, id: what.id, copy: null, link: null, linking: null };
+    document.getElementById("share-done").checked = false;
+    document.getElementById("share-done-row").style.display = what.kind === "note" ? "none" : "";
+    document.getElementById("share-pdf-btn").style.display = copyPdfWay() ? "" : "none";
+    shareRefresh();
+    document.getElementById("share-modal").classList.add("show");
+  }
+  function closeShareSheet() {
+    document.getElementById("share-modal").classList.remove("show");
+    shareNow = null;
+  }
+  function copyTitle(c) { return c.k === "note" ? "A note from Do." : c.name; }
+  (function () {
+    var sheet = document.getElementById("share-modal");
+    if (!sheet) return;
+    document.getElementById("share-x").addEventListener("click", closeShareSheet);
+    document.getElementById("share-close").addEventListener("click", closeShareSheet);
+    var downOutside = false;
+    sheet.addEventListener("pointerdown", function (e) { downOutside = e.target === sheet; });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet && downOutside) closeShareSheet(); downOutside = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sheet.classList.contains("show")) closeShareSheet(); });
+    document.getElementById("share-done").addEventListener("change", shareRefresh);
+
+    document.getElementById("share-text-btn").addEventListener("click", function () {
+      var c = shareNow && shareNow.copy;
+      if (!c) return;
+      copyHand({ title: copyTitle(c), text: copyText(c) }, shareSay);
+    });
+    document.getElementById("share-pdf-btn").addEventListener("click", function () {
+      var c = shareNow && shareNow.copy, way = copyPdfWay();
+      if (!c || !way) return;
+      if (way === "print") {
+        try { copyPrint(c); } catch (e) { shareSay("This browser could not open its print page."); }
+        return;
+      }
+      shareSay("Making the page…");
+      Promise.resolve(plug("ShareBridge").sharePdf({ html: copyDoc(c), name: copyTitle(c) })).then(function () { shareSay(""); },
+        function () { shareSay("The PDF could not be made. Send it as text or a link."); });
+    });
+    document.getElementById("share-link-btn").addEventListener("click", function () {
+      var c = shareNow && shareNow.copy;
+      if (!c) return;
+      var send = function (link) {
+        if (link.length > COPY_LINK_MAX) {
+          shareSay("This " + (c.k === "note" ? "note" : "list") + " is too long for a link. Send it as text or a PDF.");
+          return null;
+        }
+        // The address goes inside the words, not beside them: "Copy" on the
+        // share sheet keeps only the words, and a link left behind is no link.
+        return copyHand({
+          title: copyTitle(c),
+          text: (c.k === "note" ? "A note, shared from Do. Open it to keep your own copy:"
+                                : "“" + c.name + "”, shared from Do. Open it to keep your own copy:") + "\n" + link
+        }, shareSay);
+      };
+      if (shareNow.link) { send(shareNow.link); return; }
+      shareSay("Making the link…");
+      Promise.resolve(shareNow.linking).then(send, function () { shareSay("The link could not be made. Send it as text or a PDF."); });
+    });
+  })();
+
+  // ── a copy arriving ──
+  // Never added without being shown first. Adding makes a new list (or a
+  // new note) of this person's own: nothing they have is merged into,
+  // renamed or replaced, and nothing about sync is touched.
+  var copyHere = null;
+  function copyFreeName(name) {
+    var taken = {};
+    taskLists().forEach(function (l) { taken[String(l.title || "").toLowerCase()] = true; });
+    var fits = function (base, tail) { return base.slice(0, 24 - tail.length).trim() + tail; };
+    var out = fits(name, "");
+    if (!taken[out.toLowerCase()]) return out;
+    for (var i = 1; i < 50; i++) {
+      out = fits(name, i === 1 ? " (shared)" : " (shared " + i + ")");
+      if (!taken[out.toLowerCase()]) return out;
+    }
+    return out;
+  }
+  function copyAdd(c) {
+    if (!mayAdd()) return false;
+    var now = Date.now(), salt = function () { return Math.random().toString(36).slice(2, 6); };
+    if (c.k === "note") {
+      var notes = loadNotes();
+      notes.push({ text: c.text, id: "n" + now.toString(36) + salt(), created: now, mt: now });
+      persistNotes(notes);
+      refreshNotesUI();
+      setMobileTab("notes");
+      flashStatus("Added to your notes.");
+      return true;
+    }
+    var name = copyFreeName(c.name);
+    var id = createList(name, "Shared with you", "amber");
+    if (!id) return false;
+    var extra = [];
+    var tasks = c.tasks.map(function (t, i) {
+      var stamp = now + i;
+      var task = { text: t.text, done: !!t.done, id: "n" + stamp.toString(36) + salt(), mt: stamp };
+      if (t.done) task.completedAt = now;
+      if (t.due) { task.due = t.due; if (t.tz) task.tz = t.tz; if (t.rep) task.rep = t.rep; }
+      (t.notes || []).forEach(function (text, j) {
+        var at = stamp + j;
+        extra.push({ text: text, id: "n" + at.toString(36) + salt(), created: at, mt: at, taskId: task.id });
+      });
+      return task;
+    });
+    saveTasks(listKey(id), normalizeTasks(tasks));
+    if (extra.length) persistNotes(loadNotes().concat(extra));
+    panelReloaders.forEach(function (r) { r(); });
+    refreshNotesUI();
+    renderToday();
+    scheduleSyncPush();
+    flashStatus("“" + name + "” added to your lists.");
+    return true;
+  }
+  function closeCopySheet() {
+    document.getElementById("copy-modal").classList.remove("show");
+    copyHere = null;
+  }
+  function showCopy(c, packed) {
+    copyHere = { copy: c, packed: packed };
+    var isNote = c.k === "note";
+    document.getElementById("copy-head").textContent = isNote ? "A note was shared with you" : "A list was shared with you";
+    var name = document.getElementById("copy-name");
+    name.textContent = isNote ? "" : c.name + " ";
+    if (!isNote) name.appendChild(el("small", null, "· " + copyCount(c)));
+    name.style.display = isNote ? "none" : "";
+    var rows = document.getElementById("copy-rows");
+    rows.textContent = "";
+    rows.style.display = "";
+    var SHOW = 6;
+    (isNote ? [{ text: c.text, note: true }] : c.tasks.slice(0, SHOW)).forEach(function (t) {
+      var row = el("div", "copy-row" + (t.done ? " done" : ""));
+      if (!t.note) row.appendChild(el("span", "copy-box"));
+      var b = el("div", "copy-body");
+      b.appendChild(el("div", "copy-text", t.text));
+      if (t.due) {
+        var zn = tzNote(t.due, t.tz);
+        b.appendChild(el("div", "copy-due", "Due " + formatDateTime(t.due) + (zn ? " · " + zn : "") + (t.rep ? " ↻ " + repLabel(t.rep) : "")));
+      }
+      row.appendChild(b);
+      rows.appendChild(row);
+    });
+    var more = document.getElementById("copy-more");
+    var rest = isNote ? 0 : c.tasks.length - SHOW;
+    more.textContent = isNote ? "" : (!c.tasks.length ? "This list is empty." : (rest > 0 ? "and " + rest + " more" : ""));
+    var add = document.getElementById("copy-add-btn");
+    add.style.display = "";
+    add.textContent = isNote ? "Add to my notes" : "Add to my lists";
+    // In a browser the list can live in the app instead: on an iPhone, hand
+    // it across; and say where the app is, for someone who has not got it.
+    var iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+    document.getElementById("copy-app-btn").style.display = (!NATIVE && iPhone) ? "" : "none";
+    document.getElementById("copy-store-btn").style.display = NATIVE ? "none" : "";
+    document.getElementById("copy-hint").textContent = isNote
+      ? "It is added as a new note of your own. Nothing you already have is changed."
+      : "It is added as a new list of your own. Nothing you already have is changed.";
+    document.getElementById("copy-not-btn").textContent = "Not now";
+    document.getElementById("copy-modal").classList.add("show");
+  }
+  function showCopyProblem(old) {
+    copyHere = null;
+    document.getElementById("copy-head").textContent = "This copy could not be opened";
+    var name = document.getElementById("copy-name");
+    name.textContent = ""; name.style.display = "none";
+    document.getElementById("copy-rows").textContent = "";
+    document.getElementById("copy-rows").style.display = "none";
+    document.getElementById("copy-more").textContent = old
+      ? "This device is too old to open a shared link. Ask for it as text or a PDF."
+      : "The link is incomplete or has been changed on the way. Ask for it again, or as text or a PDF.";
+    ["copy-add-btn", "copy-app-btn", "copy-store-btn"].forEach(function (id) { document.getElementById(id).style.display = "none"; });
+    document.getElementById("copy-hint").textContent = "Nothing was added.";
+    document.getElementById("copy-not-btn").textContent = "Close";
+    document.getElementById("copy-modal").classList.add("show");
+  }
+  function copyArrived(packed) {
+    copyUnpack(packed).then(function (c) { showCopy(c, packed); },
+      function (e) { showCopyProblem(!!(e && e.old)); });
+  }
+  function copyFromLocation() {
+    var hash = location.hash || "";
+    if (!/^#copy=/.test(hash)) return;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    copyArrived(hash.slice(6));
+  }
+  // The app is opened with doproductivity://copy#… (from the web page's
+  // "Open in the Do. app"), or with the web address itself.
+  function copyFromUrl(url) {
+    url = String(url || "");
+    var at = url.indexOf(COPY_SCHEME) === 0 ? COPY_SCHEME.length
+           : (url.indexOf("#copy=") >= 0 ? url.indexOf("#copy=") + 6 : -1);
+    if (at >= 0) copyArrived(url.slice(at));
+  }
+  (function () {
+    var sheet = document.getElementById("copy-modal");
+    if (!sheet) return;
+    document.getElementById("copy-x").addEventListener("click", closeCopySheet);
+    document.getElementById("copy-not-btn").addEventListener("click", closeCopySheet);
+    var downOutside = false;
+    sheet.addEventListener("pointerdown", function (e) { downOutside = e.target === sheet; });
+    sheet.addEventListener("click", function (e) { if (e.target === sheet && downOutside) closeCopySheet(); downOutside = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sheet.classList.contains("show")) closeCopySheet(); });
+    document.getElementById("copy-add-btn").addEventListener("click", function () {
+      var c = copyHere && copyHere.copy;
+      if (!c) return;
+      closeCopySheet();
+      copyAdd(c);
+    });
+    document.getElementById("copy-app-btn").addEventListener("click", function () {
+      if (copyHere && copyHere.packed) location.href = COPY_SCHEME + copyHere.packed;
+    });
+    document.getElementById("copy-store-btn").addEventListener("click", function (e) { e.preventDefault(); openExternal(STORE_URL); });
+    window.addEventListener("hashchange", copyFromLocation);
+    setTimeout(copyFromLocation, 0);
+    var app = NATIVE && plug("App");
+    if (app) {
+      if (app.addListener) app.addListener("appUrlOpen", function (ev) { copyFromUrl(ev && ev.url); });
+      if (app.getLaunchUrl) Promise.resolve(app.getLaunchUrl()).then(function (r) { if (r && r.url) copyFromUrl(r.url); }, function () {});
+    }
+  })();
 
   // ── Cloud accounts ───────────────────────────────────────
   // Everyone who signs in gets their own private copy of the data. Rows are
@@ -13471,12 +14959,14 @@
     } else flashStatus("Copy the code shown above.");
   }
 
-  function openMemberBox() {
+  // which: the id of the section to bring into view; the founding seats unless told otherwise.
+  function openMemberBox(which) {
     var modal = document.getElementById("sync-modal");
     if (!modal.classList.contains("show")) document.getElementById("sync-btn").click();
     refreshMember(true);
     setTimeout(function () {
-      var box = document.getElementById("member-box");
+      var box = document.getElementById(which || "member-box");
+      if (box && box.offsetParent === null) box = document.getElementById("member-box");
       if (box && box.scrollIntoView) box.scrollIntoView({ block: "start" });
     }, 350);
   }
@@ -13765,7 +15255,7 @@
       shop.addListener("purchase", function (p) { if (p && p.jws) refSend(p.jws); });
       // "Have a referral code?" on the plans screen: back here, at the box
       shop.addListener("askReferral", function () {
-        openMemberBox();
+        openMemberBox("referral-box");
         setTimeout(function () {
           var b = document.getElementById("ref-enter");
           if (b && b.scrollIntoView) b.scrollIntoView({ block: "center" });
@@ -13783,7 +15273,7 @@
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
       var code = showInviteCode(readPairCode(mt[1]));
       if (plug("StoreBridge")) {
-        openMemberBox();
+        openMemberBox("referral-box");
         if (input && !refState().used) input.value = code;
         return;
       }
@@ -14521,6 +16011,10 @@
       "https://github.com/settings/tokens/new?scopes=gist&description=todo-sync-" +
       Math.random().toString(36).slice(2, 7);
     document.getElementById("sync-modal").classList.add("show");
+    // Opened from the button it starts at the top, not wherever it was
+    // left last time: the first rows are the ones everyone comes for.
+    var sheetBody = document.querySelector("#sync-modal .modal");
+    if (sheetBody) sheetBody.scrollTop = 0;
   });
 
   (function () {
@@ -14642,6 +16136,7 @@
       var sub = subscription.toJSON();
       sub.ua = navigator.userAgent.slice(0, 80);
       sub.addedAt = Date.now();
+      sub.tz = deviceZone();     // so the reminder's time reads on this device's clock
       // upsert into push-subs.json in the sync gist
       return ghFetch(cfg.token, "/gists/" + cfg.gistId).then(function (r) { return r.json(); }).then(function (gist) {
         var subs = [];
@@ -14665,6 +16160,39 @@
   }
 
   document.getElementById("push-enable-btn").addEventListener("click", enablePush);
+
+  // The sender writes each reminder's time on the clock of the device it
+  // goes to, and it only knows that clock if the subscription says so. One
+  // made before zones were stored, or made before a move, is told here.
+  // The answer is remembered so an ordinary visit asks nothing of the gist.
+  var PUSH_ZONE_KEY = "dia_todo_push_zone_v1";
+  function refreshPushZone() {
+    var cfg = getSyncCfg(), zone = deviceZone();
+    if (NATIVE || !cfg || !zone) return;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (subscription) {
+      if (!subscription) return null;
+      var mark = subscription.endpoint + "|" + zone;
+      try { if (localStorage.getItem(PUSH_ZONE_KEY) === mark) return null; } catch (e) {}
+      var done = function () { try { localStorage.setItem(PUSH_ZONE_KEY, mark); } catch (e) {} };
+      return ghFetch(cfg.token, "/gists/" + cfg.gistId).then(function (r) { return r.json(); }).then(function (gist) {
+        var subs = null;
+        try { subs = JSON.parse(gist.files["push-subs.json"].content); } catch (e) { return null; }
+        if (!Array.isArray(subs)) return null;
+        var mine = subs.filter(function (x) { return x && x.endpoint === subscription.endpoint; })[0];
+        if (!mine) return null;
+        if (mine.tz === zone) { done(); return null; }
+        mine.tz = zone;
+        return ghFetch(cfg.token, "/gists/" + cfg.gistId, {
+          method: "PATCH",
+          body: JSON.stringify({ files: { "push-subs.json": { content: JSON.stringify(subs) } } })
+        }).then(function (res) { if (res && res.ok) done(); });
+      });
+    }).catch(function () { /* asked again on the next visit */ });
+  }
+  secrets.whenReady(refreshPushZone);
 
   // ── No Outlook connection ────────────────────────────────
   // Do. on the web follows the iPhone: calendars are connected on the phone
@@ -15128,6 +16656,28 @@
     });
   });
 
+  // ── An iPhone on its side: which edge has the island ─────
+  // The safe-area insets are the same on both sides, so CSS cannot tell
+  // which one the island is on. The way the phone is turned can: turned to
+  // the left (90) its top, and the island, is on the left; turned to the
+  // right (-90) it is on the right. Unknown leaves the layout as it was.
+  (function () {
+    var root = document.documentElement;
+    function mark() {
+      var t = (window.screen && screen.orientation && screen.orientation.type) || "";
+      var a = typeof window.orientation === "number" ? window.orientation : null;
+      var side = a === 90 ? "left" : a === -90 ? "right"
+               : a === null && /landscape-primary/.test(t) ? "left"
+               : a === null && /landscape-secondary/.test(t) ? "right" : "";
+      root.classList.toggle("island-left", side === "left");
+      root.classList.toggle("island-right", side === "right");
+    }
+    mark();
+    window.addEventListener("orientationchange", mark);
+    window.addEventListener("resize", mark);
+    try { if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", mark); } catch (e) {}
+  })();
+
   // ── The folded iPhone Duo's status pill ─────────────────
   // The shell sets --occl-w and --occl-b and fires "occlusion". This marks
   // whether the open list has risen under the pill, and keeps a measured
@@ -15367,7 +16917,11 @@
       var items = standDown ? [] : dueItems();
       // Rescheduling identical work on every resume would ask iOS to churn
       // through 48 notifications for nothing.
-      var plan = (standDown ? "calendar|" : "") +
+      // The zone is part of the plan: each reminder's text says when it is
+      // due on this phone's clock, so a new zone means writing them again.
+      // (When they fire does not change: iOS is given an interval, not a
+      // wall-clock time.)
+      var plan = (standDown ? "calendar|" : "") + zoneStamp() + "|" +
         items.map(function (i) { return i.id + "@" + i.due; }).join("|");
       if (plan === lastPlan) return Promise.resolve();
 
@@ -15596,11 +17150,13 @@
           if (isOwnEcho(ev.title, ev.calendar) || isCancelled(ev.title)) return;
           if (!calendarAllowed(ev.calendar, ev.account)) return;      // hidden here, not shared either
           events.push({ s: ev.start, e: ev.end, a: !!ev.allDay, t: ev.title || "",
+                        d: ev.allDay ? dayKey(ev.start + 60000) : "",
                         w: ev.where || "", c: ev.calendar || "", k: ev.colour || "" });
         });
         if (links) links.events.forEach(function (ev) {
           if (isCancelled(ev.subject)) return;
           events.push({ s: ev.start, e: ev.end, a: !!ev.allDay, t: ev.subject || "",
+                        d: ev.allDay ? dayKey(ev.start + 60000) : "",
                         w: ev.where || "", c: ev.link || "", k: "" });
         });
         // The same meeting from a link and from the phone's own calendar is one meeting.

@@ -86,6 +86,53 @@ struct CalDay: Codable, Hashable {
     var date: Date { Date(timeIntervalSince1970: at / 1000) }
 }
 
+// ── after a flight ────────────────────────────────────────────────────────
+//
+//  The app files the week under its own days: each day starts at midnight
+//  on the clock the phone had when the app last ran. Land somewhere else
+//  and, until the app is opened again, those are not this clock's days. A
+//  payload written in Cairo and read in New York had "today" starting at
+//  five in the afternoon, so tomorrow morning's meeting was listed under
+//  today. The times themselves are instants and were always right; only
+//  the filing was off. So when the days do not start at this clock's
+//  midnight they are filed again here, by each item's own moment.
+
+enum CalZone {
+    static func rezone(_ days: [CalDay], calendar cal: Calendar = .current) -> [CalDay] {
+        guard days.contains(where: { cal.startOfDay(for: $0.date) != $0.date }) else { return days }
+        var items: [Date: [CalItem]] = [:]
+        var extra: [Date: Int] = [:]      // counted by the app but not sent
+        var seen = Set<CalItem>()
+        for day in days.sorted(by: { $0.at < $1.at }) {
+            // Noon of the day as written falls on the same date in every
+            // zone people live in, so it names the day it was meant to be.
+            let home = cal.startOfDay(for: day.date.addingTimeInterval(12 * 3600))
+            extra[home, default: 0] += max(0, day.count - day.items.count)
+            if items[home] == nil { items[home] = [] }
+            for it in day.items {
+                var key = home
+                if !it.isAllDay {
+                    key = cal.startOfDay(for: it.startsAt)
+                    // The same meeting sent again is one that ran past
+                    // midnight where it was written. It belongs to the
+                    // later day here too, but only if it reaches it.
+                    if seen.contains(it) {
+                        if key == home || it.endsAt <= home || (items[home] ?? []).contains(it) { continue }
+                        key = home
+                    }
+                    seen.insert(it)
+                }
+                items[key, default: []].append(it)
+            }
+        }
+        return items.keys.sorted().map { key in
+            let list = (items[key] ?? []).sorted { $0.start < $1.start }
+            return CalDay(at: key.timeIntervalSince1970 * 1000,
+                          count: list.count + (extra[key] ?? 0), items: list)
+        }
+    }
+}
+
 // ── reading ───────────────────────────────────────────────────────────────
 
 enum CalStore {
@@ -98,7 +145,7 @@ enum CalStore {
               let data = raw.data(using: .utf8),
               let doc = try? JSONDecoder().decode(CalPayload.self, from: data)
         else { return ([], [], nil) }
-        return ((doc.events ?? []).filter { $0.start > 0 }, doc.days ?? [],
+        return ((doc.events ?? []).filter { $0.start > 0 }, CalZone.rezone(doc.days ?? []),
                 doc.at.map { Date(timeIntervalSince1970: $0 / 1000) })
     }
 

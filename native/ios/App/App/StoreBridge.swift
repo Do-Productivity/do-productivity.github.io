@@ -301,7 +301,8 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "showPlans", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "receipt", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "receipt", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
@@ -364,6 +365,31 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             } else {
                 call.resolve([:])
             }
+        }
+    }
+
+    /// Apple's own rating prompt, and only that. When to ask is decided by
+    /// the app (a week of use, a few tasks ticked, nothing else on screen);
+    /// whether it is actually shown is Apple's call, which allows it a few
+    /// times a year and not at all if the person has switched it off.
+    /// Answers `asked: false` when there was no screen to ask on or another
+    /// sheet was up, so the app can leave it for a better moment.
+    @objc func requestReview(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let host = self.bridge?.viewController,
+                  host.presentedViewController == nil,
+                  let scene = host.view.window?.windowScene,
+                  scene.activationState == .foregroundActive
+            else {
+                call.resolve(["asked": false])
+                return
+            }
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve(["asked": true])
         }
     }
 
