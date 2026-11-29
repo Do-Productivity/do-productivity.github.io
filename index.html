@@ -12,7 +12,7 @@
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
      somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/PoOruQ+6cU4BAdFqU9jcomChhL/Dxv55XJ8UrBOTEM=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E6ET2x/Ee+r9AxFmsj5cGmzm6b+ZknibiZiU0yE6yTc=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9">
 <link rel="manifest" href="manifest.json">
@@ -2034,13 +2034,46 @@
   .modal-top + h2 { padding-right: 30px; }
   #membership { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 14px; }
   /* ── Share a copy ── */
+  /* A real button, in the list's own colour (Ahmed, 29 Nov: "a button not
+     text that people wont see"). It was an underlined word beside the count,
+     and read as small print. Outlined, so Add stays the one filled button. */
   .share-copy-btn {
-    color: var(--ink-soft); background: none; border: none; cursor: pointer;
-    font-family: var(--sans); font-size: 12px; text-decoration: underline;
-    padding: 0; margin-right: auto; transition: color 0.15s;
+    --c: var(--ink-soft);
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .2px;
+    color: var(--c); background: color-mix(in srgb, var(--c) 9%, transparent);
+    border: 1px solid var(--c); border-radius: 999px;
+    padding: 0 12px; min-height: 30px; white-space: nowrap; cursor: pointer;
+    margin-right: auto; -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
   }
-  .share-copy-btn:hover { color: var(--blue); }
-  .panel-footer > span:first-child + .share-copy-btn { margin-left: 14px; }
+  .share-copy-btn::before {
+    content: ""; width: 12px; height: 13px; flex: none; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 13' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8V1M3.4 3.4 6 1l2.6 2.4M2 6.4v5.3h8V6.4'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 13' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8V1M3.4 3.4 6 1l2.6 2.4M2 6.4v5.3h8V6.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .panel.personal .share-copy-btn { --c: var(--red); }
+  .panel.business .share-copy-btn { --c: var(--blue); }
+  .panel.themed .share-copy-btn { --c: var(--tint); }
+  .share-copy-btn:hover, .share-copy-btn:active { background: color-mix(in srgb, var(--c) 18%, transparent); }
+  .panel-footer > span:first-child + .share-copy-btn { margin-left: 12px; }
+  /* the button is taller than the line of words it replaced: give back the padding */
+  .panel-footer.with-share { padding-top: 9px; padding-bottom: 6px; column-gap: 10px; row-gap: 6px; flex-wrap: wrap; }
+  /* the words beside it stay whole; if a column is ever too narrow for all
+     three, "Clear completed" drops to its own line instead of breaking in two */
+  .panel-footer.with-share > span:first-child, .panel-footer.with-share .clear-completed { white-space: nowrap; }
+  .panel-footer.with-share .clear-completed { margin-left: auto; padding-left: 0; padding-right: 0; }
+  /* Side by side on a wide window the columns are narrow, and the count is
+     already beside each list's name: the footer keeps the two things to tap. */
+  @media (min-width: 1201px) {
+    .panel-footer.with-share > span:first-child { display: none; }
+  }
+  /* the narrowest three-column windows: the small sizes, and the button's words without its arrow */
+  @media (min-width: 1201px) and (max-width: 1365px) {
+    .share-copy-btn { font-size: 10px; min-height: 26px; padding: 0 10px; }
+    .share-copy-btn::before { display: none; }
+    .panel-footer.with-share, .panel-footer.with-share .clear-completed { font-size: 10px; }
+  }
   .note-sharebtn {
     font-family: var(--sans); font-size: 10.5px; color: var(--ink-faint);
     background: none; border: none; text-decoration: underline; cursor: pointer; padding: 2px 4px;
@@ -2501,6 +2534,8 @@
     .completed-toggle .count-badge { font-size: 9px; padding: 1px 6px; }
     .panel-footer, .clear-completed { font-size: 10px; }
     .panel-footer { padding-top: 5px; }
+    .share-copy-btn { font-size: 10px; min-height: 26px; padding: 0 10px; }
+    .panel-footer.with-share { padding-top: 5px; padding-bottom: 4px; }
 
     /* Fill the screen: the card stretches to the bottom of the viewport so the
        list uses the whole phone instead of floating in the top half, and the
@@ -3039,6 +3074,8 @@
     }
     .panel-footer > span:first-child { display: none; }
     .panel-footer, .clear-completed { font-size: 10px; }
+    .share-copy-btn { font-size: 10px; min-height: 26px; padding: 0 10px; gap: 5px; }
+    .panel-footer.with-share { padding-top: 5px; padding-bottom: 2px; }
   }
 
   /* Narrow windows and the unfolded Duo keep their columns side by side —
@@ -6008,6 +6045,7 @@
     var shareBtn = el("button", "share-copy-btn", "Share a copy");
     shareBtn.title = "Send someone a copy of this list";
     shareBtn.addEventListener("click", function () { openShareSheet({ kind: "list", id: config.id }); });
+    footer.classList.add("with-share");
     footer.appendChild(countLabel);
     footer.appendChild(shareBtn);
     footer.appendChild(clearBtn);
@@ -6437,7 +6475,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-11-29-1645";
+  var BUILD = "2026-11-29-1724";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
