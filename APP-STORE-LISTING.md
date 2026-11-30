@@ -250,6 +250,32 @@ Pulling down no longer reloads the app while you scroll a calendar or a sheet.
 New in 1.1, Refer a friend (Sync, under Membership): each person can show a referral code and share it. A friend enters the code before subscribing. Rewards are App Store subscription offer codes (one month free, or one year free for every ten friends), shown in the app to redeem in the App Store; the app never unlocks anything itself. A referrer's reward appears 14 days after the friend's first payment, confirmed by App Store Server Notifications, and is withdrawn if that payment is refunded. No names, email addresses or accounts are involved. To see the card without subscribing: open Sync and scroll to "Refer a friend".
 ```
 
+## 7c. Version 1.2: What's New, review notes and screenshots (29 November 2026)
+
+**What's New in This Version**
+
+```
+Times that follow you: type a time with a place, like "2pm Cairo time", and Do. puts it on your own clock with the place beside it. It shows the same way in your lists, Today, the calendar and the widgets.
+
+Share a copy: send any list or note as text, a PDF or a link that opens in Do. It is a copy, so what they change never changes yours.
+
+Connect a calendar: a new button on the calendar page brings in the calendars on your iPhone and keeps calendar links in the same place.
+
+Refer a friend is now near the top of Sync, and tasks due today show their time in your lists again.
+
+A short "What is new" guide the first time you open this version, and the same pages in the tour.
+
+Fixed: the screen could stay zoomed in after typing with the phone on its side, and a list no longer sits under the Dynamic Island.
+```
+
+**Notes for App Review (add to the existing notes)**
+
+```
+New in 1.2. Share a copy (the button under each list, and "Share" under a note): the list goes out as text or a PDF through the system share sheet, or as a link that carries the list inside the link itself; nothing is uploaded and no server stores it. Time zones: a task typed with a place ("2pm Cairo time") is shown on the phone's own clock. The rating prompt is Apple's own (AppStore.requestReview), asked at most once per version. The app declares two SKAdNetwork identifiers so that Apple can attribute installs from our ads; it contains no advertising SDK, does not use the advertising identifier and does not track, so there is no tracking prompt. Nothing about accounts or purchases has changed.
+```
+
+**Screenshots:** add `08-zones.jpg`, `09-share.jpg` and `10-calendars.jpg` after the seven already there, in both iPhone sets (`brand/app-store/screenshots-captioned/iphone-6.9`, 1320 x 2868, and `iphone-6.3`, 1206 x 2622). That makes ten, Apple's limit. The Duo sets stay as they are.
+
 ## 8. What is left, in order
 
 Yours:
