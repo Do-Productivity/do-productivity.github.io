@@ -30,7 +30,10 @@ public class SecureStorePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getAll", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudGet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cloudRemove", returnType: CAPPluginReturnPromise)
     ]
 
     static let service = "io.github.do-productivity.do.secrets"
@@ -105,6 +108,69 @@ public class SecureStorePlugin: CAPPlugin, CAPBridgedPlugin {
             kSecAttrAccount as String: key
         ]
         let status = SecItemDelete(match as CFDictionary)
+        if status == errSecSuccess || status == errSecItemNotFound { call.resolve() }
+        else { call.reject("Keychain delete failed (\(status))") }
+    }
+
+    // MARK: The sync key in iCloud Keychain (1.3, only if the person asks)
+
+    /// One item, and only one, may leave this phone: the key to the synced
+    /// lists, when its owner has switched on "Keep my key in iCloud
+    /// Keychain". Apple then carries it, end-to-end encrypted, to the other
+    /// devices on the same Apple Account, so a new iPhone can open the
+    /// synced copy without the old one being there to approve it.
+    ///
+    /// It is the opposite of everything above on purpose, so it is kept
+    /// apart: its own service name, one fixed account, and nothing else can
+    /// be written here. Off unless chosen; switching it off deletes the item
+    /// from iCloud Keychain on every device.
+    static let cloudService = "io.github.do-productivity.do.icloud"
+    static let cloudAccount = "dia_todo_vault_v1"
+
+    private var cloudMatch: [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.cloudService,
+            kSecAttrAccount as String: Self.cloudAccount,
+            kSecAttrSynchronizable as String: true
+        ]
+    }
+
+    /// The key Apple brought to this device, if there is one.
+    @objc func cloudGet(_ call: CAPPluginCall) {
+        var query = cloudMatch
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        if status == errSecSuccess, let data = out as? Data, let value = String(data: data, encoding: .utf8) {
+            call.resolve(["value": value])
+        } else if status == errSecItemNotFound {
+            call.resolve([:])
+        } else {
+            call.reject("Keychain read failed (\(status))")
+        }
+    }
+
+    @objc func cloudSet(_ call: CAPPluginCall) {
+        guard let value = call.getString("value"),
+              let data = value.data(using: .utf8), !data.isEmpty, data.count <= 1024 else {
+            call.reject("Not a sync key")
+            return
+        }
+        SecItemDelete(cloudMatch as CFDictionary)
+        var add = cloudMatch
+        add[kSecValueData as String] = data
+        // Not "ThisDeviceOnly": that class is never synced, which would make
+        // the switch a lie. Still unreadable until the first unlock.
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        let status = SecItemAdd(add as CFDictionary, nil)
+        if status == errSecSuccess { call.resolve() }
+        else { call.reject("Keychain write failed (\(status))") }
+    }
+
+    @objc func cloudRemove(_ call: CAPPluginCall) {
+        let status = SecItemDelete(cloudMatch as CFDictionary)
         if status == errSecSuccess || status == errSecItemNotFound { call.resolve() }
         else { call.reject("Keychain delete failed (\(status))") }
     }

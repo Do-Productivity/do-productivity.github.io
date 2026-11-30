@@ -1,0 +1,400 @@
+  // ── Native shell: the device holds the alarm ─────────────
+  // On the web a due reminder has to survive a chain: a GitHub Actions cron
+  // (measured at one run every 60–195 min, so never punctual), a gist, Web
+  // Push, or else a subscribed calendar feed that needs Fetch New Data set to
+  // 15 minutes. Here iOS is simply told "wake me at 09:30" and does. No
+  // network, no server, no settings.
+  //
+  // Nothing in here mutates a task. Each panel keeps its list in a closure,
+  // so writing to storage from outside and not re-rendering gets the old
+  // array saved back over it later (the resurrection trap in STABILITY.md).
+  // That is why tapping a reminder opens the task instead of completing it.
+  (function () {
+    if (!NATIVE) return;
+
+    var LN = plug("LocalNotifications");
+    var AppPlug = plug("App");
+    var Widget = plug("WidgetBridge");
+
+    var CAP = 48;            // iOS keeps 64 pending; leave headroom
+    var OURS = 1000000;      // our ids start here, so we only ever cancel ours
+
+    // A stable 31-bit id per task, so rescheduling the same task reuses its
+    // slot instead of stacking duplicates.
+    function nid(key) {
+      var h = 2166136261;
+      for (var i = 0; i < key.length; i++) {
+        h ^= key.charCodeAt(i);
+        h = (h * 16777619) >>> 0;
+      }
+      return OURS + (h % 1000000000);
+    }
+
+    // Everything with a future due time, soonest first.
+    function dueItems() {
+      var now = Date.now();
+      var out = [];
+      try {
+        taskLists().forEach(function (l) {
+          loadTasks(l.storageKey).forEach(function (t) {
+            if (t.done || t.deleted || !t.due || t.due <= now) return;
+            if (teamForOther(l.id, t)) return;       // somebody else's task in a shared list: their phone rings, not this one
+            out.push({ id: "t:" + (t.id || t.text), text: t.text, due: t.due,
+                       listId: l.id, listTitle: l.title });
+          });
+        });
+        loadScheduled().forEach(function (w) {
+          if (w.deleted || !w.dueAt || w.dueAt <= now || wsFinished(w)) return;
+          out.push({ id: "w:" + w.id, text: w.name, due: w.dueAt,
+                     listId: "runs", listTitle: "Scheduled" });
+        });
+      } catch (e) {
+        errRecord("native", "could not read tasks to schedule: " + e.message, "dueItems");
+        return [];
+      }
+      out.sort(function (a, b) { return a.due - b.due; });
+      return out.slice(0, CAP);
+    }
+
+    var lastPlan = "";
+
+    // When the person chose Apple Calendar's alerts and the last write to
+    // the Do. calendar worked, the phone's own reminders stand down, so a
+    // task rings once. If that write did not work they stay: no alert at
+    // all is the one outcome worse than two.
+    function calendarRings() {
+      var cw = calWrite();
+      return cw.on && cw.alerts === "calendar" && !!(calWriteState.result && calWriteState.result.ok);
+    }
+
+    function reschedule() {
+      if (!LN) return Promise.resolve();
+      var standDown = calendarRings();
+      var items = standDown ? [] : dueItems();
+      // Rescheduling identical work on every resume would ask iOS to churn
+      // through 48 notifications for nothing.
+      // The zone is part of the plan: each reminder's text says when it is
+      // due on this phone's clock, so a new zone means writing them again.
+      // (When they fire does not change: iOS is given an interval, not a
+      // wall-clock time.)
+      var plan = (standDown ? "calendar|" : "") + zoneStamp() + "|" +
+        items.map(function (i) { return i.id + "@" + i.due; }).join("|");
+      if (plan === lastPlan) return Promise.resolve();
+
+      return LN.getPending().then(function (p) {
+        var mine = (p && p.notifications || []).filter(function (n) {
+          return Number(n.id) >= OURS;
+        }).map(function (n) { return { id: Number(n.id) }; });
+        return mine.length ? LN.cancel({ notifications: mine }) : null;
+      }).then(function () {
+        if (!items.length) return null;
+        return LN.schedule({
+          notifications: items.map(function (i) {
+            return {
+              id: nid(i.id),
+              title: i.text,
+              body: "Due " + formatDateTime(i.due) +
+                    (i.listTitle ? "  ·  " + i.listTitle : ""),
+              schedule: { at: new Date(i.due), allowWhileIdle: true },
+              extra: { listId: i.listId, taskId: i.id }
+            };
+          })
+        });
+      }).then(function () {
+        lastPlan = plan;
+      }).catch(function (e) {
+        lastPlan = "";
+        errRecord("native", "scheduling reminders failed: " + (e && e.message), "reschedule");
+      });
+    }
+
+    // ── what the home screen widget reads ──
+    // Written into the App Group so the widget can read it with no network
+    // and no token. If the group is unavailable (a free signing team may
+    // refuse it) the widget falls back to the public feed on its own.
+    // The widget can only show what the app has read, and the app only read
+    // a day's calendar when you looked at that day. So a lock screen said
+    // "Nothing left today" on a morning full of meetings, to anyone who had
+    // not opened the calendar card since midnight. Now writing the widget
+    // also asks for the week; when it arrives the cache says so (see
+    // saveMsCache) and the widget is written again with the meetings in.
+    //
+    // Only where reading needs no new permission. Asking for the calendar
+    // is a decision the person makes in the calendar, not a sheet that
+    // appears because a widget wanted feeding.
+    function warmCalendar() {
+      try {
+        // Same order as ensureExternalEvents, so "may read" is asked about
+        // the source that will actually be used: on a phone with no feed
+        // that is the phone's own calendar, whatever else is connected.
+        var mayRead = icsFeeds().length > 0 ||
+          (calBridge() ? localStorage.getItem(CAL_PERM_KEY) === "1" : msConnected());
+        if (mayRead) ensureExternalEvents(startOfDay(Date.now(), 0), 7);
+      } catch (e) { /* the widget still gets the tasks */ }
+    }
+
+    function writeWidget() {
+      if (!Widget || !Widget.set) return Promise.resolve();
+      warmCalendar();
+      var now = Date.now();
+      var end = new Date(); end.setHours(23, 59, 59, 999);
+      var payload = { build: BUILD, at: now, lists: [], today: 0, overdue: 0,
+                      events: [], days: [] };
+
+      // The calendar goes to the widget too, so a lock screen can answer
+      // "what is next" without the app being opened. Seven days of it, so
+      // a week widget has something to draw; the day widgets take what
+      // they need off the front.
+      try {
+        var weekFrom = startOfDay(now, -0);
+        for (var di = 0; di < 7; di++) {
+          var d0 = startOfDay(weekFrom, di);
+          var d1 = startOfDay(weekFrom, di + 1);
+          var dayItems = [];
+          taskLists().forEach(function (l) {
+            loadTasks(l.storageKey).forEach(function (t) {
+              if (t.done || t.deleted || !t.due) return;
+              if (t.due < d0 || t.due >= d1) return;
+              dayItems.push({ text: t.text, start: t.due, end: t.due,
+                              kind: "task", tint: l.tint || "amber" });
+            });
+          });
+          msEventsFor(d0).forEach(function (ev) {
+            if (ev.end <= d0 || ev.start >= d1) return;
+            dayItems.push({ text: ev.subject, start: ev.start, end: ev.end,
+                            kind: ev.allDay ? "allday" : "event", tint: "violet" });
+          });
+          dayItems.sort(function (a, b) { return a.start - b.start; });
+          // Enough of each day for a widget that lists the week, not just
+          // counts it. Today gets more: by the afternoon the first dozen
+          // things are over, and a widget handed only those has nothing
+          // left to say about a day that is still going.
+          payload.days.push({ at: d0, count: dayItems.length,
+                              items: dayItems.slice(0, di === 0 ? 24 : 12) });
+          if (di === 0) payload.events = dayItems.slice(0, 24);
+        }
+      } catch (e) {
+        payload.events = [];
+        payload.days = [];
+      }
+      try {
+        taskLists().forEach(function (l) {
+          var open = loadTasks(l.storageKey).filter(function (t) {
+            return !t.done && !t.deleted;
+          });
+          open.forEach(function (t) {
+            if (!t.due) return;
+            if (t.due < now) payload.overdue++;
+            else if (t.due <= end.getTime()) payload.today++;
+          });
+          open.sort(function (a, b) {
+            if (!!a.due !== !!b.due) return a.due ? -1 : 1;
+            return (a.due || 0) - (b.due || 0);
+          });
+          payload.lists.push({
+            id: l.id, title: l.title, tint: l.tint || null,
+            count: open.length,
+            items: open.slice(0, 14).map(function (t) {
+              return { text: t.text, due: t.due || null };
+            })
+          });
+        });
+      } catch (e) {
+        errRecord("native", "could not build the widget payload: " + e.message, "writeWidget");
+        return Promise.resolve();
+      }
+      // Through our own bridge, into the App Group the widgets read. Not
+      // through the Preferences plugin: its "group" option is only a key
+      // prefix inside the app's own storage, which no widget can see.
+      return Widget.set({ value: JSON.stringify(payload) })
+        .catch(function (e) {
+          errRecord("native", "widget payload not written: " + (e && e.message), "writeWidget");
+        });
+    }
+
+    // Every dated task that is not finished, past ones included: an
+    // overdue task is still something owed, and the calendar should say so
+    // where it was due. Same ids as the reminders, so each task is one
+    // entry however often it moves.
+    var CB = calBridge();
+    function calendarItems() {
+      var out = [];
+      try {
+        taskLists().forEach(function (l) {
+          loadTasks(l.storageKey).forEach(function (t) {
+            if (t.done || t.deleted || !t.due) return;
+            out.push({ id: "t:" + (t.id || t.text), title: "To do: " + t.text, due: t.due,
+                       notes: "From Do. \u00b7 " + (l.title || "") });
+          });
+        });
+        loadScheduled().forEach(function (w) {
+          if (w.deleted || !w.dueAt || wsFinished(w)) return;
+          out.push({ id: "w:" + w.id, title: "To do: " + w.name, due: w.dueAt,
+                     notes: "From Do. \u00b7 Scheduled" });
+        });
+      } catch (e) {
+        errRecord("native", "could not read tasks for the calendar: " + e.message, "calendarItems");
+        return null;
+      }
+      out.sort(function (a, b) { return a.due - b.due || (a.id < b.id ? -1 : 1); });
+      return out;
+    }
+
+    var lastCalPlan = "", calAgain = false, calWriting = false;
+    function writeCalendar() {
+      var cw = calWrite();
+      if (!CB || !CB.writeTasks || !cw.on) return Promise.resolve();
+      var items = calendarItems();
+      if (!items) return Promise.resolve();
+      var plan = cw.alerts + "|" + JSON.stringify(items);
+      if (plan === lastCalPlan) return Promise.resolve();
+      if (calWriting) { calAgain = true; return Promise.resolve(); }
+      calWriting = true;
+      var rang = calendarRings();
+      return CB.writeTasks({ items: items, alarm: cw.alerts === "calendar" }).then(function (r) {
+        calWriteState.result = r || { ok: false, reason: "no answer" };
+        if (r && r.ok) lastCalPlan = plan;
+        else errRecord("native", "the Do. calendar was not updated: " + (r && r.reason), "writeCalendar");
+      }, function (e) {
+        calWriteState.result = { ok: false, reason: (e && e.message) || "failed" };
+        errRecord("native", "the Do. calendar was not updated: " + (e && e.message), "writeCalendar");
+      }).then(function () {
+        calWriting = false;
+        // Whether the phone rings depends on whether this worked.
+        if (calendarRings() !== rang) { lastPlan = ""; reschedule(); }
+        if (calWriteState.paint) calWriteState.paint();
+        if (calAgain) { calAgain = false; writeCalendar(); }
+      });
+    }
+    calWriteState.changed = function () { lastPlan = ""; lastCalPlan = ""; sync(); };
+
+    // This phone's meetings, for the other devices, when switched on. Read
+    // at most every five minutes while the app is open, and uploaded only
+    // when they changed: an unchanged day costs nothing.
+    var meetBusy = false, meetReadAt = 0;
+    function shareMeetings(force) {
+      var cb = calBridge();
+      if (!cb || !cb.events) return;
+      var mine = loadMeetingsDoc();
+      if (!meetShareOn()) {
+        // Switched off: said once, so the other devices drop their copy.
+        if (mine && !mine.off) {
+          saveMeetingsDoc({ at: meetingsStamp(), off: true, events: [] });
+          if (vaultActive()) scheduleSyncPush();
+          if (meetShareState.paint) meetShareState.paint();
+        }
+        return;
+      }
+      if (!vaultActive() || localStorage.getItem(CAL_PERM_KEY) !== "1") return;
+      if (meetBusy || (!force && Date.now() - meetReadAt < 5 * 60 * 1000)) return;
+      meetBusy = true;
+      var shareFrom = startOfDay(Date.now(), -MEET_BACK_DAYS), shareTo = startOfDay(Date.now(), MEET_AHEAD_DAYS);
+      cb.events({ from: shareFrom, to: shareTo }).then(function (res) {
+        // Calendar links added on this phone travel with the rest: the other
+        // devices follow the phone, so they see what the phone sees.
+        if (!icsFeeds().length) return [res, null];
+        return icsRead(shareFrom, shareTo).then(function (links) { return [res, links]; },
+                                                 function () { return [res, null]; });
+      }).then(function (both) {
+        var res = both[0], links = both[1];
+        meetBusy = false;
+        meetReadAt = Date.now();
+        if (!res || !res.granted || !meetShareOn()) return;
+        var events = [];
+        (res.events || []).forEach(function (ev) {
+          if (ev.declined) return;
+          if (isOwnEcho(ev.title, ev.calendar) || isCancelled(ev.title)) return;
+          if (!calendarAllowed(ev.calendar, ev.account)) return;      // hidden here, not shared either
+          events.push({ s: ev.start, e: ev.end, a: !!ev.allDay, t: ev.title || "",
+                        d: ev.allDay ? dayKey(ev.start + 60000) : "",
+                        w: ev.where || "", c: ev.calendar || "", k: ev.colour || "" });
+        });
+        if (links) links.events.forEach(function (ev) {
+          if (isCancelled(ev.subject)) return;
+          events.push({ s: ev.start, e: ev.end, a: !!ev.allDay, t: ev.subject || "",
+                        d: ev.allDay ? dayKey(ev.start + 60000) : "",
+                        w: ev.where || "", c: ev.link || "", k: "" });
+        });
+        // The same meeting from a link and from the phone's own calendar is one meeting.
+        var seenMeet = {};
+        events = events.filter(function (m) {
+          var key = String(m.t || "").trim().toLowerCase() + "|" + m.s + "|" + m.e;
+          if (seenMeet[key]) return false;
+          seenMeet[key] = 1;
+          return true;
+        });
+        events = normalizeMeetings(events);
+        events.sort(function (x, y) { return (x.s - y.s) || (x.t < y.t ? -1 : x.t > y.t ? 1 : 0); });
+        var now = loadMeetingsDoc();
+        if (now && !now.off && JSON.stringify(now.events) === JSON.stringify(events)) {
+          if (meetShareState.paint) meetShareState.paint();
+          return;
+        }
+        saveMeetingsDoc({ at: meetingsStamp(), events: events });
+        scheduleSyncPush();
+        if (meetShareState.paint) meetShareState.paint();
+      }, function () { meetBusy = false; });
+    }
+    meetShareState.changed = function () { shareMeetings(true); };
+
+    var pending = null;
+    function sync() {
+      clearTimeout(pending);
+      pending = setTimeout(function () {
+        reschedule();
+        writeWidget();
+        writeCalendar();
+        shareMeetings(false);
+      }, 1200);
+    }
+
+    // Every task write goes through these two, so this is the whole set of
+    // places the device needs to hear about.
+    onCalendarCached = function () { sync(); };
+    onSyncApplied = function () { sync(); };
+    var _saveTasks = saveTasks, _saveScheduled = saveScheduled;
+    saveTasks = function (key, arr) { _saveTasks(key, arr); sync(); };
+    saveScheduled = function (arr) { _saveScheduled(arr); sync(); };
+
+    // Tapping a reminder opens the list it came from.
+    if (LN && LN.addListener) {
+      LN.addListener("localNotificationActionPerformed", function (ev) {
+        var extra = (ev && ev.notification && ev.notification.extra) || {};
+        try {
+          if (extra.listId) {
+            if (typeof showToday === "function") showToday(false);
+            setMobileTab(extra.listId);
+          }
+          if (ev.notification && ev.notification.title) {
+            flashStatus("Due now: " + ev.notification.title);
+          }
+        } catch (e) {
+          errRecord("native", "opening a tapped reminder failed: " + e.message, "tap");
+        }
+      });
+    }
+
+    // Resume is when the data may have changed under us — a sync pull on
+    // another device, or midnight passing.
+    if (AppPlug && AppPlug.addListener) {
+      AppPlug.addListener("appStateChange", function (s) {
+        // Coming back also re-checks the Do. calendar, in case an entry
+        // was deleted from it by hand in the meantime.
+        if (s && s.isActive) { lastPlan = ""; lastCalPlan = ""; meetReadAt = 0; sync(); }
+      });
+    }
+
+    if (LN && LN.requestPermissions) {
+      LN.requestPermissions().then(function (r) {
+        if (!r || r.display !== "granted") {
+          flashStatus("Reminders are off — enable notifications in Settings.");
+          return;
+        }
+        reschedule();
+      }).catch(function () { /* nothing to do if iOS refuses to ask */ });
+    }
+    writeWidget();
+    writeCalendar();
+    shareMeetings(true);
+    document.body.classList.add("native");
+  })();

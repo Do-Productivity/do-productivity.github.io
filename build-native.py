@@ -27,6 +27,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -66,6 +67,14 @@ if "--check" in sys.argv:
         sys.exit("native bundle is stale: " + problem + "\n  run: python3 build-native.py")
     print("native bundle matches index.html (build " + build_id() + ")")
     sys.exit(0)
+
+# index.html is built from the files in src/ (build-app.py). Bundling one
+# that is out of step with them would put an app on the phone that is missing
+# a change, with nothing to say so.
+fresh = subprocess.run([sys.executable, str(ROOT / "build-app.py"), "--check"],
+                       capture_output=True, text=True)
+if fresh.returncode != 0:
+    sys.exit("cannot bundle: " + (fresh.stderr or fresh.stdout).strip())
 
 WWW.mkdir(parents=True, exist_ok=True)
 for name in COPY:

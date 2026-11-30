@@ -28,6 +28,7 @@
 		AF134E0FAB2ACDC35966F17A /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606544C19AFA6C2082FC8ED4 /* MainViewController.swift */; };
 		BEB3437DA7BADD696D6F7CBA /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE74B1B9EFDD5E0C051C6FB /* WidgetBridge.swift */; };
 		A1C0DE5A12E0B41D6E000002 /* ShareBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE5A12E0B41D6E000001 /* ShareBridge.swift */; };
+		A1C0DE5A12E0B41D6E000022 /* VoiceBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0DE5A12E0B41D6E000021 /* VoiceBridge.swift */; };
 		E0E14591ACD647C90EEA438C /* CalendarBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05304E939BFF4EEF78ED524F /* CalendarBridge.swift */; };
 /* End PBXBuildFile section */
 
@@ -88,6 +89,7 @@
 		C9054973B9BE3AFA9A4330B4 /* TodoWidget/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = TodoWidget/Info.plist; sourceTree = "<group>"; };
 		CEE74B1B9EFDD5E0C051C6FB /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
 		A1C0DE5A12E0B41D6E000001 /* ShareBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareBridge.swift; sourceTree = "<group>"; };
+		A1C0DE5A12E0B41D6E000021 /* VoiceBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceBridge.swift; sourceTree = "<group>"; };
 		D21642BBAF39DC94C99FCB60 /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
 		E3714EBCB49E09D75A13CAD9 /* AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -158,6 +160,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				CEE74B1B9EFDD5E0C051C6FB /* WidgetBridge.swift */,
 				A1C0DE5A12E0B41D6E000001 /* ShareBridge.swift */,
+				A1C0DE5A12E0B41D6E000021 /* VoiceBridge.swift */,
 				05304E939BFF4EEF78ED524F /* CalendarBridge.swift */,
 				570BE0B1D6E0A1B2C3D4E501 /* StoreBridge.swift */,
 				5EC0DE5701A1B2C3D4E5F601 /* SecureStore.swift */,
@@ -316,6 +319,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				BEB3437DA7BADD696D6F7CBA /* WidgetBridge.swift in Sources */,
 				A1C0DE5A12E0B41D6E000002 /* ShareBridge.swift in Sources */,
+				A1C0DE5A12E0B41D6E000022 /* VoiceBridge.swift in Sources */,
 				E0E14591ACD647C90EEA438C /* CalendarBridge.swift in Sources */,
 				570BE0B1D6E0A1B2C3D4E502 /* StoreBridge.swift in Sources */,
 				5EC0DE5701A1B2C3D4E5F602 /* SecureStore.swift in Sources */,
@@ -381,7 +385,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = TodoWidget/TodoWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -392,7 +396,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoWidget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -538,7 +542,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -546,7 +550,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -562,7 +566,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -570,7 +574,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -586,7 +590,7 @@
 				CODE_SIGN_ENTITLEMENTS = TodoWidget/TodoWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -597,7 +601,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
+				MARKETING_VERSION = 1.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoWidget";
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -39,6 +39,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Do. listens only after you tap the microphone button, and stops when you pause, to turn what you say into a task. The sound is turned into words on this iPhone and is never recorded, kept or sent anywhere.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Do. turns what you say into a task, and asks your iPhone to do it on the device itself. In Do. your voice and your words are not sent to Apple or to anyone else.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Do. shows your meetings beside your tasks, so the Calendar is your whole day rather than half of it. If you turn on Show my meetings on my other devices, they also travel inside your encrypted sync, which only your devices can read. If you turn on Add my dated tasks to Apple Calendar, Do. writes them into a calendar of its own called Do. and never changes any other calendar.</string>
 	<key>NSCalendarsUsageDescription</key>

@@ -1,0 +1,180 @@
+  :root {
+    --paper: #f7f3e9;
+    --card: #fffdf7;
+    --ink: #2b2620;
+    --ink-soft: #6b6259;
+    --ink-faint: #a89f93;
+    --rule: #d9d2c2;
+    --red: #c8553d;
+    --red-soft: #e8d5cf;
+    --blue: #3d6b8c;
+    --blue-soft: #d3dee6;
+    --green: #4a8a5c;
+    --green-soft: #dfeadf;
+    --serif: "Iowan Old Style", ui-serif, "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* An unstyled button on iOS is written in system blue and flashes grey
+     under the finger. Neither belongs on paper: a button says what colour
+     it is, or it takes the ink around it. */
+  button { color: inherit; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background-color: var(--paper);
+    background-image: radial-gradient(circle, #e6dfd0 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--ink);
+    font-family: var(--serif);
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .layout {
+    /* fill the window rather than sitting in a 1180px column with dead
+       space either side — the three cards use the room instead */
+    max-width: none;
+    margin: 0 auto;
+    padding: 28px 28px 52px;
+  }
+
+  /* The wallet fan belongs to the phone layout only. */
+  .card-fan, .fan-more { display: none; }
+
+  /* ── Toolbar ─────────────────────────────── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .toolbar h1 {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  /* Small always-visible sync state indicator */
+  .sync-dot {
+    display: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--ink-faint);
+    transition: background-color 0.2s;
+  }
+  .sync-dot.on { display: inline-block; }
+  .sync-dot.ok { background: #4a8a5c; }
+  .sync-dot.busy { background: #d2a24c; }
+  .sync-dot.bad { background: var(--red); }
+
+  .status-msg {
+    flex: 1;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: 0;
+    transition: opacity 0.3s;
+    text-align: right;
+    padding-right: 4px;
+  }
+  .status-msg.show { opacity: 1; }
+  .toolbar-btn {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 10px 16px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(43, 38, 32, 0.08);
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .toolbar-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
+  /* A device running stale code is otherwise indistinguishable from a device
+     running current code, because the data keeps arriving from the gist either
+     way. Showing the build makes that visible without opening anything. */
+  .build-stamp {
+    font-size: 9px; letter-spacing: 1px; color: var(--ink-faint);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  /* An uncaught error used to leave no trace at all: the feature just stopped
+     working and the page looked fine. This is the trace. */
+  .err-dot {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: var(--red);
+    border: none;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    flex: none;
+    box-shadow: 0 1px 3px rgba(43, 38, 32, 0.25);
+  }
+  .err-dot[hidden] { display: none; }
+  .err-log {
+    font-family: Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 10px;
+    max-height: 40vh;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* ── Mobile list switcher (hidden on desktop) ── */
+  .mobile-tabs {
+    display: none;
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(43, 38, 32, 0.1);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .mobile-tab {
+    flex: 1;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 8px 10px;
+    cursor: pointer;
+  }
+  .mobile-tab.personal .dot { color: var(--red); }
+  .mobile-tab.business .dot { color: var(--blue); }
+  .mobile-tab.active { color: var(--ink); }
+  .mobile-tab.personal.active { border-bottom-color: var(--red); }
+  .mobile-tab.business.active { border-bottom-color: var(--blue); }
+  .tab-count {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 2px 7px;
+    margin-left: 5px;
+    vertical-align: 2px;
+  }
+

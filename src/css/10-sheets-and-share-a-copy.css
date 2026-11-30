@@ -1,0 +1,166 @@
+  /* ── Export modal ────────────────────────── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(43, 38, 32, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    /* clear of the clock and the home bar: a sheet that slides under the
+       island has its first line read through the status bar */
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 24px
+             calc(24px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 4px;
+    box-shadow: 0 8px 40px rgba(43, 38, 32, 0.35);
+    max-width: 560px;
+    width: 100%;
+    padding: 28px;
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .modal h2 { font-size: 22px; margin-bottom: 8px; }
+  /* A way out that is always in reach. The sheet is longer than a phone, and
+     its only Close used to be at the very bottom of it — so the first thing
+     anyone met was a page they could not leave without scrolling to find out
+     how. This rides at the top corner however far the sheet has moved. */
+  .modal-top {
+    position: sticky; top: 0; z-index: 2;
+    height: 0; display: flex; justify-content: flex-end;
+  }
+  .modal-x {
+    flex: none; width: 34px; height: 34px; margin: -15px -15px 0 0;
+    border: none; border-radius: 50%; cursor: pointer;
+    background: #efe9dc; color: var(--ink-soft);
+    font-family: var(--sans); font-size: 19px; line-height: 34px; text-align: center;
+  }
+  .modal-x:active { transform: scale(.94); }
+  .modal-top + h2 { padding-right: 30px; }
+  #membership { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 14px; }
+  /* ── Share a copy ── */
+  /* A real button, in the list's own colour (Ahmed, 29 Nov: "a button not
+     text that people wont see"). It was an underlined word beside the count,
+     and read as small print. Outlined, so Add stays the one filled button. */
+  .share-copy-btn {
+    --c: var(--ink-soft);
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .2px;
+    color: var(--c); background: color-mix(in srgb, var(--c) 9%, transparent);
+    border: 1px solid var(--c); border-radius: 999px;
+    padding: 0 12px; min-height: 30px; white-space: nowrap; cursor: pointer;
+    margin-right: auto; -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
+  }
+  .share-copy-btn::before {
+    content: ""; width: 12px; height: 13px; flex: none; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 13' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8V1M3.4 3.4 6 1l2.6 2.4M2 6.4v5.3h8V6.4'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 13' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8V1M3.4 3.4 6 1l2.6 2.4M2 6.4v5.3h8V6.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .panel.personal .share-copy-btn { --c: var(--red); }
+  .panel.business .share-copy-btn { --c: var(--blue); }
+  .panel.themed .share-copy-btn { --c: var(--tint); }
+  .share-copy-btn:hover, .share-copy-btn:active { background: color-mix(in srgb, var(--c) 18%, transparent); }
+  .panel-footer > span:first-child + .share-copy-btn { margin-left: 12px; }
+  /* the button is taller than the line of words it replaced: give back the padding */
+  .panel-footer.with-share { padding-top: 9px; padding-bottom: 6px; column-gap: 10px; row-gap: 6px; flex-wrap: wrap; }
+  /* the words beside it stay whole; if a column is ever too narrow for all
+     three, "Clear completed" drops to its own line instead of breaking in two */
+  .panel-footer.with-share > span:first-child, .panel-footer.with-share .clear-completed { white-space: nowrap; }
+  .panel-footer.with-share .clear-completed { margin-left: auto; padding-left: 0; padding-right: 0; }
+  /* Side by side on a wide window the columns are narrow, and the count is
+     already beside each list's name: the footer keeps the two things to tap. */
+  @media (min-width: 1201px) {
+    .panel-footer.with-share > span:first-child { display: none; }
+  }
+  /* the narrowest three-column windows: the small sizes, and the button's words without its arrow */
+  @media (min-width: 1201px) and (max-width: 1365px) {
+    .share-copy-btn { font-size: 10px; min-height: 26px; padding: 0 10px; }
+    .share-copy-btn::before { display: none; }
+    .panel-footer.with-share, .panel-footer.with-share .clear-completed { font-size: 10px; }
+  }
+  .note-sharebtn {
+    font-family: var(--sans); font-size: 10.5px; color: var(--ink-faint);
+    background: none; border: none; text-decoration: underline; cursor: pointer; padding: 2px 4px;
+  }
+  .note-sharebtn:hover { color: var(--blue); }
+  .modal .share-what { font-family: var(--sans); font-size: 13px; color: var(--ink-soft); margin: 0 0 10px; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  .share-switch {
+    display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer;
+    font-family: var(--sans); font-size: 13.5px; color: var(--ink);
+  }
+  .share-switch input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
+  .modal .modal-btn.share-way { text-align: left; display: flex; flex-direction: column; gap: 2px; }
+  .modal .share-way-t { font-size: 14px; }
+  .modal .share-way-d { font-size: 11.5px; font-weight: 500; letter-spacing: 0; color: var(--ink-soft); }
+  .modal #share-msg { min-height: 1.2em; color: var(--ink); }
+  .modal .copy-name { font-family: var(--serif); color: var(--ink); font-size: 19px; margin: 2px 0 10px; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  .modal .copy-name small { font-family: var(--sans); font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+  .copy-rows { border-top: 1px solid var(--rule); max-height: 38vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .copy-row { display: flex; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 14px; line-height: 1.4; }
+  .copy-row .copy-box { flex: none; width: 15px; height: 15px; margin-top: 2px; border: 1.5px solid var(--ink-soft); border-radius: 50%; }
+  .copy-row.done .copy-box { background: var(--ink-soft); }
+  .copy-row.done .copy-text { color: var(--ink-soft); text-decoration: line-through; }
+  .copy-row .copy-body { flex: 1; min-width: 0; }
+  .copy-text { overflow-wrap: anywhere; white-space: pre-wrap; unicode-bidi: plaintext; }
+  .copy-due { font-size: 11px; color: var(--ink-faint); margin-top: 1px; }
+  a.modal-btn { text-decoration: none; box-sizing: border-box; }
+  #print-copy { display: none; }
+  @media print {
+    html.print-copy body > *:not(#print-copy) { display: none !important; }
+    html.print-copy #print-copy { display: block !important; }
+    html.print-copy, html.print-copy body { background: #fff !important; }
+  }
+  /* One quiet line at the top of the sheet. It is a way to say thanks, not
+     the reason anyone opened Sync, so it is drawn lighter than the buttons
+     below it and takes one finger-height and no more. */
+  .modal a.rate-row {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 44px; box-sizing: border-box; padding: 0 12px; margin: 4px 0 14px;
+    border: 1px solid var(--rule); border-radius: 8px;
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--ink-soft); text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rate-row:active { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .rate-star { flex: none; color: #c98a2b; font-size: 15px; line-height: 1; }
+  .rate-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rate-go { flex: none; color: var(--ink-faint); font-size: 18px; line-height: 1; }
+  /* Shared lists (1.3): the Share sheet's first choice, and the people sheet. */
+  #share-live { margin-bottom: 4px; }
+  #share-start { margin: 2px 0 6px; }
+  .share-copy-btn.shared { background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .team-people { list-style: none; margin: 6px 0 12px; padding: 0; border-top: 1px solid var(--rule); }
+  .team-person { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 4px 2px; border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 15px; color: var(--ink); }
+  .team-name { min-width: 0; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+  .team-tag { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+  /* on the filled button the second line is light, not the grey it is on a plain one */
+  .modal .modal-btn.primary.share-way .share-way-d { color: rgba(255, 253, 247, .88); }
+  /* "Join a shared list" is a section of its own in the Menu */
+  #team-join-box { border-top: 1px solid var(--rule); margin-top: 16px; padding-top: 14px; }
+  #team-invite { margin-bottom: 10px; }
+  .team-remove { flex: none; min-height: 32px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 999px; background: none; cursor: pointer; font: 600 12px/1 var(--sans); color: var(--red); }
+  .team-person .team-tag + .team-remove, .team-person .team-name + .team-remove { margin-left: auto; }
+
+  /* ── Add by voice (1.3) ── */
+  .voice-live { display: flex; gap: 12px; align-items: flex-start; min-height: 84px; margin: 4px 0 14px; padding: 14px 16px;
+    border: 1px solid var(--rule); border-radius: 12px; background: var(--card);
+    font: italic 18px/1.4 var(--serif); color: var(--ink); overflow-wrap: anywhere; }
+  .voice-dot { flex: 0 0 auto; width: 12px; height: 12px; margin-top: 7px; border-radius: 50%; background: var(--red); animation: voice-pulse 1.2s ease-in-out infinite; }
+  @keyframes voice-pulse { 50% { opacity: .25; transform: scale(.7); } }
+  @media (prefers-reduced-motion: reduce) { .voice-dot { animation: none; } }
+  .voice-label { display: block; margin: 10px 0 5px; font: 700 11px/1 var(--sans); letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); }
+  .voice-text { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 11px 12px; border: 1.5px solid var(--rule); border-radius: 6px;
+    background: var(--card); color: var(--ink); font: 16px/1.35 var(--sans); resize: none; outline: none; }
+  .voice-text:focus { border-color: var(--ink-soft); }
+  .voice-list { display: block; width: 100%; min-height: 46px; margin: 0 0 12px; padding: 0 12px; border: 1.5px solid var(--rule); border-radius: 6px;
+    background: var(--card); color: var(--ink); font: 16px/1.2 var(--sans); }
+  .voice-when { margin: 6px 0 4px; font: 13px/1.45 var(--sans); color: var(--ink-soft); }
+  .voice-when.set { color: var(--ink); font-weight: 600; }
+  .voice-private { margin-top: 12px; }

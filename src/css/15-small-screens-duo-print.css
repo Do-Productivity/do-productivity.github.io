@@ -1,0 +1,218 @@
+  /* Phone held sideways: width is plentiful, height is the scarce resource,
+     so spend the savings vertically — drop the subtitle line, thin the
+     toolbar and tighten the paddings. */
+  @media (min-width: 601px) and (max-height: 460px) {
+    /* height, not min-height: on a 390px-tall window the page must not be
+       allowed to grow at all, or the add-row leaves the screen. */
+    .layout { height: 100dvh;
+              padding-top: calc(8px + env(safe-area-inset-top, 0px));
+              padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .panels { overflow: hidden; }
+    .toolbar { margin-bottom: 8px; }
+    .toolbar-btn { padding: 7px 9px; font-size: 9px; }
+    .panel { padding: 10px 11px 6px; }
+    .panel-header .panel-subtitle { display: none; }
+    .panel-header .divider { margin: 5px 0 6px; }
+    .panels { gap: 10px; }
+    .task-row { padding: 6px 0; }
+    .note-input { min-height: 38px; }
+    /* The roomier add box earns its height on the unfolded screen; on a
+       390px-tall phone held sideways it would eat the list instead. */
+    .add-input, .task-edit { font-size: 15px; padding: 8px 10px; }
+    .add-row { margin-bottom: 5px; }
+  }
+  /* An iPhone on its side has its Dynamic Island (or notch) halfway down
+     one short edge, and the first or last column ran under it: the "Due"
+     label and the first letters of each row were hidden. The side padding
+     above is capped at 20px for the Duo, whose insets are far larger than
+     what they protect, so the cap stays; the one side that really has the
+     island (the script marks which, from the way the phone is turned) pays
+     its whole inset instead, and the toolbar gives back the share it was
+     paying on its own. Where the inset is 20px or less this changes nothing. */
+  @media (min-width: 601px) and (max-width: 980px) and (max-height: 480px) and (orientation: landscape) {
+    html.island-left:not(.has-pill):not(.pill-top) .layout { padding-left: max(12px, env(safe-area-inset-left, 0px)); }
+    html.island-left:not(.has-pill):not(.pill-top) .toolbar { padding-left: 0; }
+    html.island-right:not(.has-pill):not(.pill-top) .layout { padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+    html.island-right:not(.has-pill):not(.pill-top) .toolbar { padding-right: 0; }
+  }
+
+  /* ── Short phones: buy the list a row back ────────────────────────────
+     Measured on a folded iPhone, 373x603, before this block existed:
+
+       toolbar                28px
+       card fan + All Lists  185px   31% of the screen
+       add row + due row      78px
+       task list             156px   26% — two rows of 74px, and change
+       footer                 38px
+
+     A quarter of the phone for the thing the phone is for is the wrong
+     split, and it showed: two tasks where one carries a due line come to
+     about 174px, so the second sat clipped under the fold.
+
+     The fan stays the biggest thing here on purpose — it is how you change
+     list, and it tucks away entirely once you push the list up. This only
+     takes the edge off it on a screen that cannot afford the full size, and
+     shaves a few pixels of padding off each row. Together that is roughly
+     one more task visible without touching anything, which is the point.
+
+     Fonts are left alone apart from a hair off the fan's title: 15px body
+     text on a phone is already the floor, and shrinking it to fit one more
+     row trades a thing you read all day for a thing you notice once. */
+  @media (max-width: 600px) and (max-height: 720px) {
+    .fan-card {
+      height: clamp(98px, 28vw, 124px);
+      padding: clamp(11px, 3.4vw, 15px) clamp(13px, 4vw, 18px);
+      border-radius: 15px;
+    }
+    .fc-title { font-size: clamp(21px, 6vw, 26px); }
+    .card-fan.theme-ios27 .fan-card { height: clamp(104px, 31vw, 132px); border-radius: 18px; }
+    .card-fan.theme-ios27 .fc-title { font-size: clamp(20px, 5.6vw, 24px); }
+    .card-fan.theme-ios27.open .fc-title { font-size: clamp(27px, 7.8vw, 33px); }
+    .fc-sub { margin-top: 3px; }
+    .task-row { padding: 11px 0; }
+    .task-meta { margin-top: 2px; }
+  }
+
+  /* Landscape / short screens: don't force a full-height card that pushes the
+     list below the fold. */
+  @media (max-width: 600px) and (max-height: 500px) {
+    .layout { min-height: 0; display: block; }
+    .panel { height: auto; }
+  }
+
+  /* Touch screens: no hover, so keep row buttons visible */
+  @media (hover: none) {
+    .task-delete, .task-datebtn { opacity: 1; }
+  }
+
+  /* ── iPhone Duo ── */
+    /* iPhone Duo, to Apple's pattern. Wherever the phone draws its status
+       pill over a corner of the app, the controls stand in one column under
+       it, as symbols, and stay there in every state. Everything else keeps
+       to the left of that column, from the top of the screen to the bottom.
+       The shell measures the pill: --occl-w is how far in it reaches,
+       --occl-b how far down. */
+    html.has-pill { --side: calc(var(--occl-w, 0px) + 6px); }
+    html.has-pill .layout {
+      padding-right: var(--side);
+      --glyph-gutter: 0px; --pill-gutter: 0px; --panel-gutter: 0px;
+    }
+    /* sheets such as Sync keep to the left of the column too; the controls
+       sit one layer below the sheets */
+    html.has-pill .modal-overlay { padding-right: var(--side); }
+    html.has-pill .toolbar {
+      position: fixed; z-index: 9;
+      top: calc(var(--occl-b, 0px) + 14px);
+      right: calc(var(--occl-w, 0px) / 2 - 18px);
+      width: 52px; height: auto;
+      display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 19px;
+      margin: 0; padding: 0;
+    }
+    html.has-pill .toolbar h1,
+    html.has-pill .toolbar .build-stamp { display: none; }
+    html.has-pill .toolbar .toolbar-btn,
+    html.pill-top .toolbar .toolbar-btn {
+      flex: none; width: 52px; height: 52px; min-height: 0; padding: 0;
+      border-radius: 50%; font-size: 0; letter-spacing: 0; color: transparent;
+      background-color: var(--card); background-position: center;
+      background-repeat: no-repeat; background-size: 23px;
+    }
+    /* Scheduled and Calendar switch a column on and off. Off is the plain
+       button, like the others; on is filled, so the state reads at a
+       glance and "off" does not look like "unavailable". */
+    html.has-pill .toolbar .toolbar-btn.off,
+    html.pill-top .toolbar .toolbar-btn.off { opacity: 1; }
+    html.has-pill #runs-btn:not(.off), html.has-pill #cal-btn.on,
+    html.pill-top #runs-btn:not(.off), html.pill-top #cal-btn.on { filter: invert(1) hue-rotate(180deg); }
+    html.has-pill #search-btn, html.pill-top #search-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%276.5%27%2F%3E%3Cpath%20d%3D%27M16%2016l4.5%204.5%27%2F%3E%3C%2Fsvg%3E"); }
+    html.has-pill #today-btn, html.pill-top #today-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%232b2620%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%202.5v2.2M12%2019.3v2.2M2.5%2012h2.2M19.3%2012h2.2M5.3%205.3l1.55%201.55M17.15%2017.15l1.55%201.55M5.3%2018.7l1.55-1.55M17.15%206.85l1.55-1.55%22%2F%3E%3C%2Fsvg%3E"); }
+    html.has-pill #lists-btn, html.pill-top #lists-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273.5%27%20y%3D%274.5%27%20width%3D%274.5%27%20height%3D%2715%27%20rx%3D%271.5%27%2F%3E%3Crect%20x%3D%279.75%27%20y%3D%274.5%27%20width%3D%274.5%27%20height%3D%2715%27%20rx%3D%271.5%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%274.5%27%20width%3D%274.5%27%20height%3D%2715%27%20rx%3D%271.5%27%20stroke-dasharray%3D%272%202.2%27%2F%3E%3C%2Fsvg%3E"); }
+    html.has-pill #runs-btn, html.pill-top #runs-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%206h14M5%2012h14M5%2018h9%27%2F%3E%3Ccircle%20cx%3D%2718.5%27%20cy%3D%2718%27%20r%3D%272.2%27%2F%3E%3C%2Fsvg%3E"); }
+    html.has-pill #cal-btn, html.pill-top #cal-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%232b2620%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223.5%22%20y%3D%225%22%20width%3D%2217%22%20height%3D%2215.5%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M3.5%2010h17M8%203v4M16%203v4%22%2F%3E%3Cpath%20d%3D%22M8%2013.6h.01M12%2013.6h.01M16%2013.6h.01M8%2017h.01M12%2017h.01%22%20stroke-width%3D%222.6%22%2F%3E%3C%2Fsvg%3E"); }
+    html.has-pill #sync-btn, html.pill-top #sync-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M4%2012h16M4%2017h16%27%2F%3E%3C%2Fsvg%3E"); }
+    html.has-pill #undo-drawer, html.pill-top #undo-drawer { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2014L4%209l5-5%27%2F%3E%3Cpath%20d%3D%27M4%209h10a6%206%200%200%201%200%2012h-3%27%2F%3E%3C%2Fsvg%3E"); }
+    html.has-pill .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
+    /* Each symbol carries its name underneath, as Material's navigation
+       rail does. Two calendar-ish symbols side by side were read as the
+       same thing: Today (a sun, the day's tasks in order) and Calendar
+       (the date grid, meetings and all) are now told apart in words. */
+    html.has-pill .toolbar .toolbar-btn, html.pill-top .toolbar .toolbar-btn { position: relative; overflow: visible; }
+    html.has-pill .toolbar .toolbar-btn::after, html.pill-top .toolbar .toolbar-btn::after {
+      content: attr(data-label); position: absolute; left: 50%; top: calc(100% + 3px);
+      transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+      font: 600 9.5px/1 var(--sans); letter-spacing: .2px; color: var(--ink-soft);
+    }
+    /* a symbol that is on is drawn inverted; its name is inverted back */
+    html.has-pill #runs-btn:not(.off)::after, html.has-pill #cal-btn.on::after,
+    html.pill-top #runs-btn:not(.off)::after, html.pill-top #cal-btn.on::after,
+    html.has-pill body.view-today #today-btn::after, html.pill-top body.view-today #today-btn::after {
+      filter: invert(1) hue-rotate(180deg); color: var(--ink);
+    }
+    html.has-pill body.view-today #today-btn, html.pill-top body.view-today #today-btn { filter: invert(1) hue-rotate(180deg); }
+    html.has-pill .toolbar .err-dot { position: absolute; right: -6px; top: -12px; flex: none; }
+    /* The status line was the spacer that pushed the buttons right. In a
+       column it would be an invisible extra button; it becomes a toast. */
+    html.has-pill .toolbar .status-msg {
+      position: fixed; z-index: 60; flex: none;
+      left: 12px; right: 12px; bottom: 14px;
+      text-align: center; padding: 9px 14px; border-radius: 999px;
+      background: var(--ink); color: var(--card); pointer-events: none;
+    }
+    /* With the deck spread out the screen belongs to the cards, and Done
+       is the control. */
+    html.has-pill body.deck-open .toolbar { opacity: 0; visibility: hidden; pointer-events: none; }
+
+
+  /* The inner screen held upright: the status area is a bar across the top
+     right, so Apple's pattern is an ordinary row of controls at the top. */
+  html.pill-top .layout { padding-top: calc(var(--occl-b, 0px) + 14px); }
+  html.pill-top .modal-overlay { padding-top: calc(var(--occl-b, 0px) + 14px); }
+  html.pill-top .toolbar {
+    position: fixed; z-index: 9;
+    top: calc(var(--occl-b, 0px) / 2 - 20px);
+    left: 24px; right: calc(var(--occl-w, 0px) + 10px);
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px;
+    margin: 0; padding: 0;
+  }
+  html.pill-top .toolbar .build-stamp { display: none; }
+  html.pill-top .toolbar .toolbar-btn { width: 46px; height: 46px; background-size: 21px; }
+  html.pill-top .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
+  html.pill-top body.deck-open .toolbar { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  /* A tall screen too narrow for a row of lists (the Duo's inner screen
+     held upright): the lists are tiles, two across, in as many rows as it
+     takes. Everything is on screen at once and nothing slides sideways. An
+     odd one out takes the full width (marked .span-all in fitPanelTracks). */
+  @media (min-width: 601px) and (max-width: 760px) and (orientation: portrait) {
+    .panels {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(270px, 1fr);
+      gap: 10px;
+      overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain;
+      scrollbar-width: none;
+    }
+    .panels::-webkit-scrollbar { display: none; }
+    .panels > .panel.span-all { grid-column: 1 / -1; }
+  }
+  /* The same width lying down has no height for rows: two lists fill the
+     screen, and the others follow to the right, a swipe away, with the next
+     one just showing so it is clear there is more. */
+  @media (min-width: 601px) and (max-width: 760px) and (orientation: landscape) {
+    .panels {
+      grid-auto-columns: calc((100% - 28px) / 2.1);
+      overflow-x: auto; overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .panels::-webkit-scrollbar { display: none; }
+    .panels > .panel { scroll-snap-align: start; }
+  }
+  /* ── Print ───────────────────────────────── */
+  @media print {
+    html, body { background: #fff; }
+    .toolbar-btn, .add-row, .due-row, .smart-due, .task-delete, .task-datebtn, .due-bell, .clear-completed, .status-msg, .modal-overlay, .ptr-indicator, .mobile-tabs, .completed-section.trash { display: none !important; }
+    .panels .panel { display: block !important; } /* print both lists even from the tab view */
+    .panel { box-shadow: none; border: 1px solid var(--rule); break-inside: avoid; }
+    .panels { gap: 16px; }
+  }

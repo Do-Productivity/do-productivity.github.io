@@ -1,0 +1,171 @@
+  /* ── Due dates ───────────────────────────── */
+  .due-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    max-width: 100%;
+  }
+  /* Away unless it is being used — see syncDueRow(). An empty date field is
+     not worth a row of a phone screen above every list. */
+  .panel.due-shut .due-row { display: none; }
+  .add-row { max-width: 100%; }
+  .due-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+  .due-input {
+    flex: 1;
+    min-width: 0;
+    /* min-width alone trusts the flex algorithm; a date field is a UA widget
+       whose reported width varies by platform, so cap it outright */
+    max-width: 100%;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 6px 8px;
+    outline: none;
+  }
+  /* What a typed date phrase was understood to mean, shown while typing so
+     a wrong guess is caught before the task exists. */
+  .smart-due {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sans);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--blue);
+    background: var(--blue-soft);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin: 0 0 8px;
+  }
+  .smart-due.show { display: flex; }
+  .smart-due .sd-text { flex: 1; min-width: 0; }
+  .smart-due .sd-from { color: var(--ink-soft); }
+  .smart-due .sd-off {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 4px 7px;
+    cursor: pointer;
+  }
+  /* The one-time hint, which is advice rather than a decision */
+  .smart-due.tip { color: var(--ink-faint); background: none; padding: 2px 0 6px; }
+  body.nl-tip-done .smart-due.tip { display: none !important; }
+
+  .task-due { cursor: pointer; }
+  /* display: the Today screen's own ".today { display: none }" above also
+     matched this line, so a task due today lost its date in the lists. */
+  .task-due.today { display: block; color: #b3701f; font-weight: 700; }
+  .task-due.overdue { color: var(--red); font-weight: 700; }
+  .due-bell {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 4px;
+    vertical-align: baseline;
+  }
+  .task-datebtn {
+    flex: none;
+    font-size: 14px;
+    line-height: 1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 3px 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .task-row:hover .task-datebtn { opacity: 1; }
+  .due-edit-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;          /* the repeat menu takes a line of its own */
+    gap: 6px;
+    margin-top: 5px;
+  }
+  .rep-select {
+    flex: 1 1 100%;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 6px 8px;
+    outline: none;
+  }
+  .task-rep { color: var(--ink-faint); }
+  /* The note moves to the next line whole ("· 9:00 PM Hong Kong"), not split
+     through a place's name; it still wraps inside if a line is too short for it. */
+  .task-tz { color: var(--ink-faint); display: inline-block; max-width: 100%; margin-left: .3em; }
+  /* The same note on the Today screen and in the calendar. In the calendar
+     it shares one line with the title, so it gives way first: it shrinks to
+     nothing before the title loses a letter, and goes when lanes are tight. */
+  .today-tz { color: var(--ink-faint); }
+  .cal-tz {
+    flex: 0 1000 auto; min-width: 0;
+    font-family: var(--sans); font-size: 10.5px; color: var(--ink-faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cal-item.tight .cal-tz { display: none; }
+  .due-edit-row .due-input { flex: 1; }
+  .due-clear {
+    font-family: var(--sans);
+    font-size: 10px;
+    color: var(--ink-soft);
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 5px 8px;
+    cursor: pointer;
+  }
+
+  /* The note, date and delete buttons sit in a row, side by side. They used
+     to stack, which kept the text column wide — worth it when three or four
+     lists share a screen, and the 721-1200px block below still does it for
+     exactly that reason. On a phone there is only one list and plenty of
+     width, and a vertical stack of icons made every row taller than it
+     needed to be for no gain. */
+  .task-actions {
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    align-self: flex-start;
+  }
+
+  .task-delete {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 6px;
+    margin-top: -1px;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+  }
+  .task-row:hover .task-delete { opacity: 1; }
+  .task-delete:hover { color: var(--red); }
+

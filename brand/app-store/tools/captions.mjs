@@ -11,10 +11,11 @@ const PHONE = [
   ["04-type", "Dates and reminders", "Type it the way<br>you say it<i>.</i>", "“Call the bank tomorrow 3pm” sets the reminder."],
   ["05-steps", "Scheduled tasks", "Big jobs,<br>step by step<i>.</i>", "A start, a deadline, and the steps in between."],
   ["06-private", "Private by design", "No account<i>.</i><br>No sign-up<i>.</i>", "Your lists stay on your device unless you turn on sync."],
-  // 1.2 (07 is the Duo picture, made elsewhere). Captured on the 6.3-inch simulator; the frame scales them.
-  ["08-zones", "Time zones", "Times that<br>follow you<i>.</i>", "“2pm London time” lands on your own clock."],
-  ["09-share", "Share a copy", "Send a list<br>to anyone<i>.</i>", "As text, a PDF or a link. It stays a copy."],
-  ["10-calendars", "Calendars", "Every calendar,<br>one tap away<i>.</i>", "iCloud, Google and Outlook, beside your to-dos."],
+  // 1.3 (07 is the Duo picture, made elsewhere). All captured on the 6.3-inch simulator; the frame scales them.
+  // 1.2 had 08-zones, 09-share, 10-calendars; sharing with people and voice took the places of the last two.
+  ["08-team", "Shared lists", "One list,<br>all of you<i>.</i>", "Share a list and give tasks to each other. They join free."],
+  ["09-voice", "By voice", "Say it, and it is<br>on the list<i>.</i>", "Your voice is turned into words on your iPhone."],
+  ["10-zones", "Time zones", "Times that<br>follow you<i>.</i>", "“2pm London time” lands on your own clock."],
 ];
 const SETS = {
   "iphone-6.9": { W: 1320, H: 2868, shots: PHONE, eyebrow: 34, h: 118, sub: 46, top: 170, dev: 1060, gap: 96, radius: 150, bezel: 20 },

@@ -19,6 +19,7 @@
  *   - unbalanced braces in the stylesheet, which silently drops every rule
  *     after the mistake
  *   - a service worker that names a file it does not have
+ *   - index.html out of step with the source files in src/ it is built from
  */
 "use strict";
 
@@ -267,6 +268,25 @@ else {
   });
   if (bad.length) fail("a calendar widget draws a meeting's start without its end (use CalStore.span)", bad.join("\n      "));
   else note("calendar widgets", "every time is drawn with its end");
+})();
+
+/* ── 10. index.html is what the source files build ────────────────────── */
+/* The app is written as many files in src/ and build-app.py lays them end
+   to end to make index.html. When the two are out of step, either an edit in
+   src/ never reached the app, or index.html was edited by hand and the next
+   build will write over it. Both have the same cure and build-app.py knows
+   the line, so it is asked, rather than the joining being done twice. */
+(function () {
+  var run = require("child_process").spawnSync(
+    "python3", [path.join(here, "build-app.py"), "--check"], { encoding: "utf8" });
+  if (run.error) {
+    fail("could not run build-app.py --check", run.error.message);
+  } else if (run.status !== 0) {
+    var said = (run.stderr || run.stdout || "").trim().split("\n").map(function (ln) { return ln.trim(); });
+    fail(said[0] || "index.html is not what src/ builds", said.slice(1).join("\n      "));
+  } else {
+    note("source", "index.html matches src/");
+  }
 })();
 
 var kb = Math.round(html.length / 1024);

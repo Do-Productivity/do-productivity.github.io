@@ -24,8 +24,18 @@ enum Plan {
     static let monthly = "io.github.doproductivity.do.monthly"     // auto-renewing, one month: $2.99
     static let yearly = "io.github.doproductivity.do.yearly"       // auto-renewing, one year: $9.99
     static let lifetime = "io.github.doproductivity.do.lifetime"   // non-consumable, founding members only, by Apple offer code
+    // The team plan (1.3): the personal plan and, on top of it, sharing lists
+    // with people as their owner. The people invited join free. Same
+    // subscription group as the two above and ranked over them there, so
+    // Apple treats moving from personal to team as an upgrade.
+    static let teamMonthly = "io.github.doproductivity.do.team.monthly"   // auto-renewing, one month: $5.99
+    static let teamYearly = "io.github.doproductivity.do.team.yearly"     // auto-renewing, one year: $19.99
+    /// The personal plans. "For sale" keeps its first meaning on purpose: a
+    /// purchase of one of these is what a friend's referral is counted on,
+    /// and the server that checks it knows these two products and no others.
     static let forSale: Set<String> = [monthly, yearly]
-    static let all: Set<String> = [monthly, yearly, lifetime]
+    static let team: Set<String> = [teamMonthly, teamYearly]
+    static let all: Set<String> = [monthly, yearly, lifetime, teamMonthly, teamYearly]
 }
 
 /// What the two plans are meant to cost, for the one moment the App Store
@@ -38,6 +48,8 @@ enum Intended {
     // own currency, and no country has a price of its own.
     static let monthly: (text: String, value: Double) = ("$2.99", 2.99)
     static let yearly: (text: String, value: Double) = ("$9.99", 9.99)
+    static let teamMonthly: (text: String, value: Double) = ("$5.99", 5.99)
+    static let teamYearly: (text: String, value: Double) = ("$19.99", 19.99)
 
     /// "A year for less than 4 months of the monthly plan", worked out from
     /// the two prices on the screen — so it is true in every currency, or it
@@ -151,6 +163,8 @@ final class Store: ObservableObject {
     enum Load { case loading, ready, unavailable }
 
     @Published private(set) var products: [Product] = []
+    /// The two team plans, when the App Store has them.
+    @Published private(set) var teamProducts: [Product] = []
     @Published private(set) var owned: Set<String> = []
     @Published private(set) var load: Load = .loading
     @Published var busy: String?
@@ -164,6 +178,8 @@ final class Store: ObservableObject {
     /// The signed transaction behind the current subscription, so a referral
     /// that could not be sent at the moment of purchase can be sent later.
     private(set) var subscriptionJws: (jws: String, product: String)?
+    /// When the team plan that is running now runs out, if one is running.
+    private(set) var teamEnds: Date?
     /// A friend's referral code waiting for the purchase, shown on the plans.
     @Published var referral: String?
     var askReferral: (() -> Void)?
@@ -193,16 +209,29 @@ final class Store: ObservableObject {
     func refresh() async {
         var mine = Set<String>()
         var signed: (jws: String, product: String)?
+        var teamUntil: Date?
         for await result in Transaction.currentEntitlements {
             // .unverified is dropped on the floor: it means the signature did
             // not check out, which is exactly the case this exists to refuse.
             guard case .verified(let t) = result else { continue }
             guard Plan.all.contains(t.productID), t.revocationDate == nil else { continue }
-            if let end = t.expirationDate, end < Date() { continue }
+            // No check of the expiry date here, on purpose. Apple lists a
+            // subscription among the current entitlements while it is paid
+            // for AND while a failed renewal is being retried (the billing
+            // grace period, 16 days for Do.). In that time the last paid
+            // period has already ended, so judging by its date locked out
+            // somebody whose card had merely bounced. A subscription that
+            // has really lapsed is not in this list at all.
             mine.insert(t.productID)
             if Plan.forSale.contains(t.productID) { signed = (result.jwsRepresentation, t.productID) }
+            if Plan.team.contains(t.productID) {
+                // covered at least until now for as long as Apple says so
+                let end = max(t.expirationDate ?? Date(), Date())
+                if end > (teamUntil ?? .distantPast) { teamUntil = end }
+            }
         }
         subscriptionJws = signed
+        teamEnds = teamUntil
         let was = owned
         owned = mine
         if was != mine { changed?() }
@@ -211,14 +240,16 @@ final class Store: ObservableObject {
     func loadProducts() async {
         load = .loading
         do {
-            // Only the two plans are asked for: the founding members' product
+            // Only the plans are asked for: the founding members' product
             // is not for sale, so it is never put on the screen.
-            let found = try await Product.products(for: Plan.forSale)
+            let found = try await Product.products(for: Plan.forSale.union(Plan.team))
             // yearly first: it is the one most people should take
-            products = found.sorted { a, _ in a.id == Plan.yearly }
-            load = found.isEmpty ? .unavailable : .ready
+            products = found.filter { Plan.forSale.contains($0.id) }.sorted { a, _ in a.id == Plan.yearly }
+            teamProducts = found.filter { Plan.team.contains($0.id) }.sorted { a, _ in a.id == Plan.teamYearly }
+            load = products.isEmpty ? .unavailable : .ready
         } catch {
             products = []
+            teamProducts = []
             load = .unavailable
         }
         changed?()
@@ -278,6 +309,21 @@ final class Store: ObservableObject {
         }
     }
 
+    /// A founding seat or a team plan: may share a list with people as its owner.
+    var hasTeam: Bool { owned.contains(Plan.lifetime) || !owned.isDisjoint(with: Plan.team) }
+
+    /// How long the lists this person shares are covered for. The owner's
+    /// phone writes this date into each list it shares, and the people in it
+    /// can go on adding until it passes. A team plan covers to the day it
+    /// next renews; a founding seat (and a test build) a year from today,
+    /// said again every time the app is opened.
+    private func teamCover() -> Double {
+        if owned.contains(Plan.lifetime) || !Store.enforced {
+            return Date().addingTimeInterval(365 * 86_400).timeIntervalSince1970 * 1000
+        }
+        return (teamEnds?.timeIntervalSince1970 ?? 0) * 1000
+    }
+
     // What the web layer is told.
     func status() -> [String: Any] {
         let now = TrialClock.now()
@@ -285,13 +331,21 @@ final class Store: ObservableObject {
         let left = max(0, Int(ceil(ends.timeIntervalSince(now) / 86_400)))
         let state: String
         if owned.contains(Plan.lifetime) { state = "lifetime" }
-        else if owned.contains(Plan.yearly) || owned.contains(Plan.monthly) { state = "subscribed" }
+        else if !owned.isDisjoint(with: Plan.forSale.union(Plan.team)) { state = "subscribed" }
         else if now < ends { state = "trial" }
         else { state = "expired" }
         return [
             "state": state,
-            "plan": owned.contains(Plan.lifetime) ? "founding" : owned.contains(Plan.yearly) ? "yearly" : owned.contains(Plan.monthly) ? "monthly" : "",
+            "plan": owned.contains(Plan.lifetime) ? "founding"
+                : owned.contains(Plan.teamYearly) ? "team-yearly"
+                : owned.contains(Plan.teamMonthly) ? "team-monthly"
+                : owned.contains(Plan.yearly) ? "yearly" : owned.contains(Plan.monthly) ? "monthly" : "",
             "entitled": state != "expired" || !Store.enforced,
+            // May this person share a list with people as its owner (1.3)?
+            // A team plan or a founding seat. Test builds are never held back.
+            "team": hasTeam || !Store.enforced,
+            "teamUntil": teamCover(),
+            "teamReady": !teamProducts.isEmpty,
             "enforced": Store.enforced,
             "trialDaysLeft": left,
             "trialDays": TrialClock.days,
@@ -343,13 +397,16 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     /// the web layer can open that screen and cannot do anything else.
     @objc func showPlans(_ call: CAPPluginCall) {
         let ref = call.getString("ref")
+        // "team" opens on the team plans: asked for when somebody without one
+        // taps "Share with people".
+        let team = call.getString("kind") == "team"
         Task { @MainActor in
             Store.shared.referral = (ref?.isEmpty == false) ? ref : nil
             guard let host = self.bridge?.viewController, host.presentedViewController == nil else {
                 call.resolve(Store.shared.status())
                 return
             }
-            let sheet = UIHostingController(rootView: PlansView(store: Store.shared) { [weak host] in
+            let sheet = UIHostingController(rootView: PlansView(store: Store.shared, team: team) { [weak host] in
                 host?.dismiss(animated: true)
             })
             sheet.modalPresentationStyle = .pageSheet
@@ -436,7 +493,15 @@ enum Palette {
 /// in Do.: tapping a plan hands over to Apple's payment sheet.
 struct PlansView: View {
     @ObservedObject var store: Store
+    /// Which plans are on the screen: the personal ones, or the team ones.
+    @State private var team: Bool
     let close: () -> Void
+
+    init(store: Store, team: Bool = false, close: @escaping () -> Void) {
+        self.store = store
+        self._team = State(initialValue: team)
+        self.close = close
+    }
 
     private var status: [String: Any] { store.status() }
     private var state: String { status["state"] as? String ?? "trial" }
@@ -468,17 +533,46 @@ struct PlansView: View {
                     .padding(.top, 4)
 
                 VStack(alignment: .leading, spacing: 13) {
-                    point("Three columns, side by side, on the open iPhone Duo")
-                    point("Every list, note and scheduled task")
-                    point("Your calendar beside the things you owe it")
-                    point("Sync across your devices, reminders that ring")
-                    point("Widgets on the Home and Lock Screen")
+                    if team {
+                        point("Share a list with the people you work or live with")
+                        point("The people you invite join free")
+                        point("Give a task to someone, and see who has what")
+                        point("Each shared list has its own key, made on your iPhone")
+                        point("Everything in the personal plan is included")
+                    } else {
+                        point("Three columns, side by side, on the open iPhone Duo")
+                        point("Every list, note and scheduled task")
+                        point("Your calendar beside the things you owe it")
+                        point("Sync across your devices, reminders that ring")
+                        point("Widgets on the Home and Lock Screen")
+                    }
                 }
                 .padding(.top, 26)
 
-                referralLine.padding(.top, 22)
+                if team {
+                    teamPlans.padding(.top, 22)
+                } else {
+                    referralLine.padding(.top, 22)
+                    plans.padding(.top, 18)
+                }
 
-                plans.padding(.top, 18)
+                // One way across, each way: the other pair of plans.
+                if !store.owned.contains(Plan.lifetime) {
+                    Button {
+                        store.note = nil
+                        team.toggle()
+                    } label: {
+                        Text(team ? "Only for yourself? See the personal plan"
+                                  : "Sharing lists with people? See the team plan")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(Palette.ink)
+                            .underline()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 10)
+                    }
+                    .padding(.top, 8)
+                    .disabled(store.busy != nil)
+                }
 
                 if let note = store.note {
                     Text(note)
@@ -552,6 +646,11 @@ struct PlansView: View {
     }
 
     private var headline: String {
+        if team {
+            if state == "lifetime" { return "Founding member. Sharing with people is included." }
+            if !store.owned.isDisjoint(with: Plan.team) { return "You have the team plan. Thank you." }
+            return "Share a list with your people. They join free."
+        }
         switch state {
         case "lifetime": return "Founding member. Yours for good. Thank you."
         case "subscribed": return "You are subscribed. Thank you."
@@ -600,6 +699,9 @@ struct PlansView: View {
             if store.owned.contains(Plan.lifetime) {
                 notice("You are a founding member.",
                        "Do. is yours for good, so there is nothing here to buy.")
+            } else if !store.owned.isDisjoint(with: Plan.team) {
+                notice("You have the team plan.",
+                       "It includes everything in the personal plan, so there is nothing more here to buy.")
             } else {
                 VStack(spacing: 12) {
                     ForEach(store.products, id: \.id) { product in
@@ -616,11 +718,55 @@ struct PlansView: View {
         }
     }
 
+    /// The team plans. A founding seat already includes them. Before the two
+    /// products exist in App Store Connect a test build draws them as they
+    /// will be, and a released build says they could not be loaded.
+    @ViewBuilder private var teamPlans: some View {
+        if store.owned.contains(Plan.lifetime) {
+            notice("You are a founding member.",
+                   "Sharing lists with people is part of your seat, so there is nothing here to buy.")
+        } else if store.load == .loading {
+            HStack { Spacer(); ProgressView(); Spacer() }.padding(.vertical, 30)
+        } else if store.teamProducts.isEmpty {
+            if Store.enforced {
+                notice("The team plan could not be loaded.",
+                       "Check the connection and open this screen again. Everything you have written is still here.")
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    card(yearly: true, team: true, price: Intended.teamYearly.text,
+                         worth: Intended.worth(yearly: Intended.teamYearly.value, monthly: Intended.teamMonthly.value),
+                         mine: false, busy: false, action: nil)
+                    card(yearly: false, team: true, price: Intended.teamMonthly.text, worth: nil,
+                         mine: false, busy: false, action: nil)
+                    Text("These open with the App Store release. In this test build sharing with people already works and nothing can be bought.")
+                        .font(.system(size: 13))
+                        .foregroundColor(Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } else {
+            VStack(spacing: 12) {
+                ForEach(store.teamProducts, id: \.id) { product in
+                    card(yearly: product.id == Plan.teamYearly, team: true,
+                         price: product.displayPrice,
+                         worth: product.id == Plan.teamYearly ? teamWorth : nil,
+                         mine: store.owned.contains(product.id),
+                         busy: store.busy == product.id) {
+                        Task { await store.buy(product) }
+                    }
+                }
+            }
+        }
+    }
+
     /// The yearly price measured in months of the monthly one, from the
     /// prices StoreKit gave for this storefront.
-    private var worth: String? {
-        guard let year = store.products.first(where: { $0.id == Plan.yearly }),
-              let month = store.products.first(where: { $0.id == Plan.monthly }) else { return nil }
+    private var worth: String? { worth(of: store.products, yearly: Plan.yearly, monthly: Plan.monthly) }
+    private var teamWorth: String? { worth(of: store.teamProducts, yearly: Plan.teamYearly, monthly: Plan.teamMonthly) }
+
+    private func worth(of list: [Product], yearly: String, monthly: String) -> String? {
+        guard let year = list.first(where: { $0.id == yearly }),
+              let month = list.first(where: { $0.id == monthly }) else { return nil }
         return Intended.worth(yearly: NSDecimalNumber(decimal: year.price).doubleValue,
                               monthly: NSDecimalNumber(decimal: month.price).doubleValue)
     }
@@ -644,7 +790,7 @@ struct PlansView: View {
     /// One plan. With an action it is a button that hands over to Apple's
     /// payment sheet; without one it is a picture of a plan and nothing more.
     @ViewBuilder
-    private func card(yearly: Bool, price: String, worth: String?, mine: Bool, busy: Bool,
+    private func card(yearly: Bool, team: Bool = false, price: String, worth: String?, mine: Bool, busy: Bool,
                       action: (() -> Void)?) -> some View {
         let face = HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
@@ -657,18 +803,21 @@ struct PlansView: View {
                         .background(Capsule().fill(Palette.red))
                         .padding(.bottom, 3)
                 }
-                Text(yearly ? "Yearly" : "Monthly")
+                Text(team ? (yearly ? "Team, yearly" : "Team, monthly") : (yearly ? "Yearly" : "Monthly"))
                     .font(.system(size: 19, weight: .bold, design: .serif))
                 Text(yearly ? "Renews each year. Cancel any time."
                             : "Renews each month. Cancel any time.")
                     .font(.system(size: 13))
                     .opacity(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let worth {
                     Text(worth)
                         .font(.system(size: 13, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            // inside a button a wrapped line centres itself unless told otherwise
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if busy {
                 ProgressView().tint(yearly ? Palette.card : Palette.ink)

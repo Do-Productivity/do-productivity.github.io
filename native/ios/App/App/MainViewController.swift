@@ -28,6 +28,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(SecureStorePlugin())
         bridge?.registerPluginInstance(StoreBridgePlugin())
         bridge?.registerPluginInstance(ShareBridgePlugin())
+        bridge?.registerPluginInstance(VoiceBridgePlugin())
     }
 
     // MARK: The folded iPhone Duo's status pill

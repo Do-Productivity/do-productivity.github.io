@@ -276,6 +276,147 @@ New in 1.2. Share a copy (the button under each list, and "Share" under a note):
 
 **Screenshots:** add `08-zones.jpg`, `09-share.jpg` and `10-calendars.jpg` after the seven already there, in both iPhone sets (`brand/app-store/screenshots-captioned/iphone-6.9`, 1320 x 2868, and `iphone-6.3`, 1206 x 2622). That makes ten, Apple's limit. The Duo sets stay as they are.
 
+## 7d. Version 1.3: the team plan, What's New, review notes and screenshots (drafted 30 November 2026)
+
+**The two new subscriptions (yours to create, as the last step before the upload)**
+
+App Store Connect → the app → Subscriptions → the group `Do. Plans` → `+`.
+
+| Product ID | Type | Reference name | Display name | Description | Price (US) |
+|---|---|---|---|---|---|
+| `io.github.doproductivity.do.team.monthly` | Auto-renewable, 1 month | Do. Team Monthly | Team, monthly | Share lists with people. They join free. | $5.99 |
+| `io.github.doproductivity.do.team.yearly` | Auto-renewable, 1 year | Do. Team Yearly | Team, yearly | Share lists with people. They join free. | $19.99 |
+
+These IDs are already in the app. Type them exactly.
+
+- **Order in the group** (drag the rows; the top is level 1): Team Yearly, Team
+  Monthly, Yearly, Monthly. That order is what makes Apple treat moving from a
+  personal plan to the team plan as an upgrade: it starts at once and Apple
+  refunds the unused part of the old plan.
+- **Prices the same everywhere**, as with the first two: set the US price and
+  leave every country on Apple's equivalent.
+- **Family Sharing:** off is my suggestion. With it on, one purchase would make
+  five family members owners.
+- **Review screenshot** for each (Apple asks for one): the picture of the team
+  plans sheet, `brand/v1.2-preview/v13/plans-team.png` once it is taken from
+  the final build.
+- Each needs a localisation (the display name and description above) and
+  "Cleared for Sale". They are submitted **with** version 1.3: on the version
+  page, under In-App Purchases and Subscriptions, tick both.
+
+Until they exist, the app's team screen says the plan could not be loaded;
+founding members and test builds can share regardless.
+
+**What's New in This Version**
+
+```
+Share a list with people: tap Share under a list, then Share with people. Everyone you invite sees the same list and can add to it, tick things off and give tasks to each other. You approve each person, they join free, and the list stays encrypted so that only its people can read it.
+
+Add a task by voice: tap the microphone beside the add box and say it, like "Meeting with Sam tomorrow at 5 pm, in Personal". Do. shows what it understood before adding it. Your voice is turned into words on your iPhone and is not sent anywhere.
+
+A new phone, the same lists: save a recovery key (a page with a QR code), or keep your key in iCloud Keychain, and your synced lists open on a new iPhone even if the old one is gone.
+
+Google and Outlook calendars, step by step: Add Google or Add Outlook in the calendar walks you through adding the account to your iPhone, and its calendar shows in Do. by itself.
+
+The Sync tab is now called Menu. Sync is still there, with everything else.
+```
+
+**Description (in App Store Connect on the 1.3 draft since 30 November 2026, saved, not submitted)**
+
+```
+Stop jumping between a reminders app, a notes app, a to-do list and a calendar. Do. puts all of it in one place, so your whole day is on one screen.
+
+ONE APP INSTEAD OF FIVE
+- To-dos: tick them off, give them a date, a time, or neither.
+- Reminders: give a task a time and your iPhone reminds you when it is due.
+- Notes: the thoughts that are not tasks yet, kept beside the ones that are.
+- Calendar: every calendar on your iPhone, beside your tasks.
+- Scheduled: big jobs with a start, a deadline and the steps in between.
+
+SHARE A LIST WITH PEOPLE
+Invite the people you live or work with to a list. Everyone sees the same list, adds to it, ticks things off and gives tasks to each other. You approve each person, and they join free. Or send any list as a copy: as text, a PDF or a link.
+
+SAY IT OR TYPE IT
+Tap the microphone and say "Meeting with Sam tomorrow at 5 pm, in Personal". Do. shows the task, the time and the list before adding it, and your voice is turned into words on your iPhone. Or write "Call the bank tomorrow 3pm" and Do. sets the reminder from the sentence. Add a place, like "2pm Cairo time", and it lands on your own clock.
+
+A CARD FOR EVERY PART OF YOUR LIFE
+Each list is a card of its own colour: Work, Personal, Family, Hobbies, Groceries, Travel, whatever your life needs. Swipe between them, or tap to see them all at once. Rename any card and give it the colour you like.
+
+MADE FOR IPHONE DUO
+Closed, Do. shows one list at a time. Open it and your lists sit side by side, with room for your plans and your calendar. Turn it upright and every list is still on screen. Nothing to set up and nothing to drag into place.
+
+YOUR DAY, IN ONE TIMELINE
+The Today screen puts the tasks that have a time and the meetings in your calendar in the order they happen. One tap hides the meetings when you only want the work.
+
+EVERY CALENDAR YOU ALREADY HAVE
+Do. shows every calendar connected to Apple Calendar on your iPhone, whether Outlook, Google, Yahoo or any other email account, and walks you through adding Google or Outlook. It never changes them. Tap an empty hour to add a task at that time. Switch on Add my dated tasks to Apple Calendar and your tasks also appear in a calendar of their own, on your iPhone, iPad and Mac.
+
+ON YOUR LOCK SCREEN AND HOME SCREEN
+What is next on your Lock Screen. Your week on your Home Screen.
+
+PRIVATE BY DESIGN
+Do. has no accounts. It never asks for your email address.
+- Your lists stay on your device unless you turn on sync or share a list.
+- If you sync or share, your lists are encrypted on your device first. The key is never sent to us.
+- Adding a device takes a one-time code, your approval, and a number typed back.
+- A recovery key you keep can open your synced lists on a new phone.
+- No advertising and no tracking.
+
+PLANS
+Everything in the personal plan works free for 14 days. After that, choose the monthly or the yearly plan. Sharing a list with people as its owner is part of the team plan, also monthly or yearly, which includes everything in the personal plan; the people you invite join free. Plans renew until you cancel. Whatever you choose, the lists you wrote stay yours to read and export.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://do-productivity.github.io/privacy/
+Support: https://do-productivity.github.io/support/
+```
+
+**Promotional text (optional, 170 characters)**
+
+```
+New: share a list with people, add tasks by voice, and get your lists back on a new phone. Still no account, and still encrypted before it leaves your iPhone.
+```
+
+**Notes for App Review (the whole field, in App Store Connect on the 1.3 draft since 30 November 2026)**
+
+```
+Do. needs no account and no sign-in. Everything in the personal plan works on first launch, free for 14 days.
+
+Calendar: the Calendar list asks for calendar access only when the reviewer taps the line offering it. The app reads events to show them beside tasks and never modifies them. Only if "Add my dated tasks to Apple Calendar" is switched on does it write, into a calendar of its own called "Do.".
+
+Plans: to see the plans without waiting, open the Menu, scroll to Membership, and tap "See the plans". Restore Purchases is on the same screen, and a link there switches between the personal and the team plans.
+
+Founding members (in the Menu): taking a seat does not unlock anything in the app. It records an anonymous seat number. Free access for those members is delivered later as App Store offer codes, redeemed through the App Store.
+
+The non-consumable "Founding member" (io.github.doproductivity.do.lifetime) is deliberately not offered for sale in the app. It exists only so that the 100 founding members can redeem a free App Store offer code. Once redeemed, the app treats the person as a paid member through StoreKit.
+
+Sync: optional. "Start syncing from this device" needs no account. Data is encrypted on the device before upload.
+
+From 1.2. Share a copy: a list or note goes out as text or a PDF through the system share sheet, or as a link that carries it inside the link itself; nothing is uploaded. The app declares two SKAdNetwork identifiers so that Apple can attribute installs from our ads; it contains no advertising SDK, does not use the advertising identifier and does not track, so there is no tracking prompt.
+
+New in 1.3.
+Shared lists: the owner taps Share under a list, then "Share with people", then "Invite someone". On a second iPhone, open Menu > "Join a shared list" and type the one-time code and a name; the owner approves and tells the 4-digit number. The list is encrypted on the device with a key the server never receives. Starting a shared list needs the new Team subscription (io.github.doproductivity.do.team.monthly or .team.yearly, same group as the existing plans) or a redeemed founding membership; people who are invited join free.
+Voice: the microphone button beside each list's add box turns speech into a task, shown before it is added. It uses SFSpeechRecognizer with requiresOnDeviceRecognition = true, and only when on-device recognition is available; audio is not recorded, stored or sent to any server.
+Recovery: with sync on, "Save my recovery key as a PDF" in the Menu makes a page with a QR code and opens the system share sheet. "Keep my key in iCloud Keychain" is off by default and stores one synchronizable Keychain item. "Add Google" and "Add Outlook" in the calendar only show steps and open the Settings app; the app contains no Google or Microsoft sign-in.
+```
+
+**Keywords (on the 1.3 draft):** `productivity,tasks,planner,reminders,notes,widget,checklist,agenda,foldable,duo,schedule,organizer` (98/100; the 26 November choice)
+
+**App Privacy answers:** no change. Nothing new is collected: shared lists and
+the names in them are encrypted with a key we never receive, and speech is
+turned into words on the device.
+
+**Screenshots (made 30 November 2026 from the final 1.3 build):** both iPhone
+sets are retaken, so every picture says "Menu", in
+`brand/app-store/screenshots-captioned/iphone-6.9` (1320 x 2868) and
+`iphone-6.3` (1206 x 2622). Ten each, Apple's limit, in this order: 01-lists,
+02-today, 03-calendar, 04-type, 05-steps, 06-private (now the top of the
+Menu), 07-duo (unchanged), **08-team** (new), **09-voice** (new), 10-zones.
+Replace all ten in App Store Connect. Sharing with people and voice took the
+places of 1.2's "Share a copy" and "Calendars" pictures (my choice; the 1.2
+set is kept in `screenshots-captioned/_old-1.2` if you prefer another mix).
+The two Duo sets are from before the rename and were not retaken: the Duo's
+rail shows icons, not the word "Sync".
+
 ## 8. What is left, in order
 
 Yours:

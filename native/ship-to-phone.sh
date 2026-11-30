@@ -45,7 +45,10 @@ if echo "$DEVICE_LINE" | grep -qi 'unavailable'; then
 fi
 
 # ── 2. the bundle carries the file being shipped ───────────────────────────
+# index.html is built from src/ first, so an edit made there is on the phone
+# without a second command. It stops here if index.html was edited by hand.
 say "Bundling index.html"
+python3 "$REPO/build-app.py"
 python3 "$REPO/build-native.py"
 ( cd "$HERE" && npx cap copy ios )
 

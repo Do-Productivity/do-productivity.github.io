@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import EventKit
+import UIKit
 
 /// Reads the phone's real calendars, so Do. can show the day you actually
 /// have rather than only the part of it that it wrote itself.
@@ -28,7 +29,8 @@ public class CalendarBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "events", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "calendars", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "writeTasks", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "removeCalendar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "removeCalendar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise)
     ]
 
     /// One store for the life of the app. Making a new EKEventStore per call
@@ -41,6 +43,21 @@ public class CalendarBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     /// an answer — the calendar simply shows the tasks, as it did before any
     /// of this existed — and a rejected promise would turn that into an
     /// error the web layer has to catch and interpret.
+    /// Opens the Settings app on Do.'s own page, which is as far as Apple
+    /// lets an app go. The "Add Google" and "Add Outlook" guides (1.3) use
+    /// it: Calendar and its accounts are one step back from there.
+    @objc func openSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let url = URL(string: UIApplication.openSettingsURLString) else {
+                call.reject("No Settings address")
+                return
+            }
+            UIApplication.shared.open(url, options: [:]) { opened in
+                if opened { call.resolve() } else { call.reject("Settings did not open") }
+            }
+        }
+    }
+
     @objc func access(_ call: CAPPluginCall) {
         let report: (Bool) -> Void = { granted in
             call.resolve(["granted": granted])
