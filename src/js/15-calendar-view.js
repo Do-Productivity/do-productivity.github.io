@@ -21,7 +21,7 @@
     var prev = el("button", "cal-step", "\u2039");
     prev.title = "Previous day";
     var dayBtn = el("button", "cal-day", "");
-    dayBtn.title = "Back to today";
+    dayBtn.title = "Pick a date";
     var next = el("button", "cal-step", "\u203a");
     next.title = "Next day";
     nav.appendChild(prev);
@@ -35,6 +35,15 @@
     todayBtn.hidden = true;
     nav.appendChild(todayBtn);
     panel.appendChild(nav);
+    // The whole month, opened from the date (1.4): a day weeks away is one
+    // tap, not a row of arrows. Its own arrows turn the months.
+    var month = el("div", "cal-month");
+    month.hidden = true;
+    month.setAttribute("role", "dialog");
+    month.setAttribute("aria-label", "Pick a date");
+    panel.appendChild(month);
+    dayBtn.setAttribute("aria-haspopup", "dialog");
+    dayBtn.setAttribute("aria-expanded", "false");
 
     // Day or week. A week of seven columns needs about 90px each before the
     // writing stops being readable, which a phone does not have and a
@@ -839,7 +848,7 @@
       empty.style.display = list.length ? "none" : "";
       empty.textContent = (isSameDay(day, Date.now())
         ? "Nothing with a time on it today."
-        : "Nothing on " + dayTitle(day).toLowerCase() + ".") + " Tap an hour to add something.";
+        : "Nothing on " + dayTitle(day).replace(/^(Tomorrow|Yesterday)$/, function (w) { return w.toLowerCase(); }) + ".") + " Tap an hour to add something.";
 
       allDay.textContent = "";
       var whole = msEventsFor(day).filter(function (e) { return e.allDay; });
@@ -1304,15 +1313,100 @@
       // The first thing on the day, or the morning if the day is empty.
       scroller.scrollTop = Math.max(0, (lastSpan.tops[7] || 0) - 20);
     }
-    prev.addEventListener("click", function () { go(-1); });
-    next.addEventListener("click", function () { go(1); });
+    prev.addEventListener("click", function () { closeMonth(); go(-1); });
+    next.addEventListener("click", function () { closeMonth(); go(1); });
     function backToToday() {
+      closeMonth();
       day = startOfDay(Date.now());
       render();
       scrollToNow();
     }
-    dayBtn.addEventListener("click", backToToday);
     todayBtn.addEventListener("click", backToToday);
+
+    // ── The month ───────────────────────────────────────────────────────
+    var monthAt = 0;
+    function firstOfMonth(ts, plus) {
+      var d = new Date(ts);
+      d.setHours(0, 0, 0, 0); d.setDate(1);
+      if (plus) d.setMonth(d.getMonth() + plus);
+      return d.getTime();
+    }
+    function paintMonth() {
+      month.textContent = "";
+      var now = Date.now(), m = new Date(monthAt).getMonth();
+      var head = el("div", "cal-mhead");
+      var mp = el("button", "cal-mstep", "\u2039"), mn = el("button", "cal-mstep", "\u203a");
+      mp.type = mn.type = "button";
+      mp.setAttribute("aria-label", "Previous month"); mn.setAttribute("aria-label", "Next month");
+      mp.addEventListener("click", function () { monthAt = firstOfMonth(monthAt, -1); paintMonth(); });
+      mn.addEventListener("click", function () { monthAt = firstOfMonth(monthAt, 1); paintMonth(); });
+      head.appendChild(mp);
+      head.appendChild(el("div", "cal-mtitle", new Date(monthAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })));
+      head.appendChild(mn);
+      month.appendChild(head);
+      var grid = el("div", "cal-mgrid"), s0 = startOfWeek(monthAt);
+      for (var i = 0; i < 7; i++) {
+        grid.appendChild(el("span", "cal-mdow", new Date(startOfDay(s0, i)).toLocaleDateString(undefined, { weekday: "narrow" })));
+      }
+      for (var w = 0; w < 6; w++) {
+        var ws = startOfDay(s0, w * 7);
+        if (w > 0 && new Date(ws).getMonth() !== m) break;      // the month has ended
+        for (var j = 0; j < 7; j++) {
+          var d0 = startOfDay(ws, j), dd = new Date(d0), n = itemsFor(d0).length;
+          var b = el("button", "cal-mday");
+          b.type = "button";
+          if (dd.getMonth() !== m) b.classList.add("out");
+          if (isSameDay(d0, now)) b.classList.add("today");
+          if (isSameDay(d0, day)) b.classList.add("on");
+          b.appendChild(el("span", "cal-mnum", String(dd.getDate())));
+          var dots = el("span", "cal-sdots");
+          for (var k = 0; k < Math.min(n, 3); k++) dots.appendChild(el("i", null));
+          b.appendChild(dots);
+          b.setAttribute("aria-label", dd.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
+                         (n ? ", " + n + (n === 1 ? " thing" : " things") : ""));
+          (function (target) {
+            b.addEventListener("click", function () {
+              closeMonth();
+              day = target;
+              if (mode !== "day") setMode("day");
+              else { render(); landSomewhereUseful(); }
+            });
+          })(d0);
+          grid.appendChild(b);
+        }
+      }
+      month.appendChild(grid);
+      if (!isSameDay(day, now) || firstOfMonth(now) !== monthAt) {
+        var back = el("button", "cal-mtoday", "Today");
+        back.type = "button";
+        back.addEventListener("click", backToToday);
+        month.appendChild(back);
+      }
+    }
+    function openMonth() {
+      closeComposer();
+      monthAt = firstOfMonth(day);
+      paintMonth();
+      month.hidden = false;
+      dayBtn.setAttribute("aria-expanded", "true");
+      panel.classList.add("month-open");
+    }
+    function closeMonth() {
+      if (month.hidden) return;
+      month.hidden = true;
+      dayBtn.setAttribute("aria-expanded", "false");
+      panel.classList.remove("month-open");
+    }
+    dayBtn.addEventListener("click", function () { if (month.hidden) openMonth(); else closeMonth(); });
+    // a tap anywhere else closes it, as a picker does. Inside the calendar
+    // that tap only closes it: landing on an hour under it would otherwise
+    // start a new task there. Elsewhere (Search, Menu, another list) it
+    // goes on to do what it was for.
+    document.addEventListener("click", function (e) {
+      if (month.hidden || month.contains(e.target) || dayBtn.contains(e.target)) return;
+      closeMonth();
+      if (panel.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
 
     // Opening on 8am when it is four in the afternoon is a calendar showing
     // you the part of the day you cannot change.
@@ -1363,6 +1457,8 @@
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (document.querySelector(".modal-overlay.show")) return;
+      // the month closes wherever it is open, the calendar full-screen or not
+      if (e.key === "Escape" && !month.hidden) { e.preventDefault(); closeMonth(); return; }
       if (!panel.classList.contains("expanded") ||
           getComputedStyle(panel).display === "none") return;
 

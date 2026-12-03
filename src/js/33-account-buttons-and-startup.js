@@ -1,3 +1,36 @@
+  // ── Sync now: it is plain that it was pressed ───────────
+  // The button turns into "Syncing…" with a turning arrow and cannot be
+  // pressed twice, then says "Synced" or "Did not sync" for a moment, and
+  // the line under it tells when. It stays at least a moment, so a quick
+  // sync is still seen to happen.
+  function syncPress(btn, run) {
+    if (!btn || btn.classList.contains("sync-busy")) return;
+    var label = btn.getAttribute("data-idle") || btn.textContent;
+    btn.setAttribute("data-idle", label);
+    clearTimeout(btn._syncT);
+    btn.classList.remove("sync-ok", "sync-bad");
+    btn.classList.add("sync-busy");
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    btn.innerHTML = '<span class="sync-turn" aria-hidden="true">&#x21BB;</span> Syncing&hellip;';
+    syncState.lastError = null;
+    ["vault-status-line", "cloud-status-line", "sync-status-line"].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = "Syncing your lists\u2026"; });
+    var started = Date.now(), work;
+    try { work = Promise.resolve(run()); } catch (e) { work = Promise.reject(e); }
+    work.catch(function (e) { syncState.lastError = (e && e.message) || "could not sync"; }).then(function () {
+      setTimeout(function () {
+        var bad = !navigator.onLine || !!syncState.lastError;
+        btn.classList.remove("sync-busy");
+        btn.removeAttribute("aria-busy");
+        btn.classList.add(bad ? "sync-bad" : "sync-ok");
+        btn.textContent = bad ? (navigator.onLine ? "Did not sync. Try again" : "No connection. Try again") : "\u2713 Synced";
+        btn.disabled = false;
+        try { setCloudStatusLine(); } catch (e) {}
+        btn._syncT = setTimeout(function () { btn.classList.remove("sync-ok", "sync-bad"); btn.textContent = label; }, 2500);
+      }, Math.max(0, 700 - (Date.now() - started)));
+    });
+  }
+
   // ── No Outlook connection ────────────────────────────────
   // Do. on the web follows the iPhone: calendars are connected on the phone
   // (Apple Calendar, which already holds any Outlook account added in
@@ -173,9 +206,7 @@
     });
     if (now) now.addEventListener("click", function () {
       syncState.lastRemote = null;   // force a re-read even if nothing changed
-      setCloudStatusLine();
-      cloudPull();
-      setTimeout(setCloudStatusLine, 1200);
+      syncPress(now, function () { cloudPull(); return new Promise(function (r) { setTimeout(r, 1200); }); });
     });
     if (out) out.addEventListener("click", function () {
       cloudSignOut();
@@ -310,9 +341,7 @@
     el("vault-sync-now").addEventListener("click", function () {
       syncState.lastRemote = null;   // force a re-read even if nothing changed
       syncState.vaultAt = null;
-      setCloudStatusLine();
-      vaultPull();
-      setTimeout(setCloudStatusLine, 1200);
+      syncPress(el("vault-sync-now"), vaultPull);
     });
 
     function codeAway(message) {

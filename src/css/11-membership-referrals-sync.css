@@ -207,3 +207,40 @@
   #keycloud-box .share-switch { font-weight: 600; }
   /* The sheet is the Menu since 1.3; sync is its first section, under a heading like the others. */
   .member-h.menu-first { margin-top: 2px; }
+
+  /* Sync now, pressed: "Syncing…" with a turning arrow, then Synced or Did not sync */
+  .modal-btn.sync-busy { opacity: .85; cursor: progress; }
+  .modal-btn.sync-busy:disabled { opacity: .85; }
+  .modal-btn .sync-turn { display: inline-block; margin-right: 4px; animation: ptr-spin .9s linear infinite; }
+  .modal .modal-btn.primary.sync-ok { background: #2f8f4e; border-color: #2f8f4e; color: #fff; }
+  .modal .modal-btn.primary.sync-bad { background: #b3261e; border-color: #b3261e; color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .modal-btn .sync-turn { animation: none; } }
+
+  /* Numbered steps (1.4): the invitation, on both sides. Each number sits beside its box or
+     button; the step to do next is filled in and its box outlined, done steps get a tick. */
+  .how-steps { list-style: none; margin: 10px 0 6px; padding: 0; counter-reset: how; }
+  .how-step { counter-increment: how; display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; position: relative; padding: 0 0 16px; }
+  .how-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: rgba(43, 38, 32, .12); }
+  .how-n { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgba(43, 38, 32, .22); color: #8a8073;
+           display: flex; align-items: center; justify-content: center; font: 600 14px/1 var(--sans, -apple-system, system-ui, sans-serif); background: var(--card, #fffdf7); }
+  .how-n::before { content: counter(how); }
+  .how-step.now .how-n { background: var(--red, #c8553d); border-color: var(--red, #c8553d); color: #fff; box-shadow: 0 0 0 4px rgba(200, 85, 61, .16); }
+  .how-step.done .how-n { background: #2f8f4e; border-color: #2f8f4e; color: #fff; }
+  .how-step.done .how-n::before { content: "\2713"; }
+  .how-b { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+  .how-b .modal-btn { margin: 0; }
+  .how-t { font-weight: 600; color: var(--ink, #2b2620); font-size: 15px; }
+  .how-d { font-size: 13px; color: #8a8073; line-height: 1.35; }
+  .how-step:not(.now):not(.done) .how-t { color: #8a8073; }
+  .how-b .sync-token { margin: 4px 0 0; }
+  .how-step.now .sync-token { border-color: var(--red, #c8553d); box-shadow: 0 0 0 3px rgba(200, 85, 61, .14); }
+  .how-step.done .sync-token { border-color: rgba(47, 143, 78, .55); }
+  .how-bell { width: 15px; height: 15px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .how-asked { display: none; }
+  .how-steps.waiting .how-step.done .how-d, .how-steps.waiting .how-step.done .sync-token,
+  .how-steps.waiting .how-step.done .modal-btn { display: none; }
+  .how-steps.waiting .how-asked { display: block; }
+  .how-steps.waiting .how-step.done { padding-bottom: 12px; }
+  .join-invited { margin: 4px 0 2px; padding: 10px 12px; border-radius: 12px; background: rgba(200, 85, 61, .09); color: var(--ink, #2b2620); font-weight: 600; font-size: 15px; }
+  .team-pending { list-style: none; margin: 4px 0 0; padding: 0; }
+  #team-asks { padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: rgba(200, 85, 61, .08); }

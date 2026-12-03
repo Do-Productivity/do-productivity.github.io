@@ -435,6 +435,59 @@ next final build; nothing changes before then.
 - **Screenshots:** if the Duo set has room, a picture of Do. open on the Duo goes first. The two Duo
   sets also still show the pre-1.3 screens and are due a retake.
 
+## 7f. Version 1.4: What's New, review notes, search wording and screenshots (drafted 3 December 2026)
+
+Build: 1.4 (8). Apply 7e's subtitle and keywords on this version's page.
+
+**What's New in This Version**
+
+```
+A simpler Menu: Sync and Reminders are switches at the top, and everything else is one tap away.
+
+Notifications: the bell beside Menu shows reminders that are due, tasks given to you, new tasks in your shared lists and people asking to join your lists. The number shows on Do.'s icon too, and goes once you have read them. Swipe left to delete one.
+
+One invitation link per list: send it to anyone. Each person asks to join, and you tap Let in. Numbered steps on both sides show what to tap next.
+
+A task for two: in a shared list, give a task to two people.
+
+Today is just today: what is due today and your meetings, in time order. Older open tasks are counted at the bottom and stay in their lists.
+
+Pick any day: in the Calendar, tap the date at the top to see the whole month, jump a month at a time and tap the day you want.
+
+Twelve more colours for your lists.
+
+Sync now shows that it is working, and tells you when it is done.
+
+On the iPhone Duo unfolded, every button fits beside the clock, Menu included.
+```
+
+People invited with a 1.4 link need Do. 1.4. Lists already shared keep syncing.
+
+**Promotional text**
+
+```
+New: notifications with a bell, a simpler Menu, one invitation link per list, a task for two, Today for today, and a month to pick any day from. Still no account.
+```
+
+**Description:** unchanged except the sharing paragraph, which becomes:
+
+```
+SHARE A LIST WITH PEOPLE
+Invite the people you live or work with to a list with one link. Each person asks to join and you let them in with one tap. Everyone sees the same list, adds to it, ticks things off and gives tasks to one person or two. The bell tells you what changed. Or send any list as a copy: as text, a PDF or a link.
+```
+
+**Notes for App Review** (replace the "Plans" line and the "New in 1.3. Shared lists" line; add "New in 1.4"):
+
+```
+Plans: open the Menu and tap Membership, then "See the plans". Restore Purchases is on the same page.
+
+New in 1.4.
+Shared lists: the owner taps Share under a list, then "Share with people", then "Send the invitation link". On a second iPhone, open the link (or Menu > "Join a shared list" and type the code), type a name and tap "Ask to join". The owner taps "Let in", in the list's people or in Notifications. Starting a shared list needs the Team subscription or a redeemed founding membership; people who are invited join free.
+Notifications: the bell in the toolbar opens a list of what happened in shared lists and of reminders that came due. It is kept on the device only. Reminders are local notifications scheduled on the device; the app sends no push notifications and the number on the icon is set on the device.
+```
+
+**Screenshots:** the same as 1.3 (Ahmed, 3 December 2026: keep the App Store pictures as they are).
+
 ## 8. What is left, in order
 
 Yours:

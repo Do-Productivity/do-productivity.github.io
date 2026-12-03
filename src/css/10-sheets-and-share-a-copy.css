@@ -184,7 +184,10 @@
   .inbox-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font: 700 12px/20px var(--sans); text-align: center; }
   /* the bell in the toolbar; the red number shows while something is new */
   .bell-btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding-left: 9px; padding-right: 9px; }
-  .bell-btn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* the bell is as tall as the buttons with words: an invisible letter sets the height,
+     and the drawing sits in the middle without pushing the button taller */
+  .toolbar .bell-btn::before { content: "\200b"; display: inline-block; width: var(--bell, 18px); }
+  .bell-btn svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); flex: none; width: var(--bell, 18px); height: var(--bell, 18px); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .bell-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--sans); letter-spacing: 0; text-align: center; }
   .bell-count:empty { display: none; }
   /* Notifications, the way iPhone apps show them: a blue dot for unread,

@@ -275,6 +275,17 @@
   // while this device waits to be let in, it looks every few seconds when Do. is on screen
   setInterval(function () { if (!document.hidden && teamPendings().length) teamJoinCheck(); }, 5000);
 
+  // Numbered steps (1.4): each step sits beside the box or button it is about.
+  // done: ticked; now: the one to do next, marked so it is plain where to tap.
+  function howSteps(ol, done, now) {
+    Array.prototype.forEach.call(ol.querySelectorAll(".how-step"), function (li) {
+      var k = li.getAttribute("data-step"), isNow = k === now && !done[k];
+      li.classList.toggle("done", !!done[k]);
+      li.classList.toggle("now", isNow);
+      if (isNow) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
+
   (function () {
     function el2(id) { return document.getElementById(id); }
     function say(id, text) { var e = el2(id); if (e) e.textContent = text || ""; }
@@ -294,6 +305,7 @@
       var asks = (share.role === "owner" && !share.over) ? (share.asks || []) : [];
       box.style.display = asks.length ? "" : "none";
       ul.textContent = "";
+      paintInviteSteps();
       asks.forEach(function (a) {
         var li = el("li", "team-ask");
         var who = el("span", "team-ask-who");
@@ -329,6 +341,17 @@
       var inv = share.inv;
       el2("team-code-text").textContent = inv && inv.c ? showPairCode(inv.c) : "";
       el2("team-code-line").style.display = inv && inv.c ? "" : "none";
+      paintInviteSteps();
+    }
+    // the owner's three steps: the one to do now is marked, the ones done are ticked
+    var SENT_KEY = "dia_todo_inv_sent_v1";
+    function sentFor(u) { try { return !!JSON.parse(localStorage.getItem(SENT_KEY) || "{}")[u]; } catch (e) { return false; } }
+    function markSent(u) { try { var m = JSON.parse(localStorage.getItem(SENT_KEY) || "{}"); m[u] = Date.now(); localStorage.setItem(SENT_KEY, JSON.stringify(m)); } catch (e) {} }
+    function paintInviteSteps() {
+      var share = shareOpen(), ol = el2("team-invite-steps");
+      if (!share || !ol) return;
+      var asks = (share.asks || []).length > 0, sent = sentFor(share.u) || asks;
+      howSteps(ol, { send: sent, ask: asks }, asks ? "letin" : sent ? "ask" : "send");
     }
     var fast = 0;
     teamInviteReset = function () { clearInterval(fast); fast = 0; };
@@ -362,6 +385,7 @@
         return;
       }
       teamInvitation(share).then(function (inv) {
+        markSent(share.u);
         paintInvite();
         var def = teamListDef(share) || {};
         copyHand({ title: "Join my list on Do.",
@@ -385,14 +409,29 @@
       ul.textContent = "";
       teamPendings().forEach(function (p) {
         var li = el("li", "team-pend");
-        li.appendChild(el("span", "team-pend-what", "Asked with " + showPairCode(p.c) + " as " + p.name + ". You are in as soon as the owner lets you in."));
+        li.appendChild(el("span", "team-pend-what", "Asked as " + p.name + ", with " + showPairCode(p.c) + ". Waiting for the owner\u2026"));
         var x = el("button", "team-pend-cancel", "Cancel");
         x.type = "button"; x.setAttribute("data-c", p.c);
         li.appendChild(x);
         ul.appendChild(li);
       });
     }
-    teamPendingRepaint = paintPending;
+    teamPendingRepaint = function () { paintPending(); paintJoinSteps(); };
+    // the joiner's steps: code, name, Ask to join, wait. What is filled in is ticked;
+    // the next thing to do is marked, so it is plain where to tap.
+    function paintJoinSteps() {
+      var ol = el2("team-join-steps");
+      if (!ol) return;
+      var code = readPairCode(el2("team-join-code").value || "").length >= 12;
+      var name = !!(el2("team-join-name").value || "").trim();
+      var waiting = teamPendings().length > 0 && !code;
+      // waiting: the boxes fold away and the steps read as done
+      ol.classList.toggle("waiting", waiting);
+      howSteps(ol, { code: code || waiting, name: name || waiting, ask: waiting },
+               waiting ? "wait" : !code ? "code" : !name ? "name" : "ask");
+    }
+    el2("team-join-code").addEventListener("input", paintJoinSteps);
+    el2("team-join-name").addEventListener("input", paintJoinSteps);
     el2("team-pending").addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("button[data-c]") : null;
       if (!b) return;
@@ -404,7 +443,8 @@
       teamAskJoin(el2("team-join-code").value, el2("team-join-name").value, joinFp).then(function () {
         joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
         el2("team-join-code").value = ""; joinFp = "";
-        paintPending();
+        el2("team-join-invited").style.display = "none";
+        paintPending(); paintJoinSteps();
         say("team-join-msg", "Asked. You are in as soon as the owner lets you in. You can close Do. meanwhile.");
         teamJoinCheck();
       }, function (err) {
@@ -414,7 +454,7 @@
     }
     joinBtn.addEventListener("click", join);
     try { el2("team-join-name").value = localStorage.getItem("dia_todo_team_name_v1") || ""; } catch (e) {}
-    secrets.whenReady(paintPending);
+    secrets.whenReady(function () { paintPending(); paintJoinSteps(); });
 
     // An invitation link: the code goes into the box, in the Menu, and the
     // person adds their name and asks. Nothing is sent by opening a link.
@@ -426,7 +466,12 @@
         showSyncModal("join");
         el2("team-join-code").value = showPairCode(code);
         joinFp = o ? o[1] : "";
-        say("team-join-msg", "You were invited to a shared list. Type the name the others will see, then Ask to join.");
+        say("team-join-msg", "");
+        // from a link the code is already in: it says so, and the name is next
+        el2("team-join-invited").style.display = "";
+        el2("team-join-lead").style.display = "none";
+        el2("team-join-code-d").textContent = "Filled in from your link.";
+        paintJoinSteps();
         // In a browser on an iPhone the person may well have the app: the same
         // invitation can be handed to it, so the list lands there and not here.
         var appBtn = el2("team-join-app-btn");

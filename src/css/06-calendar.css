@@ -455,7 +455,48 @@
   }
   /* Away from today the label stops being a statement and becomes the way
      back, so it says so. */
-  .cal-day.away { color: var(--tint, var(--ink-soft)); text-decoration: underline dotted; }
+  .cal-day.away { color: var(--tint, var(--ink-soft)); }
+  /* the date opens the month (1.4): a small mark says it opens something */
+  .cal-day::after { content: "\25BE"; display: inline-block; margin-left: 6px; font-family: var(--sans); font-size: 15px; color: var(--ink-soft); vertical-align: 1px; }
+  .cal-day[aria-expanded="true"]::after { content: "\25B4"; }
+
+  /* ── The month, under the date ── */
+  .cal-month {
+    margin: 0 0 10px; padding: 10px 10px 8px; border-radius: 16px;
+    background: var(--paper, #fffdf7); border: 1px solid rgba(43, 38, 32, .1);
+    box-shadow: 0 10px 28px rgba(43, 38, 32, .14);
+  }
+  .cal-month[hidden] { display: none; }
+  .cal-mhead { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+  .cal-mtitle { flex: 1; text-align: center; font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--ink); }
+  .cal-mstep {
+    flex: none; width: 40px; height: 36px; font-size: 19px; line-height: 1; color: var(--ink-soft);
+    background: none; border: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cal-mstep:hover { background: rgba(43, 38, 32, .06); }
+  .cal-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-mdow {
+    text-align: center; padding: 2px 0 4px; font-family: var(--sans); font-size: 9px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .cal-mday {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 42px; padding: 4px 0; border: none; border-radius: 12px; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-mday:hover { background: rgba(43, 38, 32, .05); }
+  .cal-mnum { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+  .cal-mday.out .cal-mnum { color: var(--ink-faint); font-weight: 400; }
+  .cal-mday.today .cal-mnum { color: var(--red); }
+  .cal-mday.on { background: var(--ink); }
+  .cal-mday.on .cal-mnum { color: var(--paper); }
+  .cal-mday.on.today .cal-mnum { color: #ffb4a2; }
+  .cal-mday.on .cal-sdots i { background: var(--paper); opacity: .7; }
+  .cal-mtoday {
+    display: block; margin: 8px auto 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
+    color: #fff; background: var(--tint, var(--red)); border: none; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
   .cal-today {
     flex: none;
     font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
@@ -591,3 +632,5 @@
   .calguide-words::before { content: counter(cg) ". "; font-weight: 700; color: var(--ink); }
   .calguide-words b { color: var(--ink); font-weight: 600; }
   @media (max-width: 349px) { .calguide-step { grid-template-columns: 84px minmax(0, 1fr); } .calguide-art { width: 84px; } }
+  /* with the month open, the week strip and Day/Week step aside: the month already says it */
+  .panel.cal.month-open .cal-strip, .panel.cal.month-open .cal-modesrow { display: none; }

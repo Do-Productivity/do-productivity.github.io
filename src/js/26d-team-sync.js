@@ -141,8 +141,41 @@
         if (st.again) { st.again = false; var again = teamShareByU(share.u); if (again && !again.over) return teamSyncOne(again); }
       });
   }
+  // A shared list never vanishes from a device that is still in it (1.4).
+  // Its place among the lists is kept in this device's ordinary storage, its
+  // key in the Keychain. If the storage is lost (the app deleted and put back,
+  // a phone restored, iOS making room) while the key stays, the list is put
+  // back here, and its tasks come back in full from the shared copy. Only
+  // leaving it takes it away; a list whose sharing ended or that this person
+  // was taken out of stays as their own copy, as it always has (and is theirs
+  // to delete like any other).
+  function teamEnsurePlaces() {
+    var lists = loadCustomLists(), live = {}, put = false;
+    taskLists().forEach(function (l) { live[l.id] = true; });
+    teamShares().forEach(function (s) {
+      // only lists still shared: once sharing ended the list is the person's own, and theirs to delete
+      if (!s || !s.list || s.over || live[s.list]) return;
+      var def = s.listDef || {}, at = -1;
+      lists.forEach(function (l, i) { if (l.id === s.list) at = i; });
+      var rec = { id: s.list, title: String(def.title || s.title || "Shared list").slice(0, 80), sub: String(def.sub || "").slice(0, 80),
+                  tint: def.tint || (at >= 0 && lists[at].tint) || "amber", mt: Date.now() };
+      if (at >= 0) lists[at] = rec; else lists.push(rec);
+      live[s.list] = true; put = true;
+      delete teamSync[s.u];            // the next round reads the whole copy, not only what changed
+    });
+    if (!put) return false;
+    saveCustomLists(lists);
+    teamReloadWanted = true;
+    return true;
+  }
   function teamSyncAll() {
     clearTimeout(teamTimer);
+    if (teamEnsurePlaces()) {
+      // the list is drawn once its tasks are here
+      return teamActive().reduce(function (chain, share) {
+        return chain.then(function () { return teamSyncOne(share); });
+      }, Promise.resolve()).then(teamReloadIfWanted);
+    }
     return teamActive().reduce(function (chain, share) {
       return chain.then(function () { return teamSyncOne(share); });
     }, Promise.resolve()).then(function () {

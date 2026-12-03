@@ -163,9 +163,9 @@
   function vaultPull() {
     var v = loadVault();
     if (!v) return;
-    if (syncState.dirty) { vaultPush(); return; }
+    if (syncState.dirty) return vaultPush();
     if (document.querySelector(".task-edit, .due-edit-row")) return;
-    vaultKeys(v).then(function (keys) {
+    return vaultKeys(v).then(function (keys) {
       return vaultFetch(v, keys).then(function (j) {
         if (!vaultIs(v)) return;
         if (!j || !j.found) {
@@ -200,7 +200,7 @@
   function vaultPush() {
     var v = loadVault();
     if (!v) return;
-    vaultKeys(v).then(function (keys) {
+    return vaultKeys(v).then(function (keys) {
       return vaultFetch(v, keys).then(function (j) {
         if (!vaultIs(v)) return false;
         if ((!j || !j.found) && v.live) { vaultGone(); return false; }

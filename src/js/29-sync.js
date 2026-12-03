@@ -230,7 +230,7 @@
     var cfg = getSyncCfg();
     if (!cfg) { setSyncStatusLine("Sync isn't set up on this device."); return; }
     setSyncStatusLine("Syncing…");
-    ghFetch(cfg.token, "/gists/" + cfg.gistId).then(function (res) {
+    return ghFetch(cfg.token, "/gists/" + cfg.gistId).then(function (res) {
       noteTokenExpiry(res);
       if (res.status === 401) throw new Error("token rejected (401) — it has probably expired; generate a new one with No expiration");
       if (res.status === 404) throw new Error("gist not found (404)");

@@ -12,7 +12,7 @@
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
      somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s1m4tcjZra6O8z64TiE8h5fJ3qrNmN2srNfRIq+cR14=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u5vfXORu46mcVl/bRORMXaIm2yvMbhcubZGJt+Qf4M0=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9">
 <link rel="manifest" href="manifest.json">
@@ -1372,7 +1372,48 @@
   }
   /* Away from today the label stops being a statement and becomes the way
      back, so it says so. */
-  .cal-day.away { color: var(--tint, var(--ink-soft)); text-decoration: underline dotted; }
+  .cal-day.away { color: var(--tint, var(--ink-soft)); }
+  /* the date opens the month (1.4): a small mark says it opens something */
+  .cal-day::after { content: "\25BE"; display: inline-block; margin-left: 6px; font-family: var(--sans); font-size: 15px; color: var(--ink-soft); vertical-align: 1px; }
+  .cal-day[aria-expanded="true"]::after { content: "\25B4"; }
+
+  /* ── The month, under the date ── */
+  .cal-month {
+    margin: 0 0 10px; padding: 10px 10px 8px; border-radius: 16px;
+    background: var(--paper, #fffdf7); border: 1px solid rgba(43, 38, 32, .1);
+    box-shadow: 0 10px 28px rgba(43, 38, 32, .14);
+  }
+  .cal-month[hidden] { display: none; }
+  .cal-mhead { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+  .cal-mtitle { flex: 1; text-align: center; font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--ink); }
+  .cal-mstep {
+    flex: none; width: 40px; height: 36px; font-size: 19px; line-height: 1; color: var(--ink-soft);
+    background: none; border: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cal-mstep:hover { background: rgba(43, 38, 32, .06); }
+  .cal-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-mdow {
+    text-align: center; padding: 2px 0 4px; font-family: var(--sans); font-size: 9px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .cal-mday {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 42px; padding: 4px 0; border: none; border-radius: 12px; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-mday:hover { background: rgba(43, 38, 32, .05); }
+  .cal-mnum { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+  .cal-mday.out .cal-mnum { color: var(--ink-faint); font-weight: 400; }
+  .cal-mday.today .cal-mnum { color: var(--red); }
+  .cal-mday.on { background: var(--ink); }
+  .cal-mday.on .cal-mnum { color: var(--paper); }
+  .cal-mday.on.today .cal-mnum { color: #ffb4a2; }
+  .cal-mday.on .cal-sdots i { background: var(--paper); opacity: .7; }
+  .cal-mtoday {
+    display: block; margin: 8px auto 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
+    color: #fff; background: var(--tint, var(--red)); border: none; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
   .cal-today {
     flex: none;
     font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
@@ -1508,6 +1549,8 @@
   .calguide-words::before { content: counter(cg) ". "; font-weight: 700; color: var(--ink); }
   .calguide-words b { color: var(--ink); font-weight: 600; }
   @media (max-width: 349px) { .calguide-step { grid-template-columns: 84px minmax(0, 1fr); } .calguide-art { width: 84px; } }
+  /* with the month open, the week strip and Day/Week step aside: the month already says it */
+  .panel.cal.month-open .cal-strip, .panel.cal.month-open .cal-modesrow { display: none; }
   /* ── Notes ───────────────────────────────── */
   .panel.notes { border-top-color: var(--green); }
   .panel.notes .dot { color: var(--green); }
@@ -2216,7 +2259,10 @@
   .inbox-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font: 700 12px/20px var(--sans); text-align: center; }
   /* the bell in the toolbar; the red number shows while something is new */
   .bell-btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding-left: 9px; padding-right: 9px; }
-  .bell-btn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* the bell is as tall as the buttons with words: an invisible letter sets the height,
+     and the drawing sits in the middle without pushing the button taller */
+  .toolbar .bell-btn::before { content: "\200b"; display: inline-block; width: var(--bell, 18px); }
+  .bell-btn svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); flex: none; width: var(--bell, 18px); height: var(--bell, 18px); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .bell-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--sans); letter-spacing: 0; text-align: center; }
   .bell-count:empty { display: none; }
   /* Notifications, the way iPhone apps show them: a blue dot for unread,
@@ -2480,6 +2526,43 @@
   #keycloud-box .share-switch { font-weight: 600; }
   /* The sheet is the Menu since 1.3; sync is its first section, under a heading like the others. */
   .member-h.menu-first { margin-top: 2px; }
+
+  /* Sync now, pressed: "Syncing…" with a turning arrow, then Synced or Did not sync */
+  .modal-btn.sync-busy { opacity: .85; cursor: progress; }
+  .modal-btn.sync-busy:disabled { opacity: .85; }
+  .modal-btn .sync-turn { display: inline-block; margin-right: 4px; animation: ptr-spin .9s linear infinite; }
+  .modal .modal-btn.primary.sync-ok { background: #2f8f4e; border-color: #2f8f4e; color: #fff; }
+  .modal .modal-btn.primary.sync-bad { background: #b3261e; border-color: #b3261e; color: #fff; }
+  @media (prefers-reduced-motion: reduce) { .modal-btn .sync-turn { animation: none; } }
+
+  /* Numbered steps (1.4): the invitation, on both sides. Each number sits beside its box or
+     button; the step to do next is filled in and its box outlined, done steps get a tick. */
+  .how-steps { list-style: none; margin: 10px 0 6px; padding: 0; counter-reset: how; }
+  .how-step { counter-increment: how; display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; position: relative; padding: 0 0 16px; }
+  .how-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: rgba(43, 38, 32, .12); }
+  .how-n { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgba(43, 38, 32, .22); color: #8a8073;
+           display: flex; align-items: center; justify-content: center; font: 600 14px/1 var(--sans, -apple-system, system-ui, sans-serif); background: var(--card, #fffdf7); }
+  .how-n::before { content: counter(how); }
+  .how-step.now .how-n { background: var(--red, #c8553d); border-color: var(--red, #c8553d); color: #fff; box-shadow: 0 0 0 4px rgba(200, 85, 61, .16); }
+  .how-step.done .how-n { background: #2f8f4e; border-color: #2f8f4e; color: #fff; }
+  .how-step.done .how-n::before { content: "\2713"; }
+  .how-b { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+  .how-b .modal-btn { margin: 0; }
+  .how-t { font-weight: 600; color: var(--ink, #2b2620); font-size: 15px; }
+  .how-d { font-size: 13px; color: #8a8073; line-height: 1.35; }
+  .how-step:not(.now):not(.done) .how-t { color: #8a8073; }
+  .how-b .sync-token { margin: 4px 0 0; }
+  .how-step.now .sync-token { border-color: var(--red, #c8553d); box-shadow: 0 0 0 3px rgba(200, 85, 61, .14); }
+  .how-step.done .sync-token { border-color: rgba(47, 143, 78, .55); }
+  .how-bell { width: 15px; height: 15px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .how-asked { display: none; }
+  .how-steps.waiting .how-step.done .how-d, .how-steps.waiting .how-step.done .sync-token,
+  .how-steps.waiting .how-step.done .modal-btn { display: none; }
+  .how-steps.waiting .how-asked { display: block; }
+  .how-steps.waiting .how-step.done { padding-bottom: 12px; }
+  .join-invited { margin: 4px 0 2px; padding: 10px 12px; border-radius: 12px; background: rgba(200, 85, 61, .09); color: var(--ink, #2b2620); font-weight: 600; font-size: 15px; }
+  .team-pending { list-style: none; margin: 4px 0 0; padding: 0; }
+  #team-asks { padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: rgba(200, 85, 61, .08); }
   /* Phones (iPhone 16 Pro & co.): keep the two lists side by side, just compact.
      NOTE: must stay AFTER the base rules — equal specificity, cascade order decides.
      Inputs stay at 16px so iOS Safari doesn't zoom-jump when they're focused.
@@ -3012,8 +3095,8 @@
     .toolbar { gap: 3px; }
     .toolbar-btn { padding: 7px 5px; font-size: 8px; letter-spacing: 0.2px; }
     .toolbar h1::after { letter-spacing: 0.6px; }
-    .toolbar .bell-btn { padding: 0 5px; }
-    .bell-btn svg { width: 14px; height: 14px; }
+    .toolbar .bell-btn { padding-left: 5px; padding-right: 5px; }
+    .bell-btn { --bell: 14px; }
     .bell-count { top: -7px; right: -7px; min-width: 16px; height: 16px; font-size: 10px; line-height: 16px; padding: 0 4px; }
     .build-stamp { display: none; }
     .panel { padding: 13px calc(10px + var(--panel-gutter, 0px)) 7px 10px; }
@@ -3037,8 +3120,8 @@
     }
     .toolbar-btn { padding: 8px 7px; font-size: 8.5px; letter-spacing: 0.3px; }
     /* the bell: as tall as its neighbours, no wider than it needs */
-    .toolbar .bell-btn { min-width: 0; padding: 0 7px; align-self: stretch; }
-    .bell-btn svg { width: 15px; height: 15px; }
+    .toolbar .bell-btn { min-width: 0; padding-left: 7px; padding-right: 7px; }
+    .bell-btn { --bell: 15px; }
     /* With Calendar in the row there is no width left for the build
        number on a phone; it is in the Sync sheet ("This device is running
        build …"), which is where anyone asking for it is sent. */
@@ -3586,19 +3669,19 @@
     html.has-pill .toolbar {
       position: fixed; z-index: 9;
       top: calc(var(--occl-b, 0px) + 14px);
-      right: calc(var(--occl-w, 0px) / 2 - 18px);
-      width: 52px; height: auto;
-      display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 19px;
+      right: calc(var(--occl-w, 0px) / 2 - 18px + (52px - var(--rail-b, 52px)) / 2);   /* centred under the status area at any size */
+      width: var(--rail-b, 52px); height: auto;
+      display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--rail-g, 19px);
       margin: 0; padding: 0;
     }
     html.has-pill .toolbar h1,
     html.has-pill .toolbar .build-stamp { display: none; }
     html.has-pill .toolbar .toolbar-btn,
     html.pill-top .toolbar .toolbar-btn {
-      flex: none; width: 52px; height: 52px; min-height: 0; padding: 0;
+      flex: none; width: var(--rail-b, 52px); height: var(--rail-b, 52px); min-height: 0; padding: 0;
       border-radius: 50%; font-size: 0; letter-spacing: 0; color: transparent;
       background-color: var(--card); background-position: center;
-      background-repeat: no-repeat; background-size: 23px;
+      background-repeat: no-repeat; background-size: calc(var(--rail-b, 52px) * .44);
     }
     /* Scheduled and Calendar switch a column on and off. Off is the plain
        button, like the others; on is filled, so the state reads at a
@@ -3616,7 +3699,10 @@
     html.has-pill #undo-drawer, html.pill-top #undo-drawer { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2014L4%209l5-5%27%2F%3E%3Cpath%20d%3D%27M4%209h10a6%206%200%200%201%200%2012h-3%27%2F%3E%3C%2Fsvg%3E"); }
     html.has-pill .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
     /* the bell (1.4) draws itself; the round buttons hide text by making it clear */
-    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { width: 23px; height: 23px; stroke: #2b2620; }
+    html.has-pill #bell-btn, html.pill-top #bell-btn { min-width: 0; }   /* round at any size */
+    html.has-pill #bell-btn { --bell: calc(var(--rail-b, 52px) * .44); }
+    html.pill-top #bell-btn { --bell: calc(var(--rail-b, 46px) * .46); }
+    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { stroke: #2b2620; }
     html.has-pill #bell-btn .bell-count, html.pill-top #bell-btn .bell-count { top: -4px; right: -4px; font-size: 11px; color: #fff; }
     /* Each symbol carries its name underneath, as Material's navigation
        rail does. Two calendar-ish symbols side by side were read as the
@@ -3657,14 +3743,15 @@
     position: fixed; z-index: 9;
     top: calc(var(--occl-b, 0px) / 2 - 20px);
     left: 24px; right: calc(var(--occl-w, 0px) + 10px);
-    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px;
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--rail-g, 12px);
     margin: 0; padding: 0;
   }
   html.pill-top .toolbar .build-stamp { display: none; }
-  html.pill-top .toolbar .toolbar-btn { width: 46px; height: 46px; background-size: 21px; }
+  html.pill-top .toolbar .toolbar-btn { width: var(--rail-b, 46px); height: var(--rail-b, 46px); background-size: calc(var(--rail-b, 46px) * .46); }
   /* eight round buttons with the bell (1.4): names a touch smaller, so
      "Scheduled" and "Calendar" side by side do not run together */
   html.pill-top .toolbar .toolbar-btn::after { font-size: 8.5px; letter-spacing: 0; }
+  html.pill-top.rail-tight .toolbar .toolbar-btn::after { content: none; }
   html.pill-top .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
   html.pill-top body.deck-open .toolbar { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -3775,12 +3862,30 @@
       <h2>Join a shared list</h2>
       <div id="team-join-box">
         
-        <p class="modal-hint">Got an invitation? Type its code, and the name the others will see.</p>
-        <input class="sync-token" id="team-join-code" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invitation code">
-        <input class="sync-token" id="team-join-name" placeholder="Your name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name in the list">
-        <button class="modal-btn" id="team-join-btn">Ask to join</button>
-        <button class="modal-btn" id="team-join-app-btn" style="display:none">Open in the Do. app instead</button>
-        <ul class="team-pending" id="team-pending"></ul>
+        <p class="join-invited" id="team-join-invited" style="display:none">You are invited to a shared list. Three steps and you are in.</p>
+        <p class="modal-hint" id="team-join-lead">Someone sent you an invitation? Three steps and you are in.</p>
+        <ol class="how-steps" id="team-join-steps">
+          <li class="how-step" data-step="code"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <label class="how-t" for="team-join-code">Paste the invitation code</label>
+            <span class="how-d" id="team-join-code-d">It is in the message you got, like ABCD-EFGH-JKMN.</span>
+            <input class="sync-token" id="team-join-code" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invitation code">
+          </div></li>
+          <li class="how-step" data-step="name"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <label class="how-t" for="team-join-name">Type your name</label>
+            <span class="how-d">Everyone in the list will see it.</span>
+            <input class="sync-token" id="team-join-name" placeholder="Your name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name in the list">
+          </div></li>
+          <li class="how-step" data-step="ask"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <span class="how-t how-asked">Asked to join</span>
+            <button class="modal-btn primary" id="team-join-btn">Ask to join</button>
+            <button class="modal-btn" id="team-join-app-btn" style="display:none">Open in the Do. app instead</button>
+          </div></li>
+          <li class="how-step" data-step="wait"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <span class="how-t">Wait to be let in</span>
+            <span class="how-d">The owner taps Let in. The list then appears by itself, and the bell <svg class="how-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> tells you. You can close Do. meanwhile.</span>
+            <ul class="team-pending" id="team-pending"></ul>
+          </div></li>
+        </ol>
         <p class="modal-hint" id="team-join-msg" role="status"></p>
       </div>
     </section>
@@ -4182,8 +4287,20 @@
     </div>
     <div id="team-invite" style="display:none">
       <h3 class="member-h">Invite people</h3>
-      <button class="modal-btn primary" id="team-send-btn">Send the invitation link</button>
-      <p class="modal-hint" id="team-code-line" style="display:none">Anyone you send it to asks to join, and you let each person in here. Or they type this code in Do., in Menu, Join a shared list: <b id="team-code-text"></b></p>
+      <ol class="how-steps" id="team-invite-steps">
+        <li class="how-step" data-step="send"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+          <button class="modal-btn primary" id="team-send-btn">Send the invitation link</button>
+          <span class="how-d">Pick Messages, WhatsApp or Mail, and who it goes to.</span>
+        </div></li>
+        <li class="how-step" data-step="ask"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+          <span class="how-t">They open it and tap Ask to join</span>
+        </div></li>
+        <li class="how-step" data-step="letin"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+          <span class="how-t">You tap Let in</span>
+          <span class="how-d">They show up here, and on the bell <svg class="how-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>, as soon as they ask.</span>
+        </div></li>
+      </ol>
+      <p class="modal-hint" id="team-code-line" style="display:none">No link? They can open Do., go to Menu, Join a shared list, and type the code <b id="team-code-text"></b></p>
       <button class="modal-btn quiet" id="team-renew-btn">Make a new invitation</button>
     </div>
     <p class="modal-hint" id="team-note"></p>
@@ -7360,7 +7477,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-03-2029";
+  var BUILD = "2026-12-03-2249";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -9481,7 +9598,7 @@
     var prev = el("button", "cal-step", "\u2039");
     prev.title = "Previous day";
     var dayBtn = el("button", "cal-day", "");
-    dayBtn.title = "Back to today";
+    dayBtn.title = "Pick a date";
     var next = el("button", "cal-step", "\u203a");
     next.title = "Next day";
     nav.appendChild(prev);
@@ -9495,6 +9612,15 @@
     todayBtn.hidden = true;
     nav.appendChild(todayBtn);
     panel.appendChild(nav);
+    // The whole month, opened from the date (1.4): a day weeks away is one
+    // tap, not a row of arrows. Its own arrows turn the months.
+    var month = el("div", "cal-month");
+    month.hidden = true;
+    month.setAttribute("role", "dialog");
+    month.setAttribute("aria-label", "Pick a date");
+    panel.appendChild(month);
+    dayBtn.setAttribute("aria-haspopup", "dialog");
+    dayBtn.setAttribute("aria-expanded", "false");
 
     // Day or week. A week of seven columns needs about 90px each before the
     // writing stops being readable, which a phone does not have and a
@@ -10299,7 +10425,7 @@
       empty.style.display = list.length ? "none" : "";
       empty.textContent = (isSameDay(day, Date.now())
         ? "Nothing with a time on it today."
-        : "Nothing on " + dayTitle(day).toLowerCase() + ".") + " Tap an hour to add something.";
+        : "Nothing on " + dayTitle(day).replace(/^(Tomorrow|Yesterday)$/, function (w) { return w.toLowerCase(); }) + ".") + " Tap an hour to add something.";
 
       allDay.textContent = "";
       var whole = msEventsFor(day).filter(function (e) { return e.allDay; });
@@ -10764,15 +10890,100 @@
       // The first thing on the day, or the morning if the day is empty.
       scroller.scrollTop = Math.max(0, (lastSpan.tops[7] || 0) - 20);
     }
-    prev.addEventListener("click", function () { go(-1); });
-    next.addEventListener("click", function () { go(1); });
+    prev.addEventListener("click", function () { closeMonth(); go(-1); });
+    next.addEventListener("click", function () { closeMonth(); go(1); });
     function backToToday() {
+      closeMonth();
       day = startOfDay(Date.now());
       render();
       scrollToNow();
     }
-    dayBtn.addEventListener("click", backToToday);
     todayBtn.addEventListener("click", backToToday);
+
+    // ── The month ───────────────────────────────────────────────────────
+    var monthAt = 0;
+    function firstOfMonth(ts, plus) {
+      var d = new Date(ts);
+      d.setHours(0, 0, 0, 0); d.setDate(1);
+      if (plus) d.setMonth(d.getMonth() + plus);
+      return d.getTime();
+    }
+    function paintMonth() {
+      month.textContent = "";
+      var now = Date.now(), m = new Date(monthAt).getMonth();
+      var head = el("div", "cal-mhead");
+      var mp = el("button", "cal-mstep", "\u2039"), mn = el("button", "cal-mstep", "\u203a");
+      mp.type = mn.type = "button";
+      mp.setAttribute("aria-label", "Previous month"); mn.setAttribute("aria-label", "Next month");
+      mp.addEventListener("click", function () { monthAt = firstOfMonth(monthAt, -1); paintMonth(); });
+      mn.addEventListener("click", function () { monthAt = firstOfMonth(monthAt, 1); paintMonth(); });
+      head.appendChild(mp);
+      head.appendChild(el("div", "cal-mtitle", new Date(monthAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })));
+      head.appendChild(mn);
+      month.appendChild(head);
+      var grid = el("div", "cal-mgrid"), s0 = startOfWeek(monthAt);
+      for (var i = 0; i < 7; i++) {
+        grid.appendChild(el("span", "cal-mdow", new Date(startOfDay(s0, i)).toLocaleDateString(undefined, { weekday: "narrow" })));
+      }
+      for (var w = 0; w < 6; w++) {
+        var ws = startOfDay(s0, w * 7);
+        if (w > 0 && new Date(ws).getMonth() !== m) break;      // the month has ended
+        for (var j = 0; j < 7; j++) {
+          var d0 = startOfDay(ws, j), dd = new Date(d0), n = itemsFor(d0).length;
+          var b = el("button", "cal-mday");
+          b.type = "button";
+          if (dd.getMonth() !== m) b.classList.add("out");
+          if (isSameDay(d0, now)) b.classList.add("today");
+          if (isSameDay(d0, day)) b.classList.add("on");
+          b.appendChild(el("span", "cal-mnum", String(dd.getDate())));
+          var dots = el("span", "cal-sdots");
+          for (var k = 0; k < Math.min(n, 3); k++) dots.appendChild(el("i", null));
+          b.appendChild(dots);
+          b.setAttribute("aria-label", dd.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) +
+                         (n ? ", " + n + (n === 1 ? " thing" : " things") : ""));
+          (function (target) {
+            b.addEventListener("click", function () {
+              closeMonth();
+              day = target;
+              if (mode !== "day") setMode("day");
+              else { render(); landSomewhereUseful(); }
+            });
+          })(d0);
+          grid.appendChild(b);
+        }
+      }
+      month.appendChild(grid);
+      if (!isSameDay(day, now) || firstOfMonth(now) !== monthAt) {
+        var back = el("button", "cal-mtoday", "Today");
+        back.type = "button";
+        back.addEventListener("click", backToToday);
+        month.appendChild(back);
+      }
+    }
+    function openMonth() {
+      closeComposer();
+      monthAt = firstOfMonth(day);
+      paintMonth();
+      month.hidden = false;
+      dayBtn.setAttribute("aria-expanded", "true");
+      panel.classList.add("month-open");
+    }
+    function closeMonth() {
+      if (month.hidden) return;
+      month.hidden = true;
+      dayBtn.setAttribute("aria-expanded", "false");
+      panel.classList.remove("month-open");
+    }
+    dayBtn.addEventListener("click", function () { if (month.hidden) openMonth(); else closeMonth(); });
+    // a tap anywhere else closes it, as a picker does. Inside the calendar
+    // that tap only closes it: landing on an hour under it would otherwise
+    // start a new task there. Elsewhere (Search, Menu, another list) it
+    // goes on to do what it was for.
+    document.addEventListener("click", function (e) {
+      if (month.hidden || month.contains(e.target) || dayBtn.contains(e.target)) return;
+      closeMonth();
+      if (panel.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
 
     // Opening on 8am when it is four in the afternoon is a calendar showing
     // you the part of the day you cannot change.
@@ -10823,6 +11034,8 @@
       var t = e.target;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (document.querySelector(".modal-overlay.show")) return;
+      // the month closes wherever it is open, the calendar full-screen or not
+      if (e.key === "Escape" && !month.hidden) { e.preventDefault(); closeMonth(); return; }
       if (!panel.classList.contains("expanded") ||
           getComputedStyle(panel).display === "none") return;
 
@@ -11801,23 +12014,18 @@
     return out;
   }
 
-  // "Overdue" means past, not "earlier today": something set for nine this
-  // morning is overdue by lunchtime, and the task rows have always said so.
+  // Today is today only (1.4, Ahmed): what is due today, in the order of the
+  // day, including what was due earlier today (its time shows in red). What
+  // was due on an earlier day, a repeat that was missed among it, stays in
+  // its list, marked overdue there; here it is one quiet line, so it is not
+  // forgotten but does not bury the day. Tomorrow and later are a line too.
   function todayGroups(now) {
-    var tomorrow = startOfDay(now, 1), after = startOfDay(now, 2);
-    var g = { overdue: [], today: [], tomorrow: [], underway: [], later: 0 };
+    var start = startOfDay(now), tomorrow = startOfDay(now, 1);
+    var g = { overdue: [], today: [], tomorrow: [], underway: [], later: 0, before: 0 };
     datedTasks(now).forEach(function (item) {
       var due = item.task.due;
-      if (due < now) g.overdue.push(item);
+      if (due < start) g.before++;
       else if (due < tomorrow) g.today.push(item);
-      else if (due < after) g.tomorrow.push(item);
-      // A scheduled task whose window has opened is work for now, even
-      // though its deadline is days off — that is what giving it a start
-      // date meant. Without this the start date decided nothing and the
-      // thing stayed invisible until the day before it was due.
-      else if (item.sched && item.sched.startAt && item.sched.startAt <= now) {
-        g.underway.push(item);
-      }
       else g.later++;
     });
     return g;
@@ -12040,16 +12248,15 @@
 
     var scroll = el("div", "today-scroll");
     var anyToday = g.today.length || mt.today.length || mt.allToday.length;
-    var anyTomorrow = g.tomorrow.length || mt.tomorrow.length || mt.allTomorrow.length;
-    if (g.overdue.length) scroll.appendChild(todayGroup("Overdue", g.overdue, now, true));
     if (anyToday) scroll.appendChild(todayGroup("Today", g.today, now, false, mt.today, mt.allToday));
-    if (anyTomorrow) scroll.appendChild(todayGroup("Tomorrow", g.tomorrow, now, false, mt.tomorrow, mt.allTomorrow));
-    if (g.underway.length) scroll.appendChild(todayGroup("Underway", g.underway, now));
-
-    if (!g.overdue.length && !anyToday && !anyTomorrow && !g.underway.length) {
-      scroll.appendChild(el("div", "today-empty", g.later
-        ? "Nothing until later in the week."
+    else {
+      scroll.appendChild(el("div", "today-empty", g.later || g.before
+        ? "Nothing due today."
         : "Nothing due. Give a task a date and it turns up here."));
+    }
+    if (g.before) {
+      scroll.appendChild(el("div", "today-later today-before",
+        g.before + (g.before === 1 ? " task from an earlier day is" : " tasks from earlier days are") + " still open, in your lists."));
     }
     if (g.later) {
       scroll.appendChild(el("div", "today-later",
@@ -13251,7 +13458,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.3";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.4";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -13324,6 +13531,13 @@
       accounts: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M36 34h46" stroke="#a89f93" stroke-width="2.4"/><rect x="36" y="46" width="60" height="26" rx="13" fill="#e6f1f0" stroke="#3f8f8a" stroke-width="2"/><text x="66" y="63" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2f7773" stroke="none">Google</text><rect x="104" y="46" width="60" height="26" rx="13" fill="#e6f1f0" stroke="#3f8f8a" stroke-width="2"/><text x="134" y="63" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2f7773" stroke="none">Outlook</text><path d="M36 86h128M36 108h128" stroke="#e7e0d0" stroke-width="1.6"/><rect x="52" y="90" width="76" height="14" rx="5" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.6"/><rect x="52" y="112" width="54" height="14" rx="5" fill="#fbe6d4" stroke="#d98a3d" stroke-width="1.6"/></svg>',
       team: '<svg ' + S + '><rect x="62" y="20" width="76" height="110" rx="12" fill="#fffdf7" stroke="#c8553d" stroke-width="2.4"/><path d="M76 40h40" stroke="#2b2620" stroke-width="3"/><circle cx="80" cy="62" r="6" stroke="#c8553d" stroke-width="2.2"/><path d="M92 62h32" stroke="#a89f93" stroke-width="2.4"/><circle cx="80" cy="84" r="6" stroke="#c8553d" stroke-width="2.2"/><path d="M92 84h26" stroke="#a89f93" stroke-width="2.4"/><circle cx="80" cy="106" r="6" fill="#c8553d" stroke="#c8553d" stroke-width="2.2"/><path d="M92 106h30" stroke="#a89f93" stroke-width="2.4"/><circle cx="30" cy="54" r="9" fill="#d3dee6" stroke="#3d6b8c" stroke-width="2.2"/><path d="M16 82c2-10 9-14 14-14s12 4 14 14" stroke="#3d6b8c" stroke-width="2.2"/><circle cx="170" cy="38" r="9" fill="#dfeadf" stroke="#4a8a5c" stroke-width="2.2"/><path d="M156 66c2-10 9-14 14-14s12 4 14 14" stroke="#4a8a5c" stroke-width="2.2"/><circle cx="170" cy="90" r="9" fill="#fbe6d4" stroke="#d98a3d" stroke-width="2.2"/><path d="M156 118c2-10 9-14 14-14s12 4 14 14" stroke="#d98a3d" stroke-width="2.2"/><path d="M47 68h12M141 54h12M141 104h12" stroke="#a89f93" stroke-width="2" stroke-dasharray="3 4"/></svg>',
       voice: '<svg ' + S + '><rect x="22" y="26" width="156" height="98" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="45" y="46" width="18" height="34" rx="9" fill="#fbe1da" stroke="#c8553d" stroke-width="2.4"/><path d="M37 70a17 17 0 0 0 34 0M54 87v10M46 97h16" stroke="#c8553d" stroke-width="2.4"/><path d="M83 62v16M91 54v32M99 64v12" stroke="#a89f93" stroke-width="2.6"/><path d="M108 70h10M114 65l5 5-5 5" stroke="#2b2620" stroke-width="2.2"/><circle cx="134" cy="62" r="7" stroke="#c8553d" stroke-width="2.4"/><path d="M146 62h20" stroke="#2b2620" stroke-width="3"/><path d="M128 82h34" stroke="#a89f93" stroke-width="2.4"/></svg>',
+      menu: '<svg ' + S + '><rect x="40" y="12" width="120" height="126" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="54" y="36" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="15" fill="#2b2620" stroke="none">Menu</text><path d="M54 56h44" stroke="#2b2620" stroke-width="2.6"/><rect x="118" y="48" width="28" height="16" rx="8" fill="#4a8a5c" stroke="none"/><circle cx="138" cy="56" r="6" fill="#fffdf7" stroke="none"/><path d="M54 80h40" stroke="#2b2620" stroke-width="2.6"/><rect x="118" y="72" width="28" height="16" rx="8" fill="#e7e0d0" stroke="none"/><circle cx="126" cy="80" r="6" fill="#fffdf7" stroke="none"/><path d="M54 104h56M54 124h46" stroke="#a89f93" stroke-width="2.4"/><path d="M140 100l4 4-4 4M140 120l4 4-4 4" stroke="#a89f93" stroke-width="2"/></svg>',
+      bell: '<svg ' + S + '><rect x="58" y="34" width="84" height="84" rx="20" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="94" y="88" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="34" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><circle cx="140" cy="36" r="15" fill="#e5484d" stroke="none"/><text x="140" y="42" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="16" font-weight="700" fill="#fff" stroke="none">2</text><path d="M18 96c0-9 6-15 13-15s13 6 13 15v8l4 5H14l4-5z" fill="#fffdf7" stroke="#2b2620" stroke-width="2"/><path d="M27 114a4 4 0 0 0 8 0" stroke="#2b2620" stroke-width="2"/><circle cx="168" cy="104" r="5" fill="#0a84ff" stroke="none"/><path d="M178 100h12M178 110h8" stroke="#a89f93" stroke-width="2.2"/></svg>',
+      invite: '<svg ' + S + '><rect x="22" y="22" width="156" height="106" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="36" y="36" width="128" height="22" rx="7" fill="#c8553d" stroke="none"/><path d="M62 47h76" stroke="#fffdf7" stroke-width="2.6"/><circle cx="48" cy="82" r="8" fill="#d3dee6" stroke="#3d6b8c" stroke-width="2"/><path d="M62 82h34" stroke="#2b2620" stroke-width="2.6"/><rect x="104" y="73" width="30" height="18" rx="9" fill="#4a8a5c" stroke="none"/><path d="M113 82l4 4 7-7" stroke="#fffdf7" stroke-width="2.2"/><rect x="138" y="73" width="26" height="18" rx="9" stroke="#d9d2c2" stroke-width="1.8"/><circle cx="48" cy="110" r="8" fill="#dfeadf" stroke="#4a8a5c" stroke-width="2"/><path d="M62 110h48" stroke="#a89f93" stroke-width="2.4"/></svg>',
+      two: '<svg ' + S + '><rect x="22" y="38" width="156" height="76" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="44" cy="62" r="8" stroke="#c8553d" stroke-width="2.4"/><path d="M60 62h84" stroke="#2b2620" stroke-width="3"/><rect x="60" y="80" width="50" height="20" rx="10" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.8"/><text x="85" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="10.5" font-weight="700" fill="#2b2620" stroke="none">For Lina</text><rect x="116" y="80" width="46" height="20" rx="10" fill="#dfeadf" stroke="#4a8a5c" stroke-width="1.8"/><text x="139" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="10.5" font-weight="700" fill="#2b2620" stroke="none">&amp; Sam</text></svg>',
+      month: '<svg ' + S + '><rect x="28" y="14" width="144" height="124" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M46 35l-5 5 5 5M154 35l5 5-5 5" stroke="#8a8176" stroke-width="2"/><text x="100" y="45" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="14" fill="#2b2620" stroke="none">March</text><text x="81" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">1</text><text x="100" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">2</text><text x="119" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">3</text><text x="138" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">4</text><text x="157" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">5</text><circle cx="157" cy="68" r="1.5" fill="#c8553d" stroke="none"/><text x="43" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">6</text><text x="62" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">7</text><text x="81" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">8</text><text x="100" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">9</text><text x="119" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">10</text><text x="138" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">11</text><text x="157" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">12</text><circle cx="157" cy="83" r="1.5" fill="#c8553d" stroke="none"/><text x="43" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">13</text><text x="62" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">14</text><text x="81" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">15</text><text x="100" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">16</text><rect x="111" y="84" width="16" height="14" rx="4" fill="#2b2620" stroke="none"/><text x="119" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" font-weight="700" fill="#fffdf7" stroke="none">17</text><text x="138" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">18</text><text x="157" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">19</text><text x="43" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">20</text><text x="62" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">21</text><text x="81" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">22</text><text x="100" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">23</text><circle cx="100" cy="113" r="1.5" fill="#c8553d" stroke="none"/><text x="119" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">24</text><text x="138" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">25</text><text x="157" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">26</text><text x="43" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">27</text><text x="62" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">28</text><circle cx="62" cy="128" r="1.5" fill="#c8553d" stroke="none"/><text x="81" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">29</text><text x="100" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">30</text><text x="119" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">31</text></svg>',
+      fixes: '<svg ' + S + '><rect x="30" y="20" width="140" height="110" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="52" cy="48" r="9" fill="#4a8a5c" stroke="none"/><path d="M47 48l3.5 3.5 6.5-6.5" stroke="#fffdf7" stroke-width="2.4"/><path d="M70 48h80" stroke="#2b2620" stroke-width="3"/><circle cx="52" cy="76" r="9" fill="#4a8a5c" stroke="none"/><path d="M47 76l3.5 3.5 6.5-6.5" stroke="#fffdf7" stroke-width="2.4"/><path d="M70 76h62" stroke="#a89f93" stroke-width="2.6"/><circle cx="52" cy="104" r="9" fill="#4a8a5c" stroke="none"/><path d="M47 104l3.5 3.5 6.5-6.5" stroke="#fffdf7" stroke-width="2.4"/><path d="M70 104h72" stroke="#a89f93" stroke-width="2.6"/></svg>',
+      colours: '<svg ' + S + '><rect x="30" y="24" width="140" height="102" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="56" cy="54" r="11" fill="#c8553d"/><circle cx="85" cy="54" r="11" fill="#3d6b8c"/><circle cx="114" cy="54" r="11" fill="#4a8a5c"/><circle cx="143" cy="54" r="11" fill="#d98a3d"/><circle cx="56" cy="84" r="11" fill="#b8577a"/><circle cx="85" cy="84" r="11" fill="#3f8fc4"/><circle cx="114" cy="84" r="11" fill="#7d8a3a"/><circle cx="143" cy="84" r="11" fill="#5d6b7a"/><circle cx="56" cy="112" r="4" fill="#8e4a7e"/><circle cx="72" cy="112" r="4" fill="#2f6b45"/><circle cx="88" cy="112" r="4" fill="#a0522d"/><circle cx="104" cy="112" r="4" fill="#3f3b38"/></svg>',
       find: '<svg ' + S + '><rect x="22" y="24" width="122" height="34" rx="17" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="41" r="7" stroke="#2b2620" stroke-width="2.4"/><path d="M47 46l5 5" stroke="#2b2620" stroke-width="2.4"/><path d="M60 41h50" stroke="#a89f93" stroke-width="2.4"/><rect x="104" y="76" width="74" height="54" rx="12" fill="#fffdf7" stroke="#4a8a5c" stroke-width="2.2"/><rect x="128" y="96" width="26" height="22" rx="4" fill="#dfeadf" stroke="#4a8a5c" stroke-width="2"/><path d="M134 96v-6a7 7 0 0 1 14 0v6" stroke="#4a8a5c" stroke-width="2.2"/><path d="M52 92c16 0 30 6 44 14" stroke="#a89f93" stroke-width="2" stroke-dasharray="4 5"/></svg>'
     };
 
@@ -13342,7 +13556,7 @@
       var cloud = false;
       try { cloud = typeof keyCloud === "function" && !!keyCloud(); } catch (e) {}
       return { art: "newphone", title: "A new phone, the same lists",
-        body: "With <b>Sync</b> on, save a <b>recovery key</b> from the <b>Menu</b>: a page with a QR code. If you lose your phone, that page opens your lists on the new one. Nobody else has the key, so keep the page safe." +
+        body: "With <b>Sync</b> on, save a <b>recovery key</b> from <b>Devices and recovery</b> in the <b>Menu</b>: a page with a QR code. If you lose your phone, that page opens your lists on the new one. Nobody else has the key, so keep the page safe." +
           (cloud ? " Or keep the key in <b>iCloud Keychain</b>, and a new iPhone finds your lists by itself." : "") };
     }
     var ACCOUNTS_PAGE = { art: "accounts", title: "Google and Outlook, step by step",
@@ -13354,17 +13568,48 @@
     function teamTourPage() {
       return { art: "team", title: "Share a list with people",
         body: inApp()
-          ? "Tap <b>Share</b> under a list, then <b>Share with people</b>. Everyone you invite sees the same list and can add to it, tick things off and give tasks to each other. They join free, you approve each person, and the list stays encrypted: only its people hold the key."
+          ? "Tap <b>Share</b> under a list, then <b>Share with people</b>, and send the <b>invitation link</b>. Each person asks to join and you let them in with one tap. Everyone sees the same list, adds to it and gives tasks to each other. It stays encrypted: only its people hold the key."
           : "Invited to someone’s list? Open their link, or use <b>Join a shared list</b> in the <b>Menu</b>. You see the same list as everyone in it, and can add to it, tick things off and give tasks to each other. Starting a shared list is in the iPhone app." };
     }
     var VOICE_PAGE = { art: "voice", title: "Say it, and it is on the list",
       body: "Tap the <b>microphone</b> beside the add box and say the task: <b>“Meeting with Sam tomorrow at 5 pm, in Personal”</b>. Do. shows what it understood before adding it. Your voice is turned into words on your iPhone and is not sent anywhere." };
     function canSpeak() { return typeof voiceBridge === "function" && !!voiceBridge(); }
+    // 1.4: a simpler Menu, notifications, one invitation per list, a task
+    // for two, more colours.
+    var MENU_PAGE = { art: "menu", title: "A simpler Menu",
+      body: "Tap <b>Menu</b>: <b>Sync</b> and <b>Reminders</b> are switches at the top, and everything else is one tap away, with <b>‹ Menu</b> to come back." };
+    function bellPage() {
+      return { art: "bell", title: "Nothing missed",
+        body: "The <b>bell</b> beside Menu holds your notifications: a reminder that is due, a task given to you, new tasks in a shared list, someone asking to join yours." +
+          (inApp() ? " The number shows on Do.’s icon too, and goes once you have read them." : "") };
+    }
+    function invitePage() {
+      return { art: "invite", title: "One link per list",
+        body: inApp()
+          ? "Each shared list has one <b>invitation link</b>. Send it to anyone; each person asks to join and you tap <b>Let in</b> or <b>No</b>. Let in the wrong person? Remove them from the list’s people."
+          : "A shared list now has one <b>invitation link</b>. Open it, type your name, and you are in as soon as the owner lets you in." };
+    }
+    var TWO_PAGE = { art: "two", title: "A task for two",
+      body: "In a shared list, give a task to someone, then tap <b>+ Add</b> beside their name to give it to a second person. It shows under <b>Mine</b> for both of you." };
+    var DAY_PAGE = { art: "month", title: "Today, and any day",
+      body: "<b>Today</b> now shows just today: what is due and your meetings. Older open tasks are counted at the bottom and stay in their lists. In the <b>Calendar</b>, tap the <b>date</b> at the top to see the whole month and pick any day." };
+    var COLOURS_PAGE = { art: "colours", title: "More colours",
+      body: "Twelve more colours for your lists. Spread the cards out, tap <b>Colours &amp; more</b> and pick one." };
+    // the rest of 1.4, together: what was mended rather than added
+    function fixesPage() {
+      return { art: "fixes", title: "And smaller things",
+        body: "<b>Sync</b> shows that it is working, and tells you when it is done." +
+          (onDuo() ? " On the <b>iPhone Duo</b> unfolded, every button fits beside the clock." : "") };
+    }
+    // only a Duo has the status area down the side or across a wide top
+    function onDuo() {
+      var r = document.documentElement.classList;
+      return inApp() && (r.contains("has-pill") || r.contains("pill-top"));
+    }
     function newsPages() {
-      var out = [teamTourPage()];
-      if (canSpeak()) out.push(VOICE_PAGE);
-      out.push(recoveryTourPage());
-      if (calBridge()) out.push(ACCOUNTS_PAGE);
+      var out = [MENU_PAGE, bellPage(), DAY_PAGE, invitePage(), TWO_PAGE];
+      if (phone()) out.push(COLOURS_PAGE);
+      out.push(fixesPage());
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, tag: "New in " + NEWS_VERSION }; });
     }
 
@@ -13392,7 +13637,8 @@
         SHARE_PAGE,
         teamTourPage(),
         { art: "today", title: "Your day, in order",
-          body: "<b>Today</b> puts every dated task in time order. The <b>Calendar</b> shows your meetings beside your tasks, so you can see the whole day at once." },
+          body: "<b>Today</b> puts today’s tasks and meetings in time order. The <b>Calendar</b> shows your meetings beside your tasks; tap its <b>date</b> to pick any day from the month." },
+        bellPage(),
         { art: "find", title: "Find it. Keep it with you.",
           body: "<b>Search</b> finds any task, note or step, even finished ones. <b>Sync</b>, in the <b>Menu</b>, is optional and needs no account: your lists are encrypted on your device before they leave it." },
         recoveryTourPage()
@@ -15393,9 +15639,9 @@
   function vaultPull() {
     var v = loadVault();
     if (!v) return;
-    if (syncState.dirty) { vaultPush(); return; }
+    if (syncState.dirty) return vaultPush();
     if (document.querySelector(".task-edit, .due-edit-row")) return;
-    vaultKeys(v).then(function (keys) {
+    return vaultKeys(v).then(function (keys) {
       return vaultFetch(v, keys).then(function (j) {
         if (!vaultIs(v)) return;
         if (!j || !j.found) {
@@ -15430,7 +15676,7 @@
   function vaultPush() {
     var v = loadVault();
     if (!v) return;
-    vaultKeys(v).then(function (keys) {
+    return vaultKeys(v).then(function (keys) {
       return vaultFetch(v, keys).then(function (j) {
         if (!vaultIs(v)) return false;
         if ((!j || !j.found) && v.live) { vaultGone(); return false; }
@@ -16427,8 +16673,41 @@
         if (st.again) { st.again = false; var again = teamShareByU(share.u); if (again && !again.over) return teamSyncOne(again); }
       });
   }
+  // A shared list never vanishes from a device that is still in it (1.4).
+  // Its place among the lists is kept in this device's ordinary storage, its
+  // key in the Keychain. If the storage is lost (the app deleted and put back,
+  // a phone restored, iOS making room) while the key stays, the list is put
+  // back here, and its tasks come back in full from the shared copy. Only
+  // leaving it takes it away; a list whose sharing ended or that this person
+  // was taken out of stays as their own copy, as it always has (and is theirs
+  // to delete like any other).
+  function teamEnsurePlaces() {
+    var lists = loadCustomLists(), live = {}, put = false;
+    taskLists().forEach(function (l) { live[l.id] = true; });
+    teamShares().forEach(function (s) {
+      // only lists still shared: once sharing ended the list is the person's own, and theirs to delete
+      if (!s || !s.list || s.over || live[s.list]) return;
+      var def = s.listDef || {}, at = -1;
+      lists.forEach(function (l, i) { if (l.id === s.list) at = i; });
+      var rec = { id: s.list, title: String(def.title || s.title || "Shared list").slice(0, 80), sub: String(def.sub || "").slice(0, 80),
+                  tint: def.tint || (at >= 0 && lists[at].tint) || "amber", mt: Date.now() };
+      if (at >= 0) lists[at] = rec; else lists.push(rec);
+      live[s.list] = true; put = true;
+      delete teamSync[s.u];            // the next round reads the whole copy, not only what changed
+    });
+    if (!put) return false;
+    saveCustomLists(lists);
+    teamReloadWanted = true;
+    return true;
+  }
   function teamSyncAll() {
     clearTimeout(teamTimer);
+    if (teamEnsurePlaces()) {
+      // the list is drawn once its tasks are here
+      return teamActive().reduce(function (chain, share) {
+        return chain.then(function () { return teamSyncOne(share); });
+      }, Promise.resolve()).then(teamReloadIfWanted);
+    }
     return teamActive().reduce(function (chain, share) {
       return chain.then(function () { return teamSyncOne(share); });
     }, Promise.resolve()).then(function () {
@@ -17043,6 +17322,17 @@
   // while this device waits to be let in, it looks every few seconds when Do. is on screen
   setInterval(function () { if (!document.hidden && teamPendings().length) teamJoinCheck(); }, 5000);
 
+  // Numbered steps (1.4): each step sits beside the box or button it is about.
+  // done: ticked; now: the one to do next, marked so it is plain where to tap.
+  function howSteps(ol, done, now) {
+    Array.prototype.forEach.call(ol.querySelectorAll(".how-step"), function (li) {
+      var k = li.getAttribute("data-step"), isNow = k === now && !done[k];
+      li.classList.toggle("done", !!done[k]);
+      li.classList.toggle("now", isNow);
+      if (isNow) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
+
   (function () {
     function el2(id) { return document.getElementById(id); }
     function say(id, text) { var e = el2(id); if (e) e.textContent = text || ""; }
@@ -17062,6 +17352,7 @@
       var asks = (share.role === "owner" && !share.over) ? (share.asks || []) : [];
       box.style.display = asks.length ? "" : "none";
       ul.textContent = "";
+      paintInviteSteps();
       asks.forEach(function (a) {
         var li = el("li", "team-ask");
         var who = el("span", "team-ask-who");
@@ -17097,6 +17388,17 @@
       var inv = share.inv;
       el2("team-code-text").textContent = inv && inv.c ? showPairCode(inv.c) : "";
       el2("team-code-line").style.display = inv && inv.c ? "" : "none";
+      paintInviteSteps();
+    }
+    // the owner's three steps: the one to do now is marked, the ones done are ticked
+    var SENT_KEY = "dia_todo_inv_sent_v1";
+    function sentFor(u) { try { return !!JSON.parse(localStorage.getItem(SENT_KEY) || "{}")[u]; } catch (e) { return false; } }
+    function markSent(u) { try { var m = JSON.parse(localStorage.getItem(SENT_KEY) || "{}"); m[u] = Date.now(); localStorage.setItem(SENT_KEY, JSON.stringify(m)); } catch (e) {} }
+    function paintInviteSteps() {
+      var share = shareOpen(), ol = el2("team-invite-steps");
+      if (!share || !ol) return;
+      var asks = (share.asks || []).length > 0, sent = sentFor(share.u) || asks;
+      howSteps(ol, { send: sent, ask: asks }, asks ? "letin" : sent ? "ask" : "send");
     }
     var fast = 0;
     teamInviteReset = function () { clearInterval(fast); fast = 0; };
@@ -17130,6 +17432,7 @@
         return;
       }
       teamInvitation(share).then(function (inv) {
+        markSent(share.u);
         paintInvite();
         var def = teamListDef(share) || {};
         copyHand({ title: "Join my list on Do.",
@@ -17153,14 +17456,29 @@
       ul.textContent = "";
       teamPendings().forEach(function (p) {
         var li = el("li", "team-pend");
-        li.appendChild(el("span", "team-pend-what", "Asked with " + showPairCode(p.c) + " as " + p.name + ". You are in as soon as the owner lets you in."));
+        li.appendChild(el("span", "team-pend-what", "Asked as " + p.name + ", with " + showPairCode(p.c) + ". Waiting for the owner\u2026"));
         var x = el("button", "team-pend-cancel", "Cancel");
         x.type = "button"; x.setAttribute("data-c", p.c);
         li.appendChild(x);
         ul.appendChild(li);
       });
     }
-    teamPendingRepaint = paintPending;
+    teamPendingRepaint = function () { paintPending(); paintJoinSteps(); };
+    // the joiner's steps: code, name, Ask to join, wait. What is filled in is ticked;
+    // the next thing to do is marked, so it is plain where to tap.
+    function paintJoinSteps() {
+      var ol = el2("team-join-steps");
+      if (!ol) return;
+      var code = readPairCode(el2("team-join-code").value || "").length >= 12;
+      var name = !!(el2("team-join-name").value || "").trim();
+      var waiting = teamPendings().length > 0 && !code;
+      // waiting: the boxes fold away and the steps read as done
+      ol.classList.toggle("waiting", waiting);
+      howSteps(ol, { code: code || waiting, name: name || waiting, ask: waiting },
+               waiting ? "wait" : !code ? "code" : !name ? "name" : "ask");
+    }
+    el2("team-join-code").addEventListener("input", paintJoinSteps);
+    el2("team-join-name").addEventListener("input", paintJoinSteps);
     el2("team-pending").addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("button[data-c]") : null;
       if (!b) return;
@@ -17172,7 +17490,8 @@
       teamAskJoin(el2("team-join-code").value, el2("team-join-name").value, joinFp).then(function () {
         joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
         el2("team-join-code").value = ""; joinFp = "";
-        paintPending();
+        el2("team-join-invited").style.display = "none";
+        paintPending(); paintJoinSteps();
         say("team-join-msg", "Asked. You are in as soon as the owner lets you in. You can close Do. meanwhile.");
         teamJoinCheck();
       }, function (err) {
@@ -17182,7 +17501,7 @@
     }
     joinBtn.addEventListener("click", join);
     try { el2("team-join-name").value = localStorage.getItem("dia_todo_team_name_v1") || ""; } catch (e) {}
-    secrets.whenReady(paintPending);
+    secrets.whenReady(function () { paintPending(); paintJoinSteps(); });
 
     // An invitation link: the code goes into the box, in the Menu, and the
     // person adds their name and asks. Nothing is sent by opening a link.
@@ -17194,7 +17513,12 @@
         showSyncModal("join");
         el2("team-join-code").value = showPairCode(code);
         joinFp = o ? o[1] : "";
-        say("team-join-msg", "You were invited to a shared list. Type the name the others will see, then Ask to join.");
+        say("team-join-msg", "");
+        // from a link the code is already in: it says so, and the name is next
+        el2("team-join-invited").style.display = "";
+        el2("team-join-lead").style.display = "none";
+        el2("team-join-code-d").textContent = "Filled in from your link.";
+        paintJoinSteps();
         // In a browser on an iPhone the person may well have the app: the same
         // invitation can be handed to it, so the list lands there and not here.
         var appBtn = el2("team-join-app-btn");
@@ -18498,7 +18822,7 @@
     var cfg = getSyncCfg();
     if (!cfg) { setSyncStatusLine("Sync isn't set up on this device."); return; }
     setSyncStatusLine("Syncing…");
-    ghFetch(cfg.token, "/gists/" + cfg.gistId).then(function (res) {
+    return ghFetch(cfg.token, "/gists/" + cfg.gistId).then(function (res) {
       noteTokenExpiry(res);
       if (res.status === 401) throw new Error("token rejected (401) — it has probably expired; generate a new one with No expiration");
       if (res.status === 404) throw new Error("gist not found (404)");
@@ -19044,7 +19368,7 @@
     });
   })();
 
-  document.getElementById("sync-now-btn").addEventListener("click", syncNow);
+  document.getElementById("sync-now-btn").addEventListener("click", function () { syncPress(document.getElementById("sync-now-btn"), syncNow); });
 
   // Last resort when a device is stuck on an old build: the self-updater
   // only runs if the cached copy already contains it, so a phone that
@@ -19301,6 +19625,39 @@
   }
   secrets.whenReady(refreshPushZone);
 
+  // ── Sync now: it is plain that it was pressed ───────────
+  // The button turns into "Syncing…" with a turning arrow and cannot be
+  // pressed twice, then says "Synced" or "Did not sync" for a moment, and
+  // the line under it tells when. It stays at least a moment, so a quick
+  // sync is still seen to happen.
+  function syncPress(btn, run) {
+    if (!btn || btn.classList.contains("sync-busy")) return;
+    var label = btn.getAttribute("data-idle") || btn.textContent;
+    btn.setAttribute("data-idle", label);
+    clearTimeout(btn._syncT);
+    btn.classList.remove("sync-ok", "sync-bad");
+    btn.classList.add("sync-busy");
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    btn.innerHTML = '<span class="sync-turn" aria-hidden="true">&#x21BB;</span> Syncing&hellip;';
+    syncState.lastError = null;
+    ["vault-status-line", "cloud-status-line", "sync-status-line"].forEach(function (id) { var n = document.getElementById(id); if (n) n.textContent = "Syncing your lists\u2026"; });
+    var started = Date.now(), work;
+    try { work = Promise.resolve(run()); } catch (e) { work = Promise.reject(e); }
+    work.catch(function (e) { syncState.lastError = (e && e.message) || "could not sync"; }).then(function () {
+      setTimeout(function () {
+        var bad = !navigator.onLine || !!syncState.lastError;
+        btn.classList.remove("sync-busy");
+        btn.removeAttribute("aria-busy");
+        btn.classList.add(bad ? "sync-bad" : "sync-ok");
+        btn.textContent = bad ? (navigator.onLine ? "Did not sync. Try again" : "No connection. Try again") : "\u2713 Synced";
+        btn.disabled = false;
+        try { setCloudStatusLine(); } catch (e) {}
+        btn._syncT = setTimeout(function () { btn.classList.remove("sync-ok", "sync-bad"); btn.textContent = label; }, 2500);
+      }, Math.max(0, 700 - (Date.now() - started)));
+    });
+  }
+
   // ── No Outlook connection ────────────────────────────────
   // Do. on the web follows the iPhone: calendars are connected on the phone
   // (Apple Calendar, which already holds any Outlook account added in
@@ -19476,9 +19833,7 @@
     });
     if (now) now.addEventListener("click", function () {
       syncState.lastRemote = null;   // force a re-read even if nothing changed
-      setCloudStatusLine();
-      cloudPull();
-      setTimeout(setCloudStatusLine, 1200);
+      syncPress(now, function () { cloudPull(); return new Promise(function (r) { setTimeout(r, 1200); }); });
     });
     if (out) out.addEventListener("click", function () {
       cloudSignOut();
@@ -19613,9 +19968,7 @@
     el("vault-sync-now").addEventListener("click", function () {
       syncState.lastRemote = null;   // force a re-read even if nothing changed
       syncState.vaultAt = null;
-      setCloudStatusLine();
-      vaultPull();
-      setTimeout(setCloudStatusLine, 1200);
+      syncPress(el("vault-sync-now"), vaultPull);
     });
 
     function codeAway(message) {
@@ -19818,6 +20171,7 @@
       } catch (e) { /* storage blocked: it just is not remembered */ }
       // the deck measures its cards on resize; their height just changed
       if (had !== has) setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 0);
+      fitRail(has, top, reach, depth);
       var layout = document.querySelector(".layout");
       var panel = document.querySelector(".panel.expanded");
       if (layout) {
@@ -19833,6 +20187,59 @@
           : "";
       }
     }
+    // The round buttons beside the status area (the Duo open) take the
+    // room there is. In a column they stand under it and must all fit above
+    // the bottom of the screen; in a row they stand to the left of it and
+    // must all fit before it. A tall status area (a Live Activity, the
+    // clock and Wi-Fi) left Menu off the bottom in 1.4, with the bell as a
+    // seventh button. Up to the full size (52 in a column, 46 in a row),
+    // smaller when it does not fit, and never under the status icons.
+    var railWas = "";
+    function fitRail(has, top, reach, depth) {
+      var bar = document.querySelector(".toolbar");
+      if (!bar) return;
+      var n = [].filter.call(bar.querySelectorAll(".toolbar-btn"), function (b) {
+        return getComputedStyle(b).display !== "none";
+      }).length || 1;
+      var b, g, want;
+      if (has) {
+        var room = innerHeight - (depth + 14) - 24;   // the last name, and a margin, under the last button
+        b = Math.min(52, room / (n + (n - 1) * 0.365));
+        g = Math.max(14, b * 0.365);
+        b = Math.max(30, Math.min(b, (room - (n - 1) * g) / n));
+        want = b.toFixed(1) + "|" + g.toFixed(1);
+      } else if (top) {
+        // the row also holds the title ("My lists") and the small marks
+        // beside it: each takes its width and a gap
+        var across = innerWidth - 24 - (reach + 10), others = 0;
+        [].forEach.call(bar.children, function (c) {
+          var cs = getComputedStyle(c);
+          if (c.classList.contains("toolbar-btn") || c.hidden || cs.display === "none" || cs.position === "fixed" || cs.position === "absolute") return;
+          across -= c.getBoundingClientRect().width; others++;
+        });
+        g = 12;
+        across -= others * g;
+        b = Math.min(46, (across - (n - 1) * g) / n);
+        if (b < 34) { g = 6; b = Math.min(46, (across - (n - 1) * g) / n); }
+        b = Math.max(28, b);
+        want = b.toFixed(1) + "|" + g.toFixed(1);
+      } else want = "";
+      if (want === railWas) return;
+      railWas = want;
+      // so small that the names under them would run into each other: the
+      // symbols alone (each still has its name for VoiceOver)
+      root.classList.toggle("rail-tight", !!want && top && b < 36);
+      if (!want) { root.style.removeProperty("--rail-b"); root.style.removeProperty("--rail-g"); return; }
+      root.style.setProperty("--rail-b", b.toFixed(1) + "px");
+      root.style.setProperty("--rail-g", g.toFixed(1) + "px");
+    }
+    // a button that comes and goes (Undo) changes how many have to fit
+    try {
+      var barEl = document.querySelector(".toolbar");
+      if (barEl && window.MutationObserver) new MutationObserver(function () { check(); })
+        .observe(barEl, { attributes: true, subtree: true, attributeFilter: ["hidden", "style", "class"] });
+    } catch (e) {}
+
     // Partly folded, the screen has a fold down the middle. The lists are
     // dealt out to the two halves so that none of them sits on it: the
     // shell hands over where the fold starts and ends (--fold-l, --fold-r).

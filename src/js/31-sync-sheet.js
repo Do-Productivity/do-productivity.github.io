@@ -110,7 +110,7 @@
     });
   })();
 
-  document.getElementById("sync-now-btn").addEventListener("click", syncNow);
+  document.getElementById("sync-now-btn").addEventListener("click", function () { syncPress(document.getElementById("sync-now-btn"), syncNow); });
 
   // Last resort when a device is stuck on an old build: the self-updater
   // only runs if the cached copy already contains it, so a phone that

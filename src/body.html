@@ -68,12 +68,30 @@
       <h2>Join a shared list</h2>
       <div id="team-join-box">
         
-        <p class="modal-hint">Got an invitation? Type its code, and the name the others will see.</p>
-        <input class="sync-token" id="team-join-code" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invitation code">
-        <input class="sync-token" id="team-join-name" placeholder="Your name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name in the list">
-        <button class="modal-btn" id="team-join-btn">Ask to join</button>
-        <button class="modal-btn" id="team-join-app-btn" style="display:none">Open in the Do. app instead</button>
-        <ul class="team-pending" id="team-pending"></ul>
+        <p class="join-invited" id="team-join-invited" style="display:none">You are invited to a shared list. Three steps and you are in.</p>
+        <p class="modal-hint" id="team-join-lead">Someone sent you an invitation? Three steps and you are in.</p>
+        <ol class="how-steps" id="team-join-steps">
+          <li class="how-step" data-step="code"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <label class="how-t" for="team-join-code">Paste the invitation code</label>
+            <span class="how-d" id="team-join-code-d">It is in the message you got, like ABCD-EFGH-JKMN.</span>
+            <input class="sync-token" id="team-join-code" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invitation code">
+          </div></li>
+          <li class="how-step" data-step="name"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <label class="how-t" for="team-join-name">Type your name</label>
+            <span class="how-d">Everyone in the list will see it.</span>
+            <input class="sync-token" id="team-join-name" placeholder="Your name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name in the list">
+          </div></li>
+          <li class="how-step" data-step="ask"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <span class="how-t how-asked">Asked to join</span>
+            <button class="modal-btn primary" id="team-join-btn">Ask to join</button>
+            <button class="modal-btn" id="team-join-app-btn" style="display:none">Open in the Do. app instead</button>
+          </div></li>
+          <li class="how-step" data-step="wait"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+            <span class="how-t">Wait to be let in</span>
+            <span class="how-d">The owner taps Let in. The list then appears by itself, and the bell <svg class="how-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> tells you. You can close Do. meanwhile.</span>
+            <ul class="team-pending" id="team-pending"></ul>
+          </div></li>
+        </ol>
         <p class="modal-hint" id="team-join-msg" role="status"></p>
       </div>
     </section>
@@ -475,8 +493,20 @@
     </div>
     <div id="team-invite" style="display:none">
       <h3 class="member-h">Invite people</h3>
-      <button class="modal-btn primary" id="team-send-btn">Send the invitation link</button>
-      <p class="modal-hint" id="team-code-line" style="display:none">Anyone you send it to asks to join, and you let each person in here. Or they type this code in Do., in Menu, Join a shared list: <b id="team-code-text"></b></p>
+      <ol class="how-steps" id="team-invite-steps">
+        <li class="how-step" data-step="send"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+          <button class="modal-btn primary" id="team-send-btn">Send the invitation link</button>
+          <span class="how-d">Pick Messages, WhatsApp or Mail, and who it goes to.</span>
+        </div></li>
+        <li class="how-step" data-step="ask"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+          <span class="how-t">They open it and tap Ask to join</span>
+        </div></li>
+        <li class="how-step" data-step="letin"><span class="how-n" aria-hidden="true"></span><div class="how-b">
+          <span class="how-t">You tap Let in</span>
+          <span class="how-d">They show up here, and on the bell <svg class="how-bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>, as soon as they ask.</span>
+        </div></li>
+      </ol>
+      <p class="modal-hint" id="team-code-line" style="display:none">No link? They can open Do., go to Menu, Join a shared list, and type the code <b id="team-code-text"></b></p>
       <button class="modal-btn quiet" id="team-renew-btn">Make a new invitation</button>
     </div>
     <p class="modal-hint" id="team-note"></p>

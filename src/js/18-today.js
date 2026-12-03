@@ -39,23 +39,18 @@
     return out;
   }
 
-  // "Overdue" means past, not "earlier today": something set for nine this
-  // morning is overdue by lunchtime, and the task rows have always said so.
+  // Today is today only (1.4, Ahmed): what is due today, in the order of the
+  // day, including what was due earlier today (its time shows in red). What
+  // was due on an earlier day, a repeat that was missed among it, stays in
+  // its list, marked overdue there; here it is one quiet line, so it is not
+  // forgotten but does not bury the day. Tomorrow and later are a line too.
   function todayGroups(now) {
-    var tomorrow = startOfDay(now, 1), after = startOfDay(now, 2);
-    var g = { overdue: [], today: [], tomorrow: [], underway: [], later: 0 };
+    var start = startOfDay(now), tomorrow = startOfDay(now, 1);
+    var g = { overdue: [], today: [], tomorrow: [], underway: [], later: 0, before: 0 };
     datedTasks(now).forEach(function (item) {
       var due = item.task.due;
-      if (due < now) g.overdue.push(item);
+      if (due < start) g.before++;
       else if (due < tomorrow) g.today.push(item);
-      else if (due < after) g.tomorrow.push(item);
-      // A scheduled task whose window has opened is work for now, even
-      // though its deadline is days off — that is what giving it a start
-      // date meant. Without this the start date decided nothing and the
-      // thing stayed invisible until the day before it was due.
-      else if (item.sched && item.sched.startAt && item.sched.startAt <= now) {
-        g.underway.push(item);
-      }
       else g.later++;
     });
     return g;
@@ -278,16 +273,15 @@
 
     var scroll = el("div", "today-scroll");
     var anyToday = g.today.length || mt.today.length || mt.allToday.length;
-    var anyTomorrow = g.tomorrow.length || mt.tomorrow.length || mt.allTomorrow.length;
-    if (g.overdue.length) scroll.appendChild(todayGroup("Overdue", g.overdue, now, true));
     if (anyToday) scroll.appendChild(todayGroup("Today", g.today, now, false, mt.today, mt.allToday));
-    if (anyTomorrow) scroll.appendChild(todayGroup("Tomorrow", g.tomorrow, now, false, mt.tomorrow, mt.allTomorrow));
-    if (g.underway.length) scroll.appendChild(todayGroup("Underway", g.underway, now));
-
-    if (!g.overdue.length && !anyToday && !anyTomorrow && !g.underway.length) {
-      scroll.appendChild(el("div", "today-empty", g.later
-        ? "Nothing until later in the week."
+    else {
+      scroll.appendChild(el("div", "today-empty", g.later || g.before
+        ? "Nothing due today."
         : "Nothing due. Give a task a date and it turns up here."));
+    }
+    if (g.before) {
+      scroll.appendChild(el("div", "today-later today-before",
+        g.before + (g.before === 1 ? " task from an earlier day is" : " tasks from earlier days are") + " still open, in your lists."));
     }
     if (g.later) {
       scroll.appendChild(el("div", "today-later",

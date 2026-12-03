@@ -103,19 +103,19 @@
     html.has-pill .toolbar {
       position: fixed; z-index: 9;
       top: calc(var(--occl-b, 0px) + 14px);
-      right: calc(var(--occl-w, 0px) / 2 - 18px);
-      width: 52px; height: auto;
-      display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 19px;
+      right: calc(var(--occl-w, 0px) / 2 - 18px + (52px - var(--rail-b, 52px)) / 2);   /* centred under the status area at any size */
+      width: var(--rail-b, 52px); height: auto;
+      display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--rail-g, 19px);
       margin: 0; padding: 0;
     }
     html.has-pill .toolbar h1,
     html.has-pill .toolbar .build-stamp { display: none; }
     html.has-pill .toolbar .toolbar-btn,
     html.pill-top .toolbar .toolbar-btn {
-      flex: none; width: 52px; height: 52px; min-height: 0; padding: 0;
+      flex: none; width: var(--rail-b, 52px); height: var(--rail-b, 52px); min-height: 0; padding: 0;
       border-radius: 50%; font-size: 0; letter-spacing: 0; color: transparent;
       background-color: var(--card); background-position: center;
-      background-repeat: no-repeat; background-size: 23px;
+      background-repeat: no-repeat; background-size: calc(var(--rail-b, 52px) * .44);
     }
     /* Scheduled and Calendar switch a column on and off. Off is the plain
        button, like the others; on is filled, so the state reads at a
@@ -133,7 +133,10 @@
     html.has-pill #undo-drawer, html.pill-top #undo-drawer { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2014L4%209l5-5%27%2F%3E%3Cpath%20d%3D%27M4%209h10a6%206%200%200%201%200%2012h-3%27%2F%3E%3C%2Fsvg%3E"); }
     html.has-pill .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
     /* the bell (1.4) draws itself; the round buttons hide text by making it clear */
-    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { width: 23px; height: 23px; stroke: #2b2620; }
+    html.has-pill #bell-btn, html.pill-top #bell-btn { min-width: 0; }   /* round at any size */
+    html.has-pill #bell-btn { --bell: calc(var(--rail-b, 52px) * .44); }
+    html.pill-top #bell-btn { --bell: calc(var(--rail-b, 46px) * .46); }
+    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { stroke: #2b2620; }
     html.has-pill #bell-btn .bell-count, html.pill-top #bell-btn .bell-count { top: -4px; right: -4px; font-size: 11px; color: #fff; }
     /* Each symbol carries its name underneath, as Material's navigation
        rail does. Two calendar-ish symbols side by side were read as the
@@ -174,14 +177,15 @@
     position: fixed; z-index: 9;
     top: calc(var(--occl-b, 0px) / 2 - 20px);
     left: 24px; right: calc(var(--occl-w, 0px) + 10px);
-    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 12px;
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--rail-g, 12px);
     margin: 0; padding: 0;
   }
   html.pill-top .toolbar .build-stamp { display: none; }
-  html.pill-top .toolbar .toolbar-btn { width: 46px; height: 46px; background-size: 21px; }
+  html.pill-top .toolbar .toolbar-btn { width: var(--rail-b, 46px); height: var(--rail-b, 46px); background-size: calc(var(--rail-b, 46px) * .46); }
   /* eight round buttons with the bell (1.4): names a touch smaller, so
      "Scheduled" and "Calendar" side by side do not run together */
   html.pill-top .toolbar .toolbar-btn::after { font-size: 8.5px; letter-spacing: 0; }
+  html.pill-top.rail-tight .toolbar .toolbar-btn::after { content: none; }
   html.pill-top .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
   html.pill-top body.deck-open .toolbar { opacity: 0; visibility: hidden; pointer-events: none; }
 

@@ -53,6 +53,7 @@
       } catch (e) { /* storage blocked: it just is not remembered */ }
       // the deck measures its cards on resize; their height just changed
       if (had !== has) setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 0);
+      fitRail(has, top, reach, depth);
       var layout = document.querySelector(".layout");
       var panel = document.querySelector(".panel.expanded");
       if (layout) {
@@ -68,6 +69,59 @@
           : "";
       }
     }
+    // The round buttons beside the status area (the Duo open) take the
+    // room there is. In a column they stand under it and must all fit above
+    // the bottom of the screen; in a row they stand to the left of it and
+    // must all fit before it. A tall status area (a Live Activity, the
+    // clock and Wi-Fi) left Menu off the bottom in 1.4, with the bell as a
+    // seventh button. Up to the full size (52 in a column, 46 in a row),
+    // smaller when it does not fit, and never under the status icons.
+    var railWas = "";
+    function fitRail(has, top, reach, depth) {
+      var bar = document.querySelector(".toolbar");
+      if (!bar) return;
+      var n = [].filter.call(bar.querySelectorAll(".toolbar-btn"), function (b) {
+        return getComputedStyle(b).display !== "none";
+      }).length || 1;
+      var b, g, want;
+      if (has) {
+        var room = innerHeight - (depth + 14) - 24;   // the last name, and a margin, under the last button
+        b = Math.min(52, room / (n + (n - 1) * 0.365));
+        g = Math.max(14, b * 0.365);
+        b = Math.max(30, Math.min(b, (room - (n - 1) * g) / n));
+        want = b.toFixed(1) + "|" + g.toFixed(1);
+      } else if (top) {
+        // the row also holds the title ("My lists") and the small marks
+        // beside it: each takes its width and a gap
+        var across = innerWidth - 24 - (reach + 10), others = 0;
+        [].forEach.call(bar.children, function (c) {
+          var cs = getComputedStyle(c);
+          if (c.classList.contains("toolbar-btn") || c.hidden || cs.display === "none" || cs.position === "fixed" || cs.position === "absolute") return;
+          across -= c.getBoundingClientRect().width; others++;
+        });
+        g = 12;
+        across -= others * g;
+        b = Math.min(46, (across - (n - 1) * g) / n);
+        if (b < 34) { g = 6; b = Math.min(46, (across - (n - 1) * g) / n); }
+        b = Math.max(28, b);
+        want = b.toFixed(1) + "|" + g.toFixed(1);
+      } else want = "";
+      if (want === railWas) return;
+      railWas = want;
+      // so small that the names under them would run into each other: the
+      // symbols alone (each still has its name for VoiceOver)
+      root.classList.toggle("rail-tight", !!want && top && b < 36);
+      if (!want) { root.style.removeProperty("--rail-b"); root.style.removeProperty("--rail-g"); return; }
+      root.style.setProperty("--rail-b", b.toFixed(1) + "px");
+      root.style.setProperty("--rail-g", g.toFixed(1) + "px");
+    }
+    // a button that comes and goes (Undo) changes how many have to fit
+    try {
+      var barEl = document.querySelector(".toolbar");
+      if (barEl && window.MutationObserver) new MutationObserver(function () { check(); })
+        .observe(barEl, { attributes: true, subtree: true, attributeFilter: ["hidden", "style", "class"] });
+    } catch (e) {}
+
     // Partly folded, the screen has a fold down the middle. The lists are
     // dealt out to the two halves so that none of them sits on it: the
     // shell hands over where the fold starts and ends (--fold-l, --fold-r).
