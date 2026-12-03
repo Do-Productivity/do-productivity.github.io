@@ -26,7 +26,7 @@ allow it to be removed once released.
 >
 > | Field | Text |
 > |---|---|
-> | Subtitle (27/30) | `One app for your whole day.` (chosen 22 November 2026; the earlier choice was `Every iPhone. Made for Duo.`) |
+> | Subtitle (24/30) | **Next update (approved by Ahmed 2 December 2026): `Tasks, Reminders & Notes`.** Live until then: `Lists that follow the fold`. (`One app for your whole day.`, chosen 22 November 2026, never went live; the earlier choice was `Every iPhone. Made for Duo.`) |
 > | Promotional text (156/170) | `Reminders, notes, to-dos, your calendar and step-by-step plans, in one place. A card for every part of your life: work, personal, family, hobbies, anything.` |
 > | Keywords (98/100) | `productivity,tasks,planner,reminders,notes,widget,checklist,agenda,foldable,duo,schedule,organizer` (26 November 2026: `productivity` added so "Do productivity" finds the app, since the seller name is Ahmed Hassaan; `private` dropped to make room) |
 >
@@ -416,6 +416,24 @@ places of 1.2's "Share a copy" and "Calendars" pictures (my choice; the 1.2
 set is kept in `screenshots-captioned/_old-1.2` if you prefer another mix).
 The two Duo sets are from before the rename and were not retaken: the Duo's
 rail shows icons, not the word "Sync".
+
+## 7e. Next update (1.3.1 or 1.4): search wording (approved by Ahmed 2 December 2026, "yes to both")
+
+Goal: Do. found first for to do / todo / list / reminders / notes / calendar and "duo phone". Plan:
+`team/marketing/drafts/aso/SEARCH-PLAN.md` (private). Apply on the next version's draft, with the
+next final build; nothing changes before then.
+
+- **Subtitle (24/30):** `Tasks, Reminders & Notes` (replaces the live `Lists that follow the fold`).
+- **Keywords (92/100):** `todo,duo,phone,fold,foldable,planner,checklist,schedule,organizer,productivity,widget,shared`
+  No word from the name or the subtitle is repeated, because Apple combines all three. "iphone" is
+  left out on purpose: it is Apple's trademark.
+- **Name:** unchanged, `Do. To-Do List & Calendar`.
+- **Rating prompt:** already in the app since 1.2 and needs no new work: Apple's own prompt, asked a
+  moment after a task is ticked, only of someone who has used Do. for a week and ticked five things,
+  once per version, never twice in 120 days, never on first launch. The web never asks; it has the
+  "Rate Do." row instead.
+- **Screenshots:** if the Duo set has room, a picture of Do. open on the Duo goes first. The two Duo
+  sets also still show the pre-1.3 screens and are due a retake.
 
 ## 8. What is left, in order
 

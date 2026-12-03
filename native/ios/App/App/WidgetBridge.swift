@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import WidgetKit
+import UserNotifications
 
 /// The one road from the web layer to the widgets.
 ///
@@ -30,7 +31,8 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "WidgetBridge"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "reload", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "reload", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "badge", returnType: CAPPluginReturnPromise)
     ]
 
     /// Writes the payload into the shared group and redraws the widgets.
@@ -53,6 +55,25 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         defaults.removeObject(forKey: "CapacitorStorage.widgetData")
         WidgetCenter.shared.reloadAllTimelines()
         call.resolve(["shared": true])
+    }
+
+    /// The red number on the app's icon: how many notifications inside the
+    /// app are new or waiting for an answer (1.4). 0 takes it away. iOS
+    /// shows it only when the person has allowed notifications, which the
+    /// Reminders switch asks for (with badges included).
+    @objc func badge(_ call: CAPPluginCall) {
+        let count = max(0, call.getInt("count") ?? 0)
+        if #available(iOS 16.0, *) {
+            UNUserNotificationCenter.current().setBadgeCount(count) { error in
+                if let error = error { call.reject(error.localizedDescription) } else { call.resolve() }
+            }
+        } else {
+            // iOS 15: the older way, on the main thread
+            DispatchQueue.main.async {
+                UIApplication.shared.applicationIconBadgeNumber = count
+                call.resolve()
+            }
+        }
     }
 
     @objc func reload(_ call: CAPPluginCall) {

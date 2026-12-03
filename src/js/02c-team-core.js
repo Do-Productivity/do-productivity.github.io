@@ -20,7 +20,7 @@
   //    mark and no calendar entry of its owner's.
   var TEAM_DOC = "do-shared";
   var TEAM_MAX = 10;                 // people in one shared list, the owner included
-  var TEAM_TASK_FIELDS = ["id", "text", "done", "completedAt", "due", "tz", "deleted", "deletedAt", "mt", "rep", "tpl", "spawned", "to"];
+  var TEAM_TASK_FIELDS = ["id", "text", "done", "completedAt", "due", "tz", "deleted", "deletedAt", "mt", "rep", "tpl", "spawned", "to", "to2"];
 
   // A key pair for one person in one list (ECDH on the P-256 curve). The
   // public half is shown to the others; the private half stays with them.

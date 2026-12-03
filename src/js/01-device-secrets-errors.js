@@ -54,7 +54,7 @@
   var secrets = (function () {
     var KEYS = ["dia_todo_sync_v1", "dia_todo_cloud_session_v1",
                 "dia_todo_feed_token", "dia_todo_ms_v1", "dia_todo_vault_v1", "dia_todo_shared_v1",
-                "dia_todo_member_v1"];
+                "dia_todo_member_v1", "dia_todo_team_pending_v1"];
     var store = plug("SecureStore");
     var vault = {};
     var ready = !store;

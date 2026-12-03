@@ -365,7 +365,7 @@
       // An expired or already-used reset link lands here. The message is
       // useless behind a closed modal, so open it.
       cloudAuthMessage(q.get("error_description") || q.get("error"));
-      showSyncModal();
+      showSyncModal("devices");
       return Promise.resolve(false);
     }
     var tokens = {

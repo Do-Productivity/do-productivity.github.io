@@ -1,145 +1,234 @@
-  // ── Shared lists: inviting and joining (1.3) ─────────────
-  // The same back-and-forth as linking a device, with words of its own.
-  // The owner shows a one-time code. The person joining types it (or opens
-  // the invitation link, which carries the code and nothing else), with the
-  // name the others will see. That request waits on the server sealed with
-  // the code. The owner approves on their own phone, which shows a 4-digit
-  // number; the list's key is sealed with the code AND that number, so a
-  // code that leaked or was guessed opens nothing. The server only ever
-  // holds sealed notes that expire in ten minutes.
-  var teamInviting = null;       // on the owner's device: { u, code, keys, until, asked, timer }
-  var teamJoining = null;        // on the joiner's device: { timer }
+  // ── Shared lists: inviting and joining (1.4) ─────────────
+  // Each shared list has one invitation, made once on the owner's phone
+  // and sent to as many people as the owner likes: a 12-character code,
+  // as a link or typed. Whoever opens it types the name the others will
+  // see and asks to join. The ask waits on the server, scrambled with the
+  // code, until the owner's phone next looks: hours later is fine. The
+  // owner lets each person in, or not. Letting someone in sends them the
+  // list's key sealed for their device alone (their public key and the
+  // owner's private one), so nobody else who has the code can open it.
+  // There is no number to read out any more: somebody let in by mistake
+  // is removed, and the list gets a new key. The link also carries a
+  // fingerprint of the owner's public key, so a phone that opens it can
+  // tell the answer really came from the owner.
+  var TEAM_PENDING = "dia_todo_team_pending_v1";     // the joins this device is waiting on (in the Keychain)
+  var TEAM_ASK_DAYS = 14, TEAM_ASKS_MAX = 20;
+  var teamCodeKeys = {};                              // a code's stretched keys, made once (they are slow to make)
 
-  function teamInviteStop() {
-    if (teamInviting) clearInterval(teamInviting.timer);
-    teamInviting = null;
+  function teamUuidOf(hex) { return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20, 32); }
+  // A box on the server, opened by the code (and by the code with a joiner's
+  // own number, for that joiner's answer): where it is, the word to reach
+  // it, and the key that scrambles what is in it.
+  function teamCodeBox(code) {
+    if (!teamCodeKeys[code]) teamCodeKeys[code] = teamInviteKeys(code).then(function (k) {
+      return { id: teamUuidOf(k.ask), auth: k.answer + k.ask, key: k.key };
+    }, function (err) { delete teamCodeKeys[code]; throw err; });
+    return teamCodeKeys[code];
   }
-  function teamJoinStop() {
-    if (teamJoining) clearInterval(teamJoining.timer);
-    teamJoining = null;
+  function teamBoxRead(box) {
+    return vaultRpc("vault_get", { v: box.id, auth: box.auth }).then(function (res) {
+      if (!res.ok) throw new Error(vaultProblem(res));
+      return res.json();
+    }).then(function (j) {
+      if (!j || !j.found) return null;
+      return unseal(box.key, j.blob).then(function (t) { return JSON.parse(t); });
+    });
   }
-  function teamInviteLink(code) {
+  function teamBoxWrite(box, obj) {
+    return seal(box.key, JSON.stringify(obj)).then(function (blob) {
+      return vaultRpc("vault_put", { v: box.id, auth: box.auth, body: blob });
+    }).then(function (res) { if (!res.ok) throw new Error(vaultProblem(res)); return true; });
+  }
+  function teamBoxDrop(box) {
+    return vaultRpc("vault_delete", { v: box.id, auth: box.auth }).then(function () {}, function () {});
+  }
+  function teamFingerprint(pub) {
+    return crypto.subtle.digest("SHA-256", utf8.encode(String(pub))).then(function (b) { return toHex(new Uint8Array(b)).slice(0, 12); });
+  }
+  // what waits in a list's box: the people asking, newest kept
+  function teamAsksOf(doc) {
+    var now = Date.now();
+    return (doc && Array.isArray(doc.asks) ? doc.asks : []).filter(function (a) {
+      return a && typeof a.r === "string" && /^[0-9a-f]{16}$/.test(a.r) && typeof a.pub === "string" && a.pub.length >= 80 && a.pub.length <= 200 &&
+             typeof a.name === "string" && now - (+a.at || 0) < TEAM_ASK_DAYS * 86400000;
+    }).map(function (a) {
+      return { r: a.r, name: String(a.name).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 40) || "Someone", pub: a.pub, at: +a.at || now };
+    });
+  }
+
+  // ── the owner's side ──
+  // The list's invitation, made the first time it is asked for. It goes
+  // with the list's record to the owner's other devices, which listen too.
+  function teamInvitation(share) {
+    if (!share || share.over || share.role !== "owner") return Promise.reject(new Error("Only the owner invites people to this list."));
+    if (share.inv && share.inv.c && share.inv.fp) return Promise.resolve(share.inv);
+    var code = newPairCode();
+    return teamFingerprint(share.op).then(function (fp) {
+      var inv = { c: code, fp: fp, at: Date.now() };
+      teamUpdateShare(share.u, { inv: inv });
+      scheduleSyncPush();
+      return inv;
+    });
+  }
+  function teamInviteLink(inv) {
     var ref = "";
     try { if (refSeen && refSeen.mine && refSeen.mine.code) ref = "&ref=" + encodeURIComponent(showInviteCode(refSeen.mine.code)); } catch (e) {}
-    return WEB_URL + "#join=" + showPairCode(code) + ref;
+    return WEB_URL + "#join=" + showPairCode(inv.c) + "&o=" + inv.fp + ref;
   }
-
-  // Owner: make a code and wait for somebody to ask. onAsk(name) runs when
-  // they have; onEnd(message) when the code runs out.
-  function teamInviteOffer(share, onAsk, onEnd) {
-    if (!share || share.over || share.role !== "owner") return Promise.reject(new Error("Only the owner invites people to this list."));
-    if (teamLivePeople(share.people).length >= TEAM_MAX) return Promise.reject(new Error("This list is full: " + TEAM_MAX + " people is the most a shared list holds."));
-    teamInviteStop();
-    var code = newPairCode();
-    return teamInviteKeys(code).then(function (keys) {
-      return pairTake(keys.ask).then(function () {
-        var mine = teamInviting = { u: share.u, code: code, keys: keys, until: Date.now() + 10 * 60000, asked: null, timer: 0 };
-        mine.timer = setInterval(function () {
-          if (teamInviting !== mine) return;
-          if (Date.now() > mine.until || !teamIsShared(share.list)) { teamInviteStop(); if (onEnd) onEnd("The code has expired. Make a new one."); return; }
-          if (mine.asked) return;
-          pairTake(keys.ask).then(function (blob) {
-            if (!blob || teamInviting !== mine || mine.asked) return;
-            return unseal(keys.key, blob).then(function (text) {
-              var ask = JSON.parse(text);
-              // a name and a public key, and nothing else is believed
-              var who = ask && ask.join ? teamCleanPerson({ id: "m" + toHex(randomBytes(8)), name: ask.name, pub: ask.pub, role: "member", mt: Date.now() }) : null;
-              if (!who || typeof ask.pub !== "string" || ask.pub.length < 80) return;
-              mine.asked = who;
-              onAsk(who.name);
-            });
-          }).catch(function () { /* a missed tick; the next one asks again */ });
-        }, 2000);
-        return code;
-      });
-    }).catch(function (err) {
-      throw new Error("The code could not be made: " + ((err && err.message) || "no connection") + ".");
-    });
+  // A new invitation: the old link and code stop working. People already
+  // waiting on the old one are let go.
+  function teamInviteRenew(share) {
+    var old = share && share.inv;
+    teamUpdateShare(share.u, { inv: null, asks: [] });
+    if (old && old.c) teamCodeBox(old.c).then(teamBoxDrop, function () {});
+    return teamInvitation(teamShareByU(share.u));
   }
-  // Owner: yes or no. Yes is the only moment the list's key leaves this
-  // device, sealed with the code and the number together. Answers the
-  // number to read out, or "" after a refusal.
-  function teamInviteAnswer(approve) {
-    var mine = teamInviting, share = mine && teamShareByU(mine.u);
-    if (!mine || !mine.asked) return Promise.reject(new Error("Nobody is asking."));
-    teamInviteStop();
-    if (!approve || !share || share.over) {
-      return pairPut(mine.keys.answer, mine.keys.key, { ok: false }).then(function () { return ""; });
-    }
-    if (teamLivePeople(share.people).length >= TEAM_MAX) {
-      return pairPut(mine.keys.answer, mine.keys.key, { ok: false }).then(function () { throw new Error("This list is full."); });
-    }
-    var r = randomBytes(2), number = String(1000 + ((r[0] * 256 + r[1]) % 9000));
-    var def = teamListDef(share) || {};
-    var word = { u: share.u, s: share.s, k: share.k, g: share.g, title: def.title || share.title || "Shared list",
-                 ow: share.ow, op: share.op, me: mine.asked.id };
-    return teamInviteKeys(mine.code + "#" + number).then(function (nk) {
-      return seal(nk.key, JSON.stringify(word));
-    }).then(function (box) {
-      return pairPut(mine.keys.answer, mine.keys.key, { ok: true, box: box });
-    }).then(function () {
-      // they are in the list from now: the others see the name once this reaches the copy
+  // The owner's phone looks for people asking, each round.
+  function teamAsksRound(share) {
+    if (!share || share.over || share.role !== "owner" || !share.inv || !share.inv.c) return Promise.resolve();
+    return teamCodeBox(share.inv.c).then(teamBoxRead).then(function (doc) {
       var now = teamShareByU(share.u);
-      teamUpdateShare(share.u, { people: teamMergePeople(now.people || [], [mine.asked]) });
+      if (!now || now.over || !now.inv || now.inv.c !== share.inv.c) return;
+      var done = now.done || [], had = now.asks || [], live = teamAsksOf(doc).filter(function (a) { return done.indexOf(a.r) < 0; });
+      var mine = {};
+      had.forEach(function (a) { mine[a.r] = a; });
+      live.forEach(function (a) { if (!mine[a.r]) mine[a.r] = a; });
+      // someone who asked here and then gave up is no longer waiting
+      var still = {};
+      live.forEach(function (a) { still[a.r] = true; });
+      var next = Object.keys(mine).map(function (r) { return mine[r]; }).filter(function (a) { return still[a.r]; });
+      if (JSON.stringify(next) !== JSON.stringify(had)) {
+        teamUpdateShare(share.u, { asks: next });
+        if (typeof teamAsksChanged === "function") teamAsksChanged();
+      }
+    }).catch(function () { /* the next round looks again */ });
+  }
+  // Yes or no to one person asking. Yes is the only moment the list's key
+  // leaves this device, sealed for that person's device alone.
+  function teamAnswer(u, r, yes) {
+    var share = teamShareByU(u), ask = share && (share.asks || []).filter(function (a) { return a.r === r; })[0];
+    if (!share || !ask || !share.inv) return Promise.reject(new Error("That request is no longer waiting."));
+    if (yes) {
+      if (!teamOwnerMayShare() || teamLapsed(share)) { showPlans("team"); return Promise.reject(new Error("Letting someone in needs the team plan. The people already in the list stay.")); }
+      if (teamLivePeople(share.people).length >= TEAM_MAX) return Promise.reject(new Error("This list is full: " + TEAM_MAX + " people is the most a shared list holds."));
+    }
+    var code = share.inv.c, who = yes ? teamCleanPerson({ id: "m" + toHex(randomBytes(8)), name: ask.name, pub: ask.pub, role: "member", mt: Date.now() }) : null;
+    if (yes && !who) return Promise.reject(new Error("That request could not be read."));
+    var def = teamListDef(share) || {};
+    var reply = yes
+      ? teamBox(share.kp.priv, ask.pub, { u: share.u, s: share.s, k: share.k, g: share.g, title: def.title || share.title || "Shared list",
+                                          ow: share.ow, op: share.op, me: who.id }).then(function (box) { return { ok: true, op: share.op, box: box }; })
+      : Promise.resolve({ ok: false });
+    return Promise.all([reply, teamCodeBox(code + "#" + r)]).then(function (both) {
+      return teamBoxWrite(both[1], both[0]);
+    }).then(function () {
+      var now = teamShareByU(u), change = {
+        asks: (now.asks || []).filter(function (a) { return a.r !== r; }),
+        done: (now.done || []).concat([r]).slice(-100)
+      };
+      if (yes) change.people = teamMergePeople(now.people || [], [who]);
+      teamUpdateShare(u, change);
+      // the request leaves the list's box too, so it is not asked again
+      teamCodeBox(code).then(function (box) {
+        return teamBoxRead(box).then(function (doc) {
+          var asks = teamAsksOf(doc).filter(function (a) { return a.r !== r; });
+          return teamBoxWrite(box, { v: 1, asks: asks });
+        });
+      }).catch(function () {});
       teamSchedule();
-      if (typeof teamPeopleChanged === "function") teamPeopleChanged(teamShareByU(share.u));
-      return number;
+      scheduleSyncPush();
+      if (yes && typeof teamPeopleChanged === "function") teamPeopleChanged(teamShareByU(u));
+      if (typeof teamAsksChanged === "function") teamAsksChanged();
+      return yes ? who.name : "";
     });
   }
 
-  // Joiner. onSent() runs once the request is out; askNumber(message) must
-  // resolve with the number the owner reads out. Settles with the new list's
-  // id on this device once that number has opened the key.
-  function teamJoin(text, name, onSent, askNumber) {
+  // ── the joiner's side ──
+  function teamPendings() {
+    try { var a = JSON.parse(secrets.getItem(TEAM_PENDING) || "[]"); return Array.isArray(a) ? a.filter(function (p) { return p && p.c && p.r && p.kp; }) : []; }
+    catch (e) { return []; }
+  }
+  function teamSavePendings(all) { secrets.setItem(TEAM_PENDING, JSON.stringify(all)); }
+  // Ask to join. Settles once the ask is on the server; the answer comes
+  // later, on this device's own rounds (teamJoinRound).
+  function teamAskJoin(text, name, fp) {
     var code = readPairCode(text), who = String(name || "").replace(/\s+/g, " ").trim();
     if (code.length !== 12) return Promise.reject(new Error("The code has 12 letters and digits. Check it and try again."));
     if (!who) return Promise.reject(new Error("Type the name the others will see."));
     // somebody without a plan keeps one shared list; a second needs the personal plan
     var blocked = teamJoinBlock();
     if (blocked) { showPlans(); return Promise.reject(new Error(blocked)); }
-    teamJoinStop();
-    var kp = null;
-    return teamNewPair().then(function (pair) {
-      kp = pair;
-      return teamInviteKeys(code);
-    }).then(function (keys) {
-      return pairPut(keys.ask, keys.key, { join: 1, name: who.slice(0, 40), pub: kp.pub }).then(function () {
-        onSent();
-        return new Promise(function (resolve, reject) {
-          var mine = teamJoining = { timer: 0 }, until = Date.now() + 10 * 60000;
-          mine.timer = setInterval(function () {
-            if (teamJoining !== mine) { clearInterval(mine.timer); reject(new Error("Stopped.")); return; }
-            if (Date.now() > until) { teamJoinStop(); reject(new Error("Nobody approved it in time. Ask for a new code and try again.")); return; }
-            pairTake(keys.answer).then(function (blob) {
-              if (!blob || teamJoining !== mine) return;
-              teamJoinStop();
-              return unseal(keys.key, blob).then(function (json) {
-                var got = JSON.parse(json);
-                if (!got || !got.ok || !got.box) { reject(new Error("The owner did not approve. Nothing was shared.")); return; }
-                var tries = 0;
-                (function ask(message) {
-                  askNumber(message).then(function (typed) {
-                    var number = String(typed || "").replace(/\D/g, "");
-                    return teamInviteKeys(code + "#" + number).then(function (nk) {
-                      return unseal(nk.key, got.box);
-                    }).then(function (inner) {
-                      resolve(teamJoined(JSON.parse(inner), kp, who));
-                    }, function () {
-                      tries++;
-                      if (tries >= 5) { reject(new Error("The number did not match five times. Ask for a new code and start again.")); return; }
-                      ask("That number does not match. Check with the owner and try again.");
-                    });
-                  }, reject);
-                })("");
-              });
-            }).catch(function () { /* a missed tick; the next one asks again */ });
-          }, 2000);
-        });
-      }, function (err) {
-        throw new Error("The request could not be sent: " + ((err && err.message) || "no connection") + ".");
+    if (teamPendings().some(function (p) { return p.c === code; })) return Promise.reject(new Error("You have already asked to join with this code. You are in as soon as the owner lets you in."));
+    return teamNewPair().then(function (kp) {
+      var p = { c: code, r: toHex(randomBytes(8)), name: who.slice(0, 40), kp: kp, at: Date.now(), fp: /^[0-9a-f]{12}$/.test(fp || "") ? fp : "" };
+      return teamAskPlace(p).then(function () {
+        teamSavePendings(teamPendings().concat([p]));
+        try { localStorage.setItem("dia_todo_team_name_v1", p.name); } catch (e) {}
+        teamStartLoop();
+        return p;
+      });
+    }).catch(function (err) {
+      throw new Error((err && err.message && /^(You|The code|Type)/.test(err.message)) ? err.message : "The request could not be sent: " + ((err && err.message) || "no connection") + ".");
+    });
+  }
+  // the ask is in the list's box (written again if somebody else's write lost it)
+  function teamAskPlace(p) {
+    return teamCodeBox(p.c).then(function (box) {
+      return teamBoxRead(box).then(function (doc) {
+        var asks = teamAsksOf(doc);
+        if (asks.some(function (a) { return a.r === p.r; })) return;
+        asks = asks.concat([{ r: p.r, name: p.name, pub: p.kp.pub, at: p.at }]).slice(-TEAM_ASKS_MAX);
+        return teamBoxWrite(box, { v: 1, asks: asks });
       });
     });
   }
+  function teamAskCancel(code) {
+    var p = teamPendings().filter(function (x) { return x.c === code; })[0];
+    teamSavePendings(teamPendings().filter(function (x) { return x.c !== code; }));
+    if (!p) return Promise.resolve();
+    return teamCodeBox(p.c).then(function (box) {
+      return teamBoxRead(box).then(function (doc) {
+        return teamBoxWrite(box, { v: 1, asks: teamAsksOf(doc).filter(function (a) { return a.r !== p.r; }) });
+      });
+    }).catch(function () {});
+  }
+  // Each round: an answer for any ask this device is waiting on. Answers
+  // with the lists joined, so the page can be drawn again for them.
+  function teamJoinRound() {
+    var joinedIds = [];
+    return teamPendings().reduce(function (chain, p) {
+      return chain.then(function () {
+        if (Date.now() - p.at > TEAM_ASK_DAYS * 86400000) {
+          teamSavePendings(teamPendings().filter(function (x) { return x.r !== p.r; }));
+          return;
+        }
+        return teamCodeBox(p.c + "#" + p.r).then(function (box) {
+          return teamBoxRead(box).then(function (ans) {
+            if (!ans) return teamAskPlace(p);                 // still waiting: make sure the ask is there
+            teamSavePendings(teamPendings().filter(function (x) { return x.r !== p.r; }));
+            teamBoxDrop(box);
+            if (!ans.ok) {
+              inboxAdd({ kind: "declined", text: "Your request to join a shared list was not accepted." });
+              return;
+            }
+            if (typeof ans.op !== "string" || typeof ans.box !== "string") return;
+            return (p.fp ? teamFingerprint(ans.op) : Promise.resolve("")).then(function (fp) {
+              if (p.fp && fp !== p.fp) throw new Error("not the owner");
+              return teamUnbox(p.kp.priv, ans.op, ans.box);
+            }).then(function (word) {
+              if (!word || word.op !== ans.op) throw new Error("not the owner");
+              var listId = teamJoined(word, p.kp, p.name);
+              joinedIds.push(listId);
+              inboxAdd({ kind: "joined", list: listId, text: "You are in \u201c" + String(word.title || "the list").slice(0, 80) + "\u201d." });
+            }).catch(function () {
+              inboxAdd({ kind: "declined", text: "An answer to your request to join could not be opened. Ask the owner for a new invitation." });
+            });
+          });
+        }).catch(function () { /* the next round asks again */ });
+      });
+    }, Promise.resolve()).then(function () { return joinedIds; });
+  }
+
   // The key has arrived: the list gets a place on this device and a record.
   function teamJoined(word, kp, name) {
     if (!word || typeof word.u !== "string" || typeof word.s !== "string" || typeof word.k !== "string" ||
@@ -163,20 +252,106 @@
     return listId;
   }
 
+  // An ask has been answered on one of this device's rounds: the new list
+  // needs its panel, so the page is drawn again once nothing is in hand.
+  var teamJoinBusy = false;
+  function teamJoinCheck() {
+    if (teamJoinBusy || !teamPendings().length) return Promise.resolve();
+    teamJoinBusy = true;
+    return teamJoinRound().then(function (ids) {
+      teamJoinBusy = false;
+      teamPendingRepaint();
+      if (!ids.length) return;
+      try { sessionStorage.setItem("dia_todo_team_joined", ids[0]); } catch (e) {}
+      return teamSyncAll().then(teamReloadWhenFree);
+    }, function () { teamJoinBusy = false; });
+  }
+  function teamReloadWhenFree() {
+    var a = document.activeElement;
+    var busy = document.querySelector(".modal-overlay.show:not(#sync-modal)") || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && a.value);
+    if (busy) { setTimeout(teamReloadWhenFree, 3000); return; }
+    location.reload();
+  }
+  // while this device waits to be let in, it looks every few seconds when Do. is on screen
+  setInterval(function () { if (!document.hidden && teamPendings().length) teamJoinCheck(); }, 5000);
+
   (function () {
     function el2(id) { return document.getElementById(id); }
     function say(id, text) { var e = el2(id); if (e) e.textContent = text || ""; }
-    var inviteBtn = el2("team-invite-btn"), joinBtn = el2("team-join-btn");
-    if (!inviteBtn || !joinBtn) return;
+    var sendBtn = el2("team-send-btn"), joinBtn = el2("team-join-btn");
+    if (!sendBtn || !joinBtn) return;
 
     // ── the owner's side, in the people sheet ──
     function shareOpen() { return teamShareByU(el2("team-modal").getAttribute("data-u")); }
-    function resetInvite() {
-      el2("team-code-out").style.display = "none"; el2("team-ask").style.display = "none"; el2("team-number-out").style.display = "none";
-      el2("team-code-text").textContent = ""; inviteBtn.disabled = false; inviteBtn.textContent = "Invite someone";
+    function when(at) {
+      var d = Date.now() - at;
+      return d < 60000 ? "just now" : d < 3600000 ? Math.round(d / 60000) + " min ago" : d < 86400000 ? Math.round(d / 3600000) + " h ago" : formatDateTime(at);
     }
-    teamInviteReset = function () { teamInviteStop(); resetInvite(); };
-    inviteBtn.addEventListener("click", function () {
+    // the people asking, each with Let in and No
+    function paintAsks() {
+      var share = shareOpen(), box = el2("team-asks"), ul = el2("team-ask-list");
+      if (!share || !box) return;
+      var asks = (share.role === "owner" && !share.over) ? (share.asks || []) : [];
+      box.style.display = asks.length ? "" : "none";
+      ul.textContent = "";
+      asks.forEach(function (a) {
+        var li = el("li", "team-ask");
+        var who = el("span", "team-ask-who");
+        who.appendChild(el("b", null, a.name));
+        who.appendChild(el("span", "team-ask-when", " \u00b7 " + when(a.at)));
+        li.appendChild(who);
+        var yes = el("button", "team-ask-yes", "Let in"), no = el("button", "team-ask-no", "No");
+        yes.type = no.type = "button";
+        yes.setAttribute("data-r", a.r); no.setAttribute("data-r", a.r);
+        yes.setAttribute("aria-label", "Let " + a.name + " into this list");
+        no.setAttribute("aria-label", "Do not let " + a.name + " in");
+        li.appendChild(yes); li.appendChild(no);
+        ul.appendChild(li);
+      });
+    }
+    function answer(r, yes) {
+      var share = shareOpen();
+      if (!share) return;
+      say("team-msg", yes ? "Letting them in\u2026" : "");
+      teamAnswer(share.u, r, yes).then(function (name) {
+        say("team-msg", yes ? name + " is in. If that was a mistake, tap Remove beside their name." : "Not let in.");
+        paintAsks();
+      }, function (err) { say("team-msg", (err && err.message) || "That did not work."); });
+    }
+    el2("team-ask-list").addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-r]") : null;
+      if (b) answer(b.getAttribute("data-r"), b.classList.contains("team-ask-yes"));
+    });
+    // the invitation: one per list, made the first time the sheet shows it
+    function paintInvite() {
+      var share = shareOpen();
+      if (!share || share.role !== "owner" || share.over) return;
+      var inv = share.inv;
+      el2("team-code-text").textContent = inv && inv.c ? showPairCode(inv.c) : "";
+      el2("team-code-line").style.display = inv && inv.c ? "" : "none";
+    }
+    var fast = 0;
+    teamInviteReset = function () { clearInterval(fast); fast = 0; };
+    teamInviteShow = function () {
+      var share = shareOpen();
+      paintAsks();
+      if (!share || share.role !== "owner" || share.over || !NATIVE) return;
+      teamInvitation(share).then(function () { paintInvite(); }, function () {});
+      paintInvite();
+      // while the sheet is open, look for people asking every few seconds
+      clearInterval(fast);
+      fast = setInterval(function () {
+        var now = shareOpen();
+        if (!now || !el2("team-modal").classList.contains("show")) { clearInterval(fast); fast = 0; return; }
+        teamAsksRound(now);
+      }, 4000);
+      teamAsksRound(share);
+    };
+    teamAsksChanged = function () {
+      if (el2("team-modal").classList.contains("show")) paintAsks();
+      if (typeof inboxRepaint === "function") inboxRepaint();
+    };
+    sendBtn.addEventListener("click", function () {
       var share = shareOpen();
       if (!share) return;
       say("team-msg", "");
@@ -186,91 +361,71 @@
         showPlans("team");
         return;
       }
-      inviteBtn.disabled = true; inviteBtn.textContent = "Making a code…";
-      teamInviteOffer(share, function (name) {
-        el2("team-ask-line").textContent = name + " is asking to join. Approve only if this is the person you invited.";
-        el2("team-ask").style.display = "";
-        el2("team-wait").style.display = "none";
-      }, function (message) { resetInvite(); say("team-msg", message); }).then(function (code) {
-        inviteBtn.textContent = "Invite someone";
-        el2("team-code-text").textContent = showPairCode(code);
-        el2("team-code-text").setAttribute("data-code", code);
-        el2("team-wait").style.display = "";
-        el2("team-code-out").style.display = "";
-      }, function (err) { resetInvite(); say("team-msg", (err && err.message) || "The code could not be made."); });
+      teamInvitation(share).then(function (inv) {
+        paintInvite();
+        var def = teamListDef(share) || {};
+        copyHand({ title: "Join my list on Do.",
+                   text: "Join \u201c" + (def.title || share.title || "my list") + "\u201d on Do., the to-do list for iPhone:\n" + teamInviteLink(inv) +
+                         "\nOr open Do., go to Menu, Join a shared list, and type the code " + showPairCode(inv.c) + "." },
+                 function (text) { say("team-msg", text); });
+      }, function (err) { say("team-msg", (err && err.message) || "The invitation could not be made."); });
     });
-    el2("team-send-btn").addEventListener("click", function () {
-      var code = el2("team-code-text").getAttribute("data-code"), share = shareOpen();
-      if (!code || !share) return;
-      var def = teamListDef(share) || {};
-      copyHand({ title: "Join my list on Do.",
-                 text: "Join “" + (def.title || share.title || "my list") + "” on Do., the to-do list for iPhone. Open this within 10 minutes and I will approve you:\n" + teamInviteLink(code) +
-                       "\nOr open Do., go to Menu, Join a shared list, and type the code " + showPairCode(code) + "." },
-               function (text) { say("team-msg", text); });
-    });
-    el2("team-approve-btn").addEventListener("click", function () {
-      var who = teamInviting && teamInviting.asked ? teamInviting.asked.name : "them";
-      el2("team-ask").style.display = "none";
-      teamInviteAnswer(true).then(function (number) {
-        el2("team-number-line").textContent = "Approved. Tell " + who + " this number to finish:";
-        el2("team-number-text").textContent = number;
-        el2("team-number-out").style.display = "";
-        inviteBtn.disabled = false;
-      }, function (err) { resetInvite(); say("team-msg", (err && err.message) || "That did not work. Nothing was shared."); });
-    });
-    el2("team-refuse-btn").addEventListener("click", function () {
-      teamInviteAnswer(false).then(function () { resetInvite(); say("team-msg", "Refused. Nothing was shared."); },
-                                   function () { resetInvite(); });
+    el2("team-renew-btn").addEventListener("click", function () {
+      var share = shareOpen();
+      if (!share || !confirm("Make a new invitation?\n\nThe old link and code stop working. People already in the list stay.")) return;
+      teamInviteRenew(share).then(function () { paintInvite(); paintAsks(); say("team-msg", "A new invitation is ready. The old one no longer works."); },
+                                  function (err) { say("team-msg", (err && err.message) || "That did not work."); });
     });
 
     // ── the joiner's side, in the Menu ──
-    var numberWaiter = null;
-    function idle() { joinBtn.disabled = false; joinBtn.textContent = "Ask to join"; el2("team-join-number").style.display = "none"; numberWaiter = null; }
+    var joinFp = "";
+    function paintPending() {
+      var ul = el2("team-pending");
+      if (!ul) return;
+      ul.textContent = "";
+      teamPendings().forEach(function (p) {
+        var li = el("li", "team-pend");
+        li.appendChild(el("span", "team-pend-what", "Asked with " + showPairCode(p.c) + " as " + p.name + ". You are in as soon as the owner lets you in."));
+        var x = el("button", "team-pend-cancel", "Cancel");
+        x.type = "button"; x.setAttribute("data-c", p.c);
+        li.appendChild(x);
+        ul.appendChild(li);
+      });
+    }
+    teamPendingRepaint = paintPending;
+    el2("team-pending").addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-c]") : null;
+      if (!b) return;
+      teamAskCancel(b.getAttribute("data-c")).then(function () { paintPending(); say("team-join-msg", "Request cancelled."); });
+    });
     function join() {
       say("team-join-msg", "");
-      joinBtn.disabled = true; joinBtn.textContent = "Checking the code…";
-      teamJoin(el2("team-join-code").value, el2("team-join-name").value, function () {
-        joinBtn.textContent = "Waiting for the owner…";
-        say("team-join-msg", "Asked. The owner now approves you on their phone.");
-      }, function (message) {
-        joinBtn.textContent = "Approved";
-        say("team-join-msg", message || "Approved. Now type the 4-digit number the owner tells you.");
-        el2("team-join-number").style.display = "";
-        el2("team-join-number-input").value = "";
-        if (!window.matchMedia("(pointer: coarse)").matches) el2("team-join-number-input").focus();
-        return new Promise(function (resolve) { numberWaiter = resolve; });
-      }).then(function (listId) {
-        idle();
-        el2("team-join-code").value = "";
-        // the new list needs its panel: the page is drawn again, and says so when it is back
-        try { sessionStorage.setItem("dia_todo_team_joined", listId); } catch (e) {}
-        teamSyncAll().then(function () { location.reload(); });
+      joinBtn.disabled = true; joinBtn.textContent = "Asking\u2026";
+      teamAskJoin(el2("team-join-code").value, el2("team-join-name").value, joinFp).then(function () {
+        joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
+        el2("team-join-code").value = ""; joinFp = "";
+        paintPending();
+        say("team-join-msg", "Asked. You are in as soon as the owner lets you in. You can close Do. meanwhile.");
+        teamJoinCheck();
       }, function (err) {
-        idle();
+        joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
         say("team-join-msg", (err && err.message) || "That code did not work.");
       });
     }
-    function giveNumber() {
-      if (!numberWaiter) return;
-      var done = numberWaiter;
-      numberWaiter = null;
-      say("team-join-msg", "Checking the number…");
-      done(el2("team-join-number-input").value);
-    }
     joinBtn.addEventListener("click", join);
-    el2("team-join-number-btn").addEventListener("click", giveNumber);
-    el2("team-join-number-input").addEventListener("keydown", function (e) { if (e.key === "Enter") giveNumber(); });
     try { el2("team-join-name").value = localStorage.getItem("dia_todo_team_name_v1") || ""; } catch (e) {}
+    secrets.whenReady(paintPending);
 
     // An invitation link: the code goes into the box, in the Menu, and the
     // person adds their name and asks. Nothing is sent by opening a link.
     function fromLink(url) {
       var m = /[#&]join[=#]([A-Za-z0-9-]{12,16})/.exec(String(url || "")) || /^doproductivity:\/\/join#([A-Za-z0-9-]{12,16})/.exec(String(url || ""));
       if (!m) return false;
-      var code = readPairCode(m[1]), ref = /[&#]ref=([A-Za-z0-9-]{8,12})/.exec(String(url || ""));
+      var code = readPairCode(m[1]), ref = /[&#]ref=([A-Za-z0-9-]{8,12})/.exec(String(url || "")), o = /[&#]o=([0-9a-f]{12})/.exec(String(url || ""));
       whenClear(function () {
-        showSyncModal();
+        showSyncModal("join");
         el2("team-join-code").value = showPairCode(code);
+        joinFp = o ? o[1] : "";
         say("team-join-msg", "You were invited to a shared list. Type the name the others will see, then Ask to join.");
         // In a browser on an iPhone the person may well have the app: the same
         // invitation can be handed to it, so the list lands there and not here.
@@ -278,9 +433,9 @@
         if (appBtn) {
           var onIphone = !NATIVE && /iPhone|iPad|iPod/.test(navigator.userAgent || "");
           appBtn.style.display = onIphone ? "" : "none";
-          appBtn.setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (ref ? "&ref=" + ref[1] : ""));
+          appBtn.setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (o ? "&o=" + o[1] : "") + (ref ? "&ref=" + ref[1] : ""));
         }
-        try { el2("team-join-box").scrollIntoView({ block: "center" }); } catch (e) {}
+
         // the inviter's referral code rides along: it is offered, never applied by itself
         var box = el2("ref-input");
         if (ref && box && !box.value && plug("StoreBridge")) { try { if (!refState().used) box.value = ref[1].toUpperCase(); } catch (e) {} }

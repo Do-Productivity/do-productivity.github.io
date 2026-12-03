@@ -275,6 +275,9 @@
   .task-to.mine { border-color: var(--tint, var(--ink-soft)); color: var(--ink); background: color-mix(in srgb, var(--tint, var(--ink-soft)) 10%, transparent); }
   .task-to-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .task-to-pick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  /* two people on one task (1.4): the second label sits beside the first */
+  .task-to-box { display: inline-flex; flex-wrap: wrap; gap: 5px; max-width: 100%; }
+  .task-to2:not(.set) { color: var(--ink-faint); padding: 0 8px; }
   .team-mine { display: flex; gap: 6px; margin: 2px 0 8px; }
   .team-mine-btn { min-height: 30px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 999px; background: none; font: 600 11px/1 var(--sans); letter-spacing: .3px; color: var(--ink-soft); cursor: pointer; }
   .team-mine-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }

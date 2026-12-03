@@ -335,7 +335,7 @@
       var read = readRecoveryKey(url);
       whenClear(function () {
         if (vaultActive()) { flashStatus("This device is already syncing, so the recovery key was not used."); return; }
-        showSyncModal();
+        showSyncModal("devices");
         el("recover-box").open = true;
         if (read.error) { say("recover-msg", "That code is not a whole recovery key. Type the key from your page instead."); return; }
         el("recover-input").value = (showRecoveryKey(recoveryKeyOf(read.vault)).match(/(?:\S+ ?){1,5}/g) || []).map(function (r) { return r.trim(); }).join("\n");
@@ -356,7 +356,7 @@
           var no = "";
           try { no = localStorage.getItem(KEYCLOUD_NO) || ""; } catch (e) {}
           if (!c || no === c.id) return;
-          whenClear(function () { if (!vaultActive()) showSyncModal(); });
+          whenClear(function () { if (!vaultActive()) showSyncModal("devices"); });
         });
       }, 1500);
     });

@@ -35,6 +35,7 @@
     var landed = normalizeTasks(remote.tasks.map(function (t) { return teamLandTask(t, byId[t.id]); }));
     var merged = mergeTaskLists(local, landed);
     var tasksMoved = JSON.stringify(merged) !== JSON.stringify(local);
+    if (tasksMoved) teamTell(share, byId, merged);
     if (tasksMoved) localStorage.setItem(key, JSON.stringify(merged));
     var change = {}, people = teamMergePeople(share.people || [], remote.people);
     if (JSON.stringify(people) !== JSON.stringify(share.people || [])) change.people = people;
@@ -46,8 +47,41 @@
     if (!share.live) change.live = true;
     var now = Object.keys(change).length ? teamUpdateShare(share.u, change) : share;
     if (tasksMoved || change.paid) { panelReloaders.forEach(function (r) { r(); }); renderToday(); }
+    // What arrived may be due: the phone plans its reminders, widgets and calendar again, exactly as it
+    // does when the person's own sync brings something in. Without this a task somebody else added to a
+    // shared list did not ring here until the app was next opened.
+    if (tasksMoved && onSyncApplied) { try { onSyncApplied(); } catch (e) {} }
     if (change.people && typeof teamPeopleChanged === "function") teamPeopleChanged(now);
     return { share: now, theirs: teamSig(teamDocOf(now, remote.list, remote.tasks, remote.people, remote.paid)) };
+  }
+  // What changed in a shared list because of somebody else goes into the
+  // notifications inside the app (1.4): a task given to this person, new
+  // tasks, tasks ticked off. Only what came from the others: everything
+  // compared here arrived in the copy. Not on the very first round, when
+  // the whole list is new to this device.
+  function teamTell(share, before, after) {
+    // the first round on this device brings the whole list: nothing to tell yet
+    var told = [];
+    try { told = JSON.parse(localStorage.getItem("dia_todo_team_told_v1") || "[]"); } catch (e) {}
+    if (told.indexOf(share.u) < 0) {
+      try { localStorage.setItem("dia_todo_team_told_v1", JSON.stringify(told.concat([share.u]).slice(-100))); } catch (e) {}
+      return;
+    }
+    var me = share.me, title = "\u201c" + ((teamListDef(share) || {}).title || share.title || "a shared list") + "\u201d";
+    var day = new Date().toDateString(), fresh = 0, ticked = 0;
+    var forMe = function (t) { return !!t && (t.to === me || t.to2 === me); };
+    after.forEach(function (t) {
+      var was = before[t.id];
+      if (!was && !t.deleted) fresh++;
+      if (was && !was.done && t.done && !t.deleted) ticked++;
+      if (forMe(t) && !forMe(was) && !t.done && !t.deleted) {
+        inboxAdd({ kind: "given", list: share.list, text: "For you: \u201c" + String(t.text || "").slice(0, 80) + "\u201d in " + title + "." });
+      }
+    });
+    if (fresh) inboxAdd({ kind: "new", list: share.list, key: "new:" + share.u + ":" + day, n: fresh,
+                          make: function (n) { return (n === 1 ? "A new task" : n + " new tasks") + " in " + title + "."; } });
+    if (ticked) inboxAdd({ kind: "done", list: share.list, key: "done:" + share.u + ":" + day, n: ticked,
+                           make: function (n) { return (n === 1 ? "A task" : n + " tasks") + " ticked off in " + title + "."; } });
   }
   // a member's copy of the list takes the owner's name for it
   function teamNameList(share, def) {
@@ -116,11 +150,16 @@
       return teamShares().filter(function (s) { return s.role === "owner"; }).reduce(function (chain, share) {
         return chain.then(function () { return teamOwnerRound(teamShareByU(share.u)); });
       }, Promise.resolve());
-    });
+    }).then(function () {
+      // people asking to join the owner's lists, and answers to this device's own asks (1.4)
+      return teamShares().filter(function (s) { return s.role === "owner" && !s.over && s.inv; }).reduce(function (chain, share) {
+        return chain.then(function () { return teamAsksRound(teamShareByU(share.u)); });
+      }, Promise.resolve());
+    }).then(teamJoinCheck);
   }
   // something on this device changed: look again shortly
   function teamSchedule() {
-    if (!teamShares().length) return;
+    if (!teamShares().length && !teamPendings().length) return;
     clearTimeout(teamTimer);
     teamTimer = setTimeout(teamSyncAll, 1500);
   }
@@ -136,6 +175,12 @@
   // an ordinary list of this person's, and nothing in it is deleted.
   function teamOver(share, why) {
     var now = teamUpdateShare(share.u, { over: why });
+    if (why === "ended" || why === "lost") {
+      var t = "\u201c" + (share.title || "A list") + "\u201d";
+      inboxAdd({ kind: why === "ended" ? "ended" : "removed", list: share.list,
+                 text: why === "ended" ? t + " is no longer shared. Your copy is still here."
+                                       : "You are no longer in " + t + ". Your copy is still here." });
+    }
     delete teamSync[share.u];
     scheduleSyncPush();
     if (typeof teamPeopleChanged === "function") teamPeopleChanged(now);
@@ -226,5 +271,5 @@
   }
 
   secrets.whenReady(function () {
-    if (teamShares().length) { teamStartLoop(); setTimeout(teamSyncAll, 1200); }
+    if (teamShares().length || teamPendings().length) { teamStartLoop(); setTimeout(teamSyncAll, 1200); }
   });

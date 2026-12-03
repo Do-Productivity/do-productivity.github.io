@@ -7,6 +7,10 @@
   @media (max-width: 349px) {
     .toolbar { gap: 3px; }
     .toolbar-btn { padding: 7px 5px; font-size: 8px; letter-spacing: 0.2px; }
+    .toolbar h1::after { letter-spacing: 0.6px; }
+    .toolbar .bell-btn { padding: 0 5px; }
+    .bell-btn svg { width: 14px; height: 14px; }
+    .bell-count { top: -7px; right: -7px; min-width: 16px; height: 16px; font-size: 10px; line-height: 16px; padding: 0 4px; }
     .build-stamp { display: none; }
     .panel { padding: 13px calc(10px + var(--panel-gutter, 0px)) 7px 10px; }
     .add-input, .task-edit { font-size: 16px; }
@@ -28,6 +32,9 @@
       letter-spacing: 1.5px;
     }
     .toolbar-btn { padding: 8px 7px; font-size: 8.5px; letter-spacing: 0.3px; }
+    /* the bell: as tall as its neighbours, no wider than it needs */
+    .toolbar .bell-btn { min-width: 0; padding: 0 7px; align-self: stretch; }
+    .bell-btn svg { width: 15px; height: 15px; }
     /* With Calendar in the row there is no width left for the build
        number on a phone; it is in the Sync sheet ("This device is running
        build …"), which is where anyone asking for it is sent. */
@@ -347,3 +354,11 @@
   .toolbar-btn.undo-drawer { white-space: nowrap; }
   @media (max-width: 440px) { .undo-long { display: none; } }
   .toolbar-btn[hidden] { display: none; }
+
+  /* Between phone and desktop (the Duo held upright, 669px, shows the
+     Scheduled button too): a little less room around each button, so the
+     bell and Menu stay on screen. */
+  @media (min-width: 441px) and (max-width: 820px) {
+    html:not(.has-pill):not(.pill-top) .toolbar { gap: 8px; }
+    html:not(.has-pill):not(.pill-top) .toolbar-btn { padding-left: 11px; padding-right: 11px; letter-spacing: 1.2px; }
+  }

@@ -523,12 +523,13 @@
       pausedLine.textContent = paused;
       pausedLine.style.display = paused ? "" : "none";
       var anyFor = !!sharedNow && tasks.some(function (t) { return t.to && !t.deleted; });
+      var forMe = function (t) { return t.to === sharedNow.me || t.to2 === sharedNow.me; };
       if (!anyFor) mineOnly = false;
       mineBar.style.display = anyFor ? "" : "none";
       [].forEach.call(mineBar.children, function (b) { b.classList.toggle("on", (b.getAttribute("data-mine") === "mine") === mineOnly); });
       if (mineOnly) {
-        active = active.filter(function (t) { return t.to === sharedNow.me; });
-        completed = completed.filter(function (t) { return t.to === sharedNow.me; });
+        active = active.filter(forMe);
+        completed = completed.filter(forMe);
       }
 
       // Tasks with a due date float to the top, soonest first;

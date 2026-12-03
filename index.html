@@ -12,7 +12,7 @@
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
      somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KuBRbHmLbgBkA7wxSoQwJF8dkbbct6YhPWWhFcGqS6g=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s1m4tcjZra6O8z64TiE8h5fJ3qrNmN2srNfRIq+cR14=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9">
 <link rel="manifest" href="manifest.json">
@@ -100,6 +100,8 @@
 
   .status-msg {
     flex: 1;
+    min-width: 0;          /* gives way first, so a seal or the bell never pushes the buttons */
+    overflow: hidden;
     font-family: var(--sans);
     font-size: 12px;
     color: var(--ink-soft);
@@ -637,6 +639,9 @@
   .task-to.mine { border-color: var(--tint, var(--ink-soft)); color: var(--ink); background: color-mix(in srgb, var(--tint, var(--ink-soft)) 10%, transparent); }
   .task-to-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .task-to-pick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  /* two people on one task (1.4): the second label sits beside the first */
+  .task-to-box { display: inline-flex; flex-wrap: wrap; gap: 5px; max-width: 100%; }
+  .task-to2:not(.set) { color: var(--ink-faint); padding: 0 8px; }
   .team-mine { display: flex; gap: 6px; margin: 2px 0 8px; }
   .team-mine-btn { min-height: 30px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 999px; background: none; font: 600 11px/1 var(--sans); letter-spacing: .3px; color: var(--ink-soft); cursor: pointer; }
   .team-mine-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
@@ -1941,7 +1946,7 @@
     width: 32px; height: 32px; border-radius: 50%;
     border: 2px solid transparent; cursor: pointer; padding: 0;
   }
-  .nl-swatch.on { border-color: var(--ink); }
+  .nl-swatch.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
   .nl-swatches { flex-wrap: wrap; }
   .tint-custom {
     display: flex; align-items: center; justify-content: center; gap: 9px;
@@ -2191,6 +2196,81 @@
   .voice-when { margin: 6px 0 4px; font: 13px/1.45 var(--sans); color: var(--ink-soft); }
   .voice-when.set { color: var(--ink); font-weight: 600; }
   .voice-private { margin-top: 12px; }
+
+  /* ── One invitation per list, and the people asking (1.4) ── */
+  .team-asks, .team-pending { list-style: none; margin: 6px 0 12px; padding: 0; }
+  .team-ask, .team-pend { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 2px; border-bottom: 1px solid var(--rule); font: 14px/1.35 var(--sans); color: var(--ink); }
+  .team-ask-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .team-ask-when { color: var(--ink-faint); font-size: 12px; }
+  .team-ask-yes, .team-ask-no, .team-pend-cancel { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; font: 600 13px/1 var(--sans); cursor: pointer; }
+  .team-ask-yes { border: 0; background: var(--ink); color: var(--card); }
+  .team-ask-no, .team-pend-cancel { border: 1px solid var(--rule); background: none; color: var(--ink-soft); }
+  .team-pend-what { flex: 1; min-width: 0; font-size: 13px; color: var(--ink-soft); }
+  #team-code-text { letter-spacing: 1px; white-space: nowrap; }
+
+  /* ── Notifications inside the app (1.4) ── */
+  .menu-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; margin: 6px 0; padding: 0 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); font: 600 15px/1.2 var(--sans); color: var(--ink); cursor: pointer; text-align: left; }
+  .menu-row-end { display: inline-flex; align-items: center; gap: 8px; }
+  .menu-chev { font-size: 20px; color: var(--ink-faint); line-height: 1; }
+  .inbox-count:empty { display: none; }
+  .inbox-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font: 700 12px/20px var(--sans); text-align: center; }
+  /* the bell in the toolbar; the red number shows while something is new */
+  .bell-btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding-left: 9px; padding-right: 9px; }
+  .bell-btn svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bell-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--sans); letter-spacing: 0; text-align: center; }
+  .bell-count:empty { display: none; }
+  /* Notifications, the way iPhone apps show them: a blue dot for unread,
+     the list's name and the time on top, swipe left to delete */
+  .inbox-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .inbox-clear { border: 0; background: none; padding: 6px 0; font: 500 15px/1 var(--sans); color: var(--blue); cursor: pointer; }
+  .inbox-list { list-style: none; margin: 6px 0 10px; padding: 0; border-top: 1px solid var(--rule); }
+  .inbox-item { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); background: #e5484d; }
+  .inbox-del { position: absolute; top: 0; right: 0; bottom: 0; width: 88px; border: 0; background: #e5484d; color: #fff; font: 600 15px/1 var(--sans); cursor: pointer; }
+  .inbox-slide { position: relative; display: grid; grid-template-columns: 14px 1fr; column-gap: 6px; background: var(--card); transition: transform 0.22s ease; touch-action: pan-y; }
+  .inbox-item.dragging .inbox-slide { transition: none; }
+  .inbox-dot { width: 9px; height: 9px; margin-top: 16px; border-radius: 50%; background: transparent; }
+  .inbox-item.unseen .inbox-dot, .inbox-ask .inbox-dot { background: #0a84ff; }
+  .inbox-open, .inbox-body { display: block; width: 100%; min-width: 0; padding: 10px 2px 11px 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+  .inbox-top { display: flex; justify-content: space-between; gap: 10px; font: 600 11px/1.3 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); }
+  .inbox-top .inbox-when { flex: none; margin: 0; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; }
+  .inbox-text { display: block; margin-top: 3px; font: 15px/1.35 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+  .inbox-when { display: block; font: 12px/1.3 var(--sans); color: var(--ink-faint); }
+  .inbox-item.unseen .inbox-text, .inbox-ask .inbox-text { font-weight: 600; }
+  .inbox-acts { display: flex; gap: 8px; margin-top: 8px; }
+
+  /* ── On and off switches in the Menu (1.4) ── */
+  .menu-switch { cursor: pointer; }
+  .menu-switch > span { display: flex; flex-direction: column; gap: 2px; }
+  .menu-sub { font: 400 12px/1.3 var(--sans); color: var(--ink-faint); }
+  input.switch { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 51px; height: 31px; margin: 0; border-radius: 16px; background: var(--rule); cursor: pointer; transition: background .2s; }
+  input.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: transform .2s; }
+  input.switch:checked { background: #4a8a5c; }
+  input.switch:checked::after { transform: translateX(20px); }
+  input.switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { input.switch, input.switch::after { transition: none; } }
+
+  /* ── The Menu as pages (1.4) ── */
+  /* one height for every Menu page, so going in and back does not make the sheet jump */
+  .modal.menu-sheet { height: min(780px, calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+  .menu-sheet .menu-page { display: none; }
+  .menu-sheet[data-page="root"] .menu-page[data-page="root"],
+  .menu-sheet[data-page="inbox"] .menu-page[data-page="inbox"],
+  .menu-sheet[data-page="join"] .menu-page[data-page="join"],
+  .menu-sheet[data-page="devices"] .menu-page[data-page="devices"],
+  .menu-sheet[data-page="member"] .menu-page[data-page="member"],
+  .menu-sheet[data-page="founders"] .menu-page[data-page="founders"],
+  .menu-sheet[data-page="refer"] .menu-page[data-page="refer"],
+  .menu-sheet[data-page="about"] .menu-page[data-page="about"] { display: block; }
+  .menu-group { margin: 18px 2px 6px; font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+  .menu-sheet h2 { margin-bottom: 6px; }
+  .menu-page .menu-row { margin: 0; border-radius: 0; border-width: 0 0 1px; background: none; padding: 12px 2px; min-height: 54px; gap: 12px; text-decoration: none; }
+  .menu-page .menu-row > span:first-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .menu-page .menu-group + .menu-row { border-top: 1px solid var(--rule); }
+  .menu-back { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 2px -4px; padding: 0 4px; border: 0; background: none; font: 600 15px/1 var(--sans); color: var(--blue, #3d6b8c); cursor: pointer; }
+  .modal .menu-page a.rate-row { display: flex; justify-content: space-between; margin: 0; padding: 12px 2px; min-height: 54px; border-width: 0 0 1px; border-radius: 0; font: 600 15px/1.2 var(--sans); color: var(--ink); }
+  .menu-page .menu-row > span.rate-label:first-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-page #team-join-box { border-top: 0; margin-top: 0; padding-top: 0; }
+  .menu-page h2:focus { outline: none; }
   /* ── Founding members ── */
   /* Invitations are put away in version 1.0: the 25% discount was cancelled,
      and referrals (a free month for both) replace them in the next update. */
@@ -2931,6 +3011,10 @@
   @media (max-width: 349px) {
     .toolbar { gap: 3px; }
     .toolbar-btn { padding: 7px 5px; font-size: 8px; letter-spacing: 0.2px; }
+    .toolbar h1::after { letter-spacing: 0.6px; }
+    .toolbar .bell-btn { padding: 0 5px; }
+    .bell-btn svg { width: 14px; height: 14px; }
+    .bell-count { top: -7px; right: -7px; min-width: 16px; height: 16px; font-size: 10px; line-height: 16px; padding: 0 4px; }
     .build-stamp { display: none; }
     .panel { padding: 13px calc(10px + var(--panel-gutter, 0px)) 7px 10px; }
     .add-input, .task-edit { font-size: 16px; }
@@ -2952,6 +3036,9 @@
       letter-spacing: 1.5px;
     }
     .toolbar-btn { padding: 8px 7px; font-size: 8.5px; letter-spacing: 0.3px; }
+    /* the bell: as tall as its neighbours, no wider than it needs */
+    .toolbar .bell-btn { min-width: 0; padding: 0 7px; align-self: stretch; }
+    .bell-btn svg { width: 15px; height: 15px; }
     /* With Calendar in the row there is no width left for the build
        number on a phone; it is in the Sync sheet ("This device is running
        build …"), which is where anyone asking for it is sent. */
@@ -3271,6 +3358,14 @@
   .toolbar-btn.undo-drawer { white-space: nowrap; }
   @media (max-width: 440px) { .undo-long { display: none; } }
   .toolbar-btn[hidden] { display: none; }
+
+  /* Between phone and desktop (the Duo held upright, 669px, shows the
+     Scheduled button too): a little less room around each button, so the
+     bell and Menu stay on screen. */
+  @media (min-width: 441px) and (max-width: 820px) {
+    html:not(.has-pill):not(.pill-top) .toolbar { gap: 8px; }
+    html:not(.has-pill):not(.pill-top) .toolbar-btn { padding-left: 11px; padding-right: 11px; letter-spacing: 1.2px; }
+  }
   /* ── The first-run guide ──────────────────────────────────
      Material's onboarding pattern in Do.'s paper: pages that slide, Skip
      always at the top, Back and Next at the bottom with the page dots
@@ -3520,6 +3615,9 @@
     html.has-pill #sync-btn, html.pill-top #sync-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M4%2012h16M4%2017h16%27%2F%3E%3C%2Fsvg%3E"); }
     html.has-pill #undo-drawer, html.pill-top #undo-drawer { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2014L4%209l5-5%27%2F%3E%3Cpath%20d%3D%27M4%209h10a6%206%200%200%201%200%2012h-3%27%2F%3E%3C%2Fsvg%3E"); }
     html.has-pill .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
+    /* the bell (1.4) draws itself; the round buttons hide text by making it clear */
+    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { width: 23px; height: 23px; stroke: #2b2620; }
+    html.has-pill #bell-btn .bell-count, html.pill-top #bell-btn .bell-count { top: -4px; right: -4px; font-size: 11px; color: #fff; }
     /* Each symbol carries its name underneath, as Material's navigation
        rail does. Two calendar-ish symbols side by side were read as the
        same thing: Today (a sun, the day's tasks in order) and Calendar
@@ -3564,6 +3662,9 @@
   }
   html.pill-top .toolbar .build-stamp { display: none; }
   html.pill-top .toolbar .toolbar-btn { width: 46px; height: 46px; background-size: 21px; }
+  /* eight round buttons with the bell (1.4): names a touch smaller, so
+     "Scheduled" and "Calendar" side by side do not run together */
+  html.pill-top .toolbar .toolbar-btn::after { font-size: 8.5px; letter-spacing: 0; }
   html.pill-top .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
   html.pill-top body.deck-open .toolbar { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -3622,6 +3723,7 @@
     <button class="toolbar-btn" id="lists-btn" title="Choose which lists show as columns" aria-haspopup="dialog" data-label="Lists">Lists</button>
     <button class="toolbar-btn" id="runs-btn" title="Show or hide the Scheduled tasks column" data-label="Scheduled">Scheduled</button>
     <button class="toolbar-btn" id="cal-btn" title="Show or hide the Calendar column" data-label="Calendar">Calendar</button>
+    <button class="toolbar-btn bell-btn" id="bell-btn" type="button" data-label="Alerts" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bell-count"></span></button>
     <button class="toolbar-btn" id="sync-btn" data-label="Menu">Menu</button>
   </div>
 
@@ -3641,13 +3743,52 @@
 </div>
 
 <div class="modal-overlay" id="sync-modal">
-  <div class="modal">
+  <div class="modal menu-sheet" data-page="root">
     <div class="modal-top"><button class="modal-x" id="sync-modal-x" aria-label="Close">&times;</button></div>
-    <h2>Menu</h2>
-    <a class="rate-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-star" aria-hidden="true">&#9733;</span><span class="rate-label">Rate Do. on the App Store</span><span class="rate-go" aria-hidden="true">&#8250;</span></a>
-
-    <div id="cloud-account">
-      <h3 class="member-h menu-first">Sync across devices</h3>
+    <section class="menu-page" data-page="root" id="menu-root">
+      <h2>Menu</h2>
+      <div class="menu-group" id="menu-group-device">On this iPhone</div>
+      <label class="menu-row menu-switch" id="menu-sync-row" for="menu-sync-switch"><span>Sync across devices<small class="menu-sub" id="menu-sync-sub">Same lists everywhere</small></span><input type="checkbox" class="switch" id="menu-sync-switch" role="switch"></label>
+      <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
+      <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch" style="display:none"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
+      <p class="modal-hint" id="keycloud-msg" role="status"></p>
+      <p class="modal-hint" id="remind-msg" role="status"></p>
+      <div class="menu-group">More</div>
+      <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications</span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-join" data-go="join"><span>Join a shared list</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-devices" data-go="devices"><span>Devices and recovery<small class="menu-sub" id="menu-devices-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-member" data-go="member"><span>Membership<small class="menu-sub" id="menu-member-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Refer a friend</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
+      <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+    </section>
+    <section class="menu-page" data-page="inbox">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <div class="inbox-head"><h2>Notifications</h2><button class="inbox-clear" id="inbox-clear" type="button">Clear All</button></div>
+      <ul class="inbox-list" id="inbox-list"></ul>
+      <p class="modal-hint" id="inbox-empty">No notifications. Someone asking to join your list, a task given to you, and new tasks in a shared list show up here.</p>
+      <p class="modal-hint" id="inbox-msg" role="status"></p>
+    </section>
+    <section class="menu-page" data-page="join">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Join a shared list</h2>
+      <div id="team-join-box">
+        
+        <p class="modal-hint">Got an invitation? Type its code, and the name the others will see.</p>
+        <input class="sync-token" id="team-join-code" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invitation code">
+        <input class="sync-token" id="team-join-name" placeholder="Your name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name in the list">
+        <button class="modal-btn" id="team-join-btn">Ask to join</button>
+        <button class="modal-btn" id="team-join-app-btn" style="display:none">Open in the Do. app instead</button>
+        <ul class="team-pending" id="team-pending"></ul>
+        <p class="modal-hint" id="team-join-msg" role="status"></p>
+      </div>
+    </section>
+    <section class="menu-page" data-page="devices">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Devices and recovery</h2>
+      <div id="cloud-account">
+      
       <div id="vault-box">
         <div id="vault-off">
           <div id="keycloud-offer" style="display:none">
@@ -3709,9 +3850,9 @@
           <button class="modal-btn" id="recover-copy-btn">Copy the key for a password manager</button>
           <p class="modal-hint" id="recover-save-msg" role="status"></p>
           <div id="keycloud-box" style="display:none">
-            <label class="share-switch" for="keycloud-switch"><input type="checkbox" id="keycloud-switch"><span>Keep my key in iCloud Keychain</span></label>
+            
             <p class="modal-hint">With this on, a new iPhone signed in to your Apple Account can bring your lists back by itself. Apple carries the key between your own devices, end-to-end encrypted. It is off unless you turn it on, and turning it off removes the key from iCloud Keychain.</p>
-            <p class="modal-hint" id="keycloud-msg" role="status"></p>
+            
           </div>
           <hr class="cloud-rule">
           <button class="modal-btn" id="vault-stop-btn">Stop syncing on this device</button>
@@ -3724,19 +3865,7 @@
           </details>
         </div>
       </div>
-      <div id="team-join-box">
-        <h3 class="member-h">Join a shared list</h3>
-        <p class="modal-hint">Invited to someone's list? Type the code they sent, and the name they will see. The owner approves you on their phone.</p>
-        <input class="sync-token" id="team-join-code" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invitation code">
-        <input class="sync-token" id="team-join-name" placeholder="Your name" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your name in the list">
-        <button class="modal-btn" id="team-join-btn">Ask to join</button>
-        <button class="modal-btn" id="team-join-app-btn" style="display:none">Open in the Do. app instead</button>
-        <div id="team-join-number" style="display:none">
-          <input class="sync-token" id="team-join-number-input" placeholder="4-digit number from the owner" autocomplete="off" inputmode="numeric" maxlength="4">
-          <button class="modal-btn primary" id="team-join-number-btn">Join the list</button>
-        </div>
-        <p class="modal-hint" id="team-join-msg" role="status"></p>
-      </div>
+      
       <div id="cloud-reset" style="display:none">
         <p><b>Choose a new password.</b> You opened a reset link, so this is the one moment you can set it without knowing the old one.</p>
         <input type="password" class="sync-token" id="cloud-newpass-input" placeholder="New password — at least 8 characters" autocomplete="new-password">
@@ -3814,94 +3943,12 @@
           <p class="modal-hint" id="cloud-delete-msg" role="status"></p>
         </details>
       </div>
-      <div id="referral-box" style="display:none">
-        <h3 class="member-h">Refer a friend</h3>
-        <div id="ref-friend" style="display:none">
-          <p id="ref-friend-line"></p>
-          <div id="ref-friend-rewards"></div>
-          <button class="modal-btn primary" id="ref-friend-plans" style="display:none">See the plans</button>
-        </div>
-        <div id="ref-mine">
-          <p><b>Give a month, get a month.</b> Share your code. When a friend subscribes with it, you both get a free month. Every 10 friends, you get a free year.</p>
-          <div class="vault-code" id="ref-code">&nbsp;</div>
-          <button class="modal-btn" id="ref-share-btn">Share my code</button>
-          <p class="modal-hint" id="ref-tally" role="status"></p>
-          <div id="ref-rewards"></div>
-        </div>
-        <div id="ref-enter">
-          <div class="cloud-or">Have a friend's code?</div>
-          <p class="modal-hint">Enter it before you subscribe to get your first month free.</p>
-          <input class="sync-token" id="ref-input" placeholder="Referral code" autocomplete="off" autocapitalize="characters" spellcheck="false">
-          <button class="modal-btn" id="ref-use-btn">Use this code</button>
-          <p class="modal-hint" id="ref-msg" role="status"></p>
-        </div>
-        <details class="modal-details" id="ref-how">
-          <summary>How it works</summary>
-          <p class="modal-hint">Your friend enters your code in Do. before they subscribe, monthly or yearly. Their free month appears in the app as soon as they subscribe, to redeem in the App Store. Yours appears 14 days after their first payment, as long as it was not refunded. Every 10 friends who count this way, you also get a free year.</p>
-          <p class="modal-hint">Free months and years are Apple codes, redeemed in the App Store. Each works once and has to be redeemed within six months. After a free month or year the plan renews at its usual price unless you cancel it in Settings › Apple Account › Subscriptions. One referral per friend; a code cannot be used by the person it belongs to. No names or email addresses are involved: your code is a code.</p>
-          <p class="modal-hint">Stopping deletes your code and its rewards from the server. Friends already counted stay counted, and the code stops working for anyone new. If you open this again later, you get a new code.</p>
-          <button class="modal-btn danger" id="ref-forget-btn">Stop using my referral code</button>
-          <p class="modal-hint" id="ref-forget-msg" role="status"></p>
-        </details>
-      </div>
-      <div id="member-box" style="display:none">
-        <h3 class="member-h">Founding members</h3>
-        <div id="founder-none">
-          <p><b>The first 100 people get Do. on iPhone free for life.</b> No name and no email address: your seat is a number.</p>
-          <p class="modal-hint" id="founder-count"></p>
-          <button class="modal-btn primary" id="founder-claim-btn">Take a founding seat</button>
-          <p class="modal-hint" id="founder-msg" role="status"></p>
-        </div>
-        <div id="founder-on" style="display:none">
-          <div class="founder-card">
-            <div class="fc-mark" aria-hidden="true">✦</div>
-            <div><div class="fc-top">Founding member</div><div class="fc-no">No. <span id="founder-no"></span></div><div class="fc-of">one of the first <span id="founder-of">100</span></div></div>
-          </div>
-          <div id="founder-invite-block">
-          <p><b>Your invitation code.</b> Share it with friends.</p>
-          <div class="vault-code" id="founder-invite"></div>
-          <button class="modal-btn" id="founder-share-btn">Share my invitation</button>
-          <p class="modal-hint" id="founder-uses"></p>
-          </div>
-          <p class="modal-hint" id="founder-gift-line"></p>
-          <button class="modal-btn primary" id="founder-gift-btn" style="display:none">Get Do. free for life in the App Store</button>
-          <details class="modal-details" id="founder-leave">
-            <summary>Give up this seat</summary>
-            <p class="modal-hint">This removes your seat and your number from the server, and frees the seat for someone else. It cannot be undone. Your lists are not touched.</p>
-            <button class="modal-btn danger" id="founder-leave-btn">Give up my founding seat</button>
-            <p class="modal-hint" id="founder-leave-msg" role="status"></p>
-          </details>
-        </div>
-        <div id="invite-none">
-          <div class="cloud-or" id="invite-or">or</div>
-          <input class="sync-token" id="invite-input" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false">
-          <button class="modal-btn" id="invite-btn">Use this invitation</button>
-          <p class="modal-hint" id="invite-msg" role="status"></p>
-        </div>
-        <div id="invite-on" style="display:none">
-          <p><b>Invited by a founding member.</b></p>
-          <p class="modal-hint" id="invite-line"></p>
-          <button class="modal-btn primary" id="invite-life-btn" style="display:none">25% off the yearly plan</button>
-          <button class="modal-btn" id="invite-month-btn" style="display:none">25% off the monthly plan</button>
-          <button class="modal-btn quiet" id="invite-forget-btn">Forget this invitation</button>
-        </div>
-      </div>
-      <details class="modal-details" id="cloud-leaves">
-        <summary>What leaves this device</summary>
-        <ul class="leaves">
-          <li><b>Without sync or a shared list: nothing.</b> Your lists stay on this device.</li>
-          <li><b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server.</li>
-          <li><b>A shared list,</b> only if you share or join one: a scrambled copy of that list goes to the app's server, with the name you typed for it inside. Only the people in the list hold its key, so nobody else can read the list or the names.</li>
-          <li><b>Never:</b> no email address, no counting of who opens the app, no advertising, no tracking. A name is asked for only in a shared list, and it is whatever you choose to type.</li>
-          <li><b>Your voice,</b> when you add a task by saying it on iPhone, is turned into words on the phone itself. It is not recorded and not sent anywhere.</li>
-          <li><b>Your calendar</b> is read on this device and is not sent, unless you switch on <b>Show my meetings on my other devices</b> in the Calendar settings. Then your meetings for the next 8 weeks travel only inside the scrambled copy, which nobody else can read.</li>
-          <li><b>A founding seat,</b> only if you take one: a random code and your seat number. No name and no email address.</li>
-        </ul>
-      </details>
+      
+      
+      
       <p class="modal-hint" id="cloud-unconfigured" style="display:none">Syncing between devices isn't switched on yet. Everything you write is saved on this device in the meantime, and works offline.</p>
     </div>
-
-    <details class="modal-details" id="advanced-sync">
+      <details class="modal-details" id="advanced-sync">
       <summary>Advanced — GitHub gist, calendar feeds, Outlook</summary>
       <p class="modal-hint"><span id="pill-text"></span>This device is running build <b id="build-text">…</b>. Tasks and notes arrive even on an old build, so stale code still looks alive — if the number is behind, tap here.</p>
       <button class="modal-btn" id="force-update-btn">⬇️ Force update now</button>
@@ -3960,18 +4007,121 @@
       <button class="modal-btn" id="sync-disable-btn">Turn off sync on this device</button>
     </div>
     </details>
-    <div id="membership" style="display:none">
-      <h3 class="member-h">Membership</h3>
+    </section>
+    <section class="menu-page" data-page="member">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Membership</h2>
+      <div id="membership" style="display:none">
+      
       <p id="member-line"></p>
       <button class="modal-btn primary" id="member-plans-btn">See the plans</button>
       <button class="modal-btn" id="member-manage-btn" style="display:none">Manage or cancel the subscription</button>
       <button class="modal-btn quiet" id="member-restore-btn">Restore purchases</button>
       <p class="modal-hint">Payment is taken by Apple. Do. never asks for a card and never sees one. Whatever happens, your lists stay yours to read and export.</p>
     </div>
-    <p class="modal-hint" id="secrets-line" style="display:none"></p>
-    <button class="modal-btn quiet" id="news-replay">See what is new</button>
-    <button class="modal-btn quiet" id="guide-replay">Show the quick tour again</button>
-    <p class="modal-hint version-line" id="version-line"></p>
+    </section>
+    <section class="menu-page" data-page="founders">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Founding members</h2>
+      <div id="member-box" style="display:none">
+        
+        <div id="founder-none">
+          <p><b>The first 100 people get Do. on iPhone free for life.</b> No name and no email address: your seat is a number.</p>
+          <p class="modal-hint" id="founder-count"></p>
+          <button class="modal-btn primary" id="founder-claim-btn">Take a founding seat</button>
+          <p class="modal-hint" id="founder-msg" role="status"></p>
+        </div>
+        <div id="founder-on" style="display:none">
+          <div class="founder-card">
+            <div class="fc-mark" aria-hidden="true">✦</div>
+            <div><div class="fc-top">Founding member</div><div class="fc-no">No. <span id="founder-no"></span></div><div class="fc-of">one of the first <span id="founder-of">100</span></div></div>
+          </div>
+          <div id="founder-invite-block">
+          <p><b>Your invitation code.</b> Share it with friends.</p>
+          <div class="vault-code" id="founder-invite"></div>
+          <button class="modal-btn" id="founder-share-btn">Share my invitation</button>
+          <p class="modal-hint" id="founder-uses"></p>
+          </div>
+          <p class="modal-hint" id="founder-gift-line"></p>
+          <button class="modal-btn primary" id="founder-gift-btn" style="display:none">Get Do. free for life in the App Store</button>
+          <details class="modal-details" id="founder-leave">
+            <summary>Give up this seat</summary>
+            <p class="modal-hint">This removes your seat and your number from the server, and frees the seat for someone else. It cannot be undone. Your lists are not touched.</p>
+            <button class="modal-btn danger" id="founder-leave-btn">Give up my founding seat</button>
+            <p class="modal-hint" id="founder-leave-msg" role="status"></p>
+          </details>
+        </div>
+        <div id="invite-none">
+          <div class="cloud-or" id="invite-or">or</div>
+          <input class="sync-token" id="invite-input" placeholder="Invitation code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="modal-btn" id="invite-btn">Use this invitation</button>
+          <p class="modal-hint" id="invite-msg" role="status"></p>
+        </div>
+        <div id="invite-on" style="display:none">
+          <p><b>Invited by a founding member.</b></p>
+          <p class="modal-hint" id="invite-line"></p>
+          <button class="modal-btn primary" id="invite-life-btn" style="display:none">25% off the yearly plan</button>
+          <button class="modal-btn" id="invite-month-btn" style="display:none">25% off the monthly plan</button>
+          <button class="modal-btn quiet" id="invite-forget-btn">Forget this invitation</button>
+        </div>
+      </div>
+    </section>
+    <section class="menu-page" data-page="refer">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Refer a friend</h2>
+      <div id="referral-box" style="display:none">
+        
+        <div id="ref-friend" style="display:none">
+          <p id="ref-friend-line"></p>
+          <div id="ref-friend-rewards"></div>
+          <button class="modal-btn primary" id="ref-friend-plans" style="display:none">See the plans</button>
+        </div>
+        <div id="ref-mine">
+          <p><b>Give a month, get a month.</b> Share your code. When a friend subscribes with it, you both get a free month. Every 10 friends, you get a free year.</p>
+          <div class="vault-code" id="ref-code">&nbsp;</div>
+          <button class="modal-btn" id="ref-share-btn">Share my code</button>
+          <p class="modal-hint" id="ref-tally" role="status"></p>
+          <div id="ref-rewards"></div>
+        </div>
+        <div id="ref-enter">
+          <div class="cloud-or">Have a friend's code?</div>
+          <p class="modal-hint">Enter it before you subscribe to get your first month free.</p>
+          <input class="sync-token" id="ref-input" placeholder="Referral code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="modal-btn" id="ref-use-btn">Use this code</button>
+          <p class="modal-hint" id="ref-msg" role="status"></p>
+        </div>
+        <details class="modal-details" id="ref-how">
+          <summary>How it works</summary>
+          <p class="modal-hint">Your friend enters your code in Do. before they subscribe, monthly or yearly. Their free month appears in the app as soon as they subscribe, to redeem in the App Store. Yours appears 14 days after their first payment, as long as it was not refunded. Every 10 friends who count this way, you also get a free year.</p>
+          <p class="modal-hint">Free months and years are Apple codes, redeemed in the App Store. Each works once and has to be redeemed within six months. After a free month or year the plan renews at its usual price unless you cancel it in Settings › Apple Account › Subscriptions. One referral per friend; a code cannot be used by the person it belongs to. No names or email addresses are involved: your code is a code.</p>
+          <p class="modal-hint">Stopping deletes your code and its rewards from the server. Friends already counted stay counted, and the code stops working for anyone new. If you open this again later, you get a new code.</p>
+          <button class="modal-btn danger" id="ref-forget-btn">Stop using my referral code</button>
+          <p class="modal-hint" id="ref-forget-msg" role="status"></p>
+        </details>
+      </div>
+    </section>
+    <section class="menu-page" data-page="about">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Privacy, tour, what&rsquo;s new</h2>
+      <details class="modal-details" id="cloud-leaves" open>
+        <summary>What leaves this device</summary>
+        <ul class="leaves">
+          <li><b>Without sync or a shared list: nothing.</b> Your lists stay on this device.</li>
+          <li><b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server.</li>
+          <li><b>A shared list,</b> only if you share or join one: a scrambled copy of that list goes to the app's server, with the name you typed for it inside. Only the people in the list hold its key, so nobody else can read the list or the names.</li>
+          <li><b>Never:</b> no email address, no counting of who opens the app, no advertising, no tracking. A name is asked for only in a shared list, and it is whatever you choose to type.</li>
+          <li><b>Your voice,</b> when you add a task by saying it on iPhone, is turned into words on the phone itself. It is not recorded and not sent anywhere.</li>
+          <li><b>Your calendar</b> is read on this device and is not sent, unless you switch on <b>Show my meetings on my other devices</b> in the Calendar settings. Then your meetings for the next 8 weeks travel only inside the scrambled copy, which nobody else can read.</li>
+          <li><b>A founding seat,</b> only if you take one: a random code and your seat number. No name and no email address.</li>
+        </ul>
+      </details>
+      <a class="menu-row" id="menu-privacy-link" href="https://do-productivity.github.io/privacy/" target="_blank" rel="noopener noreferrer"><span>Privacy policy</span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
+      <a class="menu-row" id="menu-support-link" href="https://do-productivity.github.io/support/" target="_blank" rel="noopener noreferrer"><span>Help and contact</span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
+      <button class="modal-btn quiet" id="news-replay">See what is new</button>
+      <button class="modal-btn quiet" id="guide-replay">Show the quick tour again</button>
+      <p class="modal-hint" id="secrets-line" style="display:none"></p>
+      <p class="modal-hint version-line" id="version-line"></p>
+    </section>
     <div class="modal-actions">
       <button class="toolbar-btn" id="sync-modal-close">Close</button>
     </div>
@@ -4026,23 +4176,15 @@
     <h2 id="team-head">People in this list</h2>
     <p class="share-what" id="team-what"></p>
     <ul class="team-people" id="team-people"></ul>
+    <div id="team-asks" style="display:none">
+      <h3 class="member-h">Asking to join</h3>
+      <ul class="team-asks" id="team-ask-list"></ul>
+    </div>
     <div id="team-invite" style="display:none">
-      <button class="modal-btn primary" id="team-invite-btn">Invite someone</button>
-      <div id="team-code-out" style="display:none">
-        <div class="vault-code" id="team-code-text"></div>
-        <p class="modal-hint" id="team-wait">Send this code, or the invitation, to the person you want in the list. It works once, for 10 minutes. Keep this sheet open: you approve them here.</p>
-        <button class="modal-btn" id="team-send-btn">Send the invitation</button>
-        <div id="team-ask" style="display:none">
-          <p id="team-ask-line"></p>
-          <button class="modal-btn primary" id="team-approve-btn">Approve</button>
-          <button class="modal-btn" id="team-refuse-btn">Refuse</button>
-        </div>
-        <div id="team-number-out" style="display:none">
-          <p id="team-number-line"></p>
-          <div class="vault-code" id="team-number-text"></div>
-          <p class="modal-hint">Without this number they cannot open the list.</p>
-        </div>
-      </div>
+      <h3 class="member-h">Invite people</h3>
+      <button class="modal-btn primary" id="team-send-btn">Send the invitation link</button>
+      <p class="modal-hint" id="team-code-line" style="display:none">Anyone you send it to asks to join, and you let each person in here. Or they type this code in Do., in Menu, Join a shared list: <b id="team-code-text"></b></p>
+      <button class="modal-btn quiet" id="team-renew-btn">Make a new invitation</button>
     </div>
     <p class="modal-hint" id="team-note"></p>
     <p class="modal-hint" id="team-msg" role="status"></p>
@@ -4278,7 +4420,7 @@
   var secrets = (function () {
     var KEYS = ["dia_todo_sync_v1", "dia_todo_cloud_session_v1",
                 "dia_todo_feed_token", "dia_todo_ms_v1", "dia_todo_vault_v1", "dia_todo_shared_v1",
-                "dia_todo_member_v1"];
+                "dia_todo_member_v1", "dia_todo_team_pending_v1"];
     var store = plug("SecureStore");
     var vault = {};
     var ready = !store;
@@ -4449,8 +4591,11 @@
     } catch (e) { return {}; }
   }
   function saveNames(v) { try { localStorage.setItem(NAMES_KEY, JSON.stringify(v)); } catch (e) {} }
+  // The Calendar keeps its name (1.4): it is the app's own view of the day,
+  // not a list somebody made. A name given to it before 1.4 is set aside.
+  var FIXED_NAMES = { cal: true };
   function builtinName(id) {
-    var d = BUILTIN_NAMES[id], e = loadNames()[id];
+    var d = BUILTIN_NAMES[id], e = FIXED_NAMES[id] ? null : loadNames()[id];
     if (!d) return null;
     return (e && typeof e.t === "string" && e.t.trim())
       ? { title: e.t.trim().slice(0, 24), sub: (typeof e.s === "string" && e.s.trim()) ? e.s.trim().slice(0, 28) : d[1], renamed: true }
@@ -4488,6 +4633,16 @@
     violet: { a: "#8f74b5", b: "#584080", solid: "#735a99" },
     teal:   { a: "#4fa3a0", b: "#246b69", solid: "#358a87" }
   };
+  // More colours (1.4). They are kept as the colour itself, not a name, so
+  // a phone still on 1.3 shows them too (it already understands a mixed
+  // colour) instead of falling back to amber.
+  var MORE_TINTS = ["#b8577a", "#8e4a7e", "#4b5ea8", "#3f8fc4", "#2e4a6b", "#2f6b45",
+                    "#7d8a3a", "#b08d57", "#a0522d", "#e0773a", "#5d6b7a", "#3f3b38"];
+  // every colour on offer, as [value, how to paint it]
+  function tintChoices() {
+    return Object.keys(TINTS).map(function (n) { return [n, TINTS[n].solid]; })
+      .concat(MORE_TINTS.map(function (h) { return [h, h]; }));
+  }
 
   // A list's colour is either one of the presets above or a hex the person
   // mixed themselves. Both end up as the same {a, b, solid} shape, so every
@@ -4745,7 +4900,7 @@
   //    mark and no calendar entry of its owner's.
   var TEAM_DOC = "do-shared";
   var TEAM_MAX = 10;                 // people in one shared list, the owner included
-  var TEAM_TASK_FIELDS = ["id", "text", "done", "completedAt", "due", "tz", "deleted", "deletedAt", "mt", "rep", "tpl", "spawned", "to"];
+  var TEAM_TASK_FIELDS = ["id", "text", "done", "completedAt", "due", "tz", "deleted", "deletedAt", "mt", "rep", "tpl", "spawned", "to", "to2"];
 
   // A key pair for one person in one list (ECDH on the P-256 curve). The
   // public half is shown to the others; the private half stays with them.
@@ -4973,6 +5128,59 @@
       ? "Without a plan, Do. keeps you in one shared list. Joining another needs the personal plan."
       : "";
   }
+
+  // ── Notifications inside the app (1.4) ───────────────────
+  // What happened in shared lists while you were not looking: you joined a
+  // list or were taken out of one, a task was given to you, new tasks
+  // arrived. Kept on this device only, newest first, sixty at most, and
+  // sent nowhere. Requests to join one of your lists are not stored here:
+  // they are read live from the lists' own records (teamShares), so your
+  // other devices show them too and an answered one goes away everywhere.
+  var INBOX_KEY = "dia_todo_inbox_v1", INBOX_MAX = 60;
+  var inboxListeners = [];
+  var openInbox = function () {};      // set by the sheet (26h)
+  function inboxRead() {
+    try {
+      var a = JSON.parse(localStorage.getItem(INBOX_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(function (e) { return e && typeof e.id === "string" && typeof e.text === "string"; }) : [];
+    } catch (e) { return []; }
+  }
+  function inboxWrite(a) {
+    try { localStorage.setItem(INBOX_KEY, JSON.stringify(a.slice(0, INBOX_MAX))); } catch (e) {}
+    inboxListeners.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  // ev: { kind, text, list } and, to fold repeats into one line, { key, n, make(n) }
+  function inboxAdd(ev) {
+    var all = inboxRead(), now = Date.now(), id = ev.key || ("e" + now.toString(36) + Math.random().toString(36).slice(2, 6));
+    var had = ev.key ? all.filter(function (x) { return x.id === id && !x.seen; })[0] : null;
+    var n = (had && had.n ? had.n : 0) + (ev.n || 0);
+    var e = { id: id, kind: ev.kind, text: String(ev.make ? ev.make(n) : ev.text).slice(0, 200), list: ev.list || "", at: Math.min(now, +ev.at || now), seen: false };
+    if (ev.n) e.n = n;
+    all = all.filter(function (x) { return x.id !== id; });
+    all.unshift(e);
+    inboxWrite(all);
+  }
+  function inboxUnseen() { return inboxRead().filter(function (e) { return !e.seen; }).length; }
+  function inboxSeenAll() {
+    var all = inboxRead();
+    if (!all.some(function (e) { return !e.seen; })) return;
+    all.forEach(function (e) { e.seen = true; });
+    inboxWrite(all);
+  }
+  function inboxClear() { inboxWrite([]); }
+  function inboxRemove(id) { inboxWrite(inboxRead().filter(function (e) { return e.id !== id; })); }
+  function inboxOnChange(f) { inboxListeners.push(f); }
+  // people waiting for this person to let them into one of their lists
+  function inboxAsks() {
+    var out = [];
+    teamShares().forEach(function (s) {
+      if (s.role !== "owner" || s.over || !Array.isArray(s.asks)) return;
+      s.asks.forEach(function (a) { out.push({ share: s, ask: a }); });
+    });
+    return out.sort(function (a, b) { return (b.ask.at || 0) - (a.ask.at || 0); });
+  }
+  // the number on the badge: what is new, and who is waiting
+  function inboxBadge() { return inboxUnseen() + inboxAsks().length; }
   // ── Storage ──────────────────────────────────────────────
 
   // Shared normalizer for tasks from localStorage or the sync gist.
@@ -5661,6 +5869,8 @@
       if (t.notified) task.notified = true;
       // who a task in a shared list is for (1.3): a member's id
       if (typeof t.to === "string" && /^[a-z0-9]{6,40}$/.test(t.to)) task.to = t.to;
+      // and a second person, when two share it (1.4); only beside a first
+      if (task.to && typeof t.to2 === "string" && /^[a-z0-9]{6,40}$/.test(t.to2) && t.to2 !== task.to) task.to2 = t.to2;
       if (t.deleted) {
         task.deleted = true;
         if (typeof t.deletedAt === "number") task.deletedAt = t.deletedAt;
@@ -7013,12 +7223,13 @@
       pausedLine.textContent = paused;
       pausedLine.style.display = paused ? "" : "none";
       var anyFor = !!sharedNow && tasks.some(function (t) { return t.to && !t.deleted; });
+      var forMe = function (t) { return t.to === sharedNow.me || t.to2 === sharedNow.me; };
       if (!anyFor) mineOnly = false;
       mineBar.style.display = anyFor ? "" : "none";
       [].forEach.call(mineBar.children, function (b) { b.classList.toggle("on", (b.getAttribute("data-mine") === "mine") === mineOnly); });
       if (mineOnly) {
-        active = active.filter(function (t) { return t.to === sharedNow.me; });
-        completed = completed.filter(function (t) { return t.to === sharedNow.me; });
+        active = active.filter(forMe);
+        completed = completed.filter(forMe);
       }
 
       // Tasks with a due date float to the top, soonest first;
@@ -7149,7 +7360,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-11-30-2337";
+  var BUILD = "2026-12-03-2029";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -7238,12 +7449,15 @@
   // Apple's own prompt and nothing around it: no "are you enjoying Do.?"
   // first, no reward, no asking for stars. It is asked on the iPhone app
   // only, once for each version, a moment after a task is ticked, and
-  // only of someone who has used Do. for a week and ticked five things,
-  // with nothing else open on the screen. Never twice inside 120 days.
+  // only of someone who has used Do. for three days and ticked three
+  // things (1.4; it was a week and five), with nothing else open on the
+  // screen. Never twice inside 60 days. Apple itself shows it at most
+  // three times a year. A card of our own asking for a rating is not
+  // allowed (App Review 5.6.1), so there is none.
   // The counts live on this device and go nowhere.
   var RATE_KEY = "dia_todo_rate_v1";
   var RATE_URL = "https://apps.apple.com/app/id6834582863?action=write-review";
-  var RATE_AGE = 7 * 24 * 3600 * 1000, RATE_TICKS = 5, RATE_REST = 120 * 24 * 3600 * 1000, RATE_WAIT = 1500;
+  var RATE_AGE = 3 * 24 * 3600 * 1000, RATE_TICKS = 3, RATE_REST = 60 * 24 * 3600 * 1000, RATE_WAIT = 1500;
   var rateTimer = null;
   function rateRead() {
     try { var s = JSON.parse(localStorage.getItem(RATE_KEY) || "null"); return (s && typeof s === "object") ? s : {}; }
@@ -13568,6 +13782,7 @@
   }
 
   function openRenameSheet(id) {
+    if (FIXED_NAMES[id]) return;
     var cur = currentName(id);
     if (!cur) return;
     var modal = document.getElementById("rename-modal");
@@ -13647,7 +13862,7 @@
   // list grid instead.
   function attachRename(id) {
     var pn = panelEl(id), t = pn && pn.querySelector(".panel-title");
-    if (!t || t.classList.contains("renamable")) return;
+    if (!t || t.classList.contains("renamable") || FIXED_NAMES[id]) return;
     t.classList.add("renamable");
     t.title = "Rename this list";
     t.addEventListener("click", function (e) {
@@ -13686,10 +13901,11 @@
 
     var box = document.getElementById("tint-swatches");
     box.textContent = "";
-    Object.keys(TINTS).forEach(function (name) {
-      var b = el("button", "nl-swatch" + (current === name ? " on" : ""));
-      b.style.background = TINTS[name].solid;
-      b.setAttribute("aria-label", name);
+    tintChoices().forEach(function (c) {
+      var name = c[0];
+      var b = el("button", "nl-swatch" + (String(current).toLowerCase() === name ? " on" : ""));
+      b.style.background = c[1];
+      b.setAttribute("aria-label", name.charAt(0) === "#" ? "Colour " + name : name);
       b.addEventListener("click", function () { applyTint(id, name, true); });
       box.appendChild(b);
     });
@@ -13747,14 +13963,16 @@
         openTintSheet(id);
       });
       tile.appendChild(sw);
-      var rn = el("button", "pt-rename", "Rename");
-      rn.setAttribute("aria-label", "Rename " + meta.title);
-      rn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        closeCardPicker();
-        openRenameSheet(id);
-      });
-      tile.appendChild(rn);
+      if (!FIXED_NAMES[id]) {
+        var rn = el("button", "pt-rename", "Rename");
+        rn.setAttribute("aria-label", "Rename " + meta.title);
+        rn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          closeCardPicker();
+          openRenameSheet(id);
+        });
+        tile.appendChild(rn);
+      }
 
       // only the user's own lists can be removed; the originals stay
       if (meta.custom) {
@@ -13833,10 +14051,11 @@
     var chosen = "amber";
     var swatches = document.getElementById("nl-swatches");
     swatches.textContent = "";
-    Object.keys(TINTS).forEach(function (name) {
+    tintChoices().forEach(function (c) {
+      var name = c[0];
       var b = el("button", "nl-swatch" + (name === chosen ? " on" : ""));
-      b.style.background = TINTS[name].solid;
-      b.setAttribute("aria-label", name);
+      b.style.background = c[1];
+      b.setAttribute("aria-label", name.charAt(0) === "#" ? "Colour " + name : name);
       b.addEventListener("click", function () {
         chosen = name;
         [].forEach.call(swatches.children, function (c) { c.classList.remove("on"); });
@@ -13851,7 +14070,11 @@
       var name = document.getElementById("nl-name").value.trim();
       if (!name) { document.getElementById("nl-name").focus(); return; }
       document.getElementById("new-list-modal").classList.remove("show");
-      createList(name, document.getElementById("nl-sub").value.trim(), chosen);
+      // a colour from the longer range is kept beside the list, as a recolour is
+      if (chosen.charAt(0) === "#") {
+        var made = createList(name, document.getElementById("nl-sub").value.trim(), "amber");
+        if (made) { setTintFor(made, chosen); repaintTints(); }
+      } else createList(name, document.getElementById("nl-sub").value.trim(), chosen);
     };
   }
 
@@ -14846,7 +15069,7 @@
       // An expired or already-used reset link lands here. The message is
       // useless behind a closed modal, so open it.
       cloudAuthMessage(q.get("error_description") || q.get("error"));
-      showSyncModal();
+      showSyncModal("devices");
       return Promise.resolve(false);
     }
     var tokens = {
@@ -16035,7 +16258,7 @@
       var read = readRecoveryKey(url);
       whenClear(function () {
         if (vaultActive()) { flashStatus("This device is already syncing, so the recovery key was not used."); return; }
-        showSyncModal();
+        showSyncModal("devices");
         el("recover-box").open = true;
         if (read.error) { say("recover-msg", "That code is not a whole recovery key. Type the key from your page instead."); return; }
         el("recover-input").value = (showRecoveryKey(recoveryKeyOf(read.vault)).match(/(?:\S+ ?){1,5}/g) || []).map(function (r) { return r.trim(); }).join("\n");
@@ -16056,7 +16279,7 @@
           var no = "";
           try { no = localStorage.getItem(KEYCLOUD_NO) || ""; } catch (e) {}
           if (!c || no === c.id) return;
-          whenClear(function () { if (!vaultActive()) showSyncModal(); });
+          whenClear(function () { if (!vaultActive()) showSyncModal("devices"); });
         });
       }, 1500);
     });
@@ -16098,6 +16321,7 @@
     var landed = normalizeTasks(remote.tasks.map(function (t) { return teamLandTask(t, byId[t.id]); }));
     var merged = mergeTaskLists(local, landed);
     var tasksMoved = JSON.stringify(merged) !== JSON.stringify(local);
+    if (tasksMoved) teamTell(share, byId, merged);
     if (tasksMoved) localStorage.setItem(key, JSON.stringify(merged));
     var change = {}, people = teamMergePeople(share.people || [], remote.people);
     if (JSON.stringify(people) !== JSON.stringify(share.people || [])) change.people = people;
@@ -16109,8 +16333,41 @@
     if (!share.live) change.live = true;
     var now = Object.keys(change).length ? teamUpdateShare(share.u, change) : share;
     if (tasksMoved || change.paid) { panelReloaders.forEach(function (r) { r(); }); renderToday(); }
+    // What arrived may be due: the phone plans its reminders, widgets and calendar again, exactly as it
+    // does when the person's own sync brings something in. Without this a task somebody else added to a
+    // shared list did not ring here until the app was next opened.
+    if (tasksMoved && onSyncApplied) { try { onSyncApplied(); } catch (e) {} }
     if (change.people && typeof teamPeopleChanged === "function") teamPeopleChanged(now);
     return { share: now, theirs: teamSig(teamDocOf(now, remote.list, remote.tasks, remote.people, remote.paid)) };
+  }
+  // What changed in a shared list because of somebody else goes into the
+  // notifications inside the app (1.4): a task given to this person, new
+  // tasks, tasks ticked off. Only what came from the others: everything
+  // compared here arrived in the copy. Not on the very first round, when
+  // the whole list is new to this device.
+  function teamTell(share, before, after) {
+    // the first round on this device brings the whole list: nothing to tell yet
+    var told = [];
+    try { told = JSON.parse(localStorage.getItem("dia_todo_team_told_v1") || "[]"); } catch (e) {}
+    if (told.indexOf(share.u) < 0) {
+      try { localStorage.setItem("dia_todo_team_told_v1", JSON.stringify(told.concat([share.u]).slice(-100))); } catch (e) {}
+      return;
+    }
+    var me = share.me, title = "\u201c" + ((teamListDef(share) || {}).title || share.title || "a shared list") + "\u201d";
+    var day = new Date().toDateString(), fresh = 0, ticked = 0;
+    var forMe = function (t) { return !!t && (t.to === me || t.to2 === me); };
+    after.forEach(function (t) {
+      var was = before[t.id];
+      if (!was && !t.deleted) fresh++;
+      if (was && !was.done && t.done && !t.deleted) ticked++;
+      if (forMe(t) && !forMe(was) && !t.done && !t.deleted) {
+        inboxAdd({ kind: "given", list: share.list, text: "For you: \u201c" + String(t.text || "").slice(0, 80) + "\u201d in " + title + "." });
+      }
+    });
+    if (fresh) inboxAdd({ kind: "new", list: share.list, key: "new:" + share.u + ":" + day, n: fresh,
+                          make: function (n) { return (n === 1 ? "A new task" : n + " new tasks") + " in " + title + "."; } });
+    if (ticked) inboxAdd({ kind: "done", list: share.list, key: "done:" + share.u + ":" + day, n: ticked,
+                           make: function (n) { return (n === 1 ? "A task" : n + " tasks") + " ticked off in " + title + "."; } });
   }
   // a member's copy of the list takes the owner's name for it
   function teamNameList(share, def) {
@@ -16179,11 +16436,16 @@
       return teamShares().filter(function (s) { return s.role === "owner"; }).reduce(function (chain, share) {
         return chain.then(function () { return teamOwnerRound(teamShareByU(share.u)); });
       }, Promise.resolve());
-    });
+    }).then(function () {
+      // people asking to join the owner's lists, and answers to this device's own asks (1.4)
+      return teamShares().filter(function (s) { return s.role === "owner" && !s.over && s.inv; }).reduce(function (chain, share) {
+        return chain.then(function () { return teamAsksRound(teamShareByU(share.u)); });
+      }, Promise.resolve());
+    }).then(teamJoinCheck);
   }
   // something on this device changed: look again shortly
   function teamSchedule() {
-    if (!teamShares().length) return;
+    if (!teamShares().length && !teamPendings().length) return;
     clearTimeout(teamTimer);
     teamTimer = setTimeout(teamSyncAll, 1500);
   }
@@ -16199,6 +16461,12 @@
   // an ordinary list of this person's, and nothing in it is deleted.
   function teamOver(share, why) {
     var now = teamUpdateShare(share.u, { over: why });
+    if (why === "ended" || why === "lost") {
+      var t = "\u201c" + (share.title || "A list") + "\u201d";
+      inboxAdd({ kind: why === "ended" ? "ended" : "removed", list: share.list,
+                 text: why === "ended" ? t + " is no longer shared. Your copy is still here."
+                                       : "You are no longer in " + t + ". Your copy is still here." });
+    }
     delete teamSync[share.u];
     scheduleSyncPush();
     if (typeof teamPeopleChanged === "function") teamPeopleChanged(now);
@@ -16289,7 +16557,7 @@
   }
 
   secrets.whenReady(function () {
-    if (teamShares().length) { teamStartLoop(); setTimeout(teamSyncAll, 1200); }
+    if (teamShares().length || teamPendings().length) { teamStartLoop(); setTimeout(teamSyncAll, 1200); }
   });
   // ── Shared lists: the screens (1.3) ──────────────────────
   // The Share sheet offers two things for a list: "Share with people", who
@@ -16298,6 +16566,9 @@
   // already shared shows its people on any device that has it.
   var teamSheetList = null;          // the list the Share sheet is open on
   var teamInviteReset = function () {};   // set by the inviting code, which comes after this
+  var teamInviteShow = function () {};    // the same: the invitation and the people asking (1.4)
+  var teamAsksChanged = null;
+  var teamPendingRepaint = function () {};
 
   function teamOwnerMayShare() { return NATIVE && membership.team === true; }
   function teamCount(share) { return teamLivePeople(share.people).length; }
@@ -16341,35 +16612,63 @@
 
   // Who a task is for: a small label on the row that opens the list of
   // people. "Nobody" is a choice too. Anyone in the list can change it.
-  function teamAssignChip(share, task, onChange) {
-    var who = task.to ? teamPerson(share.people, task.to) : null;
-    var label = !task.to ? "Assign" : task.to === share.me ? "For me" : "For " + (who && !who.gone ? who.name : "someone who left");
-    var wrap = el("label", "task-to" + (task.to ? " set" : "") + (task.to === share.me ? " mine" : ""));
+  // Two people can share a task (1.4): once it is for somebody, a second
+  // small label beside it adds or changes the other one.
+  function teamWho(share, id) {
+    if (id === share.me) return "me";
+    var p = teamPerson(share.people, id);
+    return p && !p.gone ? p.name : "someone who left";
+  }
+  function teamPickOne(share, current, skip, cls, aria, label) {
+    var wrap = el("label", cls);
     wrap.appendChild(el("span", "task-to-label", label));
     var sel = document.createElement("select");
-    sel.className = "task-to-pick";
-    sel.setAttribute("aria-label", "Who is this task for?");
+    sel.className = cls.indexOf("task-to2") >= 0 ? "task-to-pick task-to2-pick" : "task-to-pick";
+    sel.setAttribute("aria-label", aria);
     var none = document.createElement("option");
     none.value = ""; none.textContent = "Nobody";
     sel.appendChild(none);
     teamLivePeople(share.people).forEach(function (p) {
+      if (p.id === skip) return;
       var o = document.createElement("option");
       o.value = p.id; o.textContent = p.id === share.me ? p.name + " (me)" : p.name;
       sel.appendChild(o);
     });
-    sel.value = who && !who.gone ? task.to : "";
-    sel.addEventListener("change", function () {
-      if (sel.value) task.to = sel.value; else delete task.to;
+    var live = current && teamLivePeople(share.people).some(function (p) { return p.id === current; });
+    sel.value = live ? current : "";
+    wrap.appendChild(sel);
+    return { wrap: wrap, sel: sel };
+  }
+  function teamAssignChip(share, task, onChange) {
+    var box = el("span", "task-to-box");
+    var one = task.to ? teamWho(share, task.to) : "";
+    var first = teamPickOne(share, task.to, null,
+      "task-to" + (task.to ? " set" : "") + (task.to === share.me ? " mine" : ""),
+      "Who is this task for?", !task.to ? "Assign" : one === "me" ? "For me" : "For " + one);
+    first.sel.addEventListener("change", function () {
+      if (first.sel.value) task.to = first.sel.value; else delete task.to;
+      if (!task.to || task.to2 === task.to) delete task.to2;
       onChange();
     });
-    wrap.appendChild(sel);
-    return wrap;
+    box.appendChild(first.wrap);
+    if (task.to) {
+      var two = task.to2 ? teamWho(share, task.to2) : "";
+      var second = teamPickOne(share, task.to2, task.to,
+        "task-to task-to2" + (task.to2 ? " set" : "") + (task.to2 === share.me ? " mine" : ""),
+        "A second person for this task", !task.to2 ? "+ Add" : "& " + two);
+      second.sel.addEventListener("change", function () {
+        if (second.sel.value) task.to2 = second.sel.value; else delete task.to2;
+        onChange();
+      });
+      box.appendChild(second.wrap);
+    }
+    return box;
   }
   // is this task, in a shared list, for somebody other than the person holding this device?
   function teamForOther(listId, task) {
     if (!task || !task.to) return false;
     var share = teamShareOfList(listId);
-    return !!share && !share.over && task.to !== share.me;
+    return !!share && !share.over && task.to !== share.me && task.to2 !== share.me;
   }
 
   // The people sheet.
@@ -16396,6 +16695,7 @@
     });
     // inviting is the owner's, and in the iPhone app (where the plan is known)
     document.getElementById("team-invite").style.display = (!share.over && share.role === "owner" && NATIVE) ? "" : "none";
+    document.getElementById("team-asks").style.display = (!share.over && share.role === "owner" && (share.asks || []).length) ? "" : "none";
     document.getElementById("team-leave-btn").style.display = (!share.over && share.role === "member") ? "" : "none";
     document.getElementById("team-stop-btn").style.display = (!share.over && share.role === "owner") ? "" : "none";
     document.getElementById("team-note").textContent = share.over
@@ -16411,8 +16711,9 @@
     teamInviteReset();
     teamPaintPeople(share);
     m.classList.add("show");
+    teamInviteShow();
   }
-  // closing the sheet withdraws a code nobody has used
+  // closing the sheet stops the quick look for people asking (the slower rounds go on)
   function closeTeamSheet() { teamInviteReset(); document.getElementById("team-modal").classList.remove("show"); }
 
   (function () {
@@ -16465,148 +16766,237 @@
 
     secrets.whenReady(function () { setTimeout(teamPaintButtons, 0); });
   })();
-  // ── Shared lists: inviting and joining (1.3) ─────────────
-  // The same back-and-forth as linking a device, with words of its own.
-  // The owner shows a one-time code. The person joining types it (or opens
-  // the invitation link, which carries the code and nothing else), with the
-  // name the others will see. That request waits on the server sealed with
-  // the code. The owner approves on their own phone, which shows a 4-digit
-  // number; the list's key is sealed with the code AND that number, so a
-  // code that leaked or was guessed opens nothing. The server only ever
-  // holds sealed notes that expire in ten minutes.
-  var teamInviting = null;       // on the owner's device: { u, code, keys, until, asked, timer }
-  var teamJoining = null;        // on the joiner's device: { timer }
+  // ── Shared lists: inviting and joining (1.4) ─────────────
+  // Each shared list has one invitation, made once on the owner's phone
+  // and sent to as many people as the owner likes: a 12-character code,
+  // as a link or typed. Whoever opens it types the name the others will
+  // see and asks to join. The ask waits on the server, scrambled with the
+  // code, until the owner's phone next looks: hours later is fine. The
+  // owner lets each person in, or not. Letting someone in sends them the
+  // list's key sealed for their device alone (their public key and the
+  // owner's private one), so nobody else who has the code can open it.
+  // There is no number to read out any more: somebody let in by mistake
+  // is removed, and the list gets a new key. The link also carries a
+  // fingerprint of the owner's public key, so a phone that opens it can
+  // tell the answer really came from the owner.
+  var TEAM_PENDING = "dia_todo_team_pending_v1";     // the joins this device is waiting on (in the Keychain)
+  var TEAM_ASK_DAYS = 14, TEAM_ASKS_MAX = 20;
+  var teamCodeKeys = {};                              // a code's stretched keys, made once (they are slow to make)
 
-  function teamInviteStop() {
-    if (teamInviting) clearInterval(teamInviting.timer);
-    teamInviting = null;
+  function teamUuidOf(hex) { return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20, 32); }
+  // A box on the server, opened by the code (and by the code with a joiner's
+  // own number, for that joiner's answer): where it is, the word to reach
+  // it, and the key that scrambles what is in it.
+  function teamCodeBox(code) {
+    if (!teamCodeKeys[code]) teamCodeKeys[code] = teamInviteKeys(code).then(function (k) {
+      return { id: teamUuidOf(k.ask), auth: k.answer + k.ask, key: k.key };
+    }, function (err) { delete teamCodeKeys[code]; throw err; });
+    return teamCodeKeys[code];
   }
-  function teamJoinStop() {
-    if (teamJoining) clearInterval(teamJoining.timer);
-    teamJoining = null;
+  function teamBoxRead(box) {
+    return vaultRpc("vault_get", { v: box.id, auth: box.auth }).then(function (res) {
+      if (!res.ok) throw new Error(vaultProblem(res));
+      return res.json();
+    }).then(function (j) {
+      if (!j || !j.found) return null;
+      return unseal(box.key, j.blob).then(function (t) { return JSON.parse(t); });
+    });
   }
-  function teamInviteLink(code) {
+  function teamBoxWrite(box, obj) {
+    return seal(box.key, JSON.stringify(obj)).then(function (blob) {
+      return vaultRpc("vault_put", { v: box.id, auth: box.auth, body: blob });
+    }).then(function (res) { if (!res.ok) throw new Error(vaultProblem(res)); return true; });
+  }
+  function teamBoxDrop(box) {
+    return vaultRpc("vault_delete", { v: box.id, auth: box.auth }).then(function () {}, function () {});
+  }
+  function teamFingerprint(pub) {
+    return crypto.subtle.digest("SHA-256", utf8.encode(String(pub))).then(function (b) { return toHex(new Uint8Array(b)).slice(0, 12); });
+  }
+  // what waits in a list's box: the people asking, newest kept
+  function teamAsksOf(doc) {
+    var now = Date.now();
+    return (doc && Array.isArray(doc.asks) ? doc.asks : []).filter(function (a) {
+      return a && typeof a.r === "string" && /^[0-9a-f]{16}$/.test(a.r) && typeof a.pub === "string" && a.pub.length >= 80 && a.pub.length <= 200 &&
+             typeof a.name === "string" && now - (+a.at || 0) < TEAM_ASK_DAYS * 86400000;
+    }).map(function (a) {
+      return { r: a.r, name: String(a.name).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 40) || "Someone", pub: a.pub, at: +a.at || now };
+    });
+  }
+
+  // ── the owner's side ──
+  // The list's invitation, made the first time it is asked for. It goes
+  // with the list's record to the owner's other devices, which listen too.
+  function teamInvitation(share) {
+    if (!share || share.over || share.role !== "owner") return Promise.reject(new Error("Only the owner invites people to this list."));
+    if (share.inv && share.inv.c && share.inv.fp) return Promise.resolve(share.inv);
+    var code = newPairCode();
+    return teamFingerprint(share.op).then(function (fp) {
+      var inv = { c: code, fp: fp, at: Date.now() };
+      teamUpdateShare(share.u, { inv: inv });
+      scheduleSyncPush();
+      return inv;
+    });
+  }
+  function teamInviteLink(inv) {
     var ref = "";
     try { if (refSeen && refSeen.mine && refSeen.mine.code) ref = "&ref=" + encodeURIComponent(showInviteCode(refSeen.mine.code)); } catch (e) {}
-    return WEB_URL + "#join=" + showPairCode(code) + ref;
+    return WEB_URL + "#join=" + showPairCode(inv.c) + "&o=" + inv.fp + ref;
   }
-
-  // Owner: make a code and wait for somebody to ask. onAsk(name) runs when
-  // they have; onEnd(message) when the code runs out.
-  function teamInviteOffer(share, onAsk, onEnd) {
-    if (!share || share.over || share.role !== "owner") return Promise.reject(new Error("Only the owner invites people to this list."));
-    if (teamLivePeople(share.people).length >= TEAM_MAX) return Promise.reject(new Error("This list is full: " + TEAM_MAX + " people is the most a shared list holds."));
-    teamInviteStop();
-    var code = newPairCode();
-    return teamInviteKeys(code).then(function (keys) {
-      return pairTake(keys.ask).then(function () {
-        var mine = teamInviting = { u: share.u, code: code, keys: keys, until: Date.now() + 10 * 60000, asked: null, timer: 0 };
-        mine.timer = setInterval(function () {
-          if (teamInviting !== mine) return;
-          if (Date.now() > mine.until || !teamIsShared(share.list)) { teamInviteStop(); if (onEnd) onEnd("The code has expired. Make a new one."); return; }
-          if (mine.asked) return;
-          pairTake(keys.ask).then(function (blob) {
-            if (!blob || teamInviting !== mine || mine.asked) return;
-            return unseal(keys.key, blob).then(function (text) {
-              var ask = JSON.parse(text);
-              // a name and a public key, and nothing else is believed
-              var who = ask && ask.join ? teamCleanPerson({ id: "m" + toHex(randomBytes(8)), name: ask.name, pub: ask.pub, role: "member", mt: Date.now() }) : null;
-              if (!who || typeof ask.pub !== "string" || ask.pub.length < 80) return;
-              mine.asked = who;
-              onAsk(who.name);
-            });
-          }).catch(function () { /* a missed tick; the next one asks again */ });
-        }, 2000);
-        return code;
-      });
-    }).catch(function (err) {
-      throw new Error("The code could not be made: " + ((err && err.message) || "no connection") + ".");
-    });
+  // A new invitation: the old link and code stop working. People already
+  // waiting on the old one are let go.
+  function teamInviteRenew(share) {
+    var old = share && share.inv;
+    teamUpdateShare(share.u, { inv: null, asks: [] });
+    if (old && old.c) teamCodeBox(old.c).then(teamBoxDrop, function () {});
+    return teamInvitation(teamShareByU(share.u));
   }
-  // Owner: yes or no. Yes is the only moment the list's key leaves this
-  // device, sealed with the code and the number together. Answers the
-  // number to read out, or "" after a refusal.
-  function teamInviteAnswer(approve) {
-    var mine = teamInviting, share = mine && teamShareByU(mine.u);
-    if (!mine || !mine.asked) return Promise.reject(new Error("Nobody is asking."));
-    teamInviteStop();
-    if (!approve || !share || share.over) {
-      return pairPut(mine.keys.answer, mine.keys.key, { ok: false }).then(function () { return ""; });
-    }
-    if (teamLivePeople(share.people).length >= TEAM_MAX) {
-      return pairPut(mine.keys.answer, mine.keys.key, { ok: false }).then(function () { throw new Error("This list is full."); });
-    }
-    var r = randomBytes(2), number = String(1000 + ((r[0] * 256 + r[1]) % 9000));
-    var def = teamListDef(share) || {};
-    var word = { u: share.u, s: share.s, k: share.k, g: share.g, title: def.title || share.title || "Shared list",
-                 ow: share.ow, op: share.op, me: mine.asked.id };
-    return teamInviteKeys(mine.code + "#" + number).then(function (nk) {
-      return seal(nk.key, JSON.stringify(word));
-    }).then(function (box) {
-      return pairPut(mine.keys.answer, mine.keys.key, { ok: true, box: box });
-    }).then(function () {
-      // they are in the list from now: the others see the name once this reaches the copy
+  // The owner's phone looks for people asking, each round.
+  function teamAsksRound(share) {
+    if (!share || share.over || share.role !== "owner" || !share.inv || !share.inv.c) return Promise.resolve();
+    return teamCodeBox(share.inv.c).then(teamBoxRead).then(function (doc) {
       var now = teamShareByU(share.u);
-      teamUpdateShare(share.u, { people: teamMergePeople(now.people || [], [mine.asked]) });
+      if (!now || now.over || !now.inv || now.inv.c !== share.inv.c) return;
+      var done = now.done || [], had = now.asks || [], live = teamAsksOf(doc).filter(function (a) { return done.indexOf(a.r) < 0; });
+      var mine = {};
+      had.forEach(function (a) { mine[a.r] = a; });
+      live.forEach(function (a) { if (!mine[a.r]) mine[a.r] = a; });
+      // someone who asked here and then gave up is no longer waiting
+      var still = {};
+      live.forEach(function (a) { still[a.r] = true; });
+      var next = Object.keys(mine).map(function (r) { return mine[r]; }).filter(function (a) { return still[a.r]; });
+      if (JSON.stringify(next) !== JSON.stringify(had)) {
+        teamUpdateShare(share.u, { asks: next });
+        if (typeof teamAsksChanged === "function") teamAsksChanged();
+      }
+    }).catch(function () { /* the next round looks again */ });
+  }
+  // Yes or no to one person asking. Yes is the only moment the list's key
+  // leaves this device, sealed for that person's device alone.
+  function teamAnswer(u, r, yes) {
+    var share = teamShareByU(u), ask = share && (share.asks || []).filter(function (a) { return a.r === r; })[0];
+    if (!share || !ask || !share.inv) return Promise.reject(new Error("That request is no longer waiting."));
+    if (yes) {
+      if (!teamOwnerMayShare() || teamLapsed(share)) { showPlans("team"); return Promise.reject(new Error("Letting someone in needs the team plan. The people already in the list stay.")); }
+      if (teamLivePeople(share.people).length >= TEAM_MAX) return Promise.reject(new Error("This list is full: " + TEAM_MAX + " people is the most a shared list holds."));
+    }
+    var code = share.inv.c, who = yes ? teamCleanPerson({ id: "m" + toHex(randomBytes(8)), name: ask.name, pub: ask.pub, role: "member", mt: Date.now() }) : null;
+    if (yes && !who) return Promise.reject(new Error("That request could not be read."));
+    var def = teamListDef(share) || {};
+    var reply = yes
+      ? teamBox(share.kp.priv, ask.pub, { u: share.u, s: share.s, k: share.k, g: share.g, title: def.title || share.title || "Shared list",
+                                          ow: share.ow, op: share.op, me: who.id }).then(function (box) { return { ok: true, op: share.op, box: box }; })
+      : Promise.resolve({ ok: false });
+    return Promise.all([reply, teamCodeBox(code + "#" + r)]).then(function (both) {
+      return teamBoxWrite(both[1], both[0]);
+    }).then(function () {
+      var now = teamShareByU(u), change = {
+        asks: (now.asks || []).filter(function (a) { return a.r !== r; }),
+        done: (now.done || []).concat([r]).slice(-100)
+      };
+      if (yes) change.people = teamMergePeople(now.people || [], [who]);
+      teamUpdateShare(u, change);
+      // the request leaves the list's box too, so it is not asked again
+      teamCodeBox(code).then(function (box) {
+        return teamBoxRead(box).then(function (doc) {
+          var asks = teamAsksOf(doc).filter(function (a) { return a.r !== r; });
+          return teamBoxWrite(box, { v: 1, asks: asks });
+        });
+      }).catch(function () {});
       teamSchedule();
-      if (typeof teamPeopleChanged === "function") teamPeopleChanged(teamShareByU(share.u));
-      return number;
+      scheduleSyncPush();
+      if (yes && typeof teamPeopleChanged === "function") teamPeopleChanged(teamShareByU(u));
+      if (typeof teamAsksChanged === "function") teamAsksChanged();
+      return yes ? who.name : "";
     });
   }
 
-  // Joiner. onSent() runs once the request is out; askNumber(message) must
-  // resolve with the number the owner reads out. Settles with the new list's
-  // id on this device once that number has opened the key.
-  function teamJoin(text, name, onSent, askNumber) {
+  // ── the joiner's side ──
+  function teamPendings() {
+    try { var a = JSON.parse(secrets.getItem(TEAM_PENDING) || "[]"); return Array.isArray(a) ? a.filter(function (p) { return p && p.c && p.r && p.kp; }) : []; }
+    catch (e) { return []; }
+  }
+  function teamSavePendings(all) { secrets.setItem(TEAM_PENDING, JSON.stringify(all)); }
+  // Ask to join. Settles once the ask is on the server; the answer comes
+  // later, on this device's own rounds (teamJoinRound).
+  function teamAskJoin(text, name, fp) {
     var code = readPairCode(text), who = String(name || "").replace(/\s+/g, " ").trim();
     if (code.length !== 12) return Promise.reject(new Error("The code has 12 letters and digits. Check it and try again."));
     if (!who) return Promise.reject(new Error("Type the name the others will see."));
     // somebody without a plan keeps one shared list; a second needs the personal plan
     var blocked = teamJoinBlock();
     if (blocked) { showPlans(); return Promise.reject(new Error(blocked)); }
-    teamJoinStop();
-    var kp = null;
-    return teamNewPair().then(function (pair) {
-      kp = pair;
-      return teamInviteKeys(code);
-    }).then(function (keys) {
-      return pairPut(keys.ask, keys.key, { join: 1, name: who.slice(0, 40), pub: kp.pub }).then(function () {
-        onSent();
-        return new Promise(function (resolve, reject) {
-          var mine = teamJoining = { timer: 0 }, until = Date.now() + 10 * 60000;
-          mine.timer = setInterval(function () {
-            if (teamJoining !== mine) { clearInterval(mine.timer); reject(new Error("Stopped.")); return; }
-            if (Date.now() > until) { teamJoinStop(); reject(new Error("Nobody approved it in time. Ask for a new code and try again.")); return; }
-            pairTake(keys.answer).then(function (blob) {
-              if (!blob || teamJoining !== mine) return;
-              teamJoinStop();
-              return unseal(keys.key, blob).then(function (json) {
-                var got = JSON.parse(json);
-                if (!got || !got.ok || !got.box) { reject(new Error("The owner did not approve. Nothing was shared.")); return; }
-                var tries = 0;
-                (function ask(message) {
-                  askNumber(message).then(function (typed) {
-                    var number = String(typed || "").replace(/\D/g, "");
-                    return teamInviteKeys(code + "#" + number).then(function (nk) {
-                      return unseal(nk.key, got.box);
-                    }).then(function (inner) {
-                      resolve(teamJoined(JSON.parse(inner), kp, who));
-                    }, function () {
-                      tries++;
-                      if (tries >= 5) { reject(new Error("The number did not match five times. Ask for a new code and start again.")); return; }
-                      ask("That number does not match. Check with the owner and try again.");
-                    });
-                  }, reject);
-                })("");
-              });
-            }).catch(function () { /* a missed tick; the next one asks again */ });
-          }, 2000);
-        });
-      }, function (err) {
-        throw new Error("The request could not be sent: " + ((err && err.message) || "no connection") + ".");
+    if (teamPendings().some(function (p) { return p.c === code; })) return Promise.reject(new Error("You have already asked to join with this code. You are in as soon as the owner lets you in."));
+    return teamNewPair().then(function (kp) {
+      var p = { c: code, r: toHex(randomBytes(8)), name: who.slice(0, 40), kp: kp, at: Date.now(), fp: /^[0-9a-f]{12}$/.test(fp || "") ? fp : "" };
+      return teamAskPlace(p).then(function () {
+        teamSavePendings(teamPendings().concat([p]));
+        try { localStorage.setItem("dia_todo_team_name_v1", p.name); } catch (e) {}
+        teamStartLoop();
+        return p;
+      });
+    }).catch(function (err) {
+      throw new Error((err && err.message && /^(You|The code|Type)/.test(err.message)) ? err.message : "The request could not be sent: " + ((err && err.message) || "no connection") + ".");
+    });
+  }
+  // the ask is in the list's box (written again if somebody else's write lost it)
+  function teamAskPlace(p) {
+    return teamCodeBox(p.c).then(function (box) {
+      return teamBoxRead(box).then(function (doc) {
+        var asks = teamAsksOf(doc);
+        if (asks.some(function (a) { return a.r === p.r; })) return;
+        asks = asks.concat([{ r: p.r, name: p.name, pub: p.kp.pub, at: p.at }]).slice(-TEAM_ASKS_MAX);
+        return teamBoxWrite(box, { v: 1, asks: asks });
       });
     });
   }
+  function teamAskCancel(code) {
+    var p = teamPendings().filter(function (x) { return x.c === code; })[0];
+    teamSavePendings(teamPendings().filter(function (x) { return x.c !== code; }));
+    if (!p) return Promise.resolve();
+    return teamCodeBox(p.c).then(function (box) {
+      return teamBoxRead(box).then(function (doc) {
+        return teamBoxWrite(box, { v: 1, asks: teamAsksOf(doc).filter(function (a) { return a.r !== p.r; }) });
+      });
+    }).catch(function () {});
+  }
+  // Each round: an answer for any ask this device is waiting on. Answers
+  // with the lists joined, so the page can be drawn again for them.
+  function teamJoinRound() {
+    var joinedIds = [];
+    return teamPendings().reduce(function (chain, p) {
+      return chain.then(function () {
+        if (Date.now() - p.at > TEAM_ASK_DAYS * 86400000) {
+          teamSavePendings(teamPendings().filter(function (x) { return x.r !== p.r; }));
+          return;
+        }
+        return teamCodeBox(p.c + "#" + p.r).then(function (box) {
+          return teamBoxRead(box).then(function (ans) {
+            if (!ans) return teamAskPlace(p);                 // still waiting: make sure the ask is there
+            teamSavePendings(teamPendings().filter(function (x) { return x.r !== p.r; }));
+            teamBoxDrop(box);
+            if (!ans.ok) {
+              inboxAdd({ kind: "declined", text: "Your request to join a shared list was not accepted." });
+              return;
+            }
+            if (typeof ans.op !== "string" || typeof ans.box !== "string") return;
+            return (p.fp ? teamFingerprint(ans.op) : Promise.resolve("")).then(function (fp) {
+              if (p.fp && fp !== p.fp) throw new Error("not the owner");
+              return teamUnbox(p.kp.priv, ans.op, ans.box);
+            }).then(function (word) {
+              if (!word || word.op !== ans.op) throw new Error("not the owner");
+              var listId = teamJoined(word, p.kp, p.name);
+              joinedIds.push(listId);
+              inboxAdd({ kind: "joined", list: listId, text: "You are in \u201c" + String(word.title || "the list").slice(0, 80) + "\u201d." });
+            }).catch(function () {
+              inboxAdd({ kind: "declined", text: "An answer to your request to join could not be opened. Ask the owner for a new invitation." });
+            });
+          });
+        }).catch(function () { /* the next round asks again */ });
+      });
+    }, Promise.resolve()).then(function () { return joinedIds; });
+  }
+
   // The key has arrived: the list gets a place on this device and a record.
   function teamJoined(word, kp, name) {
     if (!word || typeof word.u !== "string" || typeof word.s !== "string" || typeof word.k !== "string" ||
@@ -16630,20 +17020,106 @@
     return listId;
   }
 
+  // An ask has been answered on one of this device's rounds: the new list
+  // needs its panel, so the page is drawn again once nothing is in hand.
+  var teamJoinBusy = false;
+  function teamJoinCheck() {
+    if (teamJoinBusy || !teamPendings().length) return Promise.resolve();
+    teamJoinBusy = true;
+    return teamJoinRound().then(function (ids) {
+      teamJoinBusy = false;
+      teamPendingRepaint();
+      if (!ids.length) return;
+      try { sessionStorage.setItem("dia_todo_team_joined", ids[0]); } catch (e) {}
+      return teamSyncAll().then(teamReloadWhenFree);
+    }, function () { teamJoinBusy = false; });
+  }
+  function teamReloadWhenFree() {
+    var a = document.activeElement;
+    var busy = document.querySelector(".modal-overlay.show:not(#sync-modal)") || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && a.value);
+    if (busy) { setTimeout(teamReloadWhenFree, 3000); return; }
+    location.reload();
+  }
+  // while this device waits to be let in, it looks every few seconds when Do. is on screen
+  setInterval(function () { if (!document.hidden && teamPendings().length) teamJoinCheck(); }, 5000);
+
   (function () {
     function el2(id) { return document.getElementById(id); }
     function say(id, text) { var e = el2(id); if (e) e.textContent = text || ""; }
-    var inviteBtn = el2("team-invite-btn"), joinBtn = el2("team-join-btn");
-    if (!inviteBtn || !joinBtn) return;
+    var sendBtn = el2("team-send-btn"), joinBtn = el2("team-join-btn");
+    if (!sendBtn || !joinBtn) return;
 
     // ── the owner's side, in the people sheet ──
     function shareOpen() { return teamShareByU(el2("team-modal").getAttribute("data-u")); }
-    function resetInvite() {
-      el2("team-code-out").style.display = "none"; el2("team-ask").style.display = "none"; el2("team-number-out").style.display = "none";
-      el2("team-code-text").textContent = ""; inviteBtn.disabled = false; inviteBtn.textContent = "Invite someone";
+    function when(at) {
+      var d = Date.now() - at;
+      return d < 60000 ? "just now" : d < 3600000 ? Math.round(d / 60000) + " min ago" : d < 86400000 ? Math.round(d / 3600000) + " h ago" : formatDateTime(at);
     }
-    teamInviteReset = function () { teamInviteStop(); resetInvite(); };
-    inviteBtn.addEventListener("click", function () {
+    // the people asking, each with Let in and No
+    function paintAsks() {
+      var share = shareOpen(), box = el2("team-asks"), ul = el2("team-ask-list");
+      if (!share || !box) return;
+      var asks = (share.role === "owner" && !share.over) ? (share.asks || []) : [];
+      box.style.display = asks.length ? "" : "none";
+      ul.textContent = "";
+      asks.forEach(function (a) {
+        var li = el("li", "team-ask");
+        var who = el("span", "team-ask-who");
+        who.appendChild(el("b", null, a.name));
+        who.appendChild(el("span", "team-ask-when", " \u00b7 " + when(a.at)));
+        li.appendChild(who);
+        var yes = el("button", "team-ask-yes", "Let in"), no = el("button", "team-ask-no", "No");
+        yes.type = no.type = "button";
+        yes.setAttribute("data-r", a.r); no.setAttribute("data-r", a.r);
+        yes.setAttribute("aria-label", "Let " + a.name + " into this list");
+        no.setAttribute("aria-label", "Do not let " + a.name + " in");
+        li.appendChild(yes); li.appendChild(no);
+        ul.appendChild(li);
+      });
+    }
+    function answer(r, yes) {
+      var share = shareOpen();
+      if (!share) return;
+      say("team-msg", yes ? "Letting them in\u2026" : "");
+      teamAnswer(share.u, r, yes).then(function (name) {
+        say("team-msg", yes ? name + " is in. If that was a mistake, tap Remove beside their name." : "Not let in.");
+        paintAsks();
+      }, function (err) { say("team-msg", (err && err.message) || "That did not work."); });
+    }
+    el2("team-ask-list").addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-r]") : null;
+      if (b) answer(b.getAttribute("data-r"), b.classList.contains("team-ask-yes"));
+    });
+    // the invitation: one per list, made the first time the sheet shows it
+    function paintInvite() {
+      var share = shareOpen();
+      if (!share || share.role !== "owner" || share.over) return;
+      var inv = share.inv;
+      el2("team-code-text").textContent = inv && inv.c ? showPairCode(inv.c) : "";
+      el2("team-code-line").style.display = inv && inv.c ? "" : "none";
+    }
+    var fast = 0;
+    teamInviteReset = function () { clearInterval(fast); fast = 0; };
+    teamInviteShow = function () {
+      var share = shareOpen();
+      paintAsks();
+      if (!share || share.role !== "owner" || share.over || !NATIVE) return;
+      teamInvitation(share).then(function () { paintInvite(); }, function () {});
+      paintInvite();
+      // while the sheet is open, look for people asking every few seconds
+      clearInterval(fast);
+      fast = setInterval(function () {
+        var now = shareOpen();
+        if (!now || !el2("team-modal").classList.contains("show")) { clearInterval(fast); fast = 0; return; }
+        teamAsksRound(now);
+      }, 4000);
+      teamAsksRound(share);
+    };
+    teamAsksChanged = function () {
+      if (el2("team-modal").classList.contains("show")) paintAsks();
+      if (typeof inboxRepaint === "function") inboxRepaint();
+    };
+    sendBtn.addEventListener("click", function () {
       var share = shareOpen();
       if (!share) return;
       say("team-msg", "");
@@ -16653,91 +17129,71 @@
         showPlans("team");
         return;
       }
-      inviteBtn.disabled = true; inviteBtn.textContent = "Making a code…";
-      teamInviteOffer(share, function (name) {
-        el2("team-ask-line").textContent = name + " is asking to join. Approve only if this is the person you invited.";
-        el2("team-ask").style.display = "";
-        el2("team-wait").style.display = "none";
-      }, function (message) { resetInvite(); say("team-msg", message); }).then(function (code) {
-        inviteBtn.textContent = "Invite someone";
-        el2("team-code-text").textContent = showPairCode(code);
-        el2("team-code-text").setAttribute("data-code", code);
-        el2("team-wait").style.display = "";
-        el2("team-code-out").style.display = "";
-      }, function (err) { resetInvite(); say("team-msg", (err && err.message) || "The code could not be made."); });
+      teamInvitation(share).then(function (inv) {
+        paintInvite();
+        var def = teamListDef(share) || {};
+        copyHand({ title: "Join my list on Do.",
+                   text: "Join \u201c" + (def.title || share.title || "my list") + "\u201d on Do., the to-do list for iPhone:\n" + teamInviteLink(inv) +
+                         "\nOr open Do., go to Menu, Join a shared list, and type the code " + showPairCode(inv.c) + "." },
+                 function (text) { say("team-msg", text); });
+      }, function (err) { say("team-msg", (err && err.message) || "The invitation could not be made."); });
     });
-    el2("team-send-btn").addEventListener("click", function () {
-      var code = el2("team-code-text").getAttribute("data-code"), share = shareOpen();
-      if (!code || !share) return;
-      var def = teamListDef(share) || {};
-      copyHand({ title: "Join my list on Do.",
-                 text: "Join “" + (def.title || share.title || "my list") + "” on Do., the to-do list for iPhone. Open this within 10 minutes and I will approve you:\n" + teamInviteLink(code) +
-                       "\nOr open Do., go to Menu, Join a shared list, and type the code " + showPairCode(code) + "." },
-               function (text) { say("team-msg", text); });
-    });
-    el2("team-approve-btn").addEventListener("click", function () {
-      var who = teamInviting && teamInviting.asked ? teamInviting.asked.name : "them";
-      el2("team-ask").style.display = "none";
-      teamInviteAnswer(true).then(function (number) {
-        el2("team-number-line").textContent = "Approved. Tell " + who + " this number to finish:";
-        el2("team-number-text").textContent = number;
-        el2("team-number-out").style.display = "";
-        inviteBtn.disabled = false;
-      }, function (err) { resetInvite(); say("team-msg", (err && err.message) || "That did not work. Nothing was shared."); });
-    });
-    el2("team-refuse-btn").addEventListener("click", function () {
-      teamInviteAnswer(false).then(function () { resetInvite(); say("team-msg", "Refused. Nothing was shared."); },
-                                   function () { resetInvite(); });
+    el2("team-renew-btn").addEventListener("click", function () {
+      var share = shareOpen();
+      if (!share || !confirm("Make a new invitation?\n\nThe old link and code stop working. People already in the list stay.")) return;
+      teamInviteRenew(share).then(function () { paintInvite(); paintAsks(); say("team-msg", "A new invitation is ready. The old one no longer works."); },
+                                  function (err) { say("team-msg", (err && err.message) || "That did not work."); });
     });
 
     // ── the joiner's side, in the Menu ──
-    var numberWaiter = null;
-    function idle() { joinBtn.disabled = false; joinBtn.textContent = "Ask to join"; el2("team-join-number").style.display = "none"; numberWaiter = null; }
+    var joinFp = "";
+    function paintPending() {
+      var ul = el2("team-pending");
+      if (!ul) return;
+      ul.textContent = "";
+      teamPendings().forEach(function (p) {
+        var li = el("li", "team-pend");
+        li.appendChild(el("span", "team-pend-what", "Asked with " + showPairCode(p.c) + " as " + p.name + ". You are in as soon as the owner lets you in."));
+        var x = el("button", "team-pend-cancel", "Cancel");
+        x.type = "button"; x.setAttribute("data-c", p.c);
+        li.appendChild(x);
+        ul.appendChild(li);
+      });
+    }
+    teamPendingRepaint = paintPending;
+    el2("team-pending").addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("button[data-c]") : null;
+      if (!b) return;
+      teamAskCancel(b.getAttribute("data-c")).then(function () { paintPending(); say("team-join-msg", "Request cancelled."); });
+    });
     function join() {
       say("team-join-msg", "");
-      joinBtn.disabled = true; joinBtn.textContent = "Checking the code…";
-      teamJoin(el2("team-join-code").value, el2("team-join-name").value, function () {
-        joinBtn.textContent = "Waiting for the owner…";
-        say("team-join-msg", "Asked. The owner now approves you on their phone.");
-      }, function (message) {
-        joinBtn.textContent = "Approved";
-        say("team-join-msg", message || "Approved. Now type the 4-digit number the owner tells you.");
-        el2("team-join-number").style.display = "";
-        el2("team-join-number-input").value = "";
-        if (!window.matchMedia("(pointer: coarse)").matches) el2("team-join-number-input").focus();
-        return new Promise(function (resolve) { numberWaiter = resolve; });
-      }).then(function (listId) {
-        idle();
-        el2("team-join-code").value = "";
-        // the new list needs its panel: the page is drawn again, and says so when it is back
-        try { sessionStorage.setItem("dia_todo_team_joined", listId); } catch (e) {}
-        teamSyncAll().then(function () { location.reload(); });
+      joinBtn.disabled = true; joinBtn.textContent = "Asking\u2026";
+      teamAskJoin(el2("team-join-code").value, el2("team-join-name").value, joinFp).then(function () {
+        joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
+        el2("team-join-code").value = ""; joinFp = "";
+        paintPending();
+        say("team-join-msg", "Asked. You are in as soon as the owner lets you in. You can close Do. meanwhile.");
+        teamJoinCheck();
       }, function (err) {
-        idle();
+        joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
         say("team-join-msg", (err && err.message) || "That code did not work.");
       });
     }
-    function giveNumber() {
-      if (!numberWaiter) return;
-      var done = numberWaiter;
-      numberWaiter = null;
-      say("team-join-msg", "Checking the number…");
-      done(el2("team-join-number-input").value);
-    }
     joinBtn.addEventListener("click", join);
-    el2("team-join-number-btn").addEventListener("click", giveNumber);
-    el2("team-join-number-input").addEventListener("keydown", function (e) { if (e.key === "Enter") giveNumber(); });
     try { el2("team-join-name").value = localStorage.getItem("dia_todo_team_name_v1") || ""; } catch (e) {}
+    secrets.whenReady(paintPending);
 
     // An invitation link: the code goes into the box, in the Menu, and the
     // person adds their name and asks. Nothing is sent by opening a link.
     function fromLink(url) {
       var m = /[#&]join[=#]([A-Za-z0-9-]{12,16})/.exec(String(url || "")) || /^doproductivity:\/\/join#([A-Za-z0-9-]{12,16})/.exec(String(url || ""));
       if (!m) return false;
-      var code = readPairCode(m[1]), ref = /[&#]ref=([A-Za-z0-9-]{8,12})/.exec(String(url || ""));
+      var code = readPairCode(m[1]), ref = /[&#]ref=([A-Za-z0-9-]{8,12})/.exec(String(url || "")), o = /[&#]o=([0-9a-f]{12})/.exec(String(url || ""));
       whenClear(function () {
-        showSyncModal();
+        showSyncModal("join");
         el2("team-join-code").value = showPairCode(code);
+        joinFp = o ? o[1] : "";
         say("team-join-msg", "You were invited to a shared list. Type the name the others will see, then Ask to join.");
         // In a browser on an iPhone the person may well have the app: the same
         // invitation can be handed to it, so the list lands there and not here.
@@ -16745,9 +17201,9 @@
         if (appBtn) {
           var onIphone = !NATIVE && /iPhone|iPad|iPod/.test(navigator.userAgent || "");
           appBtn.style.display = onIphone ? "" : "none";
-          appBtn.setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (ref ? "&ref=" + ref[1] : ""));
+          appBtn.setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (o ? "&o=" + o[1] : "") + (ref ? "&ref=" + ref[1] : ""));
         }
-        try { el2("team-join-box").scrollIntoView({ block: "center" }); } catch (e) {}
+
         // the inviter's referral code rides along: it is offered, never applied by itself
         var box = el2("ref-input");
         if (ref && box && !box.value && plug("StoreBridge")) { try { if (!refState().used) box.value = ref[1].toUpperCase(); } catch (e) {} }
@@ -16946,6 +17402,211 @@
       var left = sessionStorage.getItem("dia_todo_team_left");
       if (left) { sessionStorage.removeItem("dia_todo_team_left"); setTimeout(function () { flashStatus("You left “" + left + "”."); }, 600); }
     } catch (e) {}
+  })();
+  // ── Notifications inside the app: the page (1.4) ─────────
+  // A page of the Menu, laid out the way iPhone apps show notifications:
+  // a blue dot for what is unread, the list's name and the time on top,
+  // swipe left to delete, Clear All at the top. People asking to join one
+  // of your lists come first, with Let in and No right there. Tapping a
+  // line opens its list.
+  // The count shows in three places: the bell in the toolbar, the
+  // Notifications row of the Menu, and the red number on the app's icon
+  // on the Home Screen. Opening the page reads what is on it, and letting
+  // someone in or saying no acts on it; either way the count goes down.
+  var inboxRepaint = function () {};
+  var inboxShown = function () {};
+  var inboxCount = function () {};
+  (function () {
+    var ul = document.getElementById("inbox-list"), bell = document.getElementById("bell-btn");
+    if (!ul) return;
+    function say(t) { document.getElementById("inbox-msg").textContent = t || ""; }
+    // short times, as iPhone notifications have them
+    function ago(at) {
+      var d = Date.now() - at;
+      if (d < 60000) return "now";
+      if (d < 3600000) return Math.round(d / 60000) + "m ago";
+      if (d < 86400000) return Math.round(d / 3600000) + "h ago";
+      var day = new Date(at), y = new Date(); y.setHours(0, 0, 0, 0); y.setDate(y.getDate() - 1);
+      if (day >= y) return "Yesterday";
+      if (d < 6 * 86400000) return day.toLocaleDateString(undefined, { weekday: "long" });
+      return day.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    }
+    function listTitle(id) {
+      var l = id ? taskLists().filter(function (x) { return x.id === id; })[0] : null;
+      return l ? (l.title || "List") : id === "runs" ? "Scheduled" : "Do.";
+    }
+    var fresh = {};   // what was unread when the page opened: its dot stays until the page is left
+    function onPage() { return document.getElementById("sync-modal").classList.contains("show") && menuShown === "inbox"; }
+
+    // the red number on the app's icon: iPhone through the app's own
+    // bridge (it shows once notifications are allowed), an installed web
+    // app through the browser's badge
+    var iconWas = -1;
+    function iconBadge(n) {
+      if (n === iconWas) return;
+      iconWas = n;
+      try {
+        var wb = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.WidgetBridge;
+        if (wb && wb.badge) { wb.badge({ count: n }).catch(function () {}); return; }
+        if (navigator.setAppBadge) { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); }
+      } catch (e) {}
+    }
+    function badge() {
+      var n = inboxBadge(), row = document.getElementById("inbox-row-count");
+      if (row && row.textContent !== (n ? String(n) : "")) row.textContent = n ? String(n) : "";
+      if (bell) {
+        var c = bell.querySelector(".bell-count"), t = n > 99 ? "99+" : n ? String(n) : "";
+        if (c && c.textContent !== t) c.textContent = t;
+        bell.setAttribute("aria-label", n === 0 ? "Notifications" : n === 1 ? "Notifications, 1 new" : "Notifications, " + n + " new");
+      }
+      iconBadge(n);
+    }
+    function head(title, at) {
+      var top = el("span", "inbox-top");
+      top.appendChild(el("span", null, title));
+      top.appendChild(el("span", "inbox-when", ago(at)));
+      return top;
+    }
+    function paint() {
+      ul.textContent = "";
+      var asks = inboxAsks(), events = inboxRead();
+      asks.forEach(function (x) {
+        var li = el("li", "inbox-item inbox-ask"), slide = el("div", "inbox-slide"), body = el("div", "inbox-body");
+        slide.appendChild(el("span", "inbox-dot"));
+        body.appendChild(head(((teamListDef(x.share) || {}).title || x.share.title || "Your list"), x.ask.at));
+        var t = el("span", "inbox-text");
+        t.appendChild(el("b", null, x.ask.name));
+        t.appendChild(document.createTextNode(" asks to join this list."));
+        body.appendChild(t);
+        var acts = el("div", "inbox-acts");
+        var yes = el("button", "team-ask-yes", "Let in"), no = el("button", "team-ask-no", "No");
+        yes.type = no.type = "button";
+        [yes, no].forEach(function (b) { b.setAttribute("data-u", x.share.u); b.setAttribute("data-r", x.ask.r); });
+        acts.appendChild(yes); acts.appendChild(no);
+        body.appendChild(acts);
+        slide.appendChild(body);
+        li.appendChild(slide);
+        ul.appendChild(li);
+      });
+      events.forEach(function (e) {
+        var li = el("li", "inbox-item inbox-" + e.kind + (e.seen && !fresh[e.id] ? "" : " unseen"));
+        li.setAttribute("data-id", e.id);
+        var del = el("button", "inbox-del", "Delete");
+        del.type = "button";
+        del.tabIndex = -1;
+        li.appendChild(del);
+        var slide = el("div", "inbox-slide"), b = el("button", "inbox-open");
+        b.type = "button";
+        if (e.list) b.setAttribute("data-list", e.list);
+        b.appendChild(head(listTitle(e.list), e.at));
+        b.appendChild(el("span", "inbox-text", e.text));
+        slide.appendChild(el("span", "inbox-dot"));
+        slide.appendChild(b);
+        li.appendChild(slide);
+        ul.appendChild(li);
+      });
+      document.getElementById("inbox-empty").style.display = (asks.length || events.length) ? "none" : "";
+      document.getElementById("inbox-clear").style.display = events.length ? "" : "none";
+      badge();
+    }
+    var drag = null, held = false;   // a swipe under way: the list is not redrawn under the finger
+    inboxRepaint = function () { if (drag && drag.on) { held = true; badge(); return; } if (onPage()) paint(); else badge(); };
+    inboxOnChange(inboxRepaint);
+    inboxCount = badge;
+    // the page is open: what is on it has been read (the blue dots stay
+    // until the page is left, so it is clear what was new)
+    inboxShown = function () {
+      say("");
+      fresh = {};
+      var all = inboxRead();
+      all.forEach(function (e) { if (!e.seen) fresh[e.id] = true; });
+      paint();
+      if (all.some(function (e) { return !e.seen; })) {
+        all.forEach(function (e) { e.seen = true; });
+        try { localStorage.setItem(INBOX_KEY, JSON.stringify(all)); } catch (x) {}
+      }
+      badge();
+    };
+    openInbox = function () { showSyncModal("inbox"); };
+    if (bell) bell.addEventListener("click", function () { openInbox(); });
+    document.getElementById("inbox-clear").addEventListener("click", function () { inboxClear(); paint(); });
+
+    // swipe left to delete, as in Mail and Messages: past half the row it
+    // goes at once; less leaves the red Delete showing
+    var DEL_W = 88;
+    function shut(except) {
+      Array.prototype.forEach.call(ul.querySelectorAll(".inbox-item.open"), function (li) {
+        if (li === except) return;
+        li.classList.remove("open");
+        li.querySelector(".inbox-slide").style.transform = "";
+      });
+    }
+    function remove(li) {
+      var slide = li.querySelector(".inbox-slide");
+      slide.style.transform = "translateX(-100%)";
+      setTimeout(function () { inboxRemove(li.getAttribute("data-id")); paint(); }, 200);
+    }
+    ul.addEventListener("pointerdown", function (e) {
+      var li = e.target.closest ? e.target.closest(".inbox-item[data-id]") : null;
+      if (!li || e.target.closest(".inbox-del") || e.button > 0) return;
+      drag = { li: li, x: e.clientX, y: e.clientY, from: li.classList.contains("open") ? -DEL_W : 0, dx: 0, on: false, id: e.pointerId };
+    });
+    ul.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+        if (Math.abs(dx) < 8) return;
+        drag.on = true;
+        shut(drag.li);
+        drag.li.classList.add("dragging");
+        try { drag.li.setPointerCapture(e.pointerId); } catch (x) {}
+      }
+      drag.dx = Math.min(0, drag.from + dx);
+      drag.li.querySelector(".inbox-slide").style.transform = "translateX(" + drag.dx + "px)";
+    });
+    function end() {
+      if (!drag) return;
+      var d = drag;
+      drag = null;
+      if (!d.on) return;
+      if (held) { held = false; setTimeout(function () { if (!drag && onPage()) paint(); }, 260); }
+      d.li.classList.remove("dragging");
+      d.li.setAttribute("data-swiped", "1");
+      setTimeout(function () { d.li.removeAttribute("data-swiped"); }, 50);
+      var slide = d.li.querySelector(".inbox-slide");
+      if (-d.dx > (d.li.offsetWidth || ul.offsetWidth) / 2) { remove(d.li); return; }
+      if (-d.dx > DEL_W / 2) { d.li.classList.add("open"); slide.style.transform = "translateX(-" + DEL_W + "px)"; }
+      else { d.li.classList.remove("open"); slide.style.transform = ""; }
+    }
+    ul.addEventListener("pointerup", end);
+    ul.addEventListener("pointercancel", end);
+
+    ul.addEventListener("click", function (e) {
+      var del = e.target && e.target.closest ? e.target.closest(".inbox-del") : null;
+      if (del) { remove(del.closest(".inbox-item")); return; }
+      var li = e.target && e.target.closest ? e.target.closest(".inbox-item") : null;
+      if (li && li.hasAttribute("data-swiped")) return;           // the end of a swipe, not a tap
+      if (li && li.classList.contains("open")) { shut(); return; } // a tap closes an open row
+      var yn = e.target && e.target.closest ? e.target.closest("button[data-r]") : null;
+      if (yn) {
+        var yes = yn.classList.contains("team-ask-yes");
+        yn.disabled = true;
+        teamAnswer(yn.getAttribute("data-u"), yn.getAttribute("data-r"), yes).then(function (name) {
+          paint();
+          say(yes ? name + " is in. If that was a mistake, remove them from the list's people." : "Not let in.");
+        }, function (err) { yn.disabled = false; say((err && err.message) || "That did not work."); });
+        return;
+      }
+      var go = e.target && e.target.closest ? e.target.closest("button.inbox-open[data-list]") : null;
+      if (go) {
+        var id = go.getAttribute("data-list");
+        document.getElementById("sync-modal").classList.remove("show");
+        if (taskLists().some(function (l) { return l.id === id; })) { try { setMobileTab(id); } catch (x) {} }
+      }
+    });
+    badge();
+    secrets.whenReady(function () { setTimeout(badge, 0); });
   })();
   // ── Founding members ─────────────────────────────────────
   // The first 1,000 people hold a founding seat. A seat is a number and a
@@ -17273,6 +17934,7 @@
   function openMemberBox(which) {
     var modal = document.getElementById("sync-modal");
     if (!modal.classList.contains("show")) document.getElementById("sync-btn").click();
+    menuGo(which === "referral-box" ? "refer" : "founders");
     refreshMember(true);
     setTimeout(function () {
       var box = document.getElementById(which || "member-box");
@@ -18120,9 +18782,11 @@
   // True only between opening a reset link and saving the new password.
   var cloudResetMode = false;
 
-  function showSyncModal() {
+  // page: which page of the Menu to open on (1.4); its main page unless told
+  function showSyncModal(page) {
     var m = document.getElementById("sync-modal");
     if (m) m.classList.add("show");
+    menuGo(page || "root");
     refreshCloudAccount();
     refreshMembership();
   }
@@ -18355,10 +19019,9 @@
       "https://github.com/settings/tokens/new?scopes=gist&description=todo-sync-" +
       Math.random().toString(36).slice(2, 7);
     document.getElementById("sync-modal").classList.add("show");
-    // Opened from the button it starts at the top, not wherever it was
-    // left last time: the first rows are the ones everyone comes for.
-    var sheetBody = document.querySelector("#sync-modal .modal");
-    if (sheetBody) sheetBody.scrollTop = 0;
+    // Opened from the button it starts on its main page, at the top, not
+    // wherever it was left last time.
+    menuGo("root");
   });
 
   (function () {
@@ -18442,6 +19105,106 @@
     flashStatus("Sync turned off on this device. Your tasks stay put.");
   });
 
+
+  // ── The Menu's pages (1.4) ───────────────────────────────
+  // The Menu opens on one short page: switches for what can be on or off,
+  // and a row for everything else. A row opens its page, which has
+  // "‹ Menu" at the top to come back. The pages hold the same parts the
+  // long Menu had, so everything that worked there works here.
+  var menuShown = "root";
+  function menuGo(page) {
+    var sheet = document.querySelector("#sync-modal .menu-sheet");
+    if (!sheet) return;
+    if (!sheet.querySelector('.menu-page[data-page="' + page + '"]')) page = "root";
+    menuShown = page;
+    sheet.setAttribute("data-page", page);
+    sheet.scrollTop = 0;
+    menuPaint();
+    if (page === "inbox" && typeof inboxShown === "function") inboxShown();
+    // the page's title is where a screen reader starts
+    var h = sheet.querySelector('.menu-page[data-page="' + page + '"] h2');
+    if (h && page !== "root") { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function menuShownOn(id) {
+    var e = document.getElementById(id);
+    if (!e) return false;
+    for (var n = e; n && n.id !== "sync-modal"; n = n.parentElement) {
+      if (n.classList && n.classList.contains("menu-page")) break;
+      if (n.style && n.style.display === "none") return false;
+    }
+    return true;
+  }
+  // The main page mirrors what the pages under it hold.
+  function menuPaint() {
+    // only what differs is written, so painting does not wake the watcher below again
+    var on = function (id, yes) { var e = document.getElementById(id), v = yes ? "" : "none"; if (e && e.style.display !== v) e.style.display = v; };
+    var put = function (e, t) { if (e && e.textContent !== t) e.textContent = t; };
+    var native = NATIVE;
+    var g = document.getElementById("menu-group-device");
+    put(g, native ? "On this iPhone" : "On this device");
+    // sync: a switch while private sync is offered; otherwise its page only
+    var syncable = menuShownOn("vault-box") && typeof cloudConfigured === "function" && cloudConfigured();
+    on("menu-sync-row", syncable);
+    var sw = document.getElementById("menu-sync-switch"), active = typeof vaultActive === "function" && vaultActive();
+    if (sw && sw.checked !== !!active) sw.checked = !!active;
+    var sub = document.getElementById("menu-sync-sub");
+    put(sub, active ? "On. Your lists are scrambled before they leave" : "Same lists on all your devices");
+    on("menu-keycloud-row", menuShownOn("keycloud-box"));
+    var dsub = document.getElementById("menu-devices-sub");
+    put(dsub, active ? "Add a device, recovery key" : "Join with a code, recovery key");
+    // membership, founding seats, referrals: a row only where the section is offered
+    on("menu-go-member", menuShownOn("membership"));
+    on("menu-go-founders", menuShownOn("member-box"));
+    on("menu-go-refer", menuShownOn("referral-box"));
+    var msub = document.getElementById("menu-member-sub");
+    if (msub && typeof membership === "object") {
+      var d = membership.trialDaysLeft;
+      put(msub, { lifetime: "Founding member", subscribed: /^team/.test(membership.plan || "") ? "Team plan" : "Subscribed",
+                           trial: d === 1 ? "1 day left" : d + " days left", expired: "Free days ended" }[membership.state] || "");
+    }
+    var fsub = document.getElementById("menu-founders-sub");
+    if (fsub) {
+      var no = document.getElementById("founder-no"), cnt = document.getElementById("founder-count");
+      var seat = menuShownOn("founder-on") && no && no.textContent;
+      var m = cnt && /(\d+)\s+of\s+(\d+)/.exec(cnt.textContent || "");
+      put(fsub, seat ? "Seat No. " + seat : m ? m[1] + " of " + m[2] : "");
+    }
+    on("rate-row", NATIVE || menuShownOn("rate-row"));
+    if (typeof inboxCount === "function") inboxCount();   // the number only; the page itself redraws when the notifications change
+  }
+  (function () {
+    var modal = document.getElementById("sync-modal"), sheet = modal && modal.querySelector(".menu-sheet");
+    if (!sheet) return;
+    sheet.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-go]") : null;
+      if (!b || !sheet.contains(b)) return;
+      e.preventDefault();
+      menuGo(b.getAttribute("data-go"));
+    });
+    // Escape on a page goes back to the main page first
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.classList.contains("show") && menuShown !== "root") { e.stopImmediatePropagation(); menuGo("root"); }
+    }, true);
+    // The sync switch. On: its page, where this device starts syncing or
+    // joins the others (the switch turns on once it has). Off: asked first.
+    var sw = document.getElementById("menu-sync-switch");
+    sw.addEventListener("change", function () {
+      if (sw.checked) { sw.checked = false; menuGo("devices"); return; }
+      if (!confirm("Stop syncing on this device?\n\nYour lists stay on it, and your other devices keep syncing.")) { sw.checked = true; return; }
+      document.getElementById("vault-stop-btn").click();
+      menuPaint();
+    });
+    // what the pages show changes as things load: the main page follows
+    var queued = false;
+    var inboxUl = document.getElementById("inbox-list");
+    new MutationObserver(function (recs) {
+      // the notifications list redrawing itself is not news for the main page
+      if (inboxUl && recs.every(function (r) { return inboxUl.contains(r.target) || r.target.id === "inbox-empty" || r.target.id === "inbox-clear" || r.target.id === "inbox-row-count"; })) return;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; if (modal.classList.contains("show")) menuPaint(); });
+    }).observe(sheet, { attributes: true, attributeFilter: ["style"], childList: true, subtree: true, characterData: true });
+  })();
   // ── Web Push (real notifications with the app closed) ────
 
   var VAPID_PUBLIC_KEY = "BJUYqeW4BwJljjm3uodpK1Vdq9nPl8qiQNDrqMUKwDsJ8RFQw3rhlNddzd5XtFv8ZWQxWGF7RkhxE48hha6962o";
@@ -18988,7 +19751,7 @@
       refreshSyncModal();
       refreshMsSection();
       if (cloudResetMode) {
-        showSyncModal();
+        showSyncModal("devices");
         var np = document.getElementById("cloud-newpass-input");
         if (np) np.focus();
       }
@@ -19198,6 +19961,12 @@
   // so writing to storage from outside and not re-rendering gets the old
   // array saved back over it later (the resurrection trap in STABILITY.md).
   // That is why tapping a reminder opens the task instead of completing it.
+  // Reminders can be switched off in the Menu (1.4): nothing is planned
+  // then, and switching them back on plans everything again. Somebody who
+  // said no to notifications the first time can say yes there later.
+  var REMIND_OFF = "dia_todo_reminders_off_v1";
+  function remindersMuted() { try { return localStorage.getItem(REMIND_OFF) === "1"; } catch (e) { return false; } }
+  var remindersApply = function () {};
   (function () {
     if (!NATIVE) return;
 
@@ -19258,15 +20027,21 @@
 
     function reschedule() {
       if (!LN) return Promise.resolve();
-      var standDown = calendarRings();
-      var items = standDown ? [] : dueItems();
+      var standDown = calendarRings(), muted = remindersMuted();
+      // When Apple Calendar does the ringing, Do. still plans each reminder,
+      // silent and without words, only to put the number on its icon.
+      var items = muted ? [] : dueItems();
       // Rescheduling identical work on every resume would ask iOS to churn
       // through 48 notifications for nothing.
       // The zone is part of the plan: each reminder's text says when it is
       // due on this phone's clock, so a new zone means writing them again.
       // (When they fire does not change: iOS is given an interval, not a
       // wall-clock time.)
-      var plan = (standDown ? "calendar|" : "") + zoneStamp() + "|" +
+      // Each reminder carries the number the app's icon should show when it
+      // rings, as Apple's Reminders does: what is already waiting in
+      // Notifications, plus the reminders that will have rung by then.
+      var base = inboxBadge();
+      var plan = "b" + base + "|" + (standDown ? "calendar|" : "") + (muted ? "muted|" : "") + zoneStamp() + "|" +
         items.map(function (i) { return i.id + "@" + i.due; }).join("|");
       if (plan === lastPlan) return Promise.resolve();
 
@@ -19278,9 +20053,12 @@
       }).then(function () {
         if (!items.length) return null;
         return LN.schedule({
-          notifications: items.map(function (i) {
+          notifications: items.map(function (i, k) {
+            if (standDown) return { id: nid(i.id), title: "", body: "", badge: base + k + 1,
+                                    schedule: { at: new Date(i.due), allowWhileIdle: true }, extra: { listId: i.listId, taskId: i.id, quiet: true } };
             return {
               id: nid(i.id),
+              badge: base + k + 1,
               title: i.text,
               body: "Due " + formatDateTime(i.due) +
                     (i.listTitle ? "  ·  " + i.listTitle : ""),
@@ -19526,6 +20304,41 @@
     }
     meetShareState.changed = function () { shareMeetings(true); };
 
+    remindersApply = function () { lastPlan = ""; return reschedule(); };
+
+    // A reminder that has rung goes into Notifications too, and counts on
+    // the bell and the icon until it has been seen (1.4). Looked for when
+    // the app opens or comes back, every half minute while it is open, and
+    // when one rings with the app on screen. The first time, nothing that
+    // was already past is brought up.
+    var RANG_KEY = "dia_todo_rang_at_v1";
+    function noteDue() {
+      var now = Date.now(), since = 0;
+      try { since = +localStorage.getItem(RANG_KEY) || 0; localStorage.setItem(RANG_KEY, String(now)); } catch (e) { return; }
+      if (!since || remindersMuted()) return;
+      var from = Math.max(since, now - 7 * 86400000), found = [];
+      try {
+        taskLists().forEach(function (l) {
+          loadTasks(l.storageKey).forEach(function (t) {
+            if (t.done || t.deleted || !t.due || t.due <= from || t.due > now) return;
+            if (teamForOther(l.id, t)) return;
+            found.push({ key: "due:" + (t.id || t.text) + "@" + t.due, text: t.text, list: l.id, at: t.due });
+          });
+        });
+        loadScheduled().forEach(function (w) {
+          if (w.deleted || !w.dueAt || w.dueAt <= from || w.dueAt > now || wsFinished(w)) return;
+          found.push({ key: "due:w:" + w.id + "@" + w.dueAt, text: w.name, list: "runs", at: w.dueAt });
+        });
+      } catch (e) { return; }
+      found.sort(function (a, b) { return a.at - b.at; }).forEach(function (f) {
+        inboxAdd({ key: f.key, kind: "due", text: "Due now: " + f.text, list: f.list, at: f.at });
+      });
+    }
+    // what is waiting changed: the numbers on the planned reminders follow
+    var rePlan = null;
+    inboxOnChange(function () { clearTimeout(rePlan); rePlan = setTimeout(reschedule, 800); });
+    setInterval(function () { if (!document.hidden) noteDue(); }, 30000);
+    if (LN && LN.addListener) LN.addListener("localNotificationReceived", function () { setTimeout(noteDue, 300); });
     var pending = null;
     function sync() {
       clearTimeout(pending);
@@ -19569,7 +20382,7 @@
       AppPlug.addListener("appStateChange", function (s) {
         // Coming back also re-checks the Do. calendar, in case an entry
         // was deleted from it by hand in the meantime.
-        if (s && s.isActive) { lastPlan = ""; lastCalPlan = ""; meetReadAt = 0; sync(); }
+        if (s && s.isActive) { noteDue(); lastPlan = ""; lastCalPlan = ""; meetReadAt = 0; sync(); }
       });
     }
 
@@ -19582,6 +20395,7 @@
         reschedule();
       }).catch(function () { /* nothing to do if iOS refuses to ask */ });
     }
+    noteDue();
     writeWidget();
     writeCalendar();
     shareMeetings(true);
@@ -19714,6 +20528,64 @@
     }
     voiceEl("voice-add").addEventListener("click", add);
     voiceEl("voice-text").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); add(); } });
+  })();
+
+  // ── Reminders on and off, in the Menu (1.4) ──────────────
+  // On: Do. plans a reminder for every dated task, and asks iOS for
+  // permission if it never has. If the person once said no, iOS will not
+  // ask again: the switch then opens Do.'s page in Settings, where
+  // Notifications can be turned on. Off: nothing is planned, nothing rings.
+  (function () {
+    var row = document.getElementById("remind-row"), sw = document.getElementById("remind-switch");
+    var LN = NATIVE && plug("LocalNotifications");
+    if (!row || !sw || !LN) return;
+    row.style.display = "";
+    function say(t) { document.getElementById("remind-msg").textContent = t || ""; }
+    function sub(t) { document.getElementById("remind-sub").textContent = t; }
+    function perm() {
+      return (LN.checkPermissions ? Promise.resolve(LN.checkPermissions()) : Promise.resolve({ display: "prompt" }))
+        .then(function (r) { return (r && r.display) || "prompt"; }, function () { return "prompt"; });
+    }
+    function paint() {
+      return perm().then(function (p) {
+        var on = p === "granted" && !remindersMuted();
+        sw.checked = on;
+        sub(on ? "Ring when a task is due" : p === "denied" && !remindersMuted() ? "Off in iPhone Settings" : "Off");
+        return p;
+      });
+    }
+    function openSettings() {
+      var cb = plug("CalendarBridge");
+      if (cb && typeof cb.openSettings === "function") Promise.resolve(cb.openSettings()).catch(function () {});
+    }
+    sw.addEventListener("change", function () {
+      say("");
+      if (!sw.checked) {
+        try { localStorage.setItem(REMIND_OFF, "1"); } catch (e) {}
+        remindersApply();
+        paint();
+        say("Reminders are off. Nothing will ring until you switch them on.");
+        return;
+      }
+      try { localStorage.removeItem(REMIND_OFF); } catch (e) {}
+      perm().then(function (p) {
+        if (p === "granted") { remindersApply(); paint(); say("Reminders are on."); return; }
+        if (p === "denied") {
+          sw.checked = false;
+          say("Notifications for Do. are off in iPhone Settings. Turn on Allow Notifications there, then come back.");
+          openSettings();
+          return;
+        }
+        return Promise.resolve(LN.requestPermissions()).then(function (r) {
+          if (r && r.display === "granted") { remindersApply(); say("Reminders are on."); }
+          else say("Do. may not show notifications. You can allow them in iPhone Settings, Do., Notifications.");
+          paint();
+        });
+      }).catch(function () { paint(); });
+    });
+    // coming back from Settings: show what is true now
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) paint().then(function (p) { if (p === "granted") remindersApply(); }); });
+    paint();
   })();
 })();
 </script>

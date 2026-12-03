@@ -73,6 +73,7 @@
   }
 
   function openRenameSheet(id) {
+    if (FIXED_NAMES[id]) return;
     var cur = currentName(id);
     if (!cur) return;
     var modal = document.getElementById("rename-modal");
@@ -152,7 +153,7 @@
   // list grid instead.
   function attachRename(id) {
     var pn = panelEl(id), t = pn && pn.querySelector(".panel-title");
-    if (!t || t.classList.contains("renamable")) return;
+    if (!t || t.classList.contains("renamable") || FIXED_NAMES[id]) return;
     t.classList.add("renamable");
     t.title = "Rename this list";
     t.addEventListener("click", function (e) {
@@ -191,10 +192,11 @@
 
     var box = document.getElementById("tint-swatches");
     box.textContent = "";
-    Object.keys(TINTS).forEach(function (name) {
-      var b = el("button", "nl-swatch" + (current === name ? " on" : ""));
-      b.style.background = TINTS[name].solid;
-      b.setAttribute("aria-label", name);
+    tintChoices().forEach(function (c) {
+      var name = c[0];
+      var b = el("button", "nl-swatch" + (String(current).toLowerCase() === name ? " on" : ""));
+      b.style.background = c[1];
+      b.setAttribute("aria-label", name.charAt(0) === "#" ? "Colour " + name : name);
       b.addEventListener("click", function () { applyTint(id, name, true); });
       box.appendChild(b);
     });
@@ -252,14 +254,16 @@
         openTintSheet(id);
       });
       tile.appendChild(sw);
-      var rn = el("button", "pt-rename", "Rename");
-      rn.setAttribute("aria-label", "Rename " + meta.title);
-      rn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        closeCardPicker();
-        openRenameSheet(id);
-      });
-      tile.appendChild(rn);
+      if (!FIXED_NAMES[id]) {
+        var rn = el("button", "pt-rename", "Rename");
+        rn.setAttribute("aria-label", "Rename " + meta.title);
+        rn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          closeCardPicker();
+          openRenameSheet(id);
+        });
+        tile.appendChild(rn);
+      }
 
       // only the user's own lists can be removed; the originals stay
       if (meta.custom) {
@@ -338,10 +342,11 @@
     var chosen = "amber";
     var swatches = document.getElementById("nl-swatches");
     swatches.textContent = "";
-    Object.keys(TINTS).forEach(function (name) {
+    tintChoices().forEach(function (c) {
+      var name = c[0];
       var b = el("button", "nl-swatch" + (name === chosen ? " on" : ""));
-      b.style.background = TINTS[name].solid;
-      b.setAttribute("aria-label", name);
+      b.style.background = c[1];
+      b.setAttribute("aria-label", name.charAt(0) === "#" ? "Colour " + name : name);
       b.addEventListener("click", function () {
         chosen = name;
         [].forEach.call(swatches.children, function (c) { c.classList.remove("on"); });
@@ -356,7 +361,11 @@
       var name = document.getElementById("nl-name").value.trim();
       if (!name) { document.getElementById("nl-name").focus(); return; }
       document.getElementById("new-list-modal").classList.remove("show");
-      createList(name, document.getElementById("nl-sub").value.trim(), chosen);
+      // a colour from the longer range is kept beside the list, as a recolour is
+      if (chosen.charAt(0) === "#") {
+        var made = createList(name, document.getElementById("nl-sub").value.trim(), "amber");
+        if (made) { setTintFor(made, chosen); repaintTints(); }
+      } else createList(name, document.getElementById("nl-sub").value.trim(), chosen);
     };
   }
 

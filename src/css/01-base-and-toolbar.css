@@ -75,6 +75,8 @@
 
   .status-msg {
     flex: 1;
+    min-width: 0;          /* gives way first, so a seal or the bell never pushes the buttons */
+    overflow: hidden;
     font-family: var(--sans);
     font-size: 12px;
     color: var(--ink-soft);

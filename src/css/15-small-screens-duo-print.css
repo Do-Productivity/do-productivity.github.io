@@ -132,6 +132,9 @@
     html.has-pill #sync-btn, html.pill-top #sync-btn { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207h16M4%2012h16M4%2017h16%27%2F%3E%3C%2Fsvg%3E"); }
     html.has-pill #undo-drawer, html.pill-top #undo-drawer { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232b2620%27%20stroke-width%3D%271.9%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%2014L4%209l5-5%27%2F%3E%3Cpath%20d%3D%27M4%209h10a6%206%200%200%201%200%2012h-3%27%2F%3E%3C%2Fsvg%3E"); }
     html.has-pill .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
+    /* the bell (1.4) draws itself; the round buttons hide text by making it clear */
+    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { width: 23px; height: 23px; stroke: #2b2620; }
+    html.has-pill #bell-btn .bell-count, html.pill-top #bell-btn .bell-count { top: -4px; right: -4px; font-size: 11px; color: #fff; }
     /* Each symbol carries its name underneath, as Material's navigation
        rail does. Two calendar-ish symbols side by side were read as the
        same thing: Today (a sun, the day's tasks in order) and Calendar
@@ -176,6 +179,9 @@
   }
   html.pill-top .toolbar .build-stamp { display: none; }
   html.pill-top .toolbar .toolbar-btn { width: 46px; height: 46px; background-size: 21px; }
+  /* eight round buttons with the bell (1.4): names a touch smaller, so
+     "Scheduled" and "Calendar" side by side do not run together */
+  html.pill-top .toolbar .toolbar-btn::after { font-size: 8.5px; letter-spacing: 0; }
   html.pill-top .toolbar .sync-dot { position: absolute; right: 2px; bottom: 2px; }
   html.pill-top body.deck-open .toolbar { opacity: 0; visibility: hidden; pointer-events: none; }
 

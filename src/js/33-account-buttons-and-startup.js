@@ -448,7 +448,7 @@
       refreshSyncModal();
       refreshMsSection();
       if (cloudResetMode) {
-        showSyncModal();
+        showSyncModal("devices");
         var np = document.getElementById("cloud-newpass-input");
         if (np) np.focus();
       }

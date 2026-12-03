@@ -9,6 +9,12 @@
   // so writing to storage from outside and not re-rendering gets the old
   // array saved back over it later (the resurrection trap in STABILITY.md).
   // That is why tapping a reminder opens the task instead of completing it.
+  // Reminders can be switched off in the Menu (1.4): nothing is planned
+  // then, and switching them back on plans everything again. Somebody who
+  // said no to notifications the first time can say yes there later.
+  var REMIND_OFF = "dia_todo_reminders_off_v1";
+  function remindersMuted() { try { return localStorage.getItem(REMIND_OFF) === "1"; } catch (e) { return false; } }
+  var remindersApply = function () {};
   (function () {
     if (!NATIVE) return;
 
@@ -69,15 +75,21 @@
 
     function reschedule() {
       if (!LN) return Promise.resolve();
-      var standDown = calendarRings();
-      var items = standDown ? [] : dueItems();
+      var standDown = calendarRings(), muted = remindersMuted();
+      // When Apple Calendar does the ringing, Do. still plans each reminder,
+      // silent and without words, only to put the number on its icon.
+      var items = muted ? [] : dueItems();
       // Rescheduling identical work on every resume would ask iOS to churn
       // through 48 notifications for nothing.
       // The zone is part of the plan: each reminder's text says when it is
       // due on this phone's clock, so a new zone means writing them again.
       // (When they fire does not change: iOS is given an interval, not a
       // wall-clock time.)
-      var plan = (standDown ? "calendar|" : "") + zoneStamp() + "|" +
+      // Each reminder carries the number the app's icon should show when it
+      // rings, as Apple's Reminders does: what is already waiting in
+      // Notifications, plus the reminders that will have rung by then.
+      var base = inboxBadge();
+      var plan = "b" + base + "|" + (standDown ? "calendar|" : "") + (muted ? "muted|" : "") + zoneStamp() + "|" +
         items.map(function (i) { return i.id + "@" + i.due; }).join("|");
       if (plan === lastPlan) return Promise.resolve();
 
@@ -89,9 +101,12 @@
       }).then(function () {
         if (!items.length) return null;
         return LN.schedule({
-          notifications: items.map(function (i) {
+          notifications: items.map(function (i, k) {
+            if (standDown) return { id: nid(i.id), title: "", body: "", badge: base + k + 1,
+                                    schedule: { at: new Date(i.due), allowWhileIdle: true }, extra: { listId: i.listId, taskId: i.id, quiet: true } };
             return {
               id: nid(i.id),
+              badge: base + k + 1,
               title: i.text,
               body: "Due " + formatDateTime(i.due) +
                     (i.listTitle ? "  ·  " + i.listTitle : ""),
@@ -337,6 +352,41 @@
     }
     meetShareState.changed = function () { shareMeetings(true); };
 
+    remindersApply = function () { lastPlan = ""; return reschedule(); };
+
+    // A reminder that has rung goes into Notifications too, and counts on
+    // the bell and the icon until it has been seen (1.4). Looked for when
+    // the app opens or comes back, every half minute while it is open, and
+    // when one rings with the app on screen. The first time, nothing that
+    // was already past is brought up.
+    var RANG_KEY = "dia_todo_rang_at_v1";
+    function noteDue() {
+      var now = Date.now(), since = 0;
+      try { since = +localStorage.getItem(RANG_KEY) || 0; localStorage.setItem(RANG_KEY, String(now)); } catch (e) { return; }
+      if (!since || remindersMuted()) return;
+      var from = Math.max(since, now - 7 * 86400000), found = [];
+      try {
+        taskLists().forEach(function (l) {
+          loadTasks(l.storageKey).forEach(function (t) {
+            if (t.done || t.deleted || !t.due || t.due <= from || t.due > now) return;
+            if (teamForOther(l.id, t)) return;
+            found.push({ key: "due:" + (t.id || t.text) + "@" + t.due, text: t.text, list: l.id, at: t.due });
+          });
+        });
+        loadScheduled().forEach(function (w) {
+          if (w.deleted || !w.dueAt || w.dueAt <= from || w.dueAt > now || wsFinished(w)) return;
+          found.push({ key: "due:w:" + w.id + "@" + w.dueAt, text: w.name, list: "runs", at: w.dueAt });
+        });
+      } catch (e) { return; }
+      found.sort(function (a, b) { return a.at - b.at; }).forEach(function (f) {
+        inboxAdd({ key: f.key, kind: "due", text: "Due now: " + f.text, list: f.list, at: f.at });
+      });
+    }
+    // what is waiting changed: the numbers on the planned reminders follow
+    var rePlan = null;
+    inboxOnChange(function () { clearTimeout(rePlan); rePlan = setTimeout(reschedule, 800); });
+    setInterval(function () { if (!document.hidden) noteDue(); }, 30000);
+    if (LN && LN.addListener) LN.addListener("localNotificationReceived", function () { setTimeout(noteDue, 300); });
     var pending = null;
     function sync() {
       clearTimeout(pending);
@@ -380,7 +430,7 @@
       AppPlug.addListener("appStateChange", function (s) {
         // Coming back also re-checks the Do. calendar, in case an entry
         // was deleted from it by hand in the meantime.
-        if (s && s.isActive) { lastPlan = ""; lastCalPlan = ""; meetReadAt = 0; sync(); }
+        if (s && s.isActive) { noteDue(); lastPlan = ""; lastCalPlan = ""; meetReadAt = 0; sync(); }
       });
     }
 
@@ -393,6 +443,7 @@
         reschedule();
       }).catch(function () { /* nothing to do if iOS refuses to ask */ });
     }
+    noteDue();
     writeWidget();
     writeCalendar();
     shareMeetings(true);

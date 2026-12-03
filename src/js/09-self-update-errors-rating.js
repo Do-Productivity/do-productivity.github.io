@@ -3,7 +3,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-11-30-2337";
+  var BUILD = "2026-12-03-2029";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -92,12 +92,15 @@
   // Apple's own prompt and nothing around it: no "are you enjoying Do.?"
   // first, no reward, no asking for stars. It is asked on the iPhone app
   // only, once for each version, a moment after a task is ticked, and
-  // only of someone who has used Do. for a week and ticked five things,
-  // with nothing else open on the screen. Never twice inside 120 days.
+  // only of someone who has used Do. for three days and ticked three
+  // things (1.4; it was a week and five), with nothing else open on the
+  // screen. Never twice inside 60 days. Apple itself shows it at most
+  // three times a year. A card of our own asking for a rating is not
+  // allowed (App Review 5.6.1), so there is none.
   // The counts live on this device and go nowhere.
   var RATE_KEY = "dia_todo_rate_v1";
   var RATE_URL = "https://apps.apple.com/app/id6834582863?action=write-review";
-  var RATE_AGE = 7 * 24 * 3600 * 1000, RATE_TICKS = 5, RATE_REST = 120 * 24 * 3600 * 1000, RATE_WAIT = 1500;
+  var RATE_AGE = 3 * 24 * 3600 * 1000, RATE_TICKS = 3, RATE_REST = 60 * 24 * 3600 * 1000, RATE_WAIT = 1500;
   var rateTimer = null;
   function rateRead() {
     try { var s = JSON.parse(localStorage.getItem(RATE_KEY) || "null"); return (s && typeof s === "object") ? s : {}; }

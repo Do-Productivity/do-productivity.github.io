@@ -5,6 +5,9 @@
   // already shared shows its people on any device that has it.
   var teamSheetList = null;          // the list the Share sheet is open on
   var teamInviteReset = function () {};   // set by the inviting code, which comes after this
+  var teamInviteShow = function () {};    // the same: the invitation and the people asking (1.4)
+  var teamAsksChanged = null;
+  var teamPendingRepaint = function () {};
 
   function teamOwnerMayShare() { return NATIVE && membership.team === true; }
   function teamCount(share) { return teamLivePeople(share.people).length; }
@@ -48,35 +51,63 @@
 
   // Who a task is for: a small label on the row that opens the list of
   // people. "Nobody" is a choice too. Anyone in the list can change it.
-  function teamAssignChip(share, task, onChange) {
-    var who = task.to ? teamPerson(share.people, task.to) : null;
-    var label = !task.to ? "Assign" : task.to === share.me ? "For me" : "For " + (who && !who.gone ? who.name : "someone who left");
-    var wrap = el("label", "task-to" + (task.to ? " set" : "") + (task.to === share.me ? " mine" : ""));
+  // Two people can share a task (1.4): once it is for somebody, a second
+  // small label beside it adds or changes the other one.
+  function teamWho(share, id) {
+    if (id === share.me) return "me";
+    var p = teamPerson(share.people, id);
+    return p && !p.gone ? p.name : "someone who left";
+  }
+  function teamPickOne(share, current, skip, cls, aria, label) {
+    var wrap = el("label", cls);
     wrap.appendChild(el("span", "task-to-label", label));
     var sel = document.createElement("select");
-    sel.className = "task-to-pick";
-    sel.setAttribute("aria-label", "Who is this task for?");
+    sel.className = cls.indexOf("task-to2") >= 0 ? "task-to-pick task-to2-pick" : "task-to-pick";
+    sel.setAttribute("aria-label", aria);
     var none = document.createElement("option");
     none.value = ""; none.textContent = "Nobody";
     sel.appendChild(none);
     teamLivePeople(share.people).forEach(function (p) {
+      if (p.id === skip) return;
       var o = document.createElement("option");
       o.value = p.id; o.textContent = p.id === share.me ? p.name + " (me)" : p.name;
       sel.appendChild(o);
     });
-    sel.value = who && !who.gone ? task.to : "";
-    sel.addEventListener("change", function () {
-      if (sel.value) task.to = sel.value; else delete task.to;
+    var live = current && teamLivePeople(share.people).some(function (p) { return p.id === current; });
+    sel.value = live ? current : "";
+    wrap.appendChild(sel);
+    return { wrap: wrap, sel: sel };
+  }
+  function teamAssignChip(share, task, onChange) {
+    var box = el("span", "task-to-box");
+    var one = task.to ? teamWho(share, task.to) : "";
+    var first = teamPickOne(share, task.to, null,
+      "task-to" + (task.to ? " set" : "") + (task.to === share.me ? " mine" : ""),
+      "Who is this task for?", !task.to ? "Assign" : one === "me" ? "For me" : "For " + one);
+    first.sel.addEventListener("change", function () {
+      if (first.sel.value) task.to = first.sel.value; else delete task.to;
+      if (!task.to || task.to2 === task.to) delete task.to2;
       onChange();
     });
-    wrap.appendChild(sel);
-    return wrap;
+    box.appendChild(first.wrap);
+    if (task.to) {
+      var two = task.to2 ? teamWho(share, task.to2) : "";
+      var second = teamPickOne(share, task.to2, task.to,
+        "task-to task-to2" + (task.to2 ? " set" : "") + (task.to2 === share.me ? " mine" : ""),
+        "A second person for this task", !task.to2 ? "+ Add" : "& " + two);
+      second.sel.addEventListener("change", function () {
+        if (second.sel.value) task.to2 = second.sel.value; else delete task.to2;
+        onChange();
+      });
+      box.appendChild(second.wrap);
+    }
+    return box;
   }
   // is this task, in a shared list, for somebody other than the person holding this device?
   function teamForOther(listId, task) {
     if (!task || !task.to) return false;
     var share = teamShareOfList(listId);
-    return !!share && !share.over && task.to !== share.me;
+    return !!share && !share.over && task.to !== share.me && task.to2 !== share.me;
   }
 
   // The people sheet.
@@ -103,6 +134,7 @@
     });
     // inviting is the owner's, and in the iPhone app (where the plan is known)
     document.getElementById("team-invite").style.display = (!share.over && share.role === "owner" && NATIVE) ? "" : "none";
+    document.getElementById("team-asks").style.display = (!share.over && share.role === "owner" && (share.asks || []).length) ? "" : "none";
     document.getElementById("team-leave-btn").style.display = (!share.over && share.role === "member") ? "" : "none";
     document.getElementById("team-stop-btn").style.display = (!share.over && share.role === "owner") ? "" : "none";
     document.getElementById("team-note").textContent = share.over
@@ -118,8 +150,9 @@
     teamInviteReset();
     teamPaintPeople(share);
     m.classList.add("show");
+    teamInviteShow();
   }
-  // closing the sheet withdraws a code nobody has used
+  // closing the sheet stops the quick look for people asking (the slower rounds go on)
   function closeTeamSheet() { teamInviteReset(); document.getElementById("team-modal").classList.remove("show"); }
 
   (function () {

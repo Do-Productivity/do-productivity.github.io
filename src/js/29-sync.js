@@ -514,9 +514,11 @@
   // True only between opening a reset link and saving the new password.
   var cloudResetMode = false;
 
-  function showSyncModal() {
+  // page: which page of the Menu to open on (1.4); its main page unless told
+  function showSyncModal(page) {
     var m = document.getElementById("sync-modal");
     if (m) m.classList.add("show");
+    menuGo(page || "root");
     refreshCloudAccount();
     refreshMembership();
   }

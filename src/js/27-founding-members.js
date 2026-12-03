@@ -324,6 +324,7 @@
   function openMemberBox(which) {
     var modal = document.getElementById("sync-modal");
     if (!modal.classList.contains("show")) document.getElementById("sync-btn").click();
+    menuGo(which === "referral-box" ? "refer" : "founders");
     refreshMember(true);
     setTimeout(function () {
       var box = document.getElementById(which || "member-box");

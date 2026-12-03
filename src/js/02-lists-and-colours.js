@@ -20,8 +20,11 @@
     } catch (e) { return {}; }
   }
   function saveNames(v) { try { localStorage.setItem(NAMES_KEY, JSON.stringify(v)); } catch (e) {} }
+  // The Calendar keeps its name (1.4): it is the app's own view of the day,
+  // not a list somebody made. A name given to it before 1.4 is set aside.
+  var FIXED_NAMES = { cal: true };
   function builtinName(id) {
-    var d = BUILTIN_NAMES[id], e = loadNames()[id];
+    var d = BUILTIN_NAMES[id], e = FIXED_NAMES[id] ? null : loadNames()[id];
     if (!d) return null;
     return (e && typeof e.t === "string" && e.t.trim())
       ? { title: e.t.trim().slice(0, 24), sub: (typeof e.s === "string" && e.s.trim()) ? e.s.trim().slice(0, 28) : d[1], renamed: true }
@@ -59,6 +62,16 @@
     violet: { a: "#8f74b5", b: "#584080", solid: "#735a99" },
     teal:   { a: "#4fa3a0", b: "#246b69", solid: "#358a87" }
   };
+  // More colours (1.4). They are kept as the colour itself, not a name, so
+  // a phone still on 1.3 shows them too (it already understands a mixed
+  // colour) instead of falling back to amber.
+  var MORE_TINTS = ["#b8577a", "#8e4a7e", "#4b5ea8", "#3f8fc4", "#2e4a6b", "#2f6b45",
+                    "#7d8a3a", "#b08d57", "#a0522d", "#e0773a", "#5d6b7a", "#3f3b38"];
+  // every colour on offer, as [value, how to paint it]
+  function tintChoices() {
+    return Object.keys(TINTS).map(function (n) { return [n, TINTS[n].solid]; })
+      .concat(MORE_TINTS.map(function (h) { return [h, h]; }));
+  }
 
   // A list's colour is either one of the presets above or a hex the person
   // mixed themselves. Both end up as the same {a, b, solid} shape, so every

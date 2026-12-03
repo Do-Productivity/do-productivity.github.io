@@ -90,7 +90,7 @@
     width: 32px; height: 32px; border-radius: 50%;
     border: 2px solid transparent; cursor: pointer; padding: 0;
   }
-  .nl-swatch.on { border-color: var(--ink); }
+  .nl-swatch.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
   .nl-swatches { flex-wrap: wrap; }
   .tint-custom {
     display: flex; align-items: center; justify-content: center; gap: 9px;

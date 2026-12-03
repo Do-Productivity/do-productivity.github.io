@@ -62,6 +62,8 @@
       if (t.notified) task.notified = true;
       // who a task in a shared list is for (1.3): a member's id
       if (typeof t.to === "string" && /^[a-z0-9]{6,40}$/.test(t.to)) task.to = t.to;
+      // and a second person, when two share it (1.4); only beside a first
+      if (task.to && typeof t.to2 === "string" && /^[a-z0-9]{6,40}$/.test(t.to2) && t.to2 !== task.to) task.to2 = t.to2;
       if (t.deleted) {
         task.deleted = true;
         if (typeof t.deletedAt === "number") task.deletedAt = t.deletedAt;

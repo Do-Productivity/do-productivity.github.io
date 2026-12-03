@@ -85,10 +85,9 @@
       "https://github.com/settings/tokens/new?scopes=gist&description=todo-sync-" +
       Math.random().toString(36).slice(2, 7);
     document.getElementById("sync-modal").classList.add("show");
-    // Opened from the button it starts at the top, not wherever it was
-    // left last time: the first rows are the ones everyone comes for.
-    var sheetBody = document.querySelector("#sync-modal .modal");
-    if (sheetBody) sheetBody.scrollTop = 0;
+    // Opened from the button it starts on its main page, at the top, not
+    // wherever it was left last time.
+    menuGo("root");
   });
 
   (function () {
