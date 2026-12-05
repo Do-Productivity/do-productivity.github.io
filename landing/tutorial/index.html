@@ -2,148 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>How to use Do. A two-minute tutorial</title>
-<meta name="description" content="Learn Do. for iPhone in two minutes: lists, reminders you type the way you say them, voice, Today, the calendar, notes, scheduled tasks, search, shared lists, notifications and widgets.">
-<meta name="theme-color" content="#f7f3e9">
-<meta name="color-scheme" content="light">
-<meta name="apple-itunes-app" content="app-id=6834582863">
-<link rel="icon" href="../apple-touch-icon.png">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<meta property="og:title" content="How to use Do. A two-minute tutorial">
-<meta property="og:description" content="Everything Do. does, in 14 short steps. Watch the video or swipe through the pictures.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://do-productivity.github.io/tutorial/">
-<meta property="og:image" content="https://do-productivity.github.io/tutorial/poster.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<style>
-  :root {
-    --paper: #f7f3e9; --card: #fffdf7; --ink: #2b2620; --soft: #6b6259; --rule: #d9d2c2; --red: #c8553d; --blue: #3d6b8c;
-    --serif: "Iowan Old Style", ui-serif, "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --wrap: 1120px; --gut: clamp(16px, 4vw, 40px);
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  body { margin: 0; color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.55;
-    background-color: var(--paper); background-image: radial-gradient(rgba(43, 38, 32, .09) 1px, transparent 1.4px); background-size: 26px 26px; }
-  img, video { display: block; max-width: 100%; }
-  a { color: inherit; }
-  .wrap { max-width: var(--wrap); margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); }
-  i.dot { font-style: normal; color: var(--red); }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
-  .brand img { width: 38px; height: 38px; border-radius: 9px; box-shadow: 0 2px 8px rgba(43, 38, 32, .2); }
-  .top nav { display: flex; align-items: center; gap: clamp(12px, 2.4vw, 26px); font-size: 14px; font-weight: 600; }
-  .top nav a { text-decoration: none; color: var(--soft); }
-  .top nav a:hover { color: var(--ink); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px;
-    text-decoration: none; white-space: nowrap; font: 700 15px/1 var(--sans); background: var(--red); color: #fff !important; box-shadow: 0 6px 16px rgba(200, 85, 61, .3); }
-  .btn.small { min-height: 38px; padding: 0 16px; font-size: 13px; box-shadow: none; }
-  .btn.ghost { background: transparent; color: var(--ink) !important; border: 1.5px solid var(--rule); box-shadow: none; }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
-  .eyebrow { font: 700 12px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--red); margin: 0 0 18px; }
-  h1 { font: 700 clamp(40px, 7vw, 76px)/1.02 var(--serif); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
-  h2 { font: 700 clamp(30px, 4.6vw, 48px)/1.08 var(--serif); letter-spacing: -.015em; margin: 0; }
-  .sub { color: var(--soft); font-size: clamp(16px, 1.8vw, 19px); max-width: 38em; margin: 16px auto 0; text-wrap: pretty; }
-  .center { text-align: center; }
-  .hero { padding-top: clamp(24px, 5vw, 56px); }
-  .film { margin: clamp(28px, 4vw, 44px) auto 0; max-width: 1000px; border-radius: clamp(14px, 2vw, 24px); overflow: hidden;
-    background: #1d1a16; box-shadow: 0 30px 70px rgba(43, 38, 32, .22), 0 0 0 1px rgba(43, 38, 32, .08); }
-  .film video { width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
-  .toc { list-style: none; padding: 0; margin: 26px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 900px; }
-  .toc a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 7px; border-radius: 999px; background: var(--card);
-    border: 1px solid var(--rule); text-decoration: none; font-size: 14px; font-weight: 600; }
-  .toc a:hover { border-color: var(--ink); }
-  .toc b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; font-size: 12px; }
-  .steps-head { margin-top: clamp(64px, 9vw, 110px); }
-  .steps { list-style: none; padding: 0; margin: clamp(28px, 4vw, 44px) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.2vw, 26px); }
-  .steps li { scroll-margin-top: 20px; }
-  .steps img { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 14px 34px rgba(43, 38, 32, .13), 0 0 0 1px rgba(43, 38, 32, .06); background: var(--card); }
-  @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } .top nav a.opt { display: none; } }
-  .end { margin-top: clamp(64px, 9vw, 110px); padding-bottom: 40px; }
-  footer { border-top: 1px solid var(--rule); padding-top: 22px; padding-bottom: 40px; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--soft); font-size: 14px; }
-  footer a { text-decoration: none; }
-  footer a:hover { color: var(--ink); }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Do.</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://do-productivity.github.io/#tutorial">
+<meta http-equiv="refresh" content="0; url=../#tutorial">
+<script>location.replace("../#tutorial");</script>
+<style>body{margin:0;background:#f7f3e9;color:#2b2620;font:17px/1.55 -apple-system,"Helvetica Neue",sans-serif;text-align:center;padding:60px 16px}a{color:#c8553d}</style>
 </head>
 <body>
-<header class="wrap top">
-  <a class="brand" href="../" aria-label="Do. home"><img src="../apple-touch-icon.png" alt="Do." width="38" height="38"></a>
-  <nav aria-label="Main">
-    <a class="opt" href="../">Home</a>
-    <a class="opt" href="#steps">The 14 steps</a>
-    <a href="../support/">Support</a>
-    <a class="btn small" href="https://apps.apple.com/app/id6834582863">Get it on iPhone</a>
-  </nav>
-</header>
-
-<main>
-  <section class="wrap hero center">
-    <p class="eyebrow">Tutorial</p>
-    <h1>How to use Do<i class="dot">.</i></h1>
-    <p class="sub">Everything it does, in two minutes. Watch the video, or go through the 14 steps below at your own pace.</p>
-    <div class="film">
-      <video controls playsinline preload="none" poster="poster.jpg" width="1920" height="1080" aria-label="How to use Do., a two-minute tutorial video with music and captions on screen">
-        <source src="do-tutorial.mp4" type="video/mp4">
-      </video>
-    </div>
-    <ul class="toc" aria-label="Jump to a step">
-        <li><a href="#step-1"><b>1</b>Lists</a></li>
-        <li><a href="#step-2"><b>2</b>Add a task</a></li>
-        <li><a href="#step-3"><b>3</b>Done</a></li>
-        <li><a href="#step-4"><b>4</b>By voice</a></li>
-        <li><a href="#step-5"><b>5</b>Today</a></li>
-        <li><a href="#step-6"><b>6</b>Calendar</a></li>
-        <li><a href="#step-7"><b>7</b>Notes</a></li>
-        <li><a href="#step-8"><b>8</b>Scheduled tasks</a></li>
-        <li><a href="#step-9"><b>9</b>Search</a></li>
-        <li><a href="#step-10"><b>10</b>Share</a></li>
-        <li><a href="#step-11"><b>11</b>Who does what</a></li>
-        <li><a href="#step-12"><b>12</b>Notifications</a></li>
-        <li><a href="#step-13"><b>13</b>Menu</a></li>
-        <li><a href="#step-14"><b>14</b>Widgets</a></li>
-    </ul>
-  </section>
-
-  <section class="wrap" id="steps">
-    <div class="center steps-head">
-      <p class="eyebrow">Step by step</p>
-      <h2>The 14 steps<i class="dot">.</i></h2>
-      <p class="sub">The same steps as the video, one picture each.</p>
-    </div>
-    <ol class="steps">
-      <li id="step-1"><img src="step-01.jpg" width="1080" height="1350" loading="lazy" alt="Step 1, Lists: A card for every part of your life. Tap the cards at the top to see them all, then tap one to open it."></li>
-      <li id="step-2"><img src="step-02.jpg" width="1080" height="1350" loading="lazy" alt="Step 2, Add a task: Type it the way you say it. Write the day and time in the sentence. Do. sets the date and the reminder."></li>
-      <li id="step-3"><img src="step-03.jpg" width="1080" height="1350" loading="lazy" alt="Step 3, Done: Tap the circle to tick it off. Finished tasks move to Completed at the bottom of the list."></li>
-      <li id="step-4"><img src="step-04.jpg" width="1080" height="1350" loading="lazy" alt="Step 4, By voice: Or tap the microphone. Say the task with its day and time. Check what Do. heard, then tap Add."></li>
-      <li id="step-5"><img src="step-05.jpg" width="1080" height="1350" loading="lazy" alt="Step 5, Today: Today shows just today. What is due and your meetings, in the order they happen. Tap Today at the top."></li>
-      <li id="step-6"><img src="step-06.jpg" width="1080" height="1350" loading="lazy" alt="Step 6, Calendar: Your meetings, beside your tasks. Tap the date at the top to see the whole month and pick any day."></li>
-      <li id="step-7"><img src="step-07.jpg" width="1080" height="1350" loading="lazy" alt="Step 7, Notes: Notes, beside your tasks. For the thoughts that are not tasks yet. Link a note to the task it is about."></li>
-      <li id="step-8"><img src="step-08.jpg" width="1080" height="1350" loading="lazy" alt="Step 8, Scheduled tasks: Big jobs, step by step. A start, a deadline and the steps in between. Tick each step as you go."></li>
-      <li id="step-9"><img src="step-09.jpg" width="1080" height="1350" loading="lazy" alt="Step 9, Search: Find anything. Every task and note, in every list. Tap Search at the top."></li>
-      <li id="step-10"><img src="step-10.jpg" width="1080" height="1350" loading="lazy" alt="Step 10, Share: Share a list with people. Tap Share under a list, then Share with people. Send one link; each person asks to join and you tap Let in."></li>
-      <li id="step-11"><img src="step-11.jpg" width="1080" height="1350" loading="lazy" alt="Step 11, Who does what: Give a task to one person or two. In a shared list, tap For under a task. Tap Mine to see only yours."></li>
-      <li id="step-12"><img src="step-12.jpg" width="1080" height="1350" loading="lazy" alt="Step 12, Notifications: The bell tells you what changed. Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one."></li>
-      <li id="step-13"><img src="step-13.jpg" width="1080" height="1350" loading="lazy" alt="Step 13, Menu: Everything else is in the Menu. Sync and Reminders are switches at the top. No account and no sign-up."></li>
-      <li id="step-14"><img src="step-14.jpg" width="1080" height="1350" loading="lazy" alt="Step 14, Widgets: See your day without opening it. Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."></li>
-    </ol>
-  </section>
-
-  <section class="wrap center end">
-    <h2>Try it on your iPhone<i class="dot">.</i></h2>
-    <p class="sub">No account and no sign-up. Open it and start typing.</p>
-    <div class="actions">
-      <a class="btn" href="https://apps.apple.com/app/id6834582863">Download on the App Store</a>
-    </div>
-  </section>
-</main>
-
-<footer class="wrap">
-  <a href="../">Do.</a>
-  <a href="../support/">Support</a>
-  <a href="../privacy/">Privacy</a>
-</footer>
+<p>The tutorial is now on the home page. <a href="../#tutorial">Watch it here</a>.</p>
 </body>
 </html>
