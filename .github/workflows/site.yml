@@ -30,5 +30,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+          # .well-known (the app-link file iPhones read) starts with a dot: keep it
+          include-hidden-files: true
       - id: deployment
         uses: actions/deploy-pages@v5
