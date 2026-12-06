@@ -46,7 +46,7 @@
         if (w.deleted) return;       // same: nothing renders a deleted one
         out.push({
           kind: "sched", text: w.name, id: w.id, listId: "runs", listTitle: "Scheduled",
-          state: wsFinished(w) ? "done" : "open",
+          state: isRepeating(w) ? "open" : (wsFinished(w) ? "done" : "open"),
           due: w.dueAt || null
         });
         (w.steps || []).forEach(function (st) {

@@ -111,23 +111,19 @@
     var newRow = el("div", "add-row");
     var newInput = el("input", "add-input");
     newInput.type = "text";
-    newInput.placeholder = "New scheduled task\u2026";
+    newInput.placeholder = "New repeating task\u2026";
     var newBtn = el("button", "add-btn", "Add");
     newRow.appendChild(newInput);
     newRow.appendChild(newBtn);
     panel.appendChild(newRow);
 
+    // 1.5: what is added here repeats. The sheet asks how often and when;
+    // nothing is saved until it is closed with Add.
     function addScheduled() {
       var name = newInput.value.trim();
-      if (!name) return;
-      if (!mayAdd()) return;
-      var all = loadScheduled();
-      all.push(newScheduled(name));
-      saveScheduled(all);
       newInput.value = "";
-      refreshScheduled();
-      renderToday();
-      newInput.focus();
+      newInput.blur();
+      openRepEditor(null, name);
     }
     newBtn.addEventListener("click", addScheduled);
     newInput.addEventListener("keydown", function (e) {
@@ -149,7 +145,7 @@
     panel.appendChild(closedSection);
 
     var footer = el("div", "panel-footer");
-    var countLabel = el("span", null, "0 open");
+    var countLabel = el("span", null, "0 to do");
     footer.appendChild(countLabel);
     panel.appendChild(footer);
 
@@ -329,16 +325,21 @@
 
     function render() {
       var all = liveScheduled();
+      var now = Date.now();
+      var reps = all.filter(isRepeating);
+      all = all.filter(function (w) { return !isRepeating(w); });   // made before 1.5, with steps
       var open = all.filter(function (w) { return !wsFinished(w); });
       var closed = all.filter(wsFinished);
       open.sort(function (a, b) { return (a.dueAt || 0) - (b.dueAt || 0); });
       closed.sort(function (a, b) { return (b.closedAt || 0) - (a.closedAt || 0); });
 
       body.textContent = "";
-      if (!open.length) {
+      var todo = drawRepeating(body, reps, now);
+      if (!open.length && !reps.length) {
         body.appendChild(el("div", "empty-state visible",
-          "Nothing scheduled. Name one above \u2014 a close, a review \u2014 and give it steps."));
+          "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 and tick it each time."));
       }
+      if (open.length && reps.length) body.appendChild(el("div", "rep-sec", "With steps"));
       open.forEach(function (w) { body.appendChild(card(w, false)); });
 
       closedList.textContent = "";
@@ -347,10 +348,10 @@
       closedSection.classList.toggle("open", drawerOpen);
       closedSection.style.display = closed.length === 0 && !drawerOpen ? "none" : "";
 
-      countLabel.textContent = open.length + " open";
-      headCount.textContent = String(open.length);
+      countLabel.textContent = (todo + open.length) + " to do";
+      headCount.textContent = String(todo + open.length);
       var tabCount = document.getElementById("tab-count-runs");
-      if (tabCount) tabCount.textContent = String(open.length);
+      if (tabCount) tabCount.textContent = String(todo + open.length);
     }
 
     wsReloaders.push(render);

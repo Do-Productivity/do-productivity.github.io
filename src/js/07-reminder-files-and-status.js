@@ -41,9 +41,16 @@
       });
     });
     liveScheduled().forEach(function (w) {
-      if (!w.dueAt || wsFinished(w)) return;
+      if (isRepeating(w) || !w.dueAt || wsFinished(w)) return;
       feedItems.push({
         task: { id: w.id, text: w.name, due: w.dueAt, mt: w.mt },
+        name: "Scheduled tasks"
+      });
+    });
+    // repeating ones (1.5): the next two weeks, each time its own event
+    repDueBetween(Date.now() - 864e5, Date.now() + 15 * 864e5).forEach(function (r) {
+      feedItems.push({
+        task: { id: r.w.id + "-" + r.key.replace(/\D/g, ""), text: r.w.name, due: r.at, mt: r.w.mt },
         name: "Scheduled tasks"
       });
     });

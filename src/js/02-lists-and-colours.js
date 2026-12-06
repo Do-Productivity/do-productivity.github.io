@@ -10,7 +10,7 @@
     personal: ["Personal", "Life & Home"],
     business: ["Business", "Work & Projects"],
     notes: ["Notes", "Context & detail"],
-    runs: ["Scheduled tasks", "Work with steps & a window"],
+    runs: ["Scheduled tasks", "Repeating tasks"],
     cal: ["Calendar", "When it all lands"]
   };
   function loadNames() {

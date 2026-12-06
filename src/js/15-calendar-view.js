@@ -651,8 +651,14 @@
                      zone: tzNote(t.due, t.tz) });
         });
       });
+      // repeating ones (1.5): each time that day not yet ticked, like a task
+      repDueBetween(dayStart, dayEnd).forEach(function (r) {
+        out.push({ kind: "task", text: r.w.name, start: r.at, end: r.at,
+                   listId: "runs", listTitle: builtinName("runs").title,
+                   tint: tintFor("runs", "amber") || "amber" });
+      });
       loadScheduled().forEach(function (w) {
-        if (w.deleted || !w.dueAt || wsFinished(w)) return;
+        if (isRepeating(w) || w.deleted || !w.dueAt || wsFinished(w)) return;
         var from = (typeof w.startAt === "number") ? w.startAt : w.dueAt;
         if (w.dueAt < dayStart || from >= dayEnd) return;
         out.push({ kind: "sched", text: w.name,

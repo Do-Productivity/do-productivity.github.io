@@ -23,6 +23,13 @@
     var Widget = plug("WidgetBridge");
 
     var CAP = 48;            // iOS keeps 64 pending; leave headroom
+    // The Done button on a repeating task's reminder (1.5). It opens Do. for
+    // a moment: the tick is written by the app, the same way a tap writes it.
+    var REP_ACTIONS = "do-repeat";
+    if (LN && LN.registerActionTypes) {
+      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: "Done", foreground: true }] }] })
+        .catch(function (e) { errRecord("native", "reminder buttons not set: " + (e && e.message), "actions"); });
+    }
     var OURS = 1000000;      // our ids start here, so we only ever cancel ours
 
     // A stable 31-bit id per task, so rescheduling the same task reuses its
@@ -50,9 +57,23 @@
           });
         });
         loadScheduled().forEach(function (w) {
-          if (w.deleted || !w.dueAt || w.dueAt <= now || wsFinished(w)) return;
+          if (isRepeating(w) || w.deleted || !w.dueAt || w.dueAt <= now || wsFinished(w)) return;
           out.push({ id: "w:" + w.id, text: w.name, due: w.dueAt,
                      listId: "runs", listTitle: "Scheduled" });
+        });
+        // Repeating ones (1.5): each time in the next week, and the next
+        // time of any that falls further out (the rent on the 1st).
+        var seen = {};
+        repDueBetween(now + 1, now + 8 * 864e5).forEach(function (r) {
+          seen[r.w.id] = 1;
+          out.push({ id: "r:" + r.w.id + "@" + r.key, text: r.w.name, due: r.at, rep: r.w,
+                     repKey: r.key, listId: "runs", listTitle: builtinName("runs").title });
+        });
+        liveScheduled().forEach(function (w) {
+          if (!isRepeating(w) || seen[w.id]) return;
+          var nx = repNext(w, now);
+          if (nx && !repDoneAt(w, nx.key)) out.push({ id: "r:" + w.id + "@" + nx.key, text: w.name, due: nx.at, rep: w,
+                                                    repKey: nx.key, listId: "runs", listTitle: builtinName("runs").title });
         });
       } catch (e) {
         errRecord("native", "could not read tasks to schedule: " + e.message, "dueItems");
@@ -104,6 +125,17 @@
           notifications: items.map(function (i, k) {
             if (standDown) return { id: nid(i.id), title: "", body: "", badge: base + k + 1,
                                     schedule: { at: new Date(i.due), allowWhileIdle: true }, extra: { listId: i.listId, taskId: i.id, quiet: true } };
+            // A repeating one says how often, and can be ticked from the
+            // reminder itself: press and hold it, then Done.
+            if (i.rep) return {
+              id: nid(i.id),
+              badge: base + k + 1,
+              title: i.text,
+              body: everyLabel(i.rep.every) + " \u00b7 " + clockOf(i.due),
+              actionTypeId: REP_ACTIONS,
+              schedule: { at: new Date(i.due), allowWhileIdle: true },
+              extra: { listId: i.listId, taskId: i.id, schedId: i.rep.id, repKey: i.repKey }
+            };
             return {
               id: nid(i.id),
               badge: base + k + 1,
@@ -174,6 +206,11 @@
                               kind: "task", tint: l.tint || "amber" });
             });
           });
+          // repeating ones still to do that day (1.5)
+          repDueBetween(Math.max(d0, di === 0 ? 0 : d0), d1).forEach(function (r) {
+            dayItems.push({ text: r.w.name, start: r.at, end: r.at,
+                            kind: "task", tint: tintFor("runs", "amber") || "amber" });
+          });
           msEventsFor(d0).forEach(function (ev) {
             if (ev.end <= d0 || ev.start >= d1) return;
             dayItems.push({ text: ev.subject, start: ev.start, end: ev.end,
@@ -214,6 +251,9 @@
             })
           });
         });
+        repDueBetween(startOfDay(now, 0), end.getTime() + 1).forEach(function (r) {
+          if (r.at < now) payload.overdue++; else payload.today++;
+        });
       } catch (e) {
         errRecord("native", "could not build the widget payload: " + e.message, "writeWidget");
         return Promise.resolve();
@@ -243,9 +283,14 @@
           });
         });
         loadScheduled().forEach(function (w) {
-          if (w.deleted || !w.dueAt || wsFinished(w)) return;
+          if (isRepeating(w) || w.deleted || !w.dueAt || wsFinished(w)) return;
           out.push({ id: "w:" + w.id, title: "To do: " + w.name, due: w.dueAt,
                      notes: "From Do. \u00b7 Scheduled" });
+        });
+        // the coming week of repeating ones, each time its own entry
+        repDueBetween(Date.now() - 864e5, Date.now() + 8 * 864e5).forEach(function (r) {
+          out.push({ id: "r:" + r.w.id + "@" + r.key, title: "To do: " + r.w.name, due: r.at,
+                     notes: "From Do. \u00b7 " + everyLabel(r.w.every) });
         });
       } catch (e) {
         errRecord("native", "could not read tasks for the calendar: " + e.message, "calendarItems");
@@ -374,8 +419,11 @@
           });
         });
         loadScheduled().forEach(function (w) {
-          if (w.deleted || !w.dueAt || w.dueAt <= from || w.dueAt > now || wsFinished(w)) return;
+          if (isRepeating(w) || w.deleted || !w.dueAt || w.dueAt <= from || w.dueAt > now || wsFinished(w)) return;
           found.push({ key: "due:w:" + w.id + "@" + w.dueAt, text: w.name, list: "runs", at: w.dueAt });
+        });
+        repDueBetween(from + 1, now + 1).forEach(function (r) {
+          found.push({ key: "due:r:" + r.w.id + "@" + r.key, text: r.w.name, list: "runs", at: r.at });
         });
       } catch (e) { return; }
       found.sort(function (a, b) { return a.at - b.at; }).forEach(function (f) {
@@ -410,6 +458,17 @@
     if (LN && LN.addListener) {
       LN.addListener("localNotificationActionPerformed", function (ev) {
         var extra = (ev && ev.notification && ev.notification.extra) || {};
+        // Done on a repeating task's reminder: written the way a tap on its
+        // circle writes it, through storage, and the column drawn again.
+        if (ev && ev.actionId === "done" && extra.schedId && extra.repKey) {
+          try {
+            withScheduled(extra.schedId, function (ws) { if (!repDoneAt(ws, extra.repKey)) repTick(ws, extra.repKey, true); });
+            flashStatus("Done: " + ((ev.notification && ev.notification.title) || "ticked"));
+          } catch (e) {
+            errRecord("native", "Done from a reminder failed: " + e.message, "repdone");
+          }
+          return;
+        }
         try {
           if (extra.listId) {
             if (typeof showToday === "function") showToday(false);

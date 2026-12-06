@@ -26,8 +26,18 @@
     // A scheduled task is dated work with no list task standing in for it,
     // so it has to appear here on its own account or it would be invisible
     // on the one screen that answers "what now".
+    // A repeating one (1.5) is here each time it falls today, to tick here;
+    // one still owed from an earlier day is counted with the others.
     liveScheduled().forEach(function (w) {
-      if (!w.dueAt || wsFinished(w)) return;
+      if (!isRepeating(w)) return;
+      repRows(w, now).forEach(function (r) {
+        if (r.done || r.state === "soon") return;
+        out.push({ sched: w, repKey: r.key, listId: "runs", listTitle: builtinName("runs").title,
+                   task: { id: w.id + "@" + r.key, text: w.name, due: r.at } });
+      });
+    });
+    liveScheduled().forEach(function (w) {
+      if (isRepeating(w) || !w.dueAt || wsFinished(w)) return;
       out.push({
         sched: w,
         task: { id: w.id, text: w.name, due: w.dueAt, rep: w.rep },
@@ -81,7 +91,13 @@
     var row = el("div", "today-row");
     var circle = el("button", "task-circle");
     circle.title = "Complete task";
-    if (item.sched) {
+    if (item.repKey) {
+      circle.title = "Done";
+      circle.addEventListener("click", function () {
+        withScheduled(item.sched.id, function (ws) { repTick(ws, item.repKey, true); });
+        rateTicked();
+      });
+    } else if (item.sched) {
       // Ticking one here would mean ticking every step at once,
       // which is not what finishing one means. Send them to it instead.
       circle.disabled = true;
@@ -115,7 +131,8 @@
     });
     meta.appendChild(tag);
 
-    if (item.sched) {
+    if (item.repKey) meta.appendChild(el("span", null, "\u21bb " + everyLabel(item.sched.every)));
+    else if (item.sched) {
       meta.appendChild(el("span", null,
         wsProgress(item.sched) + "/" + item.sched.steps.length + " steps"));
     }

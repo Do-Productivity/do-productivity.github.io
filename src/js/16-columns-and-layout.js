@@ -43,7 +43,7 @@
     };
     PANEL_IDS.push("runs");
     PANEL_META.runs = {
-      title: builtinName("runs").title, sub: builtinName("runs").sub.toUpperCase(), unit: "open",
+      title: builtinName("runs").title, sub: builtinName("runs").sub.toUpperCase(), unit: "to do",
       tint: tintFor("runs", "amber"),
       themed: !!tintFor("runs", null)
     };

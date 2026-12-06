@@ -12,7 +12,7 @@
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
      somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u5vfXORu46mcVl/bRORMXaIm2yvMbhcubZGJt+Qf4M0=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PFppH8zZPx7df4xj//fq/0v+X9JEjZba0PasGxWyiAg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9">
 <link rel="manifest" href="manifest.json">
@@ -647,6 +647,93 @@
   .team-mine-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
   /* a shared list that takes nothing new for now, and why (1.3) */
   .team-paused { margin: 2px 0 10px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; font: 500 12.5px/1.45 var(--sans); color: var(--ink-soft); background: var(--card); }
+
+  /* ── Repeating scheduled tasks (1.5) ── */
+  .rep-sec {
+    display: flex; justify-content: space-between; margin: 16px 2px 0; padding-bottom: 6px;
+    font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-faint);
+    border-bottom: 1px solid var(--rule);
+  }
+  .rep-sec.is-late { color: var(--red); }
+  .rep-row { gap: 12px; padding: 12px 2px; }
+  .rep-row .task-circle { position: relative; }
+  .rep-row.is-done .task-circle { background: var(--tint, #b3701f); border-color: var(--tint, #b3701f); }
+  .rep-row.is-done .task-circle::after {
+    content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .rep-main { flex: 1; min-width: 0; }
+  .rep-name {
+    display: block; width: 100%; text-align: left; padding: 0; border: 0; background: none; cursor: pointer;
+    font: 400 17px/1.35 var(--serif); color: var(--ink); overflow-wrap: anywhere; unicode-bidi: plaintext;
+  }
+  .rep-row.is-done .rep-name { color: var(--ink-soft); }
+  .rep-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font: 600 12px/1.3 var(--sans); color: var(--ink-soft); }
+  .rep-when { color: var(--tint, #b3701f); }
+  .rep-late { color: var(--red); }
+  .rep-ok { color: var(--green); }
+  .rep-chip-s { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; padding: 2px 8px; font-weight: 600; color: var(--ink-soft); }
+  .rep-dots { display: flex; gap: 3px; margin-top: 7px; }
+  .rep-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--tint, #b3701f); }
+  .rep-dots i.x { background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); }
+  .rep-dots i.now { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tint, #b3701f); }
+
+  /* the sheets: add or change one, and how it has gone */
+  .modal.rep-sheet { --tint: #b3701f; font-family: var(--sans); max-width: 480px; padding: 24px 22px; }
+  .rep-sheet h2 { font-family: var(--serif); }
+  .rep-lab { margin: 16px 0 7px; font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-faint); }
+  .rep-input { width: 100%; box-sizing: border-box; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 12px; font: 17px var(--serif); background: #fff; color: var(--ink); }
+  .rep-input.rep-need { border-color: var(--red); }
+  .rep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rep-chip, .rep-wd, .rep-more, .rep-time-x {
+    border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 999px;
+    padding: 8px 12px; font: 600 14px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .rep-chip.on { background: var(--tint); border-color: var(--tint); color: #fff; }
+  .rep-week { display: flex; gap: 5px; }
+  .rep-wd { flex: 1; padding: 10px 0; border-radius: 10px; }
+  .rep-wd.on { background: color-mix(in srgb, var(--tint) 18%, #fff); border-color: var(--tint); color: var(--ink); }
+  .rep-pick { border: 1px solid var(--rule); border-radius: 10px; padding: 9px 10px; font: 600 15px var(--sans); background: #fff; color: var(--ink); }
+  .rep-line { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rep-times { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rep-time { display: flex; align-items: center; gap: 4px; }
+  .rep-time-input { border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font: 600 16px var(--sans); background: #fff; color: var(--ink); }
+  .rep-time-x { padding: 6px 10px; color: var(--ink-soft); }
+  .rep-more { border-style: dashed; color: var(--tint); }
+  .rep-miss { border: 1px solid var(--rule); border-radius: 12px; background: #fff; overflow: hidden; }
+  .rep-opt {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 12px; border: 0;
+    border-bottom: 1px solid var(--rule); background: none; font: 15px/1.3 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .rep-opt:last-child { border-bottom: 0; }
+  .rep-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--rule); margin-top: 1px; }
+  .rep-opt.on .rep-radio { border: 6px solid var(--tint); }
+  .rep-opt-t small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-soft); }
+  .rep-save { margin-top: 20px; }
+  .modal .modal-btn.rep-save { background: var(--tint); border-color: var(--tint); }
+  .rep-delete { margin-top: 8px; color: var(--red); }
+  .rep-hist-sub { margin: 0; font-size: 13px; color: var(--ink-soft); }
+  .rep-big { display: flex; gap: 10px; margin-top: 14px; }
+  .rep-big div { flex: 1; border: 1px solid var(--rule); border-radius: 12px; padding: 10px; text-align: center; background: #fff; }
+  .rep-big b { display: block; font: 700 26px/1.2 var(--serif); color: var(--ink); }
+  .rep-big span { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .rep-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+  .rep-cal-h { font: 700 11px var(--sans); color: var(--ink-faint); }
+  .rep-day { height: 32px; border-radius: 8px; display: grid; place-items: center; font: 600 12px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--rule); box-sizing: border-box; }
+  .rep-day.none { background: transparent; border-color: transparent; color: var(--ink-faint); }
+  .rep-day.full { background: var(--tint); border-color: var(--tint); color: #fff; }
+  .rep-day.half { background: color-mix(in srgb, var(--tint) 30%, #fff); border-color: color-mix(in srgb, var(--tint) 45%, #fff); }
+  .rep-day.miss { border: 1.5px dashed var(--red); color: var(--red); }
+  .rep-day.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .rep-legend { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .rep-log-row {
+    display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 11px 2px; border: 0;
+    border-bottom: 1px solid var(--rule); background: none; font: 14px var(--sans); color: var(--ink); cursor: pointer; text-align: left;
+  }
+  .rep-log-row .ok { color: var(--green); font-weight: 600; }
+  .rep-log-row .late { color: var(--red); font-weight: 600; }
+  .rep-log-row .soon { color: var(--ink-faint); }
+  .rep-edit-btn { margin-top: 18px; }
   /* ── Today ───────────────────────────────── */
   /* One screen that answers "what now": overdue, then today, then tomorrow,
      across every list. It replaces the lists rather than sitting beside
@@ -4698,7 +4785,7 @@
     personal: ["Personal", "Life & Home"],
     business: ["Business", "Work & Projects"],
     notes: ["Notes", "Context & detail"],
-    runs: ["Scheduled tasks", "Work with steps & a window"],
+    runs: ["Scheduled tasks", "Repeating tasks"],
     cal: ["Calendar", "When it all lands"]
   };
   function loadNames() {
@@ -5793,6 +5880,7 @@
       var r = normalizeRep(w.rep);
       if (r) out.rep = r;
       if (typeof w.closedAt === "number") out.closedAt = w.closedAt;
+      if (w.kind === "rep") normalizeRepeating(w, out);
       if (typeof w.mt === "number") out.mt = w.mt;
       if (w.deleted) {
         out.deleted = true;
@@ -5841,6 +5929,9 @@
       var merged = {};
       Object.keys(winner).forEach(function (k) { merged[k] = winner[k]; });
       merged.steps = mergeTaskLists(lw.steps, rw.steps);
+      // Two phones tick different times of the same repeating task: each
+      // tick is its own entry, and the newer word on each one wins.
+      if (lw.log || rw.log) merged.log = mergeRepLog(lw.log, rw.log);
       return merged;
     });
     local.forEach(function (lw) { if (byId[lw.id]) out.push(lw); });
@@ -5922,6 +6013,313 @@
     w.mt = now;
   }
 
+
+
+  // ── Repeating scheduled tasks (1.5) ──────────────────────
+  // Ahmed, 6 Dec: Scheduled tasks are for things that come back, "a daily
+  // medication alarm or pay rent monthly", ticked each time they are done.
+  // No steps and no start and end: what it is, how often, and the time of
+  // the reminder. One of these is one object with kind "rep":
+  //
+  //   every  { unit: day | weekday | days | week | month | year,
+  //            days: [0-6] for "days" and "week", day: 1-31 or -1 (the last
+  //            day) for month and year, month: 0-11 for year }
+  //   times  ["09:00", "21:00"]: one reminder, and one tick, for each
+  //   miss   "keep": an untouched one waits, late, until it is ticked (rent)
+  //          "skip": it is let go and counted as missed (medication)
+  //   since  nothing before this moment is owed or counted as missed
+  //   paid   (keep) everything up to this moment is settled
+  //   log    { "2026-12-06 09:00": { at: when it was ticked, or 0, mt } }
+  //
+  // It has no dueAt, so a phone still on 1.4 passes over it everywhere it
+  // looks for dated work. Steps stay an empty list for the same reason:
+  // 1.4 drops a scheduled task without one.
+  // The step-based ones made before 1.5 are left exactly as they were.
+
+  var REP_UNITS = { day: 1, weekday: 1, days: 1, week: 1, month: 1, year: 1 };
+  var REP_LOG_DAYS = 400;
+
+  function isRepeating(w) { return !!w && w.kind === "rep"; }
+
+  function cleanTimes(arr) {
+    var seen = {};
+    return (Array.isArray(arr) ? arr : []).filter(function (t) {
+      if (typeof t !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t) || seen[t]) return false;
+      seen[t] = 1;
+      return true;
+    }).sort().slice(0, 6);
+  }
+
+  function cleanEvery(e) {
+    e = e || {};
+    var unit = REP_UNITS[e.unit] ? e.unit : "day";
+    var out = { unit: unit };
+    if (unit === "days" || unit === "week") {
+      var days = (Array.isArray(e.days) ? e.days : []).filter(function (d) {
+        return d === (d | 0) && d >= 0 && d <= 6;
+      });
+      days = days.filter(function (d, i) { return days.indexOf(d) === i; }).sort();
+      if (unit === "week") days = days.slice(0, 1);
+      out.days = days.length ? days : [new Date().getDay()];
+    }
+    if (unit === "month" || unit === "year") {
+      var day = e.day | 0;
+      out.day = (day === -1 || (day >= 1 && day <= 31)) ? day : 1;
+    }
+    if (unit === "year") {
+      var m = e.month | 0;
+      out.month = (m >= 0 && m <= 11) ? m : 0;
+    }
+    return out;
+  }
+
+  function normalizeRepeating(w, out) {
+    out.kind = "rep";
+    out.every = cleanEvery(w.every);
+    out.times = cleanTimes(w.times);
+    if (!out.times.length) out.times = ["09:00"];
+    out.miss = w.miss === "keep" ? "keep" : "skip";
+    out.since = typeof w.since === "number" ? w.since : (typeof w.mt === "number" ? w.mt : Date.now());
+    if (typeof w.paid === "number") out.paid = w.paid;
+    out.log = {};
+    var cut = repKeyOf(Date.now() - REP_LOG_DAYS * 864e5);
+    if (w.log && typeof w.log === "object") {
+      Object.keys(w.log).forEach(function (k) {
+        var v = w.log[k];
+        if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(k) || !v || typeof v !== "object") return;
+        if (k < cut) return;                      // older than anything shown
+        out.log[k] = { at: typeof v.at === "number" ? v.at : 0, mt: typeof v.mt === "number" ? v.mt : 0 };
+      });
+    }
+    delete out.startAt;
+    delete out.dueAt;
+    delete out.rep;
+    delete out.closedAt;
+    out.steps = [];
+  }
+
+  function mergeRepLog(a, b) {
+    var out = {};
+    [a || {}, b || {}].forEach(function (log) {
+      Object.keys(log).forEach(function (k) {
+        var v = log[k];
+        if (!out[k] || (v && (v.mt || 0) > (out[k].mt || 0))) out[k] = v;
+      });
+    });
+    return out;
+  }
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  // An occurrence is named by its local date and time, so two phones in the
+  // same place name the same one the same way.
+  function repKeyOf(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " +
+      pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function repAtOf(key) {
+    var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(key);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
+  }
+
+  function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
+  function dayOfMonthFor(rule, y, m) {
+    var n = daysIn(y, m);
+    return rule === -1 ? n : Math.min(rule, n);   // the 31st is the 30th in November
+  }
+  // Does the rule fall on this calendar day?
+  function repOnDay(every, d) {
+    var wd = d.getDay();
+    switch (every.unit) {
+      case "day": return true;
+      case "weekday": return wd >= 1 && wd <= 5;
+      case "days": case "week": return (every.days || []).indexOf(wd) >= 0;
+      case "month": return d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
+      case "year": return d.getMonth() === every.month &&
+        d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
+    }
+    return false;
+  }
+
+  // Every time it falls in [from, to), never before it was made.
+  function repOccurrences(w, from, to, limit) {
+    var out = [];
+    from = Math.max(from, w.since || 0);
+    if (to <= from) return out;
+    var d = new Date(from); d.setHours(0, 0, 0, 0);
+    for (var i = 0; i < 800 && d.getTime() < to; i++) {
+      if (repOnDay(w.every, d)) {
+        for (var j = 0; j < w.times.length; j++) {
+          var hm = w.times[j].split(":");
+          var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hm[0], +hm[1]).getTime();
+          if (at < from || at >= to) continue;
+          out.push({ key: repKeyOf(at), at: at });
+          if (limit && out.length >= limit) return out;
+        }
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+  function repNext(w, after) {
+    return repOccurrences(w, after + 1, after + 800 * 864e5, 1)[0] || null;
+  }
+  function repDoneAt(w, key) {
+    var v = w.log && w.log[key];
+    return v && v.at > 0 ? v.at : 0;
+  }
+
+  // What the list shows for one of these right now, as rows:
+  //   { w, key, at, done (when, or 0), state: late | today | soon }
+  // "keep": the first time not yet ticked, however long ago, and the
+  // last one ticked beside it. "skip": every time today, ticked or not;
+  // a day with none shows the next one coming.
+  function repRows(w, now) {
+    var today = new Date(now); today.setHours(0, 0, 0, 0);
+    var t0 = today.getTime();
+    var tomorrow = new Date(t0); tomorrow.setDate(tomorrow.getDate() + 1);   // safe across a clock change
+    var t1 = tomorrow.getTime();
+    var rows = [];
+    function state(at) { return at < t0 ? "late" : at < t1 ? "today" : "soon"; }
+    if (w.miss === "keep") {
+      var from = Math.max(w.since || 0, (w.paid || 0) + 1);
+      var occ = repOccurrences(w, from, now + 800 * 864e5, 400);
+      var first = null;
+      for (var i = 0; i < occ.length; i++) if (!repDoneAt(w, occ[i].key)) { first = occ[i]; break; }
+      // ticked today, and today's other times
+      repOccurrences(w, t0, t1).forEach(function (o) {
+        if (repDoneAt(w, o.key) && (!first || o.at < first.at)) rows.push({ w: w, key: o.key, at: o.at, done: repDoneAt(w, o.key), state: "today" });
+      });
+      if (first) rows.push({ w: w, key: first.key, at: first.at, done: 0, state: state(first.at) });
+    } else {
+      var todays = repOccurrences(w, t0, t1);
+      todays.forEach(function (o) {
+        rows.push({ w: w, key: o.key, at: o.at, done: repDoneAt(w, o.key), state: "today" });
+      });
+      if (!todays.length) {
+        var nx = repNext(w, now);
+        if (nx) rows.push({ w: w, key: nx.key, at: nx.at, done: repDoneAt(w, nx.key), state: "soon" });
+      }
+    }
+    return rows;
+  }
+
+  // The last time it was ticked, for "Paid 1 Dec".
+  function repLastDone(w) {
+    var best = null;
+    Object.keys(w.log || {}).forEach(function (k) {
+      if (w.log[k].at > 0 && (!best || k > best)) best = k;
+    });
+    return best ? { key: best, at: repAtOf(best), done: w.log[best].at } : null;
+  }
+
+  function repTick(w, key, on, now) {
+    now = now || Date.now();
+    if (!w.log) w.log = {};
+    w.log[key] = { at: on ? now : 0, mt: now };
+    var at = repAtOf(key);
+    if (w.miss === "keep") {
+      if (on) {
+        // everything up to the first time still owed is settled
+        var occ = repOccurrences(w, Math.max(w.since || 0, (w.paid || 0) + 1), now + 800 * 864e5, 400), p = w.paid || 0;
+        for (var i = 0; i < occ.length; i++) { if (repDoneAt(w, occ[i].key)) p = occ[i].at; else break; }
+        w.paid = p;
+      } else if ((w.paid || 0) >= at) {
+        w.paid = at - 1;
+      }
+    }
+    w.mt = now;
+  }
+
+  // Every time it fell in [from, to) and how it went, newest last.
+  function repHistory(w, from, to) {
+    return repOccurrences(w, from, to).map(function (o) {
+      return { key: o.key, at: o.at, done: repDoneAt(w, o.key) };
+    });
+  }
+
+  // How many in a row, counted back from the last one due: days for the
+  // daily kinds (a day counts when every time in it was ticked), times for
+  // the rest. One not yet due today does not break it.
+  function repRun(w, now) {
+    var hist = repHistory(w, now - REP_LOG_DAYS * 864e5, now + 1);
+    var daily = w.every.unit === "day" || w.every.unit === "weekday" || w.every.unit === "days";
+    if (!daily) {
+      var n = 0;
+      for (var i = hist.length - 1; i >= 0; i--) { if (hist[i].done) n++; else break; }
+      return { n: n, unit: n === 1 ? "time" : "times" };
+    }
+    var byDay = {}, order = [];
+    hist.forEach(function (h) {
+      var k = h.key.slice(0, 10);
+      if (!byDay[k]) { byDay[k] = { all: 0, done: 0 }; order.push(k); }
+      byDay[k].all++;
+      if (h.done) byDay[k].done++;
+    });
+    var todayKey = repKeyOf(now).slice(0, 10), days = 0;
+    for (var j = order.length - 1; j >= 0; j--) {
+      var b = byDay[order[j]];
+      if (b.done === b.all) days++;
+      else if (order[j] === todayKey) continue;        // today is not over
+      else break;
+    }
+    return { n: days, unit: days === 1 ? "day" : "days" };
+  }
+
+  function newRepeating(name, every, times, miss) {
+    var now = Date.now();
+    var w = {
+      id: "w" + now.toString(36) + Math.random().toString(36).slice(2, 6),
+      // counted from the start of today, so medication added at ten can
+      // still be ticked for nine o'clock
+      name: name, kind: "rep", steps: [], since: new Date(now).setHours(0, 0, 0, 0), log: {}, mt: now
+    };
+    var out = {};
+    normalizeRepeating({ every: every, times: times, miss: miss, since: w.since, log: {} }, out);
+    w.every = out.every; w.times = out.times; w.miss = out.miss;
+    return w;
+  }
+
+  // Every time not yet ticked in [from, to), across all of them: what the
+  // reminders, the calendar and the widget are told about.
+  function repDueBetween(from, to) {
+    var out = [];
+    liveScheduled().forEach(function (w) {
+      if (!isRepeating(w)) return;
+      repOccurrences(w, from, to).forEach(function (o) {
+        if (repDoneAt(w, o.key)) return;
+        if (w.miss === "keep" && o.at <= (w.paid || 0)) return;
+        out.push({ w: w, key: o.key, at: o.at });
+      });
+    });
+    out.sort(function (a, b) { return a.at - b.at; });
+    return out;
+  }
+
+  var WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function ordinal(n) {
+    var s = (n % 100 >= 11 && n % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+    return n + s;
+  }
+  function clock12(hm) {
+    var p = hm.split(":"), h = +p[0], m = p[1];
+    return (h % 12 || 12) + (m === "00" ? "" : ":" + m) + " " + (h < 12 ? "AM" : "PM");
+  }
+  // "Every day", "Mon, Wed, Fri", "Every month on the 1st"
+  function everyLabel(e) {
+    switch (e.unit) {
+      case "day": return "Every day";
+      case "weekday": return "Weekdays";
+      case "days": return e.days.length === 7 ? "Every day" : e.days.map(function (d) { return WEEKDAY_SHORT[d]; }).join(", ");
+      case "week": return "Every " + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
+      case "month": return "Every month on the " + (e.day === -1 ? "last day" : ordinal(e.day));
+      case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
+    }
+    return "";
+  }
+  function timesLabel(times) {
+    return times.map(clock12).join(" and ");
+  }
   // Ticking a task off is no longer a one-liner — a repeat has to be carried
   // forward, and taking the tick back has to withdraw it again. It happens
   // from two places now, the list and the Today view, so it lives in one.
@@ -6663,9 +7061,16 @@
       });
     });
     liveScheduled().forEach(function (w) {
-      if (!w.dueAt || wsFinished(w)) return;
+      if (isRepeating(w) || !w.dueAt || wsFinished(w)) return;
       feedItems.push({
         task: { id: w.id, text: w.name, due: w.dueAt, mt: w.mt },
+        name: "Scheduled tasks"
+      });
+    });
+    // repeating ones (1.5): the next two weeks, each time its own event
+    repDueBetween(Date.now() - 864e5, Date.now() + 15 * 864e5).forEach(function (r) {
+      feedItems.push({
+        task: { id: r.w.id + "-" + r.key.replace(/\D/g, ""), text: r.w.name, due: r.at, mt: r.w.mt },
         name: "Scheduled tasks"
       });
     });
@@ -7477,7 +7882,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-03-2249";
+  var BUILD = "2026-12-06-1132";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -8332,23 +8737,19 @@
     var newRow = el("div", "add-row");
     var newInput = el("input", "add-input");
     newInput.type = "text";
-    newInput.placeholder = "New scheduled task\u2026";
+    newInput.placeholder = "New repeating task\u2026";
     var newBtn = el("button", "add-btn", "Add");
     newRow.appendChild(newInput);
     newRow.appendChild(newBtn);
     panel.appendChild(newRow);
 
+    // 1.5: what is added here repeats. The sheet asks how often and when;
+    // nothing is saved until it is closed with Add.
     function addScheduled() {
       var name = newInput.value.trim();
-      if (!name) return;
-      if (!mayAdd()) return;
-      var all = loadScheduled();
-      all.push(newScheduled(name));
-      saveScheduled(all);
       newInput.value = "";
-      refreshScheduled();
-      renderToday();
-      newInput.focus();
+      newInput.blur();
+      openRepEditor(null, name);
     }
     newBtn.addEventListener("click", addScheduled);
     newInput.addEventListener("keydown", function (e) {
@@ -8370,7 +8771,7 @@
     panel.appendChild(closedSection);
 
     var footer = el("div", "panel-footer");
-    var countLabel = el("span", null, "0 open");
+    var countLabel = el("span", null, "0 to do");
     footer.appendChild(countLabel);
     panel.appendChild(footer);
 
@@ -8550,16 +8951,21 @@
 
     function render() {
       var all = liveScheduled();
+      var now = Date.now();
+      var reps = all.filter(isRepeating);
+      all = all.filter(function (w) { return !isRepeating(w); });   // made before 1.5, with steps
       var open = all.filter(function (w) { return !wsFinished(w); });
       var closed = all.filter(wsFinished);
       open.sort(function (a, b) { return (a.dueAt || 0) - (b.dueAt || 0); });
       closed.sort(function (a, b) { return (b.closedAt || 0) - (a.closedAt || 0); });
 
       body.textContent = "";
-      if (!open.length) {
+      var todo = drawRepeating(body, reps, now);
+      if (!open.length && !reps.length) {
         body.appendChild(el("div", "empty-state visible",
-          "Nothing scheduled. Name one above \u2014 a close, a review \u2014 and give it steps."));
+          "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 and tick it each time."));
       }
+      if (open.length && reps.length) body.appendChild(el("div", "rep-sec", "With steps"));
       open.forEach(function (w) { body.appendChild(card(w, false)); });
 
       closedList.textContent = "";
@@ -8568,10 +8974,10 @@
       closedSection.classList.toggle("open", drawerOpen);
       closedSection.style.display = closed.length === 0 && !drawerOpen ? "none" : "";
 
-      countLabel.textContent = open.length + " open";
-      headCount.textContent = String(open.length);
+      countLabel.textContent = (todo + open.length) + " to do";
+      headCount.textContent = String(todo + open.length);
       var tabCount = document.getElementById("tab-count-runs");
-      if (tabCount) tabCount.textContent = String(open.length);
+      if (tabCount) tabCount.textContent = String(todo + open.length);
     }
 
     wsReloaders.push(render);
@@ -8579,6 +8985,452 @@
     return panel;
   }
 
+  // ── Repeating scheduled tasks on screen (1.5) ────────────
+  // The rows in the Scheduled column, the sheet that adds or changes one,
+  // and the sheet that shows how it has gone. The data is in 04.
+
+  var REP_OFTEN = [
+    ["day", "Every day"], ["weekday", "Weekdays"], ["days", "Some days"],
+    ["week", "Every week"], ["month", "Every month"], ["year", "Every year"]
+  ];
+  var WD_LETTERS = [[1, "M"], [2, "T"], [3, "W"], [4, "T"], [5, "F"], [6, "S"], [0, "S"]];
+  var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
+                     "August", "September", "October", "November", "December"];
+
+  // One sheet at a time, made when it is needed and gone when it closes.
+  function repSheet(cls) {
+    var old = document.getElementById("rep-overlay");
+    if (old) old.remove();
+    var overlay = el("div", "modal-overlay show");
+    overlay.id = "rep-overlay";
+    var sheet = el("div", "modal rep-sheet " + (cls || ""));
+    // in the column's own colour, though the sheet sits outside it
+    var t = tintFor("runs", "amber");
+    if (t) sheet.style.setProperty("--tint", tint(t).solid);
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    var top = el("div", "modal-top");
+    var x = el("button", "modal-x", "×");
+    x.setAttribute("aria-label", "Close");
+    top.appendChild(x);
+    sheet.appendChild(top);
+    overlay.appendChild(sheet);
+    function shut() { overlay.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") shut(); }
+    x.addEventListener("click", shut);
+    // only a press that starts and ends outside the sheet closes it
+    var downOutside = false;
+    overlay.addEventListener("pointerdown", function (e) { downOutside = e.target === overlay; });
+    overlay.addEventListener("click", function (e) { if (e.target === overlay && downOutside) shut(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    return { sheet: sheet, shut: shut };
+  }
+
+  function repSaved() {
+    refreshScheduled();
+    renderToday();
+  }
+
+  // Adding one (w is null) or changing one.
+  function openRepEditor(w, name) {
+    var s = repSheet("rep-edit");
+    var editing = !!w;
+    var every = cleanEvery(w ? w.every : { unit: "day" });
+    var times = w ? w.times.slice() : [defaultRepTime()];
+    var miss = w ? w.miss : "skip", missTouched = editing;
+
+    s.sheet.appendChild(el("h2", null, editing ? "Change it" : "New scheduled task"));
+
+    s.sheet.appendChild(el("div", "rep-lab", "What"));
+    var what = el("input", "rep-input");
+    what.type = "text";
+    what.maxLength = 200;
+    what.placeholder = "Take my medication";
+    what.value = w ? w.name : (name || "");
+    s.sheet.appendChild(what);
+
+    s.sheet.appendChild(el("div", "rep-lab", "How often"));
+    var often = el("div", "rep-chips");
+    s.sheet.appendChild(often);
+    var onBox = el("div", "rep-on");
+    s.sheet.appendChild(onBox);
+
+    s.sheet.appendChild(el("div", "rep-lab", "Remind me at"));
+    var timeBox = el("div", "rep-times");
+    s.sheet.appendChild(timeBox);
+
+    s.sheet.appendChild(el("div", "rep-lab", "If I don’t tick it"));
+    var missBox = el("div", "rep-miss");
+    s.sheet.appendChild(missBox);
+
+    var save = el("button", "modal-btn primary rep-save", editing ? "Save" : "Add");
+    s.sheet.appendChild(save);
+    if (editing) {
+      var del = el("button", "modal-btn rep-delete", "Delete");
+      s.sheet.appendChild(del);
+      del.addEventListener("click", function () {
+        if (!confirm("Delete “" + w.name + "” and its history?")) return;
+        withScheduled(w.id, function (ws) { ws.deleted = true; ws.deletedAt = Date.now(); ws.mt = Date.now(); });
+        s.shut();
+      });
+    }
+
+    function drawOften() {
+      often.textContent = "";
+      REP_OFTEN.forEach(function (o) {
+        var b = el("button", "rep-chip" + (every.unit === o[0] ? " on" : ""), o[1]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", every.unit === o[0] ? "true" : "false");
+        b.addEventListener("click", function () {
+          var was = every;
+          every = cleanEvery({ unit: o[0], days: was.days, day: was.day, month: was.month });
+          if (o[0] === "days" && (!was.days || was.unit !== "days")) every.days = [1, 2, 3, 4, 5];
+          if ((o[0] === "month" || o[0] === "year") && !was.day) every.day = new Date().getDate();
+          if (o[0] === "year" && was.unit !== "year") every.month = new Date().getMonth();
+          // a bill waits for you; a pill is let go
+          if (!missTouched) miss = (o[0] === "month" || o[0] === "year" || o[0] === "week") ? "keep" : "skip";
+          drawOften(); drawOn(); drawMiss();
+        });
+        often.appendChild(b);
+      });
+    }
+
+    function daySelect(value) {
+      var sel = el("select", "rep-pick");
+      for (var d = 1; d <= 31; d++) {
+        var o = el("option", null, "the " + ordinal(d));
+        o.value = String(d);
+        sel.appendChild(o);
+      }
+      var last = el("option", null, "the last day");
+      last.value = "-1";
+      sel.appendChild(last);
+      sel.value = String(value || 1);
+      return sel;
+    }
+
+    function drawOn() {
+      onBox.textContent = "";
+      if (every.unit === "days" || every.unit === "week") {
+        onBox.appendChild(el("div", "rep-lab", every.unit === "week" ? "On" : "On these days"));
+        var row = el("div", "rep-week");
+        WD_LETTERS.forEach(function (p) {
+          var on = every.days.indexOf(p[0]) >= 0;
+          var b = el("button", "rep-wd" + (on ? " on" : ""), p[1]);
+          b.type = "button";
+          b.setAttribute("aria-label", ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][p[0]]);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.addEventListener("click", function () {
+            if (every.unit === "week") every.days = [p[0]];
+            else if (on && every.days.length > 1) every.days = every.days.filter(function (d) { return d !== p[0]; });
+            else if (!on) every.days = every.days.concat([p[0]]).sort();
+            drawOn();
+          });
+          row.appendChild(b);
+        });
+        onBox.appendChild(row);
+      } else if (every.unit === "month") {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var sel = daySelect(every.day);
+        sel.addEventListener("change", function () { every.day = +sel.value; });
+        onBox.appendChild(sel);
+      } else if (every.unit === "year") {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var line = el("div", "rep-line");
+        var ds = daySelect(every.day);
+        ds.addEventListener("change", function () { every.day = +ds.value; });
+        var ms = el("select", "rep-pick");
+        MONTH_NAMES.forEach(function (m, i) { var o = el("option", null, "of " + m); o.value = String(i); ms.appendChild(o); });
+        ms.value = String(every.month);
+        ms.addEventListener("change", function () { every.month = +ms.value; });
+        line.appendChild(ds);
+        line.appendChild(ms);
+        onBox.appendChild(line);
+      }
+    }
+
+    function drawTimes() {
+      timeBox.textContent = "";
+      times.forEach(function (t, i) {
+        var one = el("div", "rep-time");
+        var input = el("input", "rep-time-input");
+        input.type = "time";
+        input.value = t;
+        input.setAttribute("aria-label", "Reminder time " + (i + 1));
+        input.addEventListener("change", function () { if (input.value) times[i] = input.value; });
+        one.appendChild(input);
+        if (times.length > 1) {
+          var x = el("button", "rep-time-x", "×");
+          x.type = "button";
+          x.setAttribute("aria-label", "Remove this time");
+          x.addEventListener("click", function () { times.splice(i, 1); drawTimes(); });
+          one.appendChild(x);
+        }
+        timeBox.appendChild(one);
+      });
+      if (times.length < 6) {
+        var more = el("button", "rep-more", "+ another time");
+        more.type = "button";
+        more.addEventListener("click", function () {
+          var last = times[times.length - 1].split(":"), h = (+last[0] + 12) % 24;
+          times.push(pad2(h) + ":" + last[1]);
+          drawTimes();
+        });
+        timeBox.appendChild(more);
+      }
+    }
+
+    function drawMiss() {
+      missBox.textContent = "";
+      [["keep", "Keep it until I do", "It waits in Late until you tick it. Right for rent and bills."],
+       ["skip", "Let it go and wait for next time", "It is counted as missed. Right for medication."]].forEach(function (o) {
+        var b = el("button", "rep-opt" + (miss === o[0] ? " on" : ""));
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", miss === o[0] ? "true" : "false");
+        b.appendChild(el("span", "rep-radio"));
+        var t = el("span", "rep-opt-t", o[1]);
+        t.appendChild(el("small", null, o[2]));
+        b.appendChild(t);
+        b.addEventListener("click", function () { miss = o[0]; missTouched = true; drawMiss(); });
+        missBox.appendChild(b);
+      });
+    }
+
+    save.addEventListener("click", function () {
+      var text = what.value.trim();
+      if (!text) { what.focus(); what.classList.add("rep-need"); return; }
+      // a time box that was being typed in when Save was tapped
+      Array.prototype.forEach.call(timeBox.querySelectorAll("input"), function (inp, i) { if (inp.value) times[i] = inp.value; });
+      if (editing) {
+        withScheduled(w.id, function (ws) {
+          ws.name = text;
+          ws.every = cleanEvery(every);
+          ws.times = cleanTimes(times);
+          if (!ws.times.length) ws.times = ["09:00"];
+          ws.miss = miss;
+          ws.mt = Date.now();
+        });
+      } else {
+        if (!mayAdd()) return;
+        var all = loadScheduled();
+        all.push(newRepeating(text, every, times, miss));
+        saveScheduled(all);
+        repSaved();
+      }
+      s.shut();
+    });
+
+    drawOften(); drawOn(); drawTimes(); drawMiss();
+    if (!what.value) what.focus();
+  }
+
+  // The next whole hour, as "14:00": a new one has to start somewhere.
+  function defaultRepTime() {
+    var d = new Date(Date.now() + 36e5);
+    return pad2(d.getHours()) + ":00";
+  }
+
+  function dayName(ts, now) {
+    var d = new Date(ts); d.setHours(0, 0, 0, 0);
+    var t = new Date(now); t.setHours(0, 0, 0, 0);
+    var diff = Math.round((d - t) / 864e5);
+    if (diff === 0) return "Today";
+    if (diff === -1) return "Yesterday";
+    if (diff === 1) return "Tomorrow";
+    var dd = new Date(ts);
+    return WEEKDAY_SHORT[dd.getDay()] + " " + dd.getDate() + " " + MONTHS[dd.getMonth()];
+  }
+  function clockOf(ts) {
+    var d = new Date(ts);
+    return clock12(pad2(d.getHours()) + ":" + pad2(d.getMinutes()));
+  }
+
+  // How it has gone: the run, three weeks of days, the last few times.
+  function openRepHistory(id) {
+    var w = liveScheduled().filter(function (x) { return x.id === id; })[0];
+    if (!w) return;
+    var now = Date.now();
+    var s = repSheet("rep-hist");
+    s.sheet.appendChild(el("h2", null, w.name));
+    s.sheet.appendChild(el("p", "rep-hist-sub", everyLabel(w.every) + " · " + timesLabel(w.times)));
+
+    // three weeks, Monday first, ending with this one
+    var monday = new Date(now); monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) - 14);
+    var gridEnd = new Date(monday); gridEnd.setDate(gridEnd.getDate() + 21);
+    var hist = repHistory(w, monday.getTime(), gridEnd.getTime());
+    var past = hist.filter(function (h) { return h.at <= now; });
+    var doneN = past.filter(function (h) { return h.done; }).length;
+
+    var run = repRun(w, now);
+    var big = el("div", "rep-big");
+    var b1 = el("div"); b1.appendChild(el("b", null, String(run.n))); b1.appendChild(el("span", null, run.unit + " in a row"));
+    var b2 = el("div"); b2.appendChild(el("b", null, doneN + " of " + past.length)); b2.appendChild(el("span", null, "in three weeks"));
+    big.appendChild(b1); big.appendChild(b2);
+    s.sheet.appendChild(big);
+
+    s.sheet.appendChild(el("div", "rep-lab", "The last three weeks"));
+    var cal = el("div", "rep-cal");
+    ["M", "T", "W", "T", "F", "S", "S"].forEach(function (d) { cal.appendChild(el("span", "rep-cal-h", d)); });
+    var byDay = {};
+    hist.forEach(function (h) {
+      var k = h.key.slice(0, 10);
+      byDay[k] = byDay[k] || { all: 0, done: 0, due: 0 };
+      byDay[k].all++;
+      if (h.at <= now) byDay[k].due++;
+      if (h.done) byDay[k].done++;
+    });
+    var todayKey = repKeyOf(now).slice(0, 10);
+    for (var i = 0; i < 21; i++) {
+      var d = new Date(monday); d.setDate(d.getDate() + i);
+      var k = repKeyOf(d.getTime()).slice(0, 10), b = byDay[k], cls = "rep-day";
+      var label = d.getDate() + " " + MONTHS[d.getMonth()];
+      if (b) {
+        if (b.done && b.done === b.all) { cls += " full"; label += ": done"; }
+        else if (b.done) { cls += " half"; label += ": " + b.done + " of " + b.all + " done"; }
+        else if (b.due && k !== todayKey) { cls += " miss"; label += ": missed"; }
+        else { cls += " owed"; label += ": to do"; }
+      } else cls += " none";
+      if (k === todayKey) cls += " is-today";
+      var cell = el("span", cls, String(d.getDate()));
+      cell.setAttribute("aria-label", label);
+      cal.appendChild(cell);
+    }
+    s.sheet.appendChild(cal);
+    s.sheet.appendChild(el("p", "rep-legend", "Full: done · Half: some of the day · Dashed: missed"));
+
+    s.sheet.appendChild(el("div", "rep-lab", "Lately · tap one to tick it or untick it"));
+    var log = el("div", "rep-log");
+    var lately = repHistory(w, now - 60 * 864e5, now + 1);
+    // today's times still to come are part of today
+    var t1 = new Date(now); t1.setHours(24, 0, 0, 0);
+    lately = lately.concat(repHistory(w, now + 1, t1.getTime())).slice(-7).reverse();
+    if (!lately.length) log.appendChild(el("p", "rep-legend", "Nothing yet. Its first time is " + (function () {
+      var nx = repNext(w, now); return nx ? dayName(nx.at, now).toLowerCase() + " at " + clockOf(nx.at) : "not set";
+    })() + "."));
+    lately.forEach(function (h) {
+      var row = el("button", "rep-log-row");
+      row.type = "button";
+      row.appendChild(el("span", null, dayName(h.at, now) + ", " + clockOf(h.at)));
+      var st;
+      if (h.done) st = el("span", "ok", "Done " + clockOf(h.done) + (repKeyOf(h.done).slice(0, 10) !== h.key.slice(0, 10) ? ", " + dayName(h.done, now).toLowerCase() : ""));
+      else if (h.at > now) st = el("span", "soon", "Not yet");
+      else if (w.miss === "keep") st = el("span", "late", "Not done");
+      else st = el("span", "late", "Missed");
+      row.appendChild(st);
+      row.addEventListener("click", function () {
+        withScheduled(w.id, function (ws) { repTick(ws, h.key, !repDoneAt(ws, h.key)); });
+        openRepHistory(w.id);
+      });
+      log.appendChild(row);
+    });
+    s.sheet.appendChild(log);
+
+    var edit = el("button", "modal-btn rep-edit-btn", "Change it");
+    edit.addEventListener("click", function () { s.shut(); openRepEditor(w); });
+    s.sheet.appendChild(edit);
+  }
+
+  // The rows in the column. Returns how many are still to do today or late.
+  function drawRepeating(body, reps, now) {
+    var groups = { late: [], today: [], soon: [] };
+    reps.forEach(function (w) { repRows(w, now).forEach(function (r) { groups[r.state].push(r); }); });
+    var todo = 0;
+    [["late", "Late"], ["today", "Today"], ["soon", "Coming up"]].forEach(function (g) {
+      var rows = groups[g[0]];
+      if (!rows.length) return;
+      rows.sort(function (a, b) { return a.at - b.at || (a.w.name < b.w.name ? -1 : 1); });
+      var head = el("div", "rep-sec" + (g[0] === "late" ? " is-late" : ""));
+      head.appendChild(el("span", null, g[1]));
+      head.appendChild(el("span", null, String(rows.length)));
+      body.appendChild(head);
+      rows.forEach(function (r) {
+        if (!r.done && g[0] !== "soon") todo++;
+        body.appendChild(repRow(r, now));
+      });
+    });
+    return todo;
+  }
+
+  function repRow(r, now) {
+    var w = r.w;
+    var row = el("div", "rep-row task-row" + (r.done ? " is-done" : ""));
+    row.dataset.schedId = w.id;
+    row.dataset.repKey = r.key;
+    var circle = el("button", "task-circle");
+    circle.title = r.done ? "Not done after all" : "Done";
+    circle.setAttribute("aria-label", (r.done ? "Untick " : "Tick ") + w.name + ", " + dayName(r.at, now) + " " + clockOf(r.at));
+    circle.addEventListener("click", function () {
+      var on = !r.done;
+      withScheduled(w.id, function (ws) { repTick(ws, r.key, on); });
+      if (on) { rateTicked(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+    });
+    row.appendChild(circle);
+
+    var main = el("div", "rep-main");
+    var name = el("button", "rep-name", w.name);
+    name.type = "button";
+    name.title = "See how it has gone";
+    name.addEventListener("click", function () { openRepHistory(w.id); });
+    main.appendChild(name);
+
+    var meta = el("div", "rep-meta");
+    if (r.done) meta.appendChild(el("span", "rep-ok", "Done at " + clockOf(r.done)));
+    else if (r.state === "late") {
+      var days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(r.at).setHours(0, 0, 0, 0)) / 864e5);
+      meta.appendChild(el("span", "rep-late", "Was due " + dayName(r.at, now) + " · " + days + (days === 1 ? " day" : " days") + " late"));
+    } else if (r.state === "today") {
+      meta.appendChild(el("span", r.at < now ? "rep-late" : "rep-when", clockOf(r.at)));
+    } else {
+      meta.appendChild(el("span", "rep-when", dayName(r.at, now) + " · " + clockOf(r.at)));
+    }
+    meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    if (w.miss === "keep" && !r.done) {
+      var last = repLastDone(w);
+      if (last) {
+        var said = dayName(last.done, now);      // when it was ticked, not when it was due
+        said = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /.test(said) ? said.slice(4) : said.toLowerCase();
+        meta.appendChild(el("span", "rep-ok", "Done " + said + " \u2713"));
+      }
+    }
+    main.appendChild(meta);
+
+    // the last few times, as dots: filled done, open missed
+    if (w.miss === "skip") {
+      var hist = repHistory(w, now - 21 * 864e5, now + 1).filter(function (h) { return h.key.slice(11) === r.key.slice(11); }).slice(-10);
+      if (hist.length >= 2) {
+        var dots = el("div", "rep-dots");
+        dots.setAttribute("aria-hidden", "true");
+        hist.forEach(function (h) { dots.appendChild(el("i", h.done ? "" : (h.key === r.key ? "now" : "x"))); });
+        main.appendChild(dots);
+      }
+    }
+    row.appendChild(main);
+    return row;
+  }
+
+  // The rows change with the clock: a time passes and goes red, midnight
+  // starts a new day. Drawn again then, and when the app comes back, and
+  // not while somebody is typing in the column.
+  (function () {
+    var checked = Date.now(), day = new Date().toDateString();
+    function tick() {
+      if (document.hidden) return;
+      var now = Date.now(), today = new Date(now).toDateString();
+      var passed = repDueBetween(checked, now + 1).length > 0;
+      checked = now;
+      if (!passed && today === day) return;
+      day = today;
+      var a = document.activeElement, panel = document.querySelector(".panel.runs");
+      if (panel && a && panel.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
+      refreshScheduled();
+      renderToday();
+    }
+    setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { checked = Math.min(checked, Date.now() - 1); day = ""; tick(); } });
+  })();
   // ── Calendar ─────────────────────────────────────────────
   // The lists answer "what is there to do". This answers "when", which is a
   // different question and was previously only answerable by reading every
@@ -10228,8 +11080,14 @@
                      zone: tzNote(t.due, t.tz) });
         });
       });
+      // repeating ones (1.5): each time that day not yet ticked, like a task
+      repDueBetween(dayStart, dayEnd).forEach(function (r) {
+        out.push({ kind: "task", text: r.w.name, start: r.at, end: r.at,
+                   listId: "runs", listTitle: builtinName("runs").title,
+                   tint: tintFor("runs", "amber") || "amber" });
+      });
       loadScheduled().forEach(function (w) {
-        if (w.deleted || !w.dueAt || wsFinished(w)) return;
+        if (isRepeating(w) || w.deleted || !w.dueAt || wsFinished(w)) return;
         var from = (typeof w.startAt === "number") ? w.startAt : w.dueAt;
         if (w.dueAt < dayStart || from >= dayEnd) return;
         out.push({ kind: "sched", text: w.name,
@@ -11235,7 +12093,7 @@
     };
     PANEL_IDS.push("runs");
     PANEL_META.runs = {
-      title: builtinName("runs").title, sub: builtinName("runs").sub.toUpperCase(), unit: "open",
+      title: builtinName("runs").title, sub: builtinName("runs").sub.toUpperCase(), unit: "to do",
       tint: tintFor("runs", "amber"),
       themed: !!tintFor("runs", null)
     };
@@ -11614,7 +12472,7 @@
         if (w.deleted) return;       // same: nothing renders a deleted one
         out.push({
           kind: "sched", text: w.name, id: w.id, listId: "runs", listTitle: "Scheduled",
-          state: wsFinished(w) ? "done" : "open",
+          state: isRepeating(w) ? "open" : (wsFinished(w) ? "done" : "open"),
           due: w.dueAt || null
         });
         (w.steps || []).forEach(function (st) {
@@ -12001,8 +12859,18 @@
     // A scheduled task is dated work with no list task standing in for it,
     // so it has to appear here on its own account or it would be invisible
     // on the one screen that answers "what now".
+    // A repeating one (1.5) is here each time it falls today, to tick here;
+    // one still owed from an earlier day is counted with the others.
     liveScheduled().forEach(function (w) {
-      if (!w.dueAt || wsFinished(w)) return;
+      if (!isRepeating(w)) return;
+      repRows(w, now).forEach(function (r) {
+        if (r.done || r.state === "soon") return;
+        out.push({ sched: w, repKey: r.key, listId: "runs", listTitle: builtinName("runs").title,
+                   task: { id: w.id + "@" + r.key, text: w.name, due: r.at } });
+      });
+    });
+    liveScheduled().forEach(function (w) {
+      if (isRepeating(w) || !w.dueAt || wsFinished(w)) return;
       out.push({
         sched: w,
         task: { id: w.id, text: w.name, due: w.dueAt, rep: w.rep },
@@ -12056,7 +12924,13 @@
     var row = el("div", "today-row");
     var circle = el("button", "task-circle");
     circle.title = "Complete task";
-    if (item.sched) {
+    if (item.repKey) {
+      circle.title = "Done";
+      circle.addEventListener("click", function () {
+        withScheduled(item.sched.id, function (ws) { repTick(ws, item.repKey, true); });
+        rateTicked();
+      });
+    } else if (item.sched) {
       // Ticking one here would mean ticking every step at once,
       // which is not what finishing one means. Send them to it instead.
       circle.disabled = true;
@@ -12090,7 +12964,8 @@
     });
     meta.appendChild(tag);
 
-    if (item.sched) {
+    if (item.repKey) meta.appendChild(el("span", null, "\u21bb " + everyLabel(item.sched.every)));
+    else if (item.sched) {
       meta.appendChild(el("span", null,
         wsProgress(item.sched) + "/" + item.sched.steps.length + " steps"));
     }
@@ -20382,6 +21257,13 @@
     var Widget = plug("WidgetBridge");
 
     var CAP = 48;            // iOS keeps 64 pending; leave headroom
+    // The Done button on a repeating task's reminder (1.5). It opens Do. for
+    // a moment: the tick is written by the app, the same way a tap writes it.
+    var REP_ACTIONS = "do-repeat";
+    if (LN && LN.registerActionTypes) {
+      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: "Done", foreground: true }] }] })
+        .catch(function (e) { errRecord("native", "reminder buttons not set: " + (e && e.message), "actions"); });
+    }
     var OURS = 1000000;      // our ids start here, so we only ever cancel ours
 
     // A stable 31-bit id per task, so rescheduling the same task reuses its
@@ -20409,9 +21291,23 @@
           });
         });
         loadScheduled().forEach(function (w) {
-          if (w.deleted || !w.dueAt || w.dueAt <= now || wsFinished(w)) return;
+          if (isRepeating(w) || w.deleted || !w.dueAt || w.dueAt <= now || wsFinished(w)) return;
           out.push({ id: "w:" + w.id, text: w.name, due: w.dueAt,
                      listId: "runs", listTitle: "Scheduled" });
+        });
+        // Repeating ones (1.5): each time in the next week, and the next
+        // time of any that falls further out (the rent on the 1st).
+        var seen = {};
+        repDueBetween(now + 1, now + 8 * 864e5).forEach(function (r) {
+          seen[r.w.id] = 1;
+          out.push({ id: "r:" + r.w.id + "@" + r.key, text: r.w.name, due: r.at, rep: r.w,
+                     repKey: r.key, listId: "runs", listTitle: builtinName("runs").title });
+        });
+        liveScheduled().forEach(function (w) {
+          if (!isRepeating(w) || seen[w.id]) return;
+          var nx = repNext(w, now);
+          if (nx && !repDoneAt(w, nx.key)) out.push({ id: "r:" + w.id + "@" + nx.key, text: w.name, due: nx.at, rep: w,
+                                                    repKey: nx.key, listId: "runs", listTitle: builtinName("runs").title });
         });
       } catch (e) {
         errRecord("native", "could not read tasks to schedule: " + e.message, "dueItems");
@@ -20463,6 +21359,17 @@
           notifications: items.map(function (i, k) {
             if (standDown) return { id: nid(i.id), title: "", body: "", badge: base + k + 1,
                                     schedule: { at: new Date(i.due), allowWhileIdle: true }, extra: { listId: i.listId, taskId: i.id, quiet: true } };
+            // A repeating one says how often, and can be ticked from the
+            // reminder itself: press and hold it, then Done.
+            if (i.rep) return {
+              id: nid(i.id),
+              badge: base + k + 1,
+              title: i.text,
+              body: everyLabel(i.rep.every) + " \u00b7 " + clockOf(i.due),
+              actionTypeId: REP_ACTIONS,
+              schedule: { at: new Date(i.due), allowWhileIdle: true },
+              extra: { listId: i.listId, taskId: i.id, schedId: i.rep.id, repKey: i.repKey }
+            };
             return {
               id: nid(i.id),
               badge: base + k + 1,
@@ -20533,6 +21440,11 @@
                               kind: "task", tint: l.tint || "amber" });
             });
           });
+          // repeating ones still to do that day (1.5)
+          repDueBetween(Math.max(d0, di === 0 ? 0 : d0), d1).forEach(function (r) {
+            dayItems.push({ text: r.w.name, start: r.at, end: r.at,
+                            kind: "task", tint: tintFor("runs", "amber") || "amber" });
+          });
           msEventsFor(d0).forEach(function (ev) {
             if (ev.end <= d0 || ev.start >= d1) return;
             dayItems.push({ text: ev.subject, start: ev.start, end: ev.end,
@@ -20573,6 +21485,9 @@
             })
           });
         });
+        repDueBetween(startOfDay(now, 0), end.getTime() + 1).forEach(function (r) {
+          if (r.at < now) payload.overdue++; else payload.today++;
+        });
       } catch (e) {
         errRecord("native", "could not build the widget payload: " + e.message, "writeWidget");
         return Promise.resolve();
@@ -20602,9 +21517,14 @@
           });
         });
         loadScheduled().forEach(function (w) {
-          if (w.deleted || !w.dueAt || wsFinished(w)) return;
+          if (isRepeating(w) || w.deleted || !w.dueAt || wsFinished(w)) return;
           out.push({ id: "w:" + w.id, title: "To do: " + w.name, due: w.dueAt,
                      notes: "From Do. \u00b7 Scheduled" });
+        });
+        // the coming week of repeating ones, each time its own entry
+        repDueBetween(Date.now() - 864e5, Date.now() + 8 * 864e5).forEach(function (r) {
+          out.push({ id: "r:" + r.w.id + "@" + r.key, title: "To do: " + r.w.name, due: r.at,
+                     notes: "From Do. \u00b7 " + everyLabel(r.w.every) });
         });
       } catch (e) {
         errRecord("native", "could not read tasks for the calendar: " + e.message, "calendarItems");
@@ -20733,8 +21653,11 @@
           });
         });
         loadScheduled().forEach(function (w) {
-          if (w.deleted || !w.dueAt || w.dueAt <= from || w.dueAt > now || wsFinished(w)) return;
+          if (isRepeating(w) || w.deleted || !w.dueAt || w.dueAt <= from || w.dueAt > now || wsFinished(w)) return;
           found.push({ key: "due:w:" + w.id + "@" + w.dueAt, text: w.name, list: "runs", at: w.dueAt });
+        });
+        repDueBetween(from + 1, now + 1).forEach(function (r) {
+          found.push({ key: "due:r:" + r.w.id + "@" + r.key, text: r.w.name, list: "runs", at: r.at });
         });
       } catch (e) { return; }
       found.sort(function (a, b) { return a.at - b.at; }).forEach(function (f) {
@@ -20769,6 +21692,17 @@
     if (LN && LN.addListener) {
       LN.addListener("localNotificationActionPerformed", function (ev) {
         var extra = (ev && ev.notification && ev.notification.extra) || {};
+        // Done on a repeating task's reminder: written the way a tap on its
+        // circle writes it, through storage, and the column drawn again.
+        if (ev && ev.actionId === "done" && extra.schedId && extra.repKey) {
+          try {
+            withScheduled(extra.schedId, function (ws) { if (!repDoneAt(ws, extra.repKey)) repTick(ws, extra.repKey, true); });
+            flashStatus("Done: " + ((ev.notification && ev.notification.title) || "ticked"));
+          } catch (e) {
+            errRecord("native", "Done from a reminder failed: " + e.message, "repdone");
+          }
+          return;
+        }
         try {
           if (extra.listId) {
             if (typeof showToday === "function") showToday(false);
