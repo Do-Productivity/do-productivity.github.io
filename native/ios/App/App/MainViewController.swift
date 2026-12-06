@@ -29,6 +29,13 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(StoreBridgePlugin())
         bridge?.registerPluginInstance(ShareBridgePlugin())
         bridge?.registerPluginInstance(VoiceBridgePlugin())
+        bridge?.registerPluginInstance(AppearanceBridgePlugin())
+        // Behind the page, seen as it bounces or before it loads: the paper,
+        // in whichever appearance is in force (1.5). The config's single
+        // colour was the light paper only.
+        view.backgroundColor = .doPaper
+        webView?.backgroundColor = .doPaper
+        webView?.scrollView.backgroundColor = .doPaper
     }
 
     // MARK: The folded iPhone Duo's status pill

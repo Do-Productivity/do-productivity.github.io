@@ -31,7 +31,7 @@
   .ref-reward.test { background: var(--paper); color: var(--ink-soft); font-size: 13px; }
   .ref-banner { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 40;
     max-width: 520px; margin: 0 auto; background: var(--card); border: 1px solid var(--rule); border-radius: 14px;
-    box-shadow: 0 12px 36px rgba(43, 38, 32, .22); padding: 14px 44px 14px 16px; font: 14px/1.45 var(--sans); color: var(--ink); }
+    box-shadow: 0 12px 36px rgba(var(--shade-rgb), .22); padding: 14px 44px 14px 16px; font: 14px/1.45 var(--sans); color: var(--ink); }
   .ref-banner b { font-weight: 700; }
   .ref-banner button { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: none; font-size: 22px; color: var(--ink-soft); cursor: pointer; }
   .member-h {
@@ -148,7 +148,7 @@
     font-family: var(--sans);
     font-size: 12.5px;
     line-height: 1.35;
-    box-shadow: 0 6px 20px rgba(43, 38, 32, .3);
+    box-shadow: 0 6px 20px rgba(var(--shade-rgb), .3);
     transition: transform .32s cubic-bezier(.22, 1.12, .36, 1), opacity .25s ease;
     opacity: 0;
     pointer-events: none;
@@ -220,8 +220,8 @@
      button; the step to do next is filled in and its box outlined, done steps get a tick. */
   .how-steps { list-style: none; margin: 10px 0 6px; padding: 0; counter-reset: how; }
   .how-step { counter-increment: how; display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; position: relative; padding: 0 0 16px; }
-  .how-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: rgba(43, 38, 32, .12); }
-  .how-n { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgba(43, 38, 32, .22); color: #8a8073;
+  .how-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: rgba(var(--ink-rgb), .12); }
+  .how-n { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgba(var(--ink-rgb), .22); color: var(--ink-soft);
            display: flex; align-items: center; justify-content: center; font: 600 14px/1 var(--sans, -apple-system, system-ui, sans-serif); background: var(--card, #fffdf7); }
   .how-n::before { content: counter(how); }
   .how-step.now .how-n { background: var(--red, #c8553d); border-color: var(--red, #c8553d); color: #fff; box-shadow: 0 0 0 4px rgba(200, 85, 61, .16); }
@@ -230,8 +230,8 @@
   .how-b { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
   .how-b .modal-btn { margin: 0; }
   .how-t { font-weight: 600; color: var(--ink, #2b2620); font-size: 15px; }
-  .how-d { font-size: 13px; color: #8a8073; line-height: 1.35; }
-  .how-step:not(.now):not(.done) .how-t { color: #8a8073; }
+  .how-d { font-size: 13px; color: var(--ink-soft); line-height: 1.35; }
+  .how-step:not(.now):not(.done) .how-t { color: var(--ink-soft); }
   .how-b .sync-token { margin: 4px 0 0; }
   .how-step.now .sync-token { border-color: var(--red, #c8553d); box-shadow: 0 0 0 3px rgba(200, 85, 61, .14); }
   .how-step.done .sync-token { border-color: rgba(47, 143, 78, .55); }

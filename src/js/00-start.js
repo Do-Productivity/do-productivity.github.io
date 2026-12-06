@@ -14,6 +14,14 @@
     }
   } catch (e) { /* nothing remembered: it is found out the slow way */ }
 })();
+// The appearance picked in the Menu (1.5), before the first paint: "dark" or
+// "light" holds whatever the phone says; nothing written means follow it.
+(function () {
+  try {
+    var t = localStorage.getItem("dia_todo_theme_v1");
+    if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) { /* follow the phone */ }
+})();
 (function () {
   "use strict";
 

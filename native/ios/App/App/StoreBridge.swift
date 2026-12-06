@@ -476,13 +476,14 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
 // MARK: - The screen
 
 enum Palette {
-    static let paper = Color(red: 0.969, green: 0.953, blue: 0.914)
-    static let card = Color(red: 1.0, green: 0.992, blue: 0.969)
-    static let ink = Color(red: 0.169, green: 0.149, blue: 0.125)
-    static let inkSoft = Color(red: 0.42, green: 0.384, blue: 0.349)
-    static let rule = Color(red: 0.851, green: 0.824, blue: 0.761)
-    static let red = Color(red: 0.784, green: 0.333, blue: 0.239)
-    static let green = Color(red: 0.29, green: 0.541, blue: 0.361)
+    // light and dark (1.5), the same values as the page's stylesheet
+    static let paper = Color(UIColor.doPaper)
+    static let card = Color(UIColor.paired(light: 0xfffdf7, dark: 0x24201b))
+    static let ink = Color(UIColor.paired(light: 0x2b2620, dark: 0xede6d9))
+    static let inkSoft = Color(UIColor.paired(light: 0x6b6259, dark: 0xb4aa9b))
+    static let rule = Color(UIColor.paired(light: 0xd9d2c2, dark: 0x3e3830))
+    static let red = Color(UIColor.paired(light: 0xc8553d, dark: 0xe2765f))
+    static let green = Color(UIColor.paired(light: 0x4a8a5c, dark: 0x74b585))
 }
 
 /// The plans, drawn natively.

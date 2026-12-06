@@ -136,7 +136,7 @@
     html.has-pill #bell-btn, html.pill-top #bell-btn { min-width: 0; }   /* round at any size */
     html.has-pill #bell-btn { --bell: calc(var(--rail-b, 52px) * .44); }
     html.pill-top #bell-btn { --bell: calc(var(--rail-b, 46px) * .46); }
-    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { stroke: #2b2620; }
+    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { stroke: var(--ink); }
     html.has-pill #bell-btn .bell-count, html.pill-top #bell-btn .bell-count { top: -4px; right: -4px; font-size: 11px; color: #fff; }
     /* Each symbol carries its name underneath, as Material's navigation
        rail does. Two calendar-ish symbols side by side were read as the

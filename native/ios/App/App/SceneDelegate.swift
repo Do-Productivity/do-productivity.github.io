@@ -13,6 +13,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // is silently absent from JavaScript rather than an error. Note the
         // storyboard is not used — this line is what decides.
         window?.rootViewController = MainViewController()
+        // Light or dark as picked in the Menu, before the page has loaded (1.5).
+        AppearanceBridgePlugin.applySaved(to: window)
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)

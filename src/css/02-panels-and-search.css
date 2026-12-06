@@ -27,7 +27,7 @@
     max-width: 680px;
     margin: 6vh auto 0;
     border-radius: 14px;
-    box-shadow: 0 18px 60px rgba(43, 38, 32, 0.35);
+    box-shadow: 0 18px 60px rgba(var(--shade-rgb), 0.35);
     display: flex;
     flex-direction: column;
     max-height: 84vh;
@@ -53,7 +53,7 @@
   .search-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .search-clear { color: var(--ink-soft); }
   .search-clear[hidden] { display: none; }
-  .search-close:hover, .search-clear:hover { background: rgba(43, 38, 32, .08); }
+  .search-close:hover, .search-clear:hover { background: rgba(var(--ink-rgb), .08); }
   .search-bar .search-input { flex: 1; min-width: 0; }
   /* A phone has no Escape key, so the hint is a desktop one. */
   @media (hover: none) {
@@ -117,7 +117,7 @@
   }
   .sr-item.is-done .sr-text { color: var(--ink-soft); text-decoration: line-through; }
   .sr-item.is-deleted .sr-text { color: var(--ink-faint); font-style: italic; }
-  .sr-text mark { background: #f6e6a8; color: inherit; border-radius: 2px; padding: 0 1px; }
+  .sr-text mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
   .sr-meta {
     font-family: var(--sans);
     font-size: 10px;
@@ -141,8 +141,8 @@
     border-radius: 6px;
   }
   @keyframes search-hit {
-    0%   { background: #f6e6a8; }
-    70%  { background: #f6e6a8; }
+    0%   { background: var(--mark); }
+    70%  { background: var(--mark); }
     100% { background: transparent; }
   }
   /* On a phone the search is a sheet from the top, not the whole screen:

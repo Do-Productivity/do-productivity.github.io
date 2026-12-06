@@ -330,7 +330,7 @@
   .lists-pop {
     position: absolute; z-index: 60; width: 270px; max-height: 70vh; overflow: auto;
     background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
-    box-shadow: 0 14px 40px rgba(43, 38, 32, .22); padding: 12px 14px 10px;
+    box-shadow: 0 14px 40px rgba(var(--shade-rgb), .22); padding: 12px 14px 10px;
     font-family: var(--sans); color: var(--ink);
   }
   .lists-pop-head { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
@@ -348,7 +348,7 @@
   .toolbar-btn.undo-drawer {
     color: var(--red);
     border-color: var(--red);
-    background: #fdf1ee;
+    background: var(--red-wash);
   }
   .toolbar-btn.undo-drawer:hover { color: var(--red); border-color: var(--red); }
   .toolbar-btn.undo-drawer { white-space: nowrap; }

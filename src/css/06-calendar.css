@@ -10,7 +10,7 @@
     -webkit-tap-highlight-color: transparent;
     transition: background .15s ease;
   }
-  .cal-sday:hover { background: rgba(43, 38, 32, .05); }
+  .cal-sday:hover { background: rgba(var(--ink-rgb), .05); }
   .cal-sdow {
     font-family: var(--sans); font-size: 8.5px; font-weight: 700;
     letter-spacing: .8px; text-transform: uppercase; color: var(--ink-faint);
@@ -28,7 +28,7 @@
   .cal-sday.on .cal-snum,
   .cal-sday.on .cal-sdow { color: var(--paper); }
   .cal-sday.on.today .cal-snum,
-  .cal-sday.on.today .cal-sdow { color: #ffb4a2; }
+  .cal-sday.on.today .cal-sdow { color: var(--today-on); }
   .cal-sdots { display: flex; gap: 2px; height: 4px; align-items: center; }
   .cal-sdots i {
     width: 3px; height: 3px; border-radius: 50%;
@@ -40,7 +40,7 @@
      grid is exactly what this week view deliberately is not. */
   .cal-modes {
     display: flex; gap: 3px; margin: 0 0 7px;
-    background: rgba(43, 38, 32, .05);
+    background: rgba(var(--ink-rgb), .05);
     border-radius: 8px; padding: 2px;
     align-self: flex-start;
   }
@@ -85,7 +85,7 @@
   .cal-mode.on {
     background: var(--surface, #fff);
     color: var(--ink);
-    box-shadow: 0 1px 3px rgba(43, 38, 32, .12);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), .12);
   }
 
   .cal-week { flex: 1; min-height: 0; overflow-y: auto; }
@@ -143,7 +143,7 @@
     display: block; width: 100%;
     font-family: var(--sans); font-size: 10px; letter-spacing: .2px;
     text-align: left; color: var(--ink-soft);
-    background: rgba(43, 38, 32, .05);
+    background: rgba(var(--ink-rgb), .05);
     border: none; border-radius: 6px;
     padding: 5px 8px; margin: 0 0 6px; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -194,7 +194,7 @@
   .ev-who {
     display: inline-block;
     font-size: 11.5px; color: var(--ink-soft);
-    background: rgba(43, 38, 32, .06);
+    background: rgba(var(--ink-rgb), .06);
     border-radius: 20px; padding: 2px 9px; margin: 0 4px 4px 0;
   }
   .ev-who.out { text-decoration: line-through; opacity: .6; }
@@ -229,7 +229,7 @@
   .cal-switch {
     -webkit-appearance: none; appearance: none; flex: none; margin: 0; cursor: pointer;
     width: 46px; height: 28px; border-radius: 999px; position: relative;
-    background: rgba(43, 38, 32, .16); transition: background .18s ease;
+    background: rgba(var(--ink-rgb), .16); transition: background .18s ease;
   }
   .cal-switch::after {
     content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
@@ -270,7 +270,7 @@
     border: none; border-radius: 7px; padding: 0 14px; cursor: pointer;
   }
   .cal-feedadd.alt {
-    background: rgba(43, 38, 32, .08); color: var(--ink);
+    background: rgba(var(--ink-rgb), .08); color: var(--ink);
     padding: 7px 12px; position: relative; overflow: hidden;
     display: inline-flex; align-items: center;
   }
@@ -344,7 +344,7 @@
     border-left: 3px solid var(--item, var(--ink-soft));
     border-radius: 6px;
     padding: 5px 7px 6px;
-    box-shadow: 0 6px 18px rgba(43, 38, 32, .14);
+    box-shadow: 0 6px 18px rgba(var(--shade-rgb), .14);
     z-index: 6;
     display: flex; flex-direction: column; gap: 5px;
   }
@@ -368,7 +368,7 @@
     max-width: 620px; margin: 0 auto;
     padding: 14px 16px 12px; gap: 10px;
     border-radius: 16px; border-left-width: 4px;
-    box-shadow: 0 -4px 26px rgba(43, 38, 32, .20);
+    box-shadow: 0 -4px 26px rgba(var(--shade-rgb), .20);
   }
   .cal-new.docked .cal-newinput { font-size: 18px; padding: 8px 2px; }
   .cal-newday {
@@ -403,7 +403,7 @@
   .cal-chip {
     font-family: var(--sans); font-size: 9px; font-weight: 700;
     letter-spacing: .4px;
-    color: var(--ink-soft); background: rgba(43, 38, 32, .06);
+    color: var(--ink-soft); background: rgba(var(--ink-rgb), .06);
     border: none; border-radius: 20px; padding: 3px 8px; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
@@ -444,7 +444,7 @@
     padding: 6px 10px; border-radius: 8px; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .cal-step:hover { background: rgba(43, 38, 32, .06); }
+  .cal-step:hover { background: rgba(var(--ink-rgb), .06); }
   .cal-day {
     flex: 1;
     font-family: var(--serif); font-size: 17px; font-weight: 700;
@@ -463,8 +463,8 @@
   /* ── The month, under the date ── */
   .cal-month {
     margin: 0 0 10px; padding: 10px 10px 8px; border-radius: 16px;
-    background: var(--paper, #fffdf7); border: 1px solid rgba(43, 38, 32, .1);
-    box-shadow: 0 10px 28px rgba(43, 38, 32, .14);
+    background: var(--paper, #fffdf7); border: 1px solid rgba(var(--ink-rgb), .1);
+    box-shadow: 0 10px 28px rgba(var(--shade-rgb), .14);
   }
   .cal-month[hidden] { display: none; }
   .cal-mhead { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
@@ -473,7 +473,7 @@
     flex: none; width: 40px; height: 36px; font-size: 19px; line-height: 1; color: var(--ink-soft);
     background: none; border: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
-  .cal-mstep:hover { background: rgba(43, 38, 32, .06); }
+  .cal-mstep:hover { background: rgba(var(--ink-rgb), .06); }
   .cal-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
   .cal-mdow {
     text-align: center; padding: 2px 0 4px; font-family: var(--sans); font-size: 9px; font-weight: 700;
@@ -484,13 +484,13 @@
     min-height: 42px; padding: 4px 0; border: none; border-radius: 12px; background: none; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
-  .cal-mday:hover { background: rgba(43, 38, 32, .05); }
+  .cal-mday:hover { background: rgba(var(--ink-rgb), .05); }
   .cal-mnum { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1.1; color: var(--ink); }
   .cal-mday.out .cal-mnum { color: var(--ink-faint); font-weight: 400; }
   .cal-mday.today .cal-mnum { color: var(--red); }
   .cal-mday.on { background: var(--ink); }
   .cal-mday.on .cal-mnum { color: var(--paper); }
-  .cal-mday.on.today .cal-mnum { color: #ffb4a2; }
+  .cal-mday.on.today .cal-mnum { color: var(--today-on); }
   .cal-mday.on .cal-sdots i { background: var(--paper); opacity: .7; }
   .cal-mtoday {
     display: block; margin: 8px auto 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;

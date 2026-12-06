@@ -12,9 +12,10 @@
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
      somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PFppH8zZPx7df4xj//fq/0v+X9JEjZba0PasGxWyiAg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pXhWy3CXLuVvyzZ7m/uSoDVF2CpTWV+qT2nqZyuCP+A=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f7f3e9">
+<meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -38,6 +39,72 @@
     --green-soft: #dfeadf;
     --serif: "Iowan Old Style", ui-serif, "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* the pieces that used to be written straight in as white or paper */
+    --field: #fff;              /* a box you type into or pick from */
+    --surface: #fff;            /* a sheet lifted off the page */
+    --hover: #eae4d7;           /* a quiet grey-paper fill */
+    --mark: #f6e6a8;            /* the found words in search */
+    --dots: #e6dfd0;            /* the dotted paper behind everything */
+    --red-wash: #fdf1ee;
+    --today-on: #ffb4a2;        /* today's date on a picked (inked) day */
+    --ink-rgb: 43, 38, 32;      /* ink, for see-through fills and lines */
+    --shade-rgb: 43, 38, 32;    /* shadows: always dark, in both themes */
+    color-scheme: light;
+  }
+
+  /* Dark (1.5). The same warm paper at night: brown-black, not grey, with
+     the ink turned to cream. It follows the iPhone's own setting unless the
+     Menu says Light or Dark (html[data-theme]). The two blocks hold the same
+     values: one for "follow the phone", one for "always dark". */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1b1814;
+      --card: #24201b;
+      --ink: #ede6d9;
+      --ink-soft: #b4aa9b;
+      --ink-faint: #81786c;
+      --rule: #3e3830;
+      --red: #e2765f;
+      --red-soft: #4b2d26;
+      --blue: #7aa6c8;
+      --blue-soft: #233443;
+      --green: #74b585;
+      --green-soft: #223428;
+      --field: #2c2721;
+      --surface: #2a251f;
+      --hover: #38322a;
+      --mark: #6e5a1c;
+      --dots: #26221d;
+      --red-wash: #3b231d;
+      --today-on: #b8432c;
+      --ink-rgb: 237, 230, 217;
+      --shade-rgb: 0, 0, 0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1b1814;
+    --card: #24201b;
+    --ink: #ede6d9;
+    --ink-soft: #b4aa9b;
+    --ink-faint: #81786c;
+    --rule: #3e3830;
+    --red: #e2765f;
+    --red-soft: #4b2d26;
+    --blue: #7aa6c8;
+    --blue-soft: #233443;
+    --green: #74b585;
+    --green-soft: #223428;
+    --field: #2c2721;
+    --surface: #2a251f;
+    --hover: #38322a;
+    --mark: #6e5a1c;
+    --dots: #26221d;
+    --red-wash: #3b231d;
+    --today-on: #b8432c;
+    --ink-rgb: 237, 230, 217;
+    --shade-rgb: 0, 0, 0;
+    color-scheme: dark;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -48,7 +115,7 @@
 
   html, body {
     background-color: var(--paper);
-    background-image: radial-gradient(circle, #e6dfd0 1px, transparent 1px);
+    background-image: radial-gradient(circle, var(--dots) 1px, transparent 1px);
     background-size: 22px 22px;
     color: var(--ink);
     font-family: var(--serif);
@@ -123,7 +190,7 @@
     border-radius: 4px;
     padding: 10px 16px;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(43, 38, 32, 0.08);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.08);
     transition: color 0.15s, border-color 0.15s;
   }
   .toolbar-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
@@ -149,7 +216,7 @@
     height: 16px;
     cursor: pointer;
     flex: none;
-    box-shadow: 0 1px 3px rgba(43, 38, 32, 0.25);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.25);
   }
   .err-dot[hidden] { display: none; }
   .err-log {
@@ -172,7 +239,7 @@
     display: none;
     background: var(--card);
     border-radius: 10px;
-    box-shadow: 0 1px 4px rgba(43, 38, 32, 0.1);
+    box-shadow: 0 1px 4px rgba(var(--shade-rgb), 0.1);
     margin-bottom: 10px;
     overflow: hidden;
   }
@@ -234,7 +301,7 @@
     max-width: 680px;
     margin: 6vh auto 0;
     border-radius: 14px;
-    box-shadow: 0 18px 60px rgba(43, 38, 32, 0.35);
+    box-shadow: 0 18px 60px rgba(var(--shade-rgb), 0.35);
     display: flex;
     flex-direction: column;
     max-height: 84vh;
@@ -260,7 +327,7 @@
   .search-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .search-clear { color: var(--ink-soft); }
   .search-clear[hidden] { display: none; }
-  .search-close:hover, .search-clear:hover { background: rgba(43, 38, 32, .08); }
+  .search-close:hover, .search-clear:hover { background: rgba(var(--ink-rgb), .08); }
   .search-bar .search-input { flex: 1; min-width: 0; }
   /* A phone has no Escape key, so the hint is a desktop one. */
   @media (hover: none) {
@@ -324,7 +391,7 @@
   }
   .sr-item.is-done .sr-text { color: var(--ink-soft); text-decoration: line-through; }
   .sr-item.is-deleted .sr-text { color: var(--ink-faint); font-style: italic; }
-  .sr-text mark { background: #f6e6a8; color: inherit; border-radius: 2px; padding: 0 1px; }
+  .sr-text mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
   .sr-meta {
     font-family: var(--sans);
     font-size: 10px;
@@ -348,8 +415,8 @@
     border-radius: 6px;
   }
   @keyframes search-hit {
-    0%   { background: #f6e6a8; }
-    70%  { background: #f6e6a8; }
+    0%   { background: var(--mark); }
+    70%  { background: var(--mark); }
     100% { background: transparent; }
   }
   /* On a phone the search is a sheet from the top, not the whole screen:
@@ -373,7 +440,7 @@
     background: var(--card);
     border: 1px solid var(--rule);
     border-radius: 50%;
-    box-shadow: 0 2px 10px rgba(43, 38, 32, 0.18);
+    box-shadow: 0 2px 10px rgba(var(--shade-rgb), 0.18);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -398,7 +465,7 @@
     min-width: 0;
     border-radius: 4px;
     border-top: 4px solid;
-    box-shadow: 0 2px 12px rgba(43, 38, 32, 0.1);
+    box-shadow: 0 2px 12px rgba(var(--shade-rgb), 0.1);
     padding: 34px 34px 20px;
     display: flex;
     flex-direction: column;
@@ -480,14 +547,14 @@
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: #fff;
+    color: var(--paper);
     /* never the browser's own grey: white lettering on it cannot be read */
     background: var(--ink);
     border: none;
     border-radius: 4px;
     padding: 0 22px;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(43, 38, 32, 0.15);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.15);
     transition: filter 0.15s;
   }
   .panel.personal .add-btn { background: var(--red); }
@@ -682,25 +749,25 @@
   .modal.rep-sheet { --tint: #b3701f; font-family: var(--sans); max-width: 480px; padding: 24px 22px; }
   .rep-sheet h2 { font-family: var(--serif); }
   .rep-lab { margin: 16px 0 7px; font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-faint); }
-  .rep-input { width: 100%; box-sizing: border-box; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 12px; font: 17px var(--serif); background: #fff; color: var(--ink); }
+  .rep-input { width: 100%; box-sizing: border-box; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 12px; font: 17px var(--serif); background: var(--field); color: var(--ink); }
   .rep-input.rep-need { border-color: var(--red); }
   .rep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .rep-chip, .rep-wd, .rep-more, .rep-time-x {
-    border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 999px;
+    border: 1px solid var(--rule); background: var(--field); color: var(--ink); border-radius: 999px;
     padding: 8px 12px; font: 600 14px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .rep-chip.on { background: var(--tint); border-color: var(--tint); color: #fff; }
   .rep-week { display: flex; gap: 5px; }
   .rep-wd { flex: 1; padding: 10px 0; border-radius: 10px; }
-  .rep-wd.on { background: color-mix(in srgb, var(--tint) 18%, #fff); border-color: var(--tint); color: var(--ink); }
-  .rep-pick { border: 1px solid var(--rule); border-radius: 10px; padding: 9px 10px; font: 600 15px var(--sans); background: #fff; color: var(--ink); }
+  .rep-wd.on { background: color-mix(in srgb, var(--tint) 18%, var(--field)); border-color: var(--tint); color: var(--ink); }
+  .rep-pick { border: 1px solid var(--rule); border-radius: 10px; padding: 9px 10px; font: 600 15px var(--sans); background: var(--field); color: var(--ink); }
   .rep-line { display: flex; gap: 8px; flex-wrap: wrap; }
   .rep-times { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .rep-time { display: flex; align-items: center; gap: 4px; }
-  .rep-time-input { border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font: 600 16px var(--sans); background: #fff; color: var(--ink); }
+  .rep-time-input { border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font: 600 16px var(--sans); background: var(--field); color: var(--ink); }
   .rep-time-x { padding: 6px 10px; color: var(--ink-soft); }
   .rep-more { border-style: dashed; color: var(--tint); }
-  .rep-miss { border: 1px solid var(--rule); border-radius: 12px; background: #fff; overflow: hidden; }
+  .rep-miss { border: 1px solid var(--rule); border-radius: 12px; background: var(--field); overflow: hidden; }
   .rep-opt {
     display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 12px; border: 0;
     border-bottom: 1px solid var(--rule); background: none; font: 15px/1.3 var(--sans); color: var(--ink); cursor: pointer;
@@ -714,15 +781,15 @@
   .rep-delete { margin-top: 8px; color: var(--red); }
   .rep-hist-sub { margin: 0; font-size: 13px; color: var(--ink-soft); }
   .rep-big { display: flex; gap: 10px; margin-top: 14px; }
-  .rep-big div { flex: 1; border: 1px solid var(--rule); border-radius: 12px; padding: 10px; text-align: center; background: #fff; }
+  .rep-big div { flex: 1; border: 1px solid var(--rule); border-radius: 12px; padding: 10px; text-align: center; background: var(--field); }
   .rep-big b { display: block; font: 700 26px/1.2 var(--serif); color: var(--ink); }
   .rep-big span { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
   .rep-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
   .rep-cal-h { font: 700 11px var(--sans); color: var(--ink-faint); }
-  .rep-day { height: 32px; border-radius: 8px; display: grid; place-items: center; font: 600 12px var(--sans); color: var(--ink); background: #fff; border: 1px solid var(--rule); box-sizing: border-box; }
+  .rep-day { height: 32px; border-radius: 8px; display: grid; place-items: center; font: 600 12px var(--sans); color: var(--ink); background: var(--field); border: 1px solid var(--rule); box-sizing: border-box; }
   .rep-day.none { background: transparent; border-color: transparent; color: var(--ink-faint); }
   .rep-day.full { background: var(--tint); border-color: var(--tint); color: #fff; }
-  .rep-day.half { background: color-mix(in srgb, var(--tint) 30%, #fff); border-color: color-mix(in srgb, var(--tint) 45%, #fff); }
+  .rep-day.half { background: color-mix(in srgb, var(--tint) 30%, var(--field)); border-color: color-mix(in srgb, var(--tint) 45%, var(--field)); }
   .rep-day.miss { border: 1.5px dashed var(--red); color: var(--red); }
   .rep-day.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
   .rep-legend { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); }
@@ -755,7 +822,7 @@
     background: var(--card);
     border-radius: 14px;
     border-top: 3px solid var(--ink-soft);
-    box-shadow: 0 2px 14px rgba(43, 38, 32, 0.08);
+    box-shadow: 0 2px 14px rgba(var(--shade-rgb), 0.08);
     padding: 20px 20px 10px;
     display: flex;
     flex-direction: column;
@@ -1014,7 +1081,7 @@
     -webkit-tap-highlight-color: transparent;
     transition: background .15s ease;
   }
-  .cal-sday:hover { background: rgba(43, 38, 32, .05); }
+  .cal-sday:hover { background: rgba(var(--ink-rgb), .05); }
   .cal-sdow {
     font-family: var(--sans); font-size: 8.5px; font-weight: 700;
     letter-spacing: .8px; text-transform: uppercase; color: var(--ink-faint);
@@ -1032,7 +1099,7 @@
   .cal-sday.on .cal-snum,
   .cal-sday.on .cal-sdow { color: var(--paper); }
   .cal-sday.on.today .cal-snum,
-  .cal-sday.on.today .cal-sdow { color: #ffb4a2; }
+  .cal-sday.on.today .cal-sdow { color: var(--today-on); }
   .cal-sdots { display: flex; gap: 2px; height: 4px; align-items: center; }
   .cal-sdots i {
     width: 3px; height: 3px; border-radius: 50%;
@@ -1044,7 +1111,7 @@
      grid is exactly what this week view deliberately is not. */
   .cal-modes {
     display: flex; gap: 3px; margin: 0 0 7px;
-    background: rgba(43, 38, 32, .05);
+    background: rgba(var(--ink-rgb), .05);
     border-radius: 8px; padding: 2px;
     align-self: flex-start;
   }
@@ -1089,7 +1156,7 @@
   .cal-mode.on {
     background: var(--surface, #fff);
     color: var(--ink);
-    box-shadow: 0 1px 3px rgba(43, 38, 32, .12);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), .12);
   }
 
   .cal-week { flex: 1; min-height: 0; overflow-y: auto; }
@@ -1147,7 +1214,7 @@
     display: block; width: 100%;
     font-family: var(--sans); font-size: 10px; letter-spacing: .2px;
     text-align: left; color: var(--ink-soft);
-    background: rgba(43, 38, 32, .05);
+    background: rgba(var(--ink-rgb), .05);
     border: none; border-radius: 6px;
     padding: 5px 8px; margin: 0 0 6px; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -1198,7 +1265,7 @@
   .ev-who {
     display: inline-block;
     font-size: 11.5px; color: var(--ink-soft);
-    background: rgba(43, 38, 32, .06);
+    background: rgba(var(--ink-rgb), .06);
     border-radius: 20px; padding: 2px 9px; margin: 0 4px 4px 0;
   }
   .ev-who.out { text-decoration: line-through; opacity: .6; }
@@ -1233,7 +1300,7 @@
   .cal-switch {
     -webkit-appearance: none; appearance: none; flex: none; margin: 0; cursor: pointer;
     width: 46px; height: 28px; border-radius: 999px; position: relative;
-    background: rgba(43, 38, 32, .16); transition: background .18s ease;
+    background: rgba(var(--ink-rgb), .16); transition: background .18s ease;
   }
   .cal-switch::after {
     content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
@@ -1274,7 +1341,7 @@
     border: none; border-radius: 7px; padding: 0 14px; cursor: pointer;
   }
   .cal-feedadd.alt {
-    background: rgba(43, 38, 32, .08); color: var(--ink);
+    background: rgba(var(--ink-rgb), .08); color: var(--ink);
     padding: 7px 12px; position: relative; overflow: hidden;
     display: inline-flex; align-items: center;
   }
@@ -1348,7 +1415,7 @@
     border-left: 3px solid var(--item, var(--ink-soft));
     border-radius: 6px;
     padding: 5px 7px 6px;
-    box-shadow: 0 6px 18px rgba(43, 38, 32, .14);
+    box-shadow: 0 6px 18px rgba(var(--shade-rgb), .14);
     z-index: 6;
     display: flex; flex-direction: column; gap: 5px;
   }
@@ -1372,7 +1439,7 @@
     max-width: 620px; margin: 0 auto;
     padding: 14px 16px 12px; gap: 10px;
     border-radius: 16px; border-left-width: 4px;
-    box-shadow: 0 -4px 26px rgba(43, 38, 32, .20);
+    box-shadow: 0 -4px 26px rgba(var(--shade-rgb), .20);
   }
   .cal-new.docked .cal-newinput { font-size: 18px; padding: 8px 2px; }
   .cal-newday {
@@ -1407,7 +1474,7 @@
   .cal-chip {
     font-family: var(--sans); font-size: 9px; font-weight: 700;
     letter-spacing: .4px;
-    color: var(--ink-soft); background: rgba(43, 38, 32, .06);
+    color: var(--ink-soft); background: rgba(var(--ink-rgb), .06);
     border: none; border-radius: 20px; padding: 3px 8px; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1448,7 +1515,7 @@
     padding: 6px 10px; border-radius: 8px; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .cal-step:hover { background: rgba(43, 38, 32, .06); }
+  .cal-step:hover { background: rgba(var(--ink-rgb), .06); }
   .cal-day {
     flex: 1;
     font-family: var(--serif); font-size: 17px; font-weight: 700;
@@ -1467,8 +1534,8 @@
   /* ── The month, under the date ── */
   .cal-month {
     margin: 0 0 10px; padding: 10px 10px 8px; border-radius: 16px;
-    background: var(--paper, #fffdf7); border: 1px solid rgba(43, 38, 32, .1);
-    box-shadow: 0 10px 28px rgba(43, 38, 32, .14);
+    background: var(--paper, #fffdf7); border: 1px solid rgba(var(--ink-rgb), .1);
+    box-shadow: 0 10px 28px rgba(var(--shade-rgb), .14);
   }
   .cal-month[hidden] { display: none; }
   .cal-mhead { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
@@ -1477,7 +1544,7 @@
     flex: none; width: 40px; height: 36px; font-size: 19px; line-height: 1; color: var(--ink-soft);
     background: none; border: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
-  .cal-mstep:hover { background: rgba(43, 38, 32, .06); }
+  .cal-mstep:hover { background: rgba(var(--ink-rgb), .06); }
   .cal-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
   .cal-mdow {
     text-align: center; padding: 2px 0 4px; font-family: var(--sans); font-size: 9px; font-weight: 700;
@@ -1488,13 +1555,13 @@
     min-height: 42px; padding: 4px 0; border: none; border-radius: 12px; background: none; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
-  .cal-mday:hover { background: rgba(43, 38, 32, .05); }
+  .cal-mday:hover { background: rgba(var(--ink-rgb), .05); }
   .cal-mnum { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1.1; color: var(--ink); }
   .cal-mday.out .cal-mnum { color: var(--ink-faint); font-weight: 400; }
   .cal-mday.today .cal-mnum { color: var(--red); }
   .cal-mday.on { background: var(--ink); }
   .cal-mday.on .cal-mnum { color: var(--paper); }
-  .cal-mday.on.today .cal-mnum { color: #ffb4a2; }
+  .cal-mday.on.today .cal-mnum { color: var(--today-on); }
   .cal-mday.on .cal-sdots i { background: var(--paper); opacity: .7; }
   .cal-mtoday {
     display: block; margin: 8px auto 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
@@ -1832,7 +1899,7 @@
   }
   .note-chip.personal { background: var(--red-soft); color: var(--red); }
   .note-chip.business { background: var(--blue-soft); color: var(--blue); }
-  .note-chip.gone { background: #eae4d7; color: var(--ink-faint); }
+  .note-chip.gone { background: var(--hover); color: var(--ink-faint); }
   .note-date {
     font-family: var(--sans);
     font-size: 10.5px;
@@ -1872,7 +1939,7 @@
     font-size: 10.5px;
     font-weight: 700;
     color: var(--green);
-    background: #dfeadf;
+    background: var(--green-soft);
     border: none;
     border-radius: 10px;
     padding: 2px 7px;
@@ -1948,7 +2015,7 @@
 
   /* Recently deleted drawer */
   .completed-section.trash .completed-toggle { color: var(--ink-faint); }
-  .completed-section.trash .count-badge { background: #d9d2c2; }
+  .completed-section.trash .count-badge { background: var(--rule); }
   .completed-section.trash .task-text {
     text-decoration: none;
     color: var(--ink-faint);
@@ -1958,7 +2025,7 @@
     border-color: var(--ink-faint);
     background: transparent;
   }
-  .completed-section.trash .task-circle:hover { background: #eae4d7; }
+  .completed-section.trash .task-circle:hover { background: var(--hover); }
 
   /* ── Panel footer ────────────────────────── */
   .panel-footer {
@@ -1999,7 +2066,7 @@
     max-height: 100%;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    box-shadow: 0 14px 44px rgba(43, 38, 32, 0.32);
+    box-shadow: 0 14px 44px rgba(var(--shade-rgb), 0.32);
     animation: picker-rise 0.22s ease;
   }
   @keyframes picker-rise {
@@ -2027,19 +2094,19 @@
   .style-block { display: none; margin-bottom: 18px; }
   .style-seg {
     display: flex; gap: 3px; padding: 3px;
-    background: rgba(43, 38, 32, .07); border-radius: 13px;
+    background: rgba(var(--ink-rgb), .07); border-radius: 13px;
   }
   .style-opt {
     flex: 1; border: none; background: transparent; border-radius: 10px;
     padding: 11px 8px 9px; cursor: pointer;
     font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .4px;
-    color: var(--ink-faint); --seg: #f0ede4;
+    color: var(--ink-faint); --seg: var(--hover);
     -webkit-tap-highlight-color: transparent;
     transition: background .18s ease, color .18s ease, box-shadow .18s ease;
   }
   .style-opt[aria-checked="true"] {
     background: var(--card); color: var(--ink); --seg: var(--card);
-    box-shadow: 0 1px 5px rgba(43, 38, 32, .2);
+    box-shadow: 0 1px 5px rgba(var(--shade-rgb), .2);
   }
   /* each option draws what it does: a card on a pile, a card between two */
   .style-glyph { position: relative; display: block; width: 38px; height: 24px; margin: 0 auto 7px; }
@@ -2164,7 +2231,7 @@
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(43, 38, 32, 0.45);
+    background: rgba(var(--shade-rgb), 0.45);
     display: none;
     align-items: center;
     justify-content: center;
@@ -2178,7 +2245,7 @@
   .modal {
     background: var(--card);
     border-radius: 4px;
-    box-shadow: 0 8px 40px rgba(43, 38, 32, 0.35);
+    box-shadow: 0 8px 40px rgba(var(--shade-rgb), 0.35);
     max-width: 560px;
     width: 100%;
     padding: 28px;
@@ -2200,7 +2267,7 @@
   .modal-x {
     flex: none; width: 34px; height: 34px; margin: -15px -15px 0 0;
     border: none; border-radius: 50%; cursor: pointer;
-    background: #efe9dc; color: var(--ink-soft);
+    background: var(--hover); color: var(--ink-soft);
     font-family: var(--sans); font-size: 19px; line-height: 34px; text-align: center;
   }
   .modal-x:active { transform: scale(.94); }
@@ -2404,6 +2471,12 @@
   .menu-page .menu-row > span.rate-label:first-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu-page #team-join-box { border-top: 0; margin-top: 0; padding-top: 0; }
   .menu-page h2:focus { outline: none; }
+
+  /* Appearance (1.5): Auto / Light / Dark, a small segmented switch */
+  .menu-page .menu-row.menu-theme { cursor: default; }
+  .theme-seg { display: inline-flex; flex: none; padding: 2px; border-radius: 9px; background: var(--hover); }
+  .theme-seg button { border: 0; background: none; color: var(--ink-soft); font: 600 13px/1 var(--sans); padding: 7px 10px; border-radius: 7px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .theme-seg button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .18); }
   /* ── Founding members ── */
   /* Invitations are put away in version 1.0: the 25% discount was cancelled,
      and referrals (a free month for both) replace them in the next update. */
@@ -2437,7 +2510,7 @@
   .ref-reward.test { background: var(--paper); color: var(--ink-soft); font-size: 13px; }
   .ref-banner { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 40;
     max-width: 520px; margin: 0 auto; background: var(--card); border: 1px solid var(--rule); border-radius: 14px;
-    box-shadow: 0 12px 36px rgba(43, 38, 32, .22); padding: 14px 44px 14px 16px; font: 14px/1.45 var(--sans); color: var(--ink); }
+    box-shadow: 0 12px 36px rgba(var(--shade-rgb), .22); padding: 14px 44px 14px 16px; font: 14px/1.45 var(--sans); color: var(--ink); }
   .ref-banner b { font-weight: 700; }
   .ref-banner button { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: none; font-size: 22px; color: var(--ink-soft); cursor: pointer; }
   .member-h {
@@ -2554,7 +2627,7 @@
     font-family: var(--sans);
     font-size: 12.5px;
     line-height: 1.35;
-    box-shadow: 0 6px 20px rgba(43, 38, 32, .3);
+    box-shadow: 0 6px 20px rgba(var(--shade-rgb), .3);
     transition: transform .32s cubic-bezier(.22, 1.12, .36, 1), opacity .25s ease;
     opacity: 0;
     pointer-events: none;
@@ -2626,8 +2699,8 @@
      button; the step to do next is filled in and its box outlined, done steps get a tick. */
   .how-steps { list-style: none; margin: 10px 0 6px; padding: 0; counter-reset: how; }
   .how-step { counter-increment: how; display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; position: relative; padding: 0 0 16px; }
-  .how-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: rgba(43, 38, 32, .12); }
-  .how-n { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgba(43, 38, 32, .22); color: #8a8073;
+  .how-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 2px; width: 2px; background: rgba(var(--ink-rgb), .12); }
+  .how-n { width: 30px; height: 30px; border-radius: 50%; box-sizing: border-box; border: 2px solid rgba(var(--ink-rgb), .22); color: var(--ink-soft);
            display: flex; align-items: center; justify-content: center; font: 600 14px/1 var(--sans, -apple-system, system-ui, sans-serif); background: var(--card, #fffdf7); }
   .how-n::before { content: counter(how); }
   .how-step.now .how-n { background: var(--red, #c8553d); border-color: var(--red, #c8553d); color: #fff; box-shadow: 0 0 0 4px rgba(200, 85, 61, .16); }
@@ -2636,8 +2709,8 @@
   .how-b { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
   .how-b .modal-btn { margin: 0; }
   .how-t { font-weight: 600; color: var(--ink, #2b2620); font-size: 15px; }
-  .how-d { font-size: 13px; color: #8a8073; line-height: 1.35; }
-  .how-step:not(.now):not(.done) .how-t { color: #8a8073; }
+  .how-d { font-size: 13px; color: var(--ink-soft); line-height: 1.35; }
+  .how-step:not(.now):not(.done) .how-t { color: var(--ink-soft); }
   .how-b .sync-token { margin: 4px 0 0; }
   .how-step.now .sync-token { border-color: var(--red, #c8553d); box-shadow: 0 0 0 3px rgba(200, 85, 61, .14); }
   .how-step.done .sync-token { border-color: rgba(47, 143, 78, .55); }
@@ -2742,7 +2815,7 @@
       margin-top: -7px;                 /* the overlap */
       border-radius: 14px;
       border-top-width: 3px;
-      box-shadow: 0 -3px 10px rgba(43, 38, 32, 0.09);
+      box-shadow: 0 -3px 10px rgba(var(--shade-rgb), 0.09);
       position: relative;
       cursor: pointer;
     }
@@ -2808,7 +2881,7 @@
       flex-direction: column;
       position: relative;
       z-index: 5;                        /* lifted clear of the tucked cards */
-      box-shadow: 0 4px 16px rgba(43, 38, 32, 0.13);
+      box-shadow: 0 4px 16px rgba(var(--shade-rgb), 0.13);
     }
     .panel.expanded .task-list,
     .panel.expanded .note-list,
@@ -2961,9 +3034,9 @@
         inset 0 1px 0 rgba(255, 255, 255, .38),
         inset 0 0 0 .5px rgba(255, 255, 255, .16),
         inset 0 -1px 0 rgba(0, 0, 0, .16),
-        0 -3px 10px -4px rgba(43, 38, 32, .30),
-        0 2px 4px rgba(43, 38, 32, .12),
-        0 12px 26px -8px rgba(43, 38, 32, .36);
+        0 -3px 10px -4px rgba(var(--shade-rgb), .30),
+        0 2px 4px rgba(var(--shade-rgb), .12),
+        0 12px 26px -8px rgba(var(--shade-rgb), .36);
     }
     /* A fine grain, so the gradient is a surface. Drawn by the browser from
        a few bytes rather than shipped as a picture. */
@@ -3041,7 +3114,7 @@
       border-radius: 999px; padding: 5px 12px;
       font-family: var(--sans); font-size: 9.5px; font-weight: 700;
       letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-soft);
-      box-shadow: 0 2px 10px rgba(43, 38, 32, .2);
+      box-shadow: 0 2px 10px rgba(var(--shade-rgb), .2);
       white-space: nowrap; pointer-events: none;
       opacity: 0; transition: opacity .35s ease;
     }
@@ -3109,7 +3182,7 @@
     .deck-title-dot { color: var(--red); }
     .deck-done {
       font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .3px;
-      color: var(--ink); background: rgba(43, 38, 32, .08);
+      color: var(--ink); background: rgba(var(--ink-rgb), .08);
       border: none; border-radius: 999px; padding: 9px 17px; cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
@@ -3121,10 +3194,10 @@
       font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .5px;
       color: var(--card); background: var(--ink);
       border: none; border-radius: 999px; padding: 13px 20px; cursor: pointer;
-      box-shadow: 0 8px 18px -8px rgba(43, 38, 32, .55);
+      box-shadow: 0 8px 18px -8px rgba(var(--shade-rgb), .55);
       -webkit-tap-highlight-color: transparent;
     }
-    .deck-act.quiet { color: var(--ink-soft); background: rgba(43, 38, 32, .07); box-shadow: none; }
+    .deck-act.quiet { color: var(--ink-soft); background: rgba(var(--shade-rgb), .07); box-shadow: none; }
     .deck-done:active, .deck-act:active { transform: scale(.96); }
 
     /* ── The second card style: "iOS 27" ──────────────────
@@ -3154,8 +3227,8 @@
     /* nothing covers a card in the grid, so its count needs no second copy */
     .card-fan.theme-ios27 .fc-peek { display: none; }
     /* the list you are on, marked */
-    .card-fan.theme-ios27 .fan-card { outline: 4px solid rgba(43, 38, 32, 0); outline-offset: 4px; transition: outline-color .2s ease; }
-    .card-fan.theme-ios27.open .fan-card.pos-active { outline-color: rgba(43, 38, 32, .78); }
+    .card-fan.theme-ios27 .fan-card { outline: 4px solid rgba(var(--ink-rgb), 0); outline-offset: 4px; transition: outline-color .2s ease; }
+    .card-fan.theme-ios27.open .fan-card.pos-active { outline-color: rgba(var(--ink-rgb), .78); }
 
     /* the deck carries the identity now, so the card below drops its own
        heading and the spines it used to stack underneath */
@@ -3504,7 +3577,7 @@
   .lists-pop {
     position: absolute; z-index: 60; width: 270px; max-height: 70vh; overflow: auto;
     background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
-    box-shadow: 0 14px 40px rgba(43, 38, 32, .22); padding: 12px 14px 10px;
+    box-shadow: 0 14px 40px rgba(var(--shade-rgb), .22); padding: 12px 14px 10px;
     font-family: var(--sans); color: var(--ink);
   }
   .lists-pop-head { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
@@ -3522,7 +3595,7 @@
   .toolbar-btn.undo-drawer {
     color: var(--red);
     border-color: var(--red);
-    background: #fdf1ee;
+    background: var(--red-wash);
   }
   .toolbar-btn.undo-drawer:hover { color: var(--red); border-color: var(--red); }
   .toolbar-btn.undo-drawer { white-space: nowrap; }
@@ -3543,7 +3616,7 @@
      keys and the dots all move it; Escape is Skip. */
   .guide {
     position: fixed; inset: 0; z-index: 70; display: none;
-    background: rgba(43, 38, 32, 0.45);
+    background: rgba(var(--shade-rgb), 0.45);
     align-items: center; justify-content: center;
     font-family: var(--sans); color: var(--ink);
   }
@@ -3552,14 +3625,14 @@
     position: relative; display: flex; flex-direction: column;
     width: min(440px, calc(100vw - 32px)); height: min(640px, calc(100vh - 48px));
     background: var(--paper); border-radius: 22px; overflow: hidden;
-    box-shadow: 0 24px 64px rgba(43, 38, 32, .28);
+    box-shadow: 0 24px 64px rgba(var(--shade-rgb), .28);
   }
   .guide-top { display: flex; justify-content: flex-end; padding: 10px 10px 0; flex: none; }
   .guide-text-btn {
     min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none;
     font: 600 15px/1 var(--sans); color: var(--ink-soft); cursor: pointer; letter-spacing: .2px;
   }
-  .guide-text-btn:hover, .guide-text-btn:focus-visible { background: rgba(43, 38, 32, .07); color: var(--ink); }
+  .guide-text-btn:hover, .guide-text-btn:focus-visible { background: rgba(var(--ink-rgb), .07); color: var(--ink); }
   .guide-text-btn[aria-hidden="true"] { visibility: hidden; }
   .guide-viewport { flex: 1; overflow: hidden; touch-action: pan-y; }
   .guide-track { display: flex; height: 100%; transition: transform .32s cubic-bezier(.2, 0, 0, 1); }
@@ -3587,7 +3660,7 @@
   .guide-next {
     justify-self: end; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px;
     background: var(--ink); color: var(--card); font: 600 15px/1 var(--sans); cursor: pointer;
-    box-shadow: 0 1px 3px rgba(43, 38, 32, .25); white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), .25); white-space: nowrap;
   }
   .guide button:focus:not(:focus-visible) { outline: none; }
   .guide button:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 3px; }
@@ -3789,7 +3862,7 @@
     html.has-pill #bell-btn, html.pill-top #bell-btn { min-width: 0; }   /* round at any size */
     html.has-pill #bell-btn { --bell: calc(var(--rail-b, 52px) * .44); }
     html.pill-top #bell-btn { --bell: calc(var(--rail-b, 46px) * .46); }
-    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { stroke: #2b2620; }
+    html.has-pill #bell-btn svg, html.pill-top #bell-btn svg { stroke: var(--ink); }
     html.has-pill #bell-btn .bell-count, html.pill-top #bell-btn .bell-count { top: -4px; right: -4px; font-size: 11px; color: #fff; }
     /* Each symbol carries its name underneath, as Material's navigation
        rail does. Two calendar-ish symbols side by side were read as the
@@ -3927,6 +4000,7 @@
       <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch" style="display:none"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
       <p class="modal-hint" id="keycloud-msg" role="status"></p>
       <p class="modal-hint" id="remind-msg" role="status"></p>
+      <div class="menu-row menu-theme" id="theme-row"><span>Appearance<small class="menu-sub" id="theme-sub">Follows your iPhone</small></span><span class="theme-seg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme-pick="auto">Auto</button><button type="button" role="radio" data-theme-pick="light">Light</button><button type="button" role="radio" data-theme-pick="dark">Dark</button></span></div>
       <div class="menu-group">More</div>
       <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications</span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-join" data-go="join"><span>Join a shared list</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
@@ -4564,6 +4638,14 @@
       document.documentElement.classList.add(was.b >= was.w ? "has-pill" : "pill-top");
     }
   } catch (e) { /* nothing remembered: it is found out the slow way */ }
+})();
+// The appearance picked in the Menu (1.5), before the first paint: "dark" or
+// "light" holds whatever the phone says; nothing written means follow it.
+(function () {
+  try {
+    var t = localStorage.getItem("dia_todo_theme_v1");
+    if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) { /* follow the phone */ }
 })();
 (function () {
   "use strict";
@@ -7882,7 +7964,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-06-1132";
+  var BUILD = "2026-12-06-1155";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -20403,6 +20485,69 @@
       queued = true;
       requestAnimationFrame(function () { queued = false; if (modal.classList.contains("show")) menuPaint(); });
     }).observe(sheet, { attributes: true, attributeFilter: ["style"], childList: true, subtree: true, characterData: true });
+  })();
+
+  // ── Appearance (1.5) ─────────────────────────────────────
+  // Light, dark, or whatever the phone is set to (the start). The colours
+  // themselves are all in the stylesheet: this only says which set is in
+  // force, by writing data-theme on the page, or taking it away to follow
+  // the phone. It is kept on this device only, like the phone's own setting.
+  var THEME_KEY = "dia_todo_theme_v1";
+  var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function themePicked() {
+    try { var t = localStorage.getItem(THEME_KEY); return t === "dark" || t === "light" ? t : "auto"; }
+    catch (e) { return "auto"; }
+  }
+  function themeShown() {
+    var t = themePicked();
+    return t === "auto" ? (darkQuery && darkQuery.matches ? "dark" : "light") : t;
+  }
+  function themeApply() {
+    var t = themePicked(), root = document.documentElement;
+    if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    // the bar the browser or the phone draws above the page takes the paper's colour
+    var paper = getComputedStyle(root).getPropertyValue("--paper").trim() || "#f7f3e9";
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+      if (m.getAttribute("content") !== paper) m.setAttribute("content", paper);
+    });
+    // the iPhone app: its status bar, the sheets it draws itself, the colour behind the page
+    var bridge = NATIVE && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppearanceBridge;
+    if (bridge && bridge.set) { try { bridge.set({ mode: t }).catch(function () {}); } catch (e) {} }
+    themePaint();
+  }
+  function themePaint() {
+    var t = themePicked();
+    document.querySelectorAll("[data-theme-pick]").forEach(function (b) {
+      var on = b.getAttribute("data-theme-pick") === t ? "true" : "false";
+      if (b.getAttribute("aria-checked") !== on) b.setAttribute("aria-checked", on);
+    });
+    var sub = document.getElementById("theme-sub");
+    var words = t === "dark" ? "Always dark" : t === "light" ? "Always light"
+      : (NATIVE ? "Follows your iPhone" : "Follows this device");
+    if (sub && sub.textContent !== words) sub.textContent = words;
+  }
+  function themePick(t) {
+    try {
+      if (t === "dark" || t === "light") localStorage.setItem(THEME_KEY, t);
+      else localStorage.removeItem(THEME_KEY);
+    } catch (e) {}
+    themeApply();
+  }
+
+  (function () {
+    var row = document.getElementById("theme-row");
+    if (row) row.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-theme-pick]");
+      if (b) themePick(b.getAttribute("data-theme-pick"));
+    });
+    // the phone changing over at sunset, while Do. is open
+    if (darkQuery) {
+      var changed = function () { if (themePicked() === "auto") themeApply(); };
+      if (darkQuery.addEventListener) darkQuery.addEventListener("change", changed);
+      else if (darkQuery.addListener) darkQuery.addListener(changed);
+    }
+    themeApply();
   })();
   // ── Web Push (real notifications with the app closed) ────
 

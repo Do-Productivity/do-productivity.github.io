@@ -13,6 +13,72 @@
     --green-soft: #dfeadf;
     --serif: "Iowan Old Style", ui-serif, "Palatino Linotype", Palatino, Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    /* the pieces that used to be written straight in as white or paper */
+    --field: #fff;              /* a box you type into or pick from */
+    --surface: #fff;            /* a sheet lifted off the page */
+    --hover: #eae4d7;           /* a quiet grey-paper fill */
+    --mark: #f6e6a8;            /* the found words in search */
+    --dots: #e6dfd0;            /* the dotted paper behind everything */
+    --red-wash: #fdf1ee;
+    --today-on: #ffb4a2;        /* today's date on a picked (inked) day */
+    --ink-rgb: 43, 38, 32;      /* ink, for see-through fills and lines */
+    --shade-rgb: 43, 38, 32;    /* shadows: always dark, in both themes */
+    color-scheme: light;
+  }
+
+  /* Dark (1.5). The same warm paper at night: brown-black, not grey, with
+     the ink turned to cream. It follows the iPhone's own setting unless the
+     Menu says Light or Dark (html[data-theme]). The two blocks hold the same
+     values: one for "follow the phone", one for "always dark". */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1b1814;
+      --card: #24201b;
+      --ink: #ede6d9;
+      --ink-soft: #b4aa9b;
+      --ink-faint: #81786c;
+      --rule: #3e3830;
+      --red: #e2765f;
+      --red-soft: #4b2d26;
+      --blue: #7aa6c8;
+      --blue-soft: #233443;
+      --green: #74b585;
+      --green-soft: #223428;
+      --field: #2c2721;
+      --surface: #2a251f;
+      --hover: #38322a;
+      --mark: #6e5a1c;
+      --dots: #26221d;
+      --red-wash: #3b231d;
+      --today-on: #b8432c;
+      --ink-rgb: 237, 230, 217;
+      --shade-rgb: 0, 0, 0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1b1814;
+    --card: #24201b;
+    --ink: #ede6d9;
+    --ink-soft: #b4aa9b;
+    --ink-faint: #81786c;
+    --rule: #3e3830;
+    --red: #e2765f;
+    --red-soft: #4b2d26;
+    --blue: #7aa6c8;
+    --blue-soft: #233443;
+    --green: #74b585;
+    --green-soft: #223428;
+    --field: #2c2721;
+    --surface: #2a251f;
+    --hover: #38322a;
+    --mark: #6e5a1c;
+    --dots: #26221d;
+    --red-wash: #3b231d;
+    --today-on: #b8432c;
+    --ink-rgb: 237, 230, 217;
+    --shade-rgb: 0, 0, 0;
+    color-scheme: dark;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -23,7 +89,7 @@
 
   html, body {
     background-color: var(--paper);
-    background-image: radial-gradient(circle, #e6dfd0 1px, transparent 1px);
+    background-image: radial-gradient(circle, var(--dots) 1px, transparent 1px);
     background-size: 22px 22px;
     color: var(--ink);
     font-family: var(--serif);
@@ -98,7 +164,7 @@
     border-radius: 4px;
     padding: 10px 16px;
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(43, 38, 32, 0.08);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.08);
     transition: color 0.15s, border-color 0.15s;
   }
   .toolbar-btn:hover { color: var(--ink); border-color: var(--ink-faint); }
@@ -124,7 +190,7 @@
     height: 16px;
     cursor: pointer;
     flex: none;
-    box-shadow: 0 1px 3px rgba(43, 38, 32, 0.25);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.25);
   }
   .err-dot[hidden] { display: none; }
   .err-log {
@@ -147,7 +213,7 @@
     display: none;
     background: var(--card);
     border-radius: 10px;
-    box-shadow: 0 1px 4px rgba(43, 38, 32, 0.1);
+    box-shadow: 0 1px 4px rgba(var(--shade-rgb), 0.1);
     margin-bottom: 10px;
     overflow: hidden;
   }

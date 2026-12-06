@@ -13,7 +13,7 @@
     max-height: 100%;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    box-shadow: 0 14px 44px rgba(43, 38, 32, 0.32);
+    box-shadow: 0 14px 44px rgba(var(--shade-rgb), 0.32);
     animation: picker-rise 0.22s ease;
   }
   @keyframes picker-rise {
@@ -41,19 +41,19 @@
   .style-block { display: none; margin-bottom: 18px; }
   .style-seg {
     display: flex; gap: 3px; padding: 3px;
-    background: rgba(43, 38, 32, .07); border-radius: 13px;
+    background: rgba(var(--ink-rgb), .07); border-radius: 13px;
   }
   .style-opt {
     flex: 1; border: none; background: transparent; border-radius: 10px;
     padding: 11px 8px 9px; cursor: pointer;
     font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .4px;
-    color: var(--ink-faint); --seg: #f0ede4;
+    color: var(--ink-faint); --seg: var(--hover);
     -webkit-tap-highlight-color: transparent;
     transition: background .18s ease, color .18s ease, box-shadow .18s ease;
   }
   .style-opt[aria-checked="true"] {
     background: var(--card); color: var(--ink); --seg: var(--card);
-    box-shadow: 0 1px 5px rgba(43, 38, 32, .2);
+    box-shadow: 0 1px 5px rgba(var(--shade-rgb), .2);
   }
   /* each option draws what it does: a card on a pile, a card between two */
   .style-glyph { position: relative; display: block; width: 38px; height: 24px; margin: 0 auto 7px; }

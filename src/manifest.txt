@@ -78,6 +78,7 @@ js/29-sync.js                              # the sync engine: merging, pushing, 
 js/30-membership.js                        # membership: the free trial, plans, restoring a purchase
 js/31-sync-sheet.js                        # the Sync sheet: what it shows and its main buttons
 js/31b-menu-pages.js                       # the Menu as pages (1.4): the main page of switches and rows, each row its page, Back
+js/31c-appearance.js                       # light, dark or follow the phone (1.5): the Menu's Appearance row
 js/32-web-push.js                          # web push notifications
 js/33-account-buttons-and-startup.js       # the account buttons in the Sync sheet, then starting sync when the app opens
 js/34-screen-edges-and-pull-refresh.js     # the island and the Duo's status pill, pull to refresh

@@ -2,7 +2,7 @@
   .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(43, 38, 32, 0.45);
+    background: rgba(var(--shade-rgb), 0.45);
     display: none;
     align-items: center;
     justify-content: center;
@@ -16,7 +16,7 @@
   .modal {
     background: var(--card);
     border-radius: 4px;
-    box-shadow: 0 8px 40px rgba(43, 38, 32, 0.35);
+    box-shadow: 0 8px 40px rgba(var(--shade-rgb), 0.35);
     max-width: 560px;
     width: 100%;
     padding: 28px;
@@ -38,7 +38,7 @@
   .modal-x {
     flex: none; width: 34px; height: 34px; margin: -15px -15px 0 0;
     border: none; border-radius: 50%; cursor: pointer;
-    background: #efe9dc; color: var(--ink-soft);
+    background: var(--hover); color: var(--ink-soft);
     font-family: var(--sans); font-size: 19px; line-height: 34px; text-align: center;
   }
   .modal-x:active { transform: scale(.94); }
@@ -242,3 +242,9 @@
   .menu-page .menu-row > span.rate-label:first-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu-page #team-join-box { border-top: 0; margin-top: 0; padding-top: 0; }
   .menu-page h2:focus { outline: none; }
+
+  /* Appearance (1.5): Auto / Light / Dark, a small segmented switch */
+  .menu-page .menu-row.menu-theme { cursor: default; }
+  .theme-seg { display: inline-flex; flex: none; padding: 2px; border-radius: 9px; background: var(--hover); }
+  .theme-seg button { border: 0; background: none; color: var(--ink-soft); font: 600 13px/1 var(--sans); padding: 7px 10px; border-radius: 7px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .theme-seg button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .18); }

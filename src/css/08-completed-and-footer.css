@@ -66,7 +66,7 @@
 
   /* Recently deleted drawer */
   .completed-section.trash .completed-toggle { color: var(--ink-faint); }
-  .completed-section.trash .count-badge { background: #d9d2c2; }
+  .completed-section.trash .count-badge { background: var(--rule); }
   .completed-section.trash .task-text {
     text-decoration: none;
     color: var(--ink-faint);
@@ -76,7 +76,7 @@
     border-color: var(--ink-faint);
     background: transparent;
   }
-  .completed-section.trash .task-circle:hover { background: #eae4d7; }
+  .completed-section.trash .task-circle:hover { background: var(--hover); }
 
   /* ── Panel footer ────────────────────────── */
   .panel-footer {

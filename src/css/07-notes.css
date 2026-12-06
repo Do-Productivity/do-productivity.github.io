@@ -192,7 +192,7 @@
   }
   .note-chip.personal { background: var(--red-soft); color: var(--red); }
   .note-chip.business { background: var(--blue-soft); color: var(--blue); }
-  .note-chip.gone { background: #eae4d7; color: var(--ink-faint); }
+  .note-chip.gone { background: var(--hover); color: var(--ink-faint); }
   .note-date {
     font-family: var(--sans);
     font-size: 10.5px;
@@ -232,7 +232,7 @@
     font-size: 10.5px;
     font-weight: 700;
     color: var(--green);
-    background: #dfeadf;
+    background: var(--green-soft);
     border: none;
     border-radius: 10px;
     padding: 2px 7px;
