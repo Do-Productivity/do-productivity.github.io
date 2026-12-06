@@ -152,10 +152,13 @@
   }
   .tut-page .guide-title { font-size: 25px; margin-bottom: 8px; }
   .tut-page .guide-body { font-size: 15px; line-height: 1.45; }
-  .tut-pic { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding: 18px 0 0; }
+  /* the whole phone screen, shrunk to the room there is: on a short screen
+     (the Duo open, a phone on its side) a cut-off picture lost its bottom half */
+  .tut-pic { flex: 1; min-height: 0; width: 100%; position: relative; margin: 16px 0 12px; }
   .tut-pic img {
-    display: block; height: 100%; max-width: 100%; width: auto; aspect-ratio: 552 / 1200; object-fit: cover; object-position: top;
-    border-radius: 22px 22px 0 0; border: 6px solid var(--ink); border-bottom: 0; box-sizing: border-box;
+    position: absolute; inset: 0; margin: auto; display: block;
+    max-width: 100%; max-height: 100%; width: auto; height: auto; aspect-ratio: 552 / 1200;
+    border-radius: 22px; border: 6px solid var(--ink); box-sizing: border-box;
     background: var(--card); box-shadow: 0 10px 30px rgba(var(--shade-rgb), .18);
   }
   .tut-pic.wall img { border-color: #24384c; }
