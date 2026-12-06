@@ -307,7 +307,11 @@
       [["google", "Add Google"], ["outlook", "Add Outlook"]].forEach(function (a) {
         var b = el("button", "cal-acctbtn", a[1]);
         b.type = "button";
-        b.addEventListener("click", function () { openCalGuide(a[0], function () { paintCalendars(); paintSource(); }); });
+        b.addEventListener("click", function () {
+          openCalGuide(a[0], function () { paintCalendars(); paintSource(); },
+            // "Calendar link" (1.5): straight to the paste box below
+            function () { try { feedInput.scrollIntoView({ block: "center" }); } catch (e) {} feedInput.focus(); });
+        });
         acctBtns.appendChild(b);
       });
       acctRow.appendChild(acctBtns);

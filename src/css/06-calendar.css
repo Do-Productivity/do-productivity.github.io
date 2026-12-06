@@ -634,3 +634,10 @@
   @media (max-width: 349px) { .calguide-step { grid-template-columns: 84px minmax(0, 1fr); } .calguide-art { width: 84px; } }
   /* with the month open, the week strip and Day/Week step aside: the month already says it */
   .panel.cal.month-open .cal-strip, .panel.cal.month-open .cal-modesrow { display: none; }
+
+  /* Add Outlook (1.5): three ways in, as a small segmented choice */
+  .calguide-ways { margin: 6px 0 2px; }
+  .calguide-wayshint { margin: 0 0 8px; font: 13px/1.4 var(--sans); color: var(--ink-soft); }
+  .calguide-wayrow { display: flex; padding: 2px; border-radius: 10px; background: var(--hover); }
+  .calguide-way { flex: 1; border: 0; background: none; color: var(--ink-soft); font: 600 13px/1.15 var(--sans); padding: 8px 4px; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .calguide-way[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .18); }

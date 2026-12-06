@@ -303,12 +303,12 @@ enum CalStore {
 
     static func tint(_ name: String?) -> Color {
         switch name {
-        case "red": return Color(red: 0.78, green: 0.33, blue: 0.24)
-        case "blue": return Color(red: 0.24, green: 0.42, blue: 0.55)
-        case "green": return Color(red: 0.29, green: 0.54, blue: 0.36)
-        case "amber": return Color(red: 0.70, green: 0.44, blue: 0.12)
-        case "teal": return Color(red: 0.21, green: 0.54, blue: 0.53)
-        default: return Color(red: 0.45, green: 0.35, blue: 0.60)
+        case "red": return listTint(0.78, 0.33, 0.24)
+        case "blue": return listTint(0.24, 0.42, 0.55)
+        case "green": return listTint(0.29, 0.54, 0.36)
+        case "amber": return listTint(0.70, 0.44, 0.12)
+        case "teal": return listTint(0.21, 0.54, 0.53)
+        default: return listTint(0.45, 0.35, 0.60)
         }
     }
 }
@@ -379,10 +379,28 @@ struct CalProvider: TimelineProvider {
 //
 // Shared with the lists widgets in TodoWidget.swift.
 
-let paper = Color(red: 0.969, green: 0.953, blue: 0.914)
-let ink = Color(red: 0.169, green: 0.149, blue: 0.125)
-let inkSoft = Color(red: 0.42, green: 0.384, blue: 0.349)
-let rust = Color(red: 0.784, green: 0.333, blue: 0.239)
+// Light and dark (1.5): the same values as the app's stylesheet. iOS picks
+// one as the home screen changes over; the widget is drawn again by itself.
+let paper = paired(0xf7f3e9, 0x1b1814)
+let ink = paired(0x2b2620, 0xede6d9)
+let inkSoft = paired(0x6b6259, 0xb4aa9b)
+let rust = paired(0xc8553d, 0xe2765f)
+
+private func rgb(_ hex: UInt32) -> UIColor {
+    UIColor(red: CGFloat((hex >> 16) & 0xff) / 255, green: CGFloat((hex >> 8) & 0xff) / 255,
+            blue: CGFloat(hex & 0xff) / 255, alpha: 1)
+}
+func paired(_ light: UInt32, _ dark: UInt32) -> Color {
+    Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(dark) : rgb(light) })
+}
+/// A list's colour: as it is on light paper; on dark paper lifted a third of
+/// the way to the cream ink, so a heading set in it can still be read.
+func listTint(_ r: Double, _ g: Double, _ b: Double) -> Color {
+    let lightC = UIColor(red: r, green: g, blue: b, alpha: 1)
+    let k = 0.33
+    let darkC = UIColor(red: r + (0.929 - r) * k, green: g + (0.902 - g) * k, blue: b + (0.851 - b) * k, alpha: 1)
+    return Color(UIColor { $0.userInterfaceStyle == .dark ? darkC : lightC })
+}
 
 func serif(_ size: CGFloat) -> Font { .custom("Iowan Old Style", size: size) }
 

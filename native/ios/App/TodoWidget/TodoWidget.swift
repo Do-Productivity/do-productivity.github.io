@@ -216,7 +216,7 @@ enum TodoLook {
         // in it: bring it down to where it can still be read.
         let light = 0.2126 * r + 0.7152 * g + 0.0722 * b
         if light > 0.5 { let k = 0.5 / light; r *= k; g *= k; b *= k }
-        return Color(red: r, green: g, blue: b)
+        return listTint(r, g, b)
     }
 
     /// When a task is due, in as few characters as say it: a time today,
