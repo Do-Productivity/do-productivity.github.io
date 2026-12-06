@@ -8,8 +8,8 @@ const helpers = `
   function toHex(bytes) { return Buffer.from(bytes).toString("hex"); }
 `;
 // The app's own source: the recovery key file up to where its screens begin (those need a page), and the QR file.
-const keySrc = fs.readFileSync(__dirname + "/src/js/26c-recovery-key.js", "utf8").split("// ── Saving the recovery key")[0];
-const src = helpers + keySrc + fs.readFileSync(__dirname + "/src/js/26b-qr-code.js", "utf8") +
+const keySrc = fs.readFileSync(__dirname + "/src/sync/recovery-key.js", "utf8").split("// ── Saving the recovery key")[0];
+const src = helpers + keySrc + fs.readFileSync(__dirname + "/src/sync/qr-code.js", "utf8") +
   "\nreturn { recoveryKeyOf, showRecoveryKey, readRecoveryKey, recoveryPage, qrMatrix, qrSvg, RECOVERY_LINK, PAIR_ALPHABET };";
 const M = new Function("Buffer", "unescape", "encodeURIComponent", src)(Buffer, unescape, encodeURIComponent);
 let pass = 0, fail = 0;
