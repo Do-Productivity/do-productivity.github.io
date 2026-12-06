@@ -105,6 +105,8 @@
 
   function formatDateTime(ts) {
     var d = new Date(ts);
+    // in another language the device writes it the way that language does (1.5)
+    if (LANG_LOCALE) return d.toLocaleString(LANG_LOCALE, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
     var hours = d.getHours();
     var ampm = hours >= 12 ? "PM" : "AM";
     hours = hours % 12;

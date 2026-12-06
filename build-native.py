@@ -33,6 +33,10 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 WWW = ROOT / "native" / "www"
 COPY = ["index.html", "manifest.json", "apple-touch-icon.png"]
+# How to use Do. (1.5): the pictures of the 14 steps
+COPY += ["tour/%02d.jpg" % i for i in range(1, 15)]
+# Other languages (1.5): what picks one, and the words of each
+COPY += sorted("lang/" + p.name for p in (ROOT / "lang").glob("*.js"))
 STAMP = WWW / "native-build.json"
 
 
@@ -81,6 +85,7 @@ for name in COPY:
     src = ROOT / name
     if not src.exists():
         sys.exit("cannot bundle: " + name + " is missing")
+    (WWW / name).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, WWW / name)
 
 STAMP.write_text(json.dumps({"build": build_id(), "note":

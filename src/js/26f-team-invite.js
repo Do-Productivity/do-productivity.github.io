@@ -472,14 +472,16 @@
         el2("team-join-lead").style.display = "none";
         el2("team-join-code-d").textContent = "Filled in from your link.";
         paintJoinSteps();
-        // In a browser on an iPhone the person may well have the app: the same
-        // invitation can be handed to it, so the list lands there and not here.
-        var appBtn = el2("team-join-app-btn");
-        if (appBtn) {
-          var onIphone = !NATIVE && /iPhone|iPad|iPod/.test(navigator.userAgent || "");
-          appBtn.style.display = onIphone ? "" : "none";
-          appBtn.setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (o ? "&o=" + o[1] : "") + (ref ? "&ref=" + ref[1] : ""));
-        }
+        // In a browser on an iPhone (1.5): invitations belong in the app. The
+        // link opens Do. by itself where it is installed; here it was not, or
+        // the link was opened in the browser on purpose. So the App Store
+        // comes first, then a way to hand the invitation to the app, and the
+        // browser's own steps only if asked for. Elsewhere (a computer, an
+        // Android phone) the steps are the way in, as before.
+        var onIphone = !NATIVE && /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+        el2("team-join-getapp").style.display = onIphone ? "" : "none";
+        el2("team-join-box").classList.toggle("join-elsewhere", onIphone);
+        el2("team-join-app-btn").setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (o ? "&o=" + o[1] : "") + (ref ? "&ref=" + ref[1] : ""));
 
         // the inviter's referral code rides along: it is offered, never applied by itself
         var box = el2("ref-input");
@@ -490,6 +492,11 @@
     if (el2("team-join-app-btn")) el2("team-join-app-btn").addEventListener("click", function () {
       var link = this.getAttribute("data-link");
       if (link) location.href = link;
+    });
+    el2("team-join-here").addEventListener("click", function () {
+      el2("team-join-getapp").style.display = "none";
+      el2("team-join-box").classList.remove("join-elsewhere");
+      var c = el2("team-join-name"); if (c) { try { c.focus(); } catch (e) {} }
     });
     onAppLink(fromLink);
     if (/[#&]join=/.test(location.hash || "")) {

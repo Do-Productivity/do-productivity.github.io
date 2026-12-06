@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["6MCMG3FEW8.io.github.do-productivity.do"],
+        "components": [
+          { "/": "/app/", "#": "join=*", "comment": "A shared-list invitation opens Do. on the iPhone (1.5)" },
+          { "/": "/app/index.html", "#": "join=*", "comment": "The same, with the page's full name" }
+        ]
+      }
+    ]
+  }
+}

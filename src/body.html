@@ -43,10 +43,12 @@
       <div class="menu-group" id="menu-group-device">On this iPhone</div>
       <label class="menu-row menu-switch" id="menu-sync-row" for="menu-sync-switch"><span>Sync across devices<small class="menu-sub" id="menu-sync-sub">Same lists everywhere</small></span><input type="checkbox" class="switch" id="menu-sync-switch" role="switch"></label>
       <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
+      <label class="menu-row menu-switch" id="teampush-row" for="teampush-switch" style="display:none"><span>Shared list news<small class="menu-sub">A notification when someone adds a task</small></span><input type="checkbox" class="switch" id="teampush-switch" role="switch" checked></label>
       <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch" style="display:none"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
       <p class="modal-hint" id="keycloud-msg" role="status"></p>
       <p class="modal-hint" id="remind-msg" role="status"></p>
       <div class="menu-row menu-theme" id="theme-row"><span>Appearance<small class="menu-sub" id="theme-sub">Follows your iPhone</small></span><span class="theme-seg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme-pick="auto">Auto</button><button type="button" role="radio" data-theme-pick="light">Light</button><button type="button" role="radio" data-theme-pick="dark">Dark</button></span></div>
+      <label class="menu-row menu-lang" id="lang-row" for="lang-pick"><span>Language<small class="menu-sub" id="lang-sub"></small></span><select class="lang-pick" id="lang-pick" aria-label="Language"></select></label>
       <div class="menu-group">More</div>
       <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications</span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-join" data-go="join"><span>Join a shared list</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
@@ -55,6 +57,7 @@
       <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Refer a friend</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
+      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">14 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
     </section>
     <section class="menu-page" data-page="inbox">
@@ -71,6 +74,13 @@
         
         <p class="join-invited" id="team-join-invited" style="display:none">You are invited to a shared list. Three steps and you are in.</p>
         <p class="modal-hint" id="team-join-lead">Someone sent you an invitation? Three steps and you are in.</p>
+        <div class="join-getapp" id="team-join-getapp" style="display:none">
+          <p class="join-getapp-t">Invitations open in the Do. app</p>
+          <p class="modal-hint">Get Do. from the App Store, then tap the invitation link in your message again. It opens the list in the app.</p>
+          <a class="modal-btn primary" id="team-join-store" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=invite&amp;mt=8" target="_blank" rel="noopener noreferrer">Get Do. on the App Store</a>
+          <button class="modal-btn" id="team-join-app-btn" type="button">I have Do.: open the invitation in it</button>
+          <button class="modal-btn quiet" id="team-join-here" type="button">Join here in the browser instead</button>
+        </div>
         <ol class="how-steps" id="team-join-steps">
           <li class="how-step" data-step="code"><span class="how-n" aria-hidden="true"></span><div class="how-b">
             <label class="how-t" for="team-join-code">Paste the invitation code</label>
@@ -85,7 +95,6 @@
           <li class="how-step" data-step="ask"><span class="how-n" aria-hidden="true"></span><div class="how-b">
             <span class="how-t how-asked">Asked to join</span>
             <button class="modal-btn primary" id="team-join-btn">Ask to join</button>
-            <button class="modal-btn" id="team-join-app-btn" style="display:none">Open in the Do. app instead</button>
           </div></li>
           <li class="how-step" data-step="wait"><span class="how-n" aria-hidden="true"></span><div class="how-b">
             <span class="how-t">Wait to be let in</span>
@@ -421,6 +430,7 @@
           <li><b>Without sync or a shared list: nothing.</b> Your lists stay on this device.</li>
           <li><b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server.</li>
           <li><b>A shared list,</b> only if you share or join one: a scrambled copy of that list goes to the app's server, with the name you typed for it inside. Only the people in the list hold its key, so nobody else can read the list or the names.</li>
+          <li><b>Shared list news,</b> on an iPhone in a shared list: the phone's push address for that list, so a task someone adds can ring it. Who added what travels sealed with the list's key: the server passes it to Apple and cannot read it. Switch it off in the Menu and the address is deleted.</li>
           <li><b>Never:</b> no email address, no counting of who opens the app, no advertising, no tracking. A name is asked for only in a shared list, and it is whatever you choose to type.</li>
           <li><b>Your voice,</b> when you add a task by saying it on iPhone, is turned into words on the phone itself. It is not recorded and not sent anywhere.</li>
           <li><b>Your calendar</b> is read on this device and is not sent, unless you switch on <b>Show my meetings on my other devices</b> in the Calendar settings. Then your meetings for the next 8 weeks travel only inside the scrambled copy, which nobody else can read.</li>
@@ -529,7 +539,7 @@
     <p class="modal-hint" id="copy-more"></p>
     <button class="modal-btn primary" id="copy-add-btn">Add to my lists</button>
     <button class="modal-btn" id="copy-app-btn" style="display:none">Open in the Do. app</button>
-    <a class="modal-btn" id="copy-store-btn" style="display:none" href="https://apps.apple.com/app/id6834582863" target="_blank" rel="noopener noreferrer">Get Do. on the App Store</a>
+    <a class="modal-btn" id="copy-store-btn" style="display:none" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=shared-copy&amp;mt=8" target="_blank" rel="noopener noreferrer">Get Do. on the App Store</a>
     <p class="modal-hint" id="copy-hint"></p>
     <div class="modal-actions">
       <button class="toolbar-btn" id="copy-not-btn">Not now</button>
@@ -661,6 +671,17 @@
       <button class="guide-next" id="guide-next">Next</button>
     </div>
     <div class="guide-live" id="guide-live" aria-live="polite"></div>
+  </div>
+</div>
+<div class="tut" id="tut" role="dialog" aria-modal="true" aria-label="How to use Do.">
+  <div class="tut-sheet">
+    <div class="tut-top"><span class="tut-count" id="tut-count" aria-live="polite"></span><button class="guide-text-btn" id="tut-close">Close</button></div>
+    <div class="tut-track" id="tut-track"></div>
+    <div class="guide-nav">
+      <button class="guide-text-btn" id="tut-back">Back</button>
+      <span></span>
+      <button class="guide-next" id="tut-next">Next</button>
+    </div>
   </div>
 </div>
 <div class="ptr-indicator" id="ptr-indicator"><span class="ptr-arrow">↻</span></div>

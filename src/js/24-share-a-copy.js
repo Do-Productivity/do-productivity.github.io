@@ -9,7 +9,7 @@
   // What a copy holds is the name, and for each task its words, whether it
   // is done, when it is due and on whose clock, how it repeats, and the
   // notes attached to it. Nothing about the person or the device.
-  var STORE_URL = "https://apps.apple.com/app/id6834582863";
+  var STORE_URL = "https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&ct=shared-copy&mt=8";
   var COPY_SCHEME = "doproductivity://copy#";
   var COPY_LINK_MAX = 6000;                       // longer than this and messengers cut it short
   var COPY_TASKS_MAX = 300, COPY_TEXT_MAX = 2000, COPY_NOTES_MAX = 20, COPY_NOTE_MAX = 4000;
@@ -56,11 +56,11 @@
     var zone = (tz && tzKnown(tz)) ? tz : deviceZone();
     var d = new Date(ts);
     var p = zone ? tzParts(ts, zone) : { y: d.getFullYear(), mo: d.getMonth(), d: d.getDate(), h: d.getHours(), mi: d.getMinutes() };
-    var out = TZ_MONTHS[p.mo] + " " + p.d + (p.y !== new Date().getFullYear() ? ", " + p.y : "") +
+    var out = LANG_LOCALE ? l10nClockDay(p) : TZ_MONTHS[p.mo] + " " + p.d + (p.y !== new Date().getFullYear() ? ", " + p.y : "") +
       " at " + (p.h % 12 || 12) + ":" + ("0" + p.mi).slice(-2) + " " + (p.h >= 12 ? "PM" : "AM");
     if (!zone) return out;
     var label = tzLabel(zone);
-    return out + " (" + label + (/^(UTC|GMT)/.test(label) ? "" : " time") + ")";
+    return out + " (" + label + (/^(UTC|GMT)/.test(label) || LANG_LOCALE ? "" : " time") + ")";
   }
   function copyDueLine(t) {
     return t.due ? "due " + copyWhen(t.due, t.tz) + (t.rep ? ", " + repLabel(t.rep) : "") : "";

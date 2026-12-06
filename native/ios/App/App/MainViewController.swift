@@ -30,6 +30,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(ShareBridgePlugin())
         bridge?.registerPluginInstance(VoiceBridgePlugin())
         bridge?.registerPluginInstance(AppearanceBridgePlugin())
+        bridge?.registerPluginInstance(PushBridgePlugin())
         // Behind the page, seen as it bounces or before it loads: the paper,
         // in whichever appearance is in force (1.5). The config's single
         // colour was the light paper only.

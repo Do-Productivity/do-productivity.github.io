@@ -53,7 +53,9 @@
       var line = fanCountText(card._id);
       var n = panelCount(card._id);
       var peek = card.querySelector(".fc-peek");
-      card.querySelector(".fc-count").textContent = line;
+      // written in the app's language and only when it changed, so the watcher below is not woken by it (1.5)
+      var fcc = card.querySelector(".fc-count"), said = T(line);
+      if (fcc.textContent !== said) fcc.textContent = said;
       peek.textContent = n;
       peek.style.display = n ? "" : "none";
       card.setAttribute("aria-label", PANEL_META[card._id].title + ", " + line);

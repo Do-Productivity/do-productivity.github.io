@@ -30,13 +30,17 @@ os.makedirs(os.path.join(OUT, "app"))
 for name in APP_FILES:
     shutil.copy2(os.path.join(ROOT, name), os.path.join(OUT, "app", name))
 shutil.copy2(os.path.join(ROOT, "version.json"), os.path.join(OUT, "version.json"))
+# How to use Do. (1.5): the pictures of the 14 steps, beside the app
+shutil.copytree(os.path.join(ROOT, "tour"), os.path.join(OUT, "app", "tour"), ignore=shutil.ignore_patterns(".DS_Store"))
+# Other languages (1.5): what picks one, and the words of each
+shutil.copytree(os.path.join(ROOT, "lang"), os.path.join(OUT, "app", "lang"), ignore=shutil.ignore_patterns(".DS_Store", "*.json", "*.py"))
 for folder in FOLDERS:
     shutil.copytree(os.path.join(ROOT, folder), os.path.join(OUT, folder),
                     ignore=shutil.ignore_patterns(".DS_Store", "*.py", "*.mjs"))
 open(os.path.join(OUT, ".nojekyll"), "w").close()
 
 for must in ["index.html", "sw.js", "app/index.html", "app/sw.js", "support/index.html", "privacy/index.html",
-             "media/duo-fold-wide.mp4", "media/duo-fold-tall.mp4"]:
+             "app/tour/14.jpg", "app/lang/pick.js", "media/duo-fold-wide.mp4", "media/duo-fold-tall.mp4"]:
     if not os.path.exists(os.path.join(OUT, must)):
         raise SystemExit("missing from the site: " + must)
 if "id=\"today-btn\"" in open(os.path.join(OUT, "index.html"), encoding="utf-8").read():

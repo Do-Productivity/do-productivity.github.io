@@ -244,3 +244,9 @@
   .join-invited { margin: 4px 0 2px; padding: 10px 12px; border-radius: 12px; background: rgba(200, 85, 61, .09); color: var(--ink, #2b2620); font-weight: 600; font-size: 15px; }
   .team-pending { list-style: none; margin: 4px 0 0; padding: 0; }
   #team-asks { padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: rgba(200, 85, 61, .08); }
+
+  /* An invitation opened in a browser on an iPhone (1.5): the app first */
+  .join-getapp { margin: 6px 0 10px; padding: 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--rule); }
+  .join-getapp-t { margin: 0 0 4px; font: 700 17px/1.25 var(--serif); color: var(--ink); }
+  .join-getapp .modal-btn { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; text-align: center; text-decoration: none; }
+  .join-elsewhere #team-join-steps, .join-elsewhere #team-join-invited { display: none !important; }

@@ -37,6 +37,7 @@
     var sub = document.getElementById("theme-sub");
     var words = t === "dark" ? "Always dark" : t === "light" ? "Always light"
       : (NATIVE ? "Follows your iPhone" : "Follows this device");
+    words = T(words);
     if (sub && sub.textContent !== words) sub.textContent = words;
   }
   function themePick(t) {

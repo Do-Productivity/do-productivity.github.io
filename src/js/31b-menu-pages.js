@@ -31,7 +31,8 @@
   function menuPaint() {
     // only what differs is written, so painting does not wake the watcher below again
     var on = function (id, yes) { var e = document.getElementById(id), v = yes ? "" : "none"; if (e && e.style.display !== v) e.style.display = v; };
-    var put = function (e, t) { if (e && e.textContent !== t) e.textContent = t; };
+    // in the words of the app's language, so the page is not written over again and again (1.5)
+    var put = function (e, t) { t = T(t); if (e && e.textContent !== t) e.textContent = t; };
     var native = NATIVE;
     var g = document.getElementById("menu-group-device");
     put(g, native ? "On this iPhone" : "On this device");

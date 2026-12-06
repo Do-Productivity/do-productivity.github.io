@@ -26,11 +26,13 @@ css/12-phones.css                          # everything that changes on a phone,
 css/13-screen-sizes.css                    # other screen sizes: narrow windows, desktop, tablets, the optional columns
 css/14-first-run-guide.css                 # the first-run guide
 css/15-small-screens-duo-print.css         # a phone on its side, short phones, the iPhone Duo, printing
+css/16-languages.css                       # other languages (1.5): the Language row, and Arabic read right to left
 
 body.html                                  # closes the style block, then the page's markup. Ends by opening the script
 
 # The script. One long script cut into parts: keep the order.
 js/00-start.js                             # puts back the status area, then opens the one big function all the rest sits inside
+js/00b-language.js                         # the app in other languages (1.5): the words table, translating the page as it is drawn
 js/01-device-secrets-errors.js             # web or iPhone, where secrets are kept, the error log
 js/01b-app-links.js                        # links that open the iPhone app (1.3): one listener, and each part of the app says which links are its own
 js/02-lists-and-colours.js                 # list names, the list of lists, colours, first-visit data
@@ -60,6 +62,7 @@ js/18-today.js                             # the Today screen, with meetings
 js/19-card-deck.js                         # the card deck on phones (one long function)
 js/20-deck-shrink-and-first-hint.js        # the deck shrinking as a list scrolls, the first-run hint that cards turn
 js/21-first-run-guide.js                   # the first-run guide and What is new
+js/21b-tutorial.js                         # How to use Do. (1.5): the 14 steps with pictures, from the Menu
 js/22-card-labels.js                       # what each card says: its count or the next meeting
 js/23-rename-recolour-add-lists.js         # recolouring, renaming, adding and removing lists, the card picker, card style
 js/24-share-a-copy.js                      # share a copy: as words, a page, a link, and a copy arriving
@@ -72,6 +75,7 @@ js/26e-team-people.js                      # shared lists (1.3): the Share sheet
 js/26f-team-invite.js                      # shared lists (1.3): the one-time code, approving, the number, joining, invitation links
 js/26g-team-leave.js                       # shared lists (1.3): removing someone with a new key, leaving, stopping sharing, keeping old copies closed
 js/26h-team-inbox.js                       # notifications inside the app (1.4): the sheet, Let in and No, the count on the Menu button
+js/26i-team-push.js                        # shared lists (1.5): a notification on the other iPhones when something is added
 js/27-founding-members.js                  # founding members
 js/28-refer-a-friend.js                    # refer a friend
 js/29-sync.js                              # the sync engine: merging, pushing, pulling, the older GitHub route
@@ -79,6 +83,7 @@ js/30-membership.js                        # membership: the free trial, plans, 
 js/31-sync-sheet.js                        # the Sync sheet: what it shows and its main buttons
 js/31b-menu-pages.js                       # the Menu as pages (1.4): the main page of switches and rows, each row its page, Back
 js/31c-appearance.js                       # light, dark or follow the phone (1.5): the Menu's Appearance row
+js/31d-language.js                         # the Menu's Language row (1.5)
 js/32-web-push.js                          # web push notifications
 js/33-account-buttons-and-startup.js       # the account buttons in the Sync sheet, then starting sync when the app opens
 js/34-screen-edges-and-pull-refresh.js     # the island and the Duo's status pill, pull to refresh

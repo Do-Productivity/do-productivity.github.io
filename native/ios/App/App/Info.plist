@@ -14,6 +14,20 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+		<string>de</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>pt-BR</string>
+		<string>tr</string>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -39,14 +53,25 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Do. listens only after you tap the microphone button, and stops when you pause, to turn what you say into a task. The sound is turned into words on this iPhone and is never recorded, kept or sent anywhere.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Do. turns what you say into a task, and asks your iPhone to do it on the device itself. In Do. your voice and your words are not sent to Apple or to anyone else.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Do. shows your meetings beside your tasks, so the Calendar is your whole day rather than half of it. If you turn on Show my meetings on my other devices, they also travel inside your encrypted sync, which only your devices can read. If you turn on Add my dated tasks to Apple Calendar, Do. writes them into a calendar of its own called Do. and never changes any other calendar.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Do. shows your meetings beside your tasks, so the Calendar is your whole day rather than half of it. If you turn on Show my meetings on my other devices, they also travel inside your encrypted sync, which only your devices can read. If you turn on Add my dated tasks to Apple Calendar, Do. writes them into a calendar of its own called Do. and never changes any other calendar.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Do. listens only after you tap the microphone button, and stops when you pause, to turn what you say into a task. The sound is turned into words on this iPhone and is never recorded, kept or sent anywhere.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Do. turns what you say into a task, and asks your iPhone to do it on the device itself. In Do. your voice and your words are not sent to Apple or to anyone else.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>v9wttpbfk9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>n38lu8286q.skadnetwork</string>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -89,16 +114,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>SKAdNetworkItems</key>
-	<array>
-		<dict>
-			<key>SKAdNetworkIdentifier</key>
-			<string>v9wttpbfk9.skadnetwork</string>
-		</dict>
-		<dict>
-			<key>SKAdNetworkIdentifier</key>
-			<string>n38lu8286q.skadnetwork</string>
-		</dict>
-	</array>
 </dict>
 </plist>

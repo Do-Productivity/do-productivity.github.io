@@ -251,7 +251,7 @@
     }
     return tzTable().labels[tz] || String(tz).split("/").pop().replace(/_/g, " ");
   }
-  var TZ_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var TZ_MONTHS = l10nNames(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "month");
   // "2:00 PM Cairo": the time as it reads where the task was typed for.
   // Empty when no zone was named, or when that clock and this device's
   // agree at that moment and there is nothing to add.
@@ -262,6 +262,13 @@
     var out = (p.h % 12 || 12) + ":" + ("0" + p.mi).slice(-2) + " " + (p.h >= 12 ? "PM" : "AM");
     if (p.d !== here.getDate() || p.mo !== here.getMonth()) {
       out = TZ_MONTHS[p.mo] + " " + p.d + " at " + out;
+    }
+    if (LANG_LOCALE) {
+      // the clock there, written the way the app's language writes it (1.5)
+      var there = new Date(Date.UTC(2026, p.mo, p.d, p.h, p.mi));
+      var o = { hour: "numeric", minute: "2-digit", timeZone: "UTC" };
+      if (p.d !== here.getDate() || p.mo !== here.getMonth()) { o.month = "short"; o.day = "numeric"; }
+      out = there.toLocaleString(LANG_LOCALE, o);
     }
     return out + " " + tzLabel(tz);
   }

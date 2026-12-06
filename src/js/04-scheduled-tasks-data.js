@@ -449,13 +449,15 @@
     return out;
   }
 
-  var WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var WEEKDAY_SHORT = l10nNames(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], "weekday");
   function ordinal(n) {
     var s = (n % 100 >= 11 && n % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
     return n + s;
   }
   function clock12(hm) {
     var p = hm.split(":"), h = +p[0], m = p[1];
+    var local = l10nClock(h, +m, true);
+    if (local) return local;
     return (h % 12 || 12) + (m === "00" ? "" : ":" + m) + " " + (h < 12 ? "AM" : "PM");
   }
   // "Every day", "Mon, Wed, Fri", "Every month on the 1st"

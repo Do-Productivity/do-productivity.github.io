@@ -28,7 +28,7 @@
     if (!d) return null;
     return (e && typeof e.t === "string" && e.t.trim())
       ? { title: e.t.trim().slice(0, 24), sub: (typeof e.s === "string" && e.s.trim()) ? e.s.trim().slice(0, 28) : d[1], renamed: true }
-      : { title: d[0], sub: d[1], renamed: false };
+      : { title: T(d[0]), sub: T(d[1]), renamed: false };   // in the app's language until someone renames it (1.5)
   }
   // Per list, the newer edit wins: the same rule as a list's colour.
   function mergeNames(mine, theirs) {
@@ -213,7 +213,7 @@
     return out;
   }
 
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTHS = l10nNames(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], "month");
 
   // ── Seed data (loaded once, only if a list has never been saved) ──
   // This is what a stranger sees on their very first visit, so it has to be

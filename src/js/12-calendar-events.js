@@ -411,6 +411,8 @@
   function evClock(ts) {
     var d = new Date(ts);
     var h = d.getHours(), m = d.getMinutes();
+    var local = l10nClock(h, m, true);
+    if (local) return local;
     var ampm = h < 12 ? "am" : "pm";
     var h12 = h % 12 === 0 ? 12 : h % 12;
     return h12 + (m ? ":" + (m < 10 ? "0" + m : m) : "") + ampm;

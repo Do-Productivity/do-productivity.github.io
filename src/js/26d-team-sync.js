@@ -112,12 +112,15 @@
       if (!now || now.over || now.s !== share.s) return null;         // changed under us: the next round sees it
       if (!j || !j.found) {
         if (now.live) { teamOver(now, "lost"); return null; }          // the copy is gone
+        st.known = null;                                               // nobody else to tell yet (1.5)
         return { share: now, theirs: "" };                             // brand new: ours is its start
       }
       if (!j.changed) return { share: now, theirs: st.sent };
       return unseal(keys.enc, j.blob).then(function (text) {
         var read = teamReadDoc(now, JSON.parse(text));
         st.at = j.at;
+        // what the shared copy already holds, so what this device adds can be told (1.5)
+        if (read && read.tasks) { st.known = {}; read.tasks.forEach(function (t) { st.known[t.id] = true; }); }
         if (!read) { teamOver(now, "lost"); return null; }
         if (read.kind === "closed") return teamClosed(now, read).then(function () { return null; });
         return teamApply(now, read);
@@ -133,6 +136,9 @@
         return res.json();
       }).then(function (at) {
         st.at = at; st.sent = mine;
+        // the others' iPhones are told what this device added (1.5)
+        if (typeof teamPushTell === "function") teamPushTell(state.share, doc, st.known, keys);
+        st.known = {}; (doc.tasks || []).forEach(function (t) { st.known[t.id] = true; });
         if (!state.share.live && teamShareByU(state.share.u)) teamUpdateShare(state.share.u, { live: true });
       });
     }).then(function () { st.error = null; }, function (err) { st.error = (err && err.message) || "could not sync"; })
@@ -188,7 +194,9 @@
       return teamShares().filter(function (s) { return s.role === "owner" && !s.over && s.inv; }).reduce(function (chain, share) {
         return chain.then(function () { return teamAsksRound(teamShareByU(share.u)); });
       }, Promise.resolve());
-    }).then(teamJoinCheck);
+    }).then(teamJoinCheck).then(function () {
+      if (typeof teamPushRound === "function") return teamPushRound();
+    });
   }
   // something on this device changed: look again shortly
   function teamSchedule() {
@@ -275,8 +283,14 @@
       var lists = loadCustomLists(), have = {}, added = false;
       taskLists().forEach(function (l) { have[l.id] = true; });
       teamShares().forEach(function (s) {
-        if (have[s.list] || s.over === "left") return;
-        lists.push({ id: s.list, title: s.title || "Shared list", sub: (s.listDef && s.listDef.sub) || "", tint: "amber", mt: Date.now() });
+        // only lists still shared (1.5): once sharing ended the list is the
+        // person's own, and one they deleted stays deleted. Making it again
+        // put an empty twin beside the real list, same name and colour.
+        if (have[s.list] || s.over) return;
+        var rec = { id: s.list, title: s.title || "Shared list", sub: (s.listDef && s.listDef.sub) || "", tint: "amber", mt: Date.now() };
+        var at = -1;
+        lists.forEach(function (l, i) { if (l.id === s.list) at = i; });
+        if (at >= 0) lists[at] = rec; else lists.push(rec);
         have[s.list] = true; added = true;
       });
       if (added) { saveCustomLists(lists); teamReloadWanted = true; }

@@ -119,7 +119,7 @@
   .note-group-head.business .gbar { background: var(--blue); }
   .note-group-head.none { color: var(--ink-faint); }
   .note-group-head.none .gbar { background: var(--ink-faint); }
-  .note-group-head .gcount { margin-left: auto; color: var(--ink-faint); font-weight: 400; }
+  .note-group-head .gcount { margin-inline-start: auto; color: var(--ink-faint); font-weight: 400; }
 
   .note-linkbtn {
     font-family: var(--sans);
@@ -215,7 +215,7 @@
   }
   .note-filter.on { display: flex; }
   .note-filter button {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-family: var(--sans);
     font-size: 11px;
     color: var(--ink-soft);

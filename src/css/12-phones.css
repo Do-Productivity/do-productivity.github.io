@@ -103,7 +103,7 @@
     .panel.collapsed .panel-title { font-size: 17px; }
     .panel.collapsed .panel-subtitle { display: none; }
     .panel.collapsed .panel-count {
-      margin-left: auto;
+      margin-inline-start: auto;
       font-size: 10px;
       padding: 1px 7px;
       vertical-align: baseline;
@@ -134,7 +134,7 @@
       border-radius: 20px;
       padding: 5px 10px;
     }
-    .panel.expanded .panel-peek::after { content: "\229E  ALL LISTS"; }
+    .panel.expanded .panel-peek::after { content: "\229E  " var(--t-all-lists, "ALL LISTS"); }
 
     .panel.collapsed .panel-peek {
       display: none;
@@ -145,7 +145,7 @@
       color: var(--ink-faint);
       margin-top: 6px;
     }
-    .panel.collapsed .panel-peek::after { content: "Tap to open"; }
+    .panel.collapsed .panel-peek::after { content: var(--t-tap-open, "Tap to open"); }
     .panel-peek { display: none; }
 
     /* open: takes the rest of the screen */

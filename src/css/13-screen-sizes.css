@@ -27,7 +27,7 @@
     .toolbar { flex-wrap: nowrap; gap: 5px; }
     .toolbar h1 { font-size: 0; letter-spacing: 0; }
     .toolbar h1::after {
-      content: "LISTS";
+      content: var(--t-lists, "LISTS");
       font-size: 10px;
       letter-spacing: 1.5px;
     }
@@ -258,7 +258,7 @@
     .add-btn { padding: 0 11px; font-size: 9.5px; letter-spacing: 0.5px; }
     .due-row { gap: 4px; margin-bottom: 3px; }
     .due-label { font-size: 0; }
-    .due-label::after { content: "DUE"; font-size: 8px; letter-spacing: 0.5px; }
+    .due-label::after { content: var(--t-due, "DUE"); font-size: 8px; letter-spacing: 0.5px; }
     .due-input { font-size: 12px; padding: 4px 5px; }
     .task-row { gap: 6px; padding: 7px 0; }
     .task-circle { width: 17px; height: 17px; }

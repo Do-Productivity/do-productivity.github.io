@@ -113,3 +113,52 @@
 
   .toolbar-btn.off { color: var(--ink-faint); }
 
+
+  /* ── How to use Do. (1.5): the 14 steps with pictures ──
+     The guide's paper and buttons; the pages are a row that snaps, so a
+     finger turns them the way it turns any row of pictures. */
+  .tut {
+    position: fixed; inset: 0; z-index: 71; display: none;
+    background: rgba(var(--shade-rgb), 0.45);
+    align-items: center; justify-content: center;
+    font-family: var(--sans); color: var(--ink);
+  }
+  .tut.show { display: flex; }
+  .tut-sheet {
+    position: relative; display: flex; flex-direction: column;
+    width: min(460px, 100vw); height: min(860px, 100vh); height: min(860px, 100dvh);
+    background: var(--paper); border-radius: 22px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(var(--shade-rgb), .28);
+  }
+  .tut-top {
+    display: flex; align-items: center; justify-content: space-between; flex: none;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0 22px;
+  }
+  .tut-count { font: 600 13px/1 var(--sans); color: var(--ink-faint); letter-spacing: .4px; }
+  .tut-track {
+    flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .tut-track::-webkit-scrollbar { display: none; }
+  .tut-page {
+    flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 8px 26px 0; box-sizing: border-box; overflow: hidden;
+  }
+  .tut-page .guide-tag { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .tut-num {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px;
+    border-radius: 11px; background: var(--red); color: #fff; font-size: 11px; letter-spacing: 0; box-sizing: border-box;
+  }
+  .tut-page .guide-title { font-size: 25px; margin-bottom: 8px; }
+  .tut-page .guide-body { font-size: 15px; line-height: 1.45; }
+  .tut-pic { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; padding: 18px 0 0; }
+  .tut-pic img {
+    display: block; height: 100%; max-width: 100%; width: auto; aspect-ratio: 552 / 1200; object-fit: cover; object-position: top;
+    border-radius: 22px 22px 0 0; border: 6px solid var(--ink); border-bottom: 0; box-sizing: border-box;
+    background: var(--card); box-shadow: 0 10px 30px rgba(var(--shade-rgb), .18);
+  }
+  .tut-pic.wall img { border-color: #24384c; }
+  @media (max-width: 520px) {
+    .tut-sheet { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+  }

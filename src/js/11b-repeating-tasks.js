@@ -286,7 +286,10 @@
 
     s.sheet.appendChild(el("div", "rep-lab", "The last three weeks"));
     var cal = el("div", "rep-cal");
-    ["M", "T", "W", "T", "F", "S", "S"].forEach(function (d) { cal.appendChild(el("span", "rep-cal-h", d)); });
+    // Monday first; in the app's language, its own day letters (2 Nov 2026 is a Monday)
+    var heads = ["M", "T", "W", "T", "F", "S", "S"];
+    if (LANG_LOCALE) heads = heads.map(function (x, i) { try { return new Date(2026, 10, 2 + i).toLocaleDateString(LANG_LOCALE, { weekday: "narrow" }); } catch (e) { return x; } });
+    heads.forEach(function (d) { cal.appendChild(el("span", "rep-cal-h", d)); });
     var byDay = {};
     hist.forEach(function (h) {
       var k = h.key.slice(0, 10);

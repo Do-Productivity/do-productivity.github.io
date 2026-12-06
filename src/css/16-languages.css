@@ -1,0 +1,16 @@
+  /* ── Other languages (1.5) ────────────────────────────────
+     Arabic reads right to left: the page is turned round by dir="rtl" on
+     <html>, which flexible rows and text already follow. What is placed by
+     left and right, rather than by start and end, is turned round here. */
+  .lang-pick {
+    font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--rule);
+    border-radius: 10px; padding: 6px 28px 6px 10px; max-width: 46%; -webkit-appearance: none; appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--ink-soft) 50%), linear-gradient(135deg, var(--ink-soft) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat;
+  }
+  [dir="rtl"] .lang-pick { padding: 6px 10px 6px 28px; background-position: 14px 52%, 9px 52%; }
+  [dir="rtl"] body { text-align: right; }
+  [dir="rtl"] .menu-chev, [dir="rtl"] .menu-back { display: inline-block; }
+  [dir="rtl"] .menu-chev { transform: scaleX(-1); }
+  /* rows written for left to right ("text-align: left") start on the right */
+  [dir="rtl"] .menu-row, [dir="rtl"] .menu-row > span, [dir="rtl"] .rate-label { text-align: right; }

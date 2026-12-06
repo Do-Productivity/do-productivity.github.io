@@ -204,13 +204,13 @@ enum CalStore {
     /// min": a relative time is wrong a minute after it is drawn, and a
     /// lock screen is drawn long before it is read.
     static func label(_ it: CalItem, at now: Date) -> String {
-        if it.isAllDay { return "all day" }
+        if it.isAllDay { return WL.t("all day") }
         if it.isTask {
             let c = Calendar.current.dateComponents([.hour, .minute], from: it.startsAt)
-            if c.hour == 0 && c.minute == 0 { return "to do" }
-            return it.startsAt <= now ? "due" : clock(it.startsAt)
+            if c.hour == 0 && c.minute == 0 { return WL.t("to do") }
+            return it.startsAt <= now ? WL.t("due") : clock(it.startsAt)
         }
-        return it.isNow(at: now) ? "now" : clock(it.startsAt)
+        return it.isNow(at: now) ? WL.t("now") : clock(it.startsAt)
     }
 
     /// A meeting's start and end, "2pm–3:45pm", wherever there is room
@@ -221,7 +221,7 @@ enum CalStore {
     static func span(_ it: CalItem, at now: Date, compact: Bool = false) -> String {
         if it.isAllDay || it.isTask || it.end <= it.start { return label(it, at: now) }
         let end = clock(it.endsAt)
-        if it.isNow(at: now) { return "now\u{2013}" + end }
+        if it.isNow(at: now) { return WL.t("now") + "\u{2013}" + end }
         var start = clock(it.startsAt)
         if compact {
             for half in ["am", "pm"] where start.hasSuffix(half) && end.hasSuffix(half) {
@@ -241,6 +241,12 @@ enum CalStore {
             (DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: Locale.current) ?? "h a")
                 .contains("a")
         let f = DateFormatter()
+        // in another language than English, the clock as that language writes it (1.5)
+        if WL.code != "en" {
+            f.locale = WL.locale
+            f.setLocalizedDateFormatFromTemplate(twelve ? (Calendar.current.component(.minute, from: d) == 0 ? "j" : "jmm") : "HHmm")
+            return f.string(from: d)
+        }
         f.locale = Locale(identifier: "en_US_POSIX")
         guard twelve else {
             f.dateFormat = "HH:mm"
@@ -281,6 +287,12 @@ enum CalStore {
 
     static func format(_ d: Date, _ pattern: String) -> String {
         let f = DateFormatter()
+        if WL.code != "en" {
+            // "d MMM" and "EEE d" in the app's language, in its own order (1.5)
+            f.locale = WL.locale
+            f.setLocalizedDateFormatFromTemplate(pattern)
+            return f.string(from: d)
+        }
         f.dateFormat = pattern
         return f.string(from: d)
     }
@@ -476,8 +488,8 @@ struct CalTodayView: View {
 
     /// Three different silences, and they are not the same news.
     private var quiet: (head: String, line: String) {
-        if entry.today == nil { return ("DO.", "Open Do. to refresh") }
-        return entry.hadAnything ? ("DONE", "Nothing left today") : ("CLEAR", "Nothing today")
+        if entry.today == nil { return ("DO.", WL.t("Open Do. to refresh")) }
+        return entry.hadAnything ? (WL.t("DONE"), WL.t("Nothing left today")) : (WL.t("CLEAR"), WL.t("Nothing today"))
     }
 
     /// The first thing tomorrow, for the evening when today has run out.
@@ -505,7 +517,7 @@ struct CalTodayView: View {
                 VStack(spacing: 0) {
                     Text("\(left.count)")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
-                    Text("left").font(.system(size: 9))
+                    Text(WL.t("left")).font(.system(size: 9))
                 }
             }
 
@@ -516,7 +528,7 @@ struct CalTodayView: View {
                         Text(quiet.head).font(.system(size: 10, weight: .bold)).widgetAccentable()
                         Text(quiet.line).font(.system(size: 13, weight: .semibold))
                         if entry.today != nil, let t = tomorrow {
-                            Text("tomorrow \(CalStore.span(t, at: now, compact: true)) · \(t.text)")
+                            Text(WL.f("tomorrow {span} · {t}", ["span": CalStore.span(t, at: now, compact: true), "t": t.text]))
                                 .font(.system(size: 10)).lineLimit(1).opacity(0.7)
                         }
                     }
@@ -630,20 +642,20 @@ struct CalTodayView: View {
     private func homeScreen(_ left: [CalItem]) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline) {
-                (Text("Today").foregroundColor(ink) + Text(".").foregroundColor(rust))
+                (Text(WL.t("Today")).foregroundColor(ink) + Text(".").foregroundColor(rust))
                     .font(serif(17).weight(.bold))
                 Spacer()
                 if entry.aged || entry.today == nil {
-                    Text("open to refresh").font(.system(size: 9)).foregroundColor(rust)
+                    Text(WL.t("open to refresh")).font(.system(size: 9)).foregroundColor(rust)
                 } else {
-                    Text("\(left.count) left").font(.system(size: 10)).foregroundColor(inkSoft)
+                    Text(WL.f("{n} left", ["n": "\(left.count)"])).font(.system(size: 10)).foregroundColor(inkSoft)
                 }
             }
 
             if left.isEmpty {
-                Text(quiet.line + ".").font(serif(14).italic()).foregroundColor(inkSoft)
+                Text(quiet.line + (WL.code == "en" ? "." : "")).font(serif(14).italic()).foregroundColor(inkSoft)
                 if entry.today != nil, let t = tomorrow {
-                    Text("Tomorrow \(CalStore.span(t, at: now, compact: true)) · \(t.text)")
+                    Text(WL.f("Tomorrow {span} · {t}", ["span": CalStore.span(t, at: now, compact: true), "t": t.text]))
                         .font(.system(size: 10)).foregroundColor(inkSoft).lineLimit(2)
                 }
             } else if family == .systemMedium {
@@ -718,9 +730,9 @@ struct CalWeekView: View {
     }
 
     private func weekSummary() -> String {
-        if days.isEmpty { return "Open Do. to refresh" }
+        if days.isEmpty { return WL.t("Open Do. to refresh") }
         let total = days.reduce(0) { $0 + $1.count }
-        return total == 0 ? "A clear week" : "\(total) this week"
+        return total == 0 ? WL.t("A clear week") : WL.f("{n} this week", ["n": "\(total)"])
     }
 
     private func letter(_ d: Date) -> String { CalStore.format(d, "EEEEE") }
@@ -728,7 +740,7 @@ struct CalWeekView: View {
     private var homeScreen: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("This week").font(serif(16).weight(.bold)).foregroundColor(ink)
+                Text(WL.t("This week")).font(serif(16).weight(.bold)).foregroundColor(ink)
                 Spacer()
                 Text(weekSummary()).font(.system(size: 10)).foregroundColor(inkSoft)
             }
@@ -799,11 +811,11 @@ struct CalAgendaView: View {
         let days = CalStore.week(entry)
         return VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline) {
-                (Text("The week").foregroundColor(ink) + Text(".").foregroundColor(rust))
+                (Text(WL.t("The week")).foregroundColor(ink) + Text(".").foregroundColor(rust))
                     .font(serif(16).weight(.bold))
                 Spacer()
                 if entry.aged {
-                    Text("open to refresh").font(.system(size: 9)).foregroundColor(rust)
+                    Text(WL.t("open to refresh")).font(.system(size: 9)).foregroundColor(rust)
                 } else if let a = days.first, let b = days.last {
                     Text("\(CalStore.format(a.date, "d MMM")) – \(CalStore.format(b.date, "d MMM"))")
                         .font(.system(size: 10)).foregroundColor(inkSoft)
@@ -811,7 +823,7 @@ struct CalAgendaView: View {
             }
 
             if days.isEmpty {
-                Text("Open Do. to bring the week in.")
+                Text(WL.t("Open Do. to bring the week in."))
                     .font(serif(14).italic()).foregroundColor(inkSoft)
                 Spacer(minLength: 0)
             } else {
@@ -872,7 +884,7 @@ struct CalAgendaView: View {
                                 : (more > 0 ? "+\(more) more" : "")
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(isToday ? "Today" : CalStore.format(day.date, "EEE d"))
+                Text(isToday ? WL.t("Today") : CalStore.format(day.date, "EEE d"))
                     .font(.system(size: 10.5, weight: .bold))
                     .foregroundColor(isToday ? rust : ink)
                 if isToday {
@@ -899,8 +911,8 @@ struct CalTodayWidget: Widget {
         StaticConfiguration(kind: "CalTodayWidget", provider: CalProvider()) { entry in
             CalTodayView(entry: entry)
         }
-        .configurationDisplayName("Do. — today")
-        .description("What is left of today, from your calendar and your lists.")
+        .configurationDisplayName(WL.t("Do. — today"))
+        .description(WL.t("What is left of today, from your calendar and your lists."))
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryInline, .accessoryCircular, .accessoryRectangular
@@ -913,8 +925,8 @@ struct CalWeekWidget: Widget {
         StaticConfiguration(kind: "CalWeekWidget", provider: CalProvider()) { entry in
             CalWeekView(entry: entry)
         }
-        .configurationDisplayName("Do. — the week")
-        .description("How full each day of the week is.")
+        .configurationDisplayName(WL.t("Do. — the week"))
+        .description(WL.t("How full each day of the week is."))
         .supportedFamilies([
             .systemMedium, .systemLarge,
             .accessoryInline, .accessoryRectangular
@@ -927,8 +939,8 @@ struct CalAgendaWidget: Widget {
         StaticConfiguration(kind: "CalAgendaWidget", provider: CalProvider()) { entry in
             CalAgendaView(entry: entry)
         }
-        .configurationDisplayName("Do. — week agenda")
-        .description("The next seven days, with every event and dated task under its day.")
+        .configurationDisplayName(WL.t("Do. — week agenda"))
+        .description(WL.t("The next seven days, with every event and dated task under its day."))
         .supportedFamilies([.systemLarge])
     }
 }

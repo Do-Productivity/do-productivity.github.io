@@ -27,7 +27,7 @@
     // a moment: the tick is written by the app, the same way a tap writes it.
     var REP_ACTIONS = "do-repeat";
     if (LN && LN.registerActionTypes) {
-      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: "Done", foreground: true }] }] })
+      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: T("Done"), foreground: true }] }] })
         .catch(function (e) { errRecord("native", "reminder buttons not set: " + (e && e.message), "actions"); });
     }
     var OURS = 1000000;      // our ids start here, so we only ever cancel ours
@@ -59,7 +59,7 @@
         loadScheduled().forEach(function (w) {
           if (isRepeating(w) || w.deleted || !w.dueAt || w.dueAt <= now || wsFinished(w)) return;
           out.push({ id: "w:" + w.id, text: w.name, due: w.dueAt,
-                     listId: "runs", listTitle: "Scheduled" });
+                     listId: "runs", listTitle: T("Scheduled") });
         });
         // Repeating ones (1.5): each time in the next week, and the next
         // time of any that falls further out (the rent on the 1st).
@@ -131,7 +131,7 @@
               id: nid(i.id),
               badge: base + k + 1,
               title: i.text,
-              body: everyLabel(i.rep.every) + " \u00b7 " + clockOf(i.due),
+              body: T(everyLabel(i.rep.every)) + " \u00b7 " + clockOf(i.due),
               actionTypeId: REP_ACTIONS,
               schedule: { at: new Date(i.due), allowWhileIdle: true },
               extra: { listId: i.listId, taskId: i.id, schedId: i.rep.id, repKey: i.repKey }
@@ -140,8 +140,8 @@
               id: nid(i.id),
               badge: base + k + 1,
               title: i.text,
-              body: "Due " + formatDateTime(i.due) +
-                    (i.listTitle ? "  ·  " + i.listTitle : ""),
+              body: TF("Due {1}", { 1: formatDateTime(i.due) }) +
+                    (i.listTitle ? "  ·  " + T(i.listTitle) : ""),
               schedule: { at: new Date(i.due), allowWhileIdle: true },
               extra: { listId: i.listId, taskId: i.id }
             };

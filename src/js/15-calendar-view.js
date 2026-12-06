@@ -622,11 +622,15 @@
       var d = new Date(ts);
       var h = d.getHours();
       var m = d.getMinutes();
+      var local = l10nClock(h, m, true);
+      if (local) return local;
       var ampm = h < 12 ? "am" : "pm";
       var h12 = h % 12 === 0 ? 12 : h % 12;
       return h12 + (m ? ":" + (m < 10 ? "0" + m : m) : "") + ampm;
     }
     function hourLabel(h) {
+      var local = l10nClock(h % 24, 0, true);
+      if (local) return local;
       if (h === 0 || h === 24) return "12am";
       if (h === 12) return "noon";
       return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? "am" : "pm");

@@ -26,7 +26,7 @@
   }
   .completed-section.open .arrow { transform: rotate(90deg); }
   .completed-toggle .count-badge {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-size: 10px;
     color: var(--ink);
     border-radius: 10px;

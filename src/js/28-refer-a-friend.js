@@ -51,6 +51,7 @@
 
   function refDay(ms) {
     var d = new Date(ms);
+    if (LANG_LOCALE) return d.toLocaleDateString(LANG_LOCALE, { day: "numeric", month: "long" });
     return d.getDate() + " " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getMonth()];
   }
 
