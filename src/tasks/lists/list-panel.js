@@ -519,7 +519,9 @@
       // shared list: the Everyone / Mine choice appears once a task is for somebody
       var sharedNow = teamShareOfList(config.id);
       if (!sharedNow || sharedNow.over) { sharedNow = null; mineOnly = false; }
-      var paused = sharedNow ? teamAddBlock(config.id) : "";
+      // a shared list that is paused, or (1.5) a list the free plan does not add to
+      var paused = sharedNow ? teamAddBlock(config.id)
+        : (typeof freeBlock === "function" ? freeBlock(config.id) : "");
       pausedLine.textContent = paused;
       pausedLine.style.display = paused ? "" : "none";
       var anyFor = !!sharedNow && tasks.some(function (t) { return t.to && !t.deleted; });

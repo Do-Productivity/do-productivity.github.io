@@ -409,7 +409,7 @@
     return out;
   }
   function copyAdd(c) {
-    if (!mayAdd()) return false;
+    if (!mayAdd(c.k === "note" ? "notes" : "+list")) return false;
     var now = Date.now(), salt = function () { return Math.random().toString(36).slice(2, 6); };
     if (c.k === "note") {
       var notes = loadNotes();

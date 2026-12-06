@@ -93,7 +93,7 @@ sharing/news/push.js                               # shared lists (1.5): a notif
 account/founding-members.js                        # founding members
 account/refer-a-friend.js                          # refer a friend
 sync/sync-engine.js                                # the sync engine: merging, pushing, pulling, the older GitHub route
-account/membership.js                              # membership: the free trial, plans, restoring a purchase
+account/membership.js                              # membership: the free plan, plans, restoring a purchase
 sync/sync-sheet.js                                 # the Sync sheet: what it shows and its main buttons
 app/menu/menu-pages.js                             # the Menu as pages (1.4): the main page of switches and rows, each row its page, Back
 app/menu/appearance.js                             # light, dark or follow the phone (1.5): the Menu's Appearance row

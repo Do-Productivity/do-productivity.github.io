@@ -280,6 +280,7 @@
 
     var add = el("button", "picker-tile add-tile", "\uFF0B  New list");
     add.addEventListener("click", function () {
+      if (!mayAdd("+list")) return;   // the free plan: asked before anything is typed
       closeCardPicker();
       openNewListSheet();
     });
@@ -296,7 +297,7 @@
   }
 
   function createList(title, sub, tintName) {
-    if (!mayAdd()) return;
+    if (!mayAdd("+list")) return;
     var def = { id: newListId(), title: title, sub: sub, tint: tintName, mt: Date.now() };
     var lists = loadCustomLists();
     lists.push(def);

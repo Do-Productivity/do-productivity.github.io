@@ -14,3 +14,5 @@
   [dir="rtl"] .menu-chev { transform: scaleX(-1); }
   /* rows written for left to right ("text-align: left") start on the right */
   [dir="rtl"] .menu-row, [dir="rtl"] .menu-row > span, [dir="rtl"] .rate-label { text-align: right; }
+  /* the guide's drawings are pictures, not sentences: "Do." in them stays "Do." */
+  [dir="rtl"] .guide-art svg { direction: ltr; unicode-bidi: isolate; }

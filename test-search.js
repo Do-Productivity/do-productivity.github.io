@@ -57,6 +57,7 @@
     return rowsIn(p, ".note-row")[0];
   }
 
+  // 1.5: Add in the Scheduled column opens the repeating-task sheet; Add there saves it
   async function addScheduled(name) {
     var p = panel("runs");
     var input = $(".add-input", p);
@@ -64,7 +65,9 @@
     input.dispatchEvent(new Event("input", { bubbles: true }));
     $(".add-btn", p).click();
     await sleep(180);
-    return $$(".run-card", p).filter(function (c) {
+    var save = $(".rep-save");
+    if (save) { save.click(); await sleep(250); }
+    return $$(".rep-row, .run-card", p).filter(function (c) {
       return c.textContent.indexOf(TAG) !== -1;
     })[0];
   }
@@ -295,25 +298,23 @@
       }
     }
 
-    // 5. a scheduled task and one of its steps
+    // 5. a scheduled (repeating) task
     var schedName = TAG + " scheduled run";
     var card = await addScheduled(schedName);
     check("scheduled probe created", !!card, "");
     if (card) {
-      await addStep(card, TAG + " inner step");
-      hits = await search(TAG + " inner");
-      check("scheduled step is found", hits.length >= 1, "");
-      check("step names its parent", /step in/.test(($(".sr-item") || {}).textContent || ""), "");
+      hits = await search(TAG + " scheduled");
+      check("scheduled task is found", hits.length >= 1, "");
       landed = await pickFirst();
-      check("step lands and flashes",
-        !!(landed && landed.hit && /run-step/.test(landed.hit.className)), "");
+      check("scheduled task lands and flashes",
+        !!(landed && landed.hit && /rep-row|run-card/.test(landed.hit.className)), "");
 
       // 6. ...even with the Scheduled column put away (wide screens only)
       if (!phone()) {
         localStorage.setItem("dia_todo_showruns_v1", "0");
         document.body.classList.add("hide-runs");
         await sleep(120);
-        await search(TAG + " inner");
+        await search(TAG + " scheduled");
         landed = await pickFirst();
         check("hidden Scheduled column comes back",
           !document.body.classList.contains("hide-runs"), "");

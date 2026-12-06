@@ -9,7 +9,13 @@
   //
   // In a browser there is no store, so there is no membership and nothing
   // is ever held back.
-  var membership = { state: "trial", entitled: true, enforced: false, trialDaysLeft: 14, trialDays: 14, storeReady: false };
+  //
+  // 1.5: no more fourteen free days. Without a plan Do. is free for good
+  // with one list (Personal), the calendar, notes and one scheduled task;
+  // a plan opens every other list and more scheduled tasks. "entitled"
+  // means everything is open (a plan, a founding seat, a browser, a test
+  // build); "free" is what somebody without a plan has.
+  var membership = { state: "free", entitled: true, enforced: false, storeReady: false };
 
   // An answer that was asked for before a newer one arrived is out of date
   // by the time it lands, and must not paint over the newer one.
@@ -27,8 +33,6 @@
       state: m.state,
       entitled: m.entitled !== false,
       enforced: m.enforced === true,
-      trialDaysLeft: +m.trialDaysLeft || 0,
-      trialDays: +m.trialDays || 14,
       storeReady: m.storeReady === true,
       plan: typeof m.plan === "string" ? m.plan : "",
       team: m.team === true,             // may share a list with people as its owner (1.3)
@@ -57,15 +61,12 @@
         : "The Keychain refused a write, so a sign-in detail is being kept in the app's own storage for now.";
     }
     if (!shop) return;
-    var d = membership.trialDaysLeft;
-    var free = "your " + membership.trialDays + " free days";
     var line = {
       lifetime: "You are a founding member. Do. is yours for good. Thank you.",
       subscribed: /^team/.test(membership.plan || "") ? "You have the team plan. Thank you." : "You are subscribed. Thank you.",
-      trial: (d === 1 ? "One day" : d + " days") + " left of " + free + ". Everything works.",
-      expired: membership.enforced
-        ? "Y" + free.slice(1) + " have ended. Your lists are all still here; adding to them needs a plan."
-        : "Y" + free.slice(1) + " have ended. Nothing is locked."
+      free: membership.enforced
+        ? "Free plan: one list, your calendar, notes and one scheduled task. A plan adds every other list and more scheduled tasks."
+        : "Free plan. In this test build nothing is locked."
     }[membership.state] || "";
     document.getElementById("member-line").textContent = line;
     var paid = membership.state === "lifetime" || membership.state === "subscribed";
@@ -93,13 +94,14 @@
     shop.showPlans({ ref: ref, kind: kind === "team" ? "team" : "personal" }).then(freshOnly(), function () {});
   }
 
-  // The one question the rest of the app asks. True in a browser, true
-  // during the free trial, true for anyone who has paid, and true for
-  // everyone while enforcement is switched off in Swift.
+  // The one question the rest of the app asks, with where the new thing
+  // goes: a list's id, "notes", "runs" (a scheduled task) or "+list" (a
+  // new list). True in a browser, true for anyone who has paid, and true
+  // for everyone while enforcement is switched off in Swift.
   //
-  // A shared list has rules of its own (1.3), so the list being added to
-  // is named when there is one: the owner's plan has to cover it, and it
-  // may be the one shared list somebody without a plan keeps.
+  // A shared list has rules of its own (1.3): the owner's plan has to
+  // cover it, and it may be the one shared list somebody without a plan
+  // keeps.
   function mayAdd(listId) {
     var share = listId && typeof teamShareOfList === "function" ? teamShareOfList(listId) : null;
     if (share && !share.over) {
@@ -110,10 +112,27 @@
       else showPlans();
       return false;
     }
-    if (membership.entitled) return true;
-    flashStatus("Your " + membership.trialDays + " free days have ended — everything you wrote is still here.");
+    var why = freeBlock(listId);
+    if (!why) return true;
+    flashStatus(why);
     showPlans();
     return false;
+  }
+
+  // What the free plan holds back from here; "" when it holds nothing back.
+  // Nothing already written is ever locked away: it stays, and can be
+  // ticked off, changed and deleted. Only adding something new asks.
+  var FREE_LIST = "personal";
+  function freeBlock(where) {
+    // the lists draw before this file has run: until then nothing is known, so nothing is held back
+    if (typeof membership !== "object" || !membership || membership.entitled) return "";
+    if (where === FREE_LIST || where === "notes") return "";
+    if (where === "runs") {
+      var live = loadScheduled().filter(function (w) { return !w.deleted && !w.closedAt; });
+      return live.length < 1 ? "" : "The free plan has one scheduled task. More come with a plan.";
+    }
+    if (where === "+list") return "The free plan has one list. More lists come with a plan.";
+    return "Adding to this list needs a plan. Everything in it stays yours.";
   }
 
   (function () {

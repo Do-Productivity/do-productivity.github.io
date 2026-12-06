@@ -9,7 +9,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.4";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.5";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -89,7 +89,13 @@
       month: '<svg ' + S + '><rect x="28" y="14" width="144" height="124" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M46 35l-5 5 5 5M154 35l5 5-5 5" stroke="#8a8176" stroke-width="2"/><text x="100" y="45" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="14" fill="#2b2620" stroke="none">March</text><text x="81" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">1</text><text x="100" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">2</text><text x="119" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">3</text><text x="138" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">4</text><text x="157" y="64" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">5</text><circle cx="157" cy="68" r="1.5" fill="#c8553d" stroke="none"/><text x="43" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">6</text><text x="62" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">7</text><text x="81" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">8</text><text x="100" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">9</text><text x="119" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">10</text><text x="138" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">11</text><text x="157" y="79" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">12</text><circle cx="157" cy="83" r="1.5" fill="#c8553d" stroke="none"/><text x="43" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">13</text><text x="62" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">14</text><text x="81" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">15</text><text x="100" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">16</text><rect x="111" y="84" width="16" height="14" rx="4" fill="#2b2620" stroke="none"/><text x="119" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" font-weight="700" fill="#fffdf7" stroke="none">17</text><text x="138" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">18</text><text x="157" y="94" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">19</text><text x="43" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">20</text><text x="62" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">21</text><text x="81" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">22</text><text x="100" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">23</text><circle cx="100" cy="113" r="1.5" fill="#c8553d" stroke="none"/><text x="119" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">24</text><text x="138" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">25</text><text x="157" y="109" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">26</text><text x="43" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">27</text><text x="62" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">28</text><circle cx="62" cy="128" r="1.5" fill="#c8553d" stroke="none"/><text x="81" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">29</text><text x="100" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">30</text><text x="119" y="124" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#2b2620" stroke="none">31</text></svg>',
       fixes: '<svg ' + S + '><rect x="30" y="20" width="140" height="110" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="52" cy="48" r="9" fill="#4a8a5c" stroke="none"/><path d="M47 48l3.5 3.5 6.5-6.5" stroke="#fffdf7" stroke-width="2.4"/><path d="M70 48h80" stroke="#2b2620" stroke-width="3"/><circle cx="52" cy="76" r="9" fill="#4a8a5c" stroke="none"/><path d="M47 76l3.5 3.5 6.5-6.5" stroke="#fffdf7" stroke-width="2.4"/><path d="M70 76h62" stroke="#a89f93" stroke-width="2.6"/><circle cx="52" cy="104" r="9" fill="#4a8a5c" stroke="none"/><path d="M47 104l3.5 3.5 6.5-6.5" stroke="#fffdf7" stroke-width="2.4"/><path d="M70 104h72" stroke="#a89f93" stroke-width="2.6"/></svg>',
       colours: '<svg ' + S + '><rect x="30" y="24" width="140" height="102" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="56" cy="54" r="11" fill="#c8553d"/><circle cx="85" cy="54" r="11" fill="#3d6b8c"/><circle cx="114" cy="54" r="11" fill="#4a8a5c"/><circle cx="143" cy="54" r="11" fill="#d98a3d"/><circle cx="56" cy="84" r="11" fill="#b8577a"/><circle cx="85" cy="84" r="11" fill="#3f8fc4"/><circle cx="114" cy="84" r="11" fill="#7d8a3a"/><circle cx="143" cy="84" r="11" fill="#5d6b7a"/><circle cx="56" cy="112" r="4" fill="#8e4a7e"/><circle cx="72" cy="112" r="4" fill="#2f6b45"/><circle cx="88" cy="112" r="4" fill="#a0522d"/><circle cx="104" cy="112" r="4" fill="#3f3b38"/></svg>',
-      find: '<svg ' + S + '><rect x="22" y="24" width="122" height="34" rx="17" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="41" r="7" stroke="#2b2620" stroke-width="2.4"/><path d="M47 46l5 5" stroke="#2b2620" stroke-width="2.4"/><path d="M60 41h50" stroke="#a89f93" stroke-width="2.4"/><rect x="104" y="76" width="74" height="54" rx="12" fill="#fffdf7" stroke="#4a8a5c" stroke-width="2.2"/><rect x="128" y="96" width="26" height="22" rx="4" fill="#dfeadf" stroke="#4a8a5c" stroke-width="2"/><path d="M134 96v-6a7 7 0 0 1 14 0v6" stroke="#4a8a5c" stroke-width="2.2"/><path d="M52 92c16 0 30 6 44 14" stroke="#a89f93" stroke-width="2" stroke-dasharray="4 5"/></svg>'
+      find: '<svg ' + S + '><rect x="22" y="24" width="122" height="34" rx="17" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="41" r="7" stroke="#2b2620" stroke-width="2.4"/><path d="M47 46l5 5" stroke="#2b2620" stroke-width="2.4"/><path d="M60 41h50" stroke="#a89f93" stroke-width="2.4"/><rect x="104" y="76" width="74" height="54" rx="12" fill="#fffdf7" stroke="#4a8a5c" stroke-width="2.2"/><rect x="128" y="96" width="26" height="22" rx="4" fill="#dfeadf" stroke="#4a8a5c" stroke-width="2"/><path d="M134 96v-6a7 7 0 0 1 14 0v6" stroke="#4a8a5c" stroke-width="2.2"/><path d="M52 92c16 0 30 6 44 14" stroke="#a89f93" stroke-width="2" stroke-dasharray="4 5"/></svg>',
+      // 1.5: things that repeat, dark, eleven languages, a shared list that rings
+      repeat: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="22" y="14" width="156" height="26" rx="14" fill="#c98a2b" stroke="none"/><rect x="22" y="30" width="156" height="10" fill="#c98a2b" stroke="none"/><path d="M36 28h52" stroke="#fffdf7" stroke-width="3"/><path d="M150 22a7 7 0 1 1-6 3.4M143 21v5h5" stroke="#fffdf7" stroke-width="2"/><circle cx="42" cy="60" r="8" fill="#c98a2b" stroke="#c98a2b" stroke-width="2.4"/><path d="M38 60l3 3 6-6" stroke="#fffdf7" stroke-width="2.4"/><path d="M58 57h64" stroke="#a89f93" stroke-width="3"/><path d="M58 69h24" stroke="#4a8a5c" stroke-width="2.4"/><rect x="88" y="64" width="34" height="10" rx="5" stroke="#d9d2c2" stroke-width="1.6"/><circle cx="62" cy="81" r="2.6" fill="#c98a2b" stroke="none"/><circle cx="70" cy="81" r="2.6" fill="#c98a2b" stroke="none"/><circle cx="78" cy="81" r="2.6" fill="#c98a2b" stroke="none"/><circle cx="86" cy="81" r="2.6" fill="#c98a2b" stroke="none"/><circle cx="94" cy="81" r="2.6" fill="#c98a2b" stroke="none"/><circle cx="102" cy="81" r="2.6" stroke="#c98a2b" stroke-width="1.4"/><path d="M30 94h140" stroke="#e7e0d0" stroke-width="1.6"/><circle cx="42" cy="112" r="8" stroke="#c98a2b" stroke-width="2.4"/><path d="M58 109h50" stroke="#2b2620" stroke-width="3"/><path d="M58 121h22" stroke="#c98a2b" stroke-width="2.4"/><rect x="86" y="116" width="40" height="10" rx="5" stroke="#d9d2c2" stroke-width="1.6"/><path d="M152 104c0-5 4-9 9-9s9 4 9 9v5l3 4h-24l3-4z" fill="#e6b93c" stroke="#b8902a" stroke-width="1.6"/></svg>',
+      dark: '<svg ' + S + '><rect x="20" y="20" width="84" height="112" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="40" cy="40" r="7" stroke="#e6b93c" stroke-width="2.4"/><path d="M40 27v3M40 50v3M27 40h3M50 40h3M31 31l2 2M47 47l2 2M31 49l2-2M47 33l2-2" stroke="#e6b93c" stroke-width="2"/><circle cx="36" cy="72" r="6" stroke="#c8553d" stroke-width="2.2"/><path d="M48 72h40" stroke="#2b2620" stroke-width="3"/><circle cx="36" cy="94" r="6" stroke="#c8553d" stroke-width="2.2"/><path d="M48 94h32" stroke="#a89f93" stroke-width="2.6"/><circle cx="36" cy="116" r="6" stroke="#c8553d" stroke-width="2.2"/><path d="M48 116h36" stroke="#a89f93" stroke-width="2.6"/><rect x="96" y="20" width="84" height="112" rx="14" fill="#1b1814" stroke="#3a342c" stroke-width="2"/><path d="M164 32a9 9 0 1 0 6 13 7 7 0 0 1-6-13z" fill="#ede6d9" stroke="none"/><circle cx="112" cy="72" r="6" stroke="#e07a62" stroke-width="2.2"/><path d="M124 72h40" stroke="#ede6d9" stroke-width="3"/><circle cx="112" cy="94" r="6" stroke="#e07a62" stroke-width="2.2"/><path d="M124 94h32" stroke="#81786c" stroke-width="2.6"/><circle cx="112" cy="116" r="6" stroke="#e07a62" stroke-width="2.2"/><path d="M124 116h36" stroke="#81786c" stroke-width="2.6"/></svg>',
+      langs: '<svg ' + S + '><rect x="60" y="40" width="80" height="70" rx="18" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="100" y="86" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="30" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><rect x="14" y="16" width="44" height="28" rx="10" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.8"/><text x="36" y="35" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">Aa</text><rect x="142" y="14" width="44" height="28" rx="10" fill="#fbe1da" stroke="#c8553d" stroke-width="1.8"/><text x="164" y="33" text-anchor="middle" font-family="-apple-system, Geeza Pro, Arial" font-size="14" font-weight="700" fill="#2b2620" stroke="none">ع</text><rect x="10" y="110" width="44" height="28" rx="10" fill="#dfeadf" stroke="#4a8a5c" stroke-width="1.8"/><text x="32" y="129" text-anchor="middle" font-family="-apple-system, Hiragino Sans, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">あ</text><rect x="146" y="108" width="44" height="28" rx="10" fill="#fbe6d4" stroke="#d98a3d" stroke-width="1.8"/><text x="168" y="127" text-anchor="middle" font-family="-apple-system, Apple SD Gothic Neo, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">가</text><path d="M58 40l8 8M142 42l-8 8M54 112l10-8M146 110l-10-8" stroke="#a89f93" stroke-width="1.8"/></svg>',
+      free: '<svg ' + S + '><rect x="24" y="30" width="104" height="100" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M24 44a14 14 0 0 1 14-14h76a14 14 0 0 1 14 14v6H24z" fill="#c8553d" stroke="none"/><path d="M38 40h40" stroke="#fffdf7" stroke-width="3"/><circle cx="44" cy="72" r="7" fill="#c8553d" stroke="none"/><path d="M40.5 72l2.6 2.6 4.6-5" stroke="#fffdf7" stroke-width="2"/><path d="M58 72h50" stroke="#2b2620" stroke-width="2.6"/><circle cx="44" cy="100" r="7" stroke="#c8553d" stroke-width="2"/><path d="M58 100h38" stroke="#a89f93" stroke-width="2.4"/><rect x="112" y="58" width="68" height="62" rx="10" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2"/><path d="M112 76h68" stroke="#3d6b8c" stroke-width="2"/><circle cx="126" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="140" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="154" cy="90" r="3" fill="#c8553d" stroke="none"/><circle cx="168" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="126" cy="105" r="3" fill="#a89f93" stroke="none"/><circle cx="140" cy="105" r="3" fill="#a89f93" stroke="none"/><path d="M150 14l22 0 10 10-22 22-20-20z" fill="#4f8a5f" stroke="none"/><circle cx="170" cy="22" r="3.2" fill="#fffdf7" stroke="none"/><path d="M152 30l6 6 10-12" stroke="#fffdf7" stroke-width="2.6"/></svg>',
+      ping: '<svg ' + S + '><rect x="40" y="52" width="120" height="86" rx="14" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2.4"/><path d="M56 74h50" stroke="#2b2620" stroke-width="3"/><circle cx="60" cy="96" r="5" stroke="#3d6b8c" stroke-width="2"/><path d="M72 96h56" stroke="#a89f93" stroke-width="2.4"/><circle cx="60" cy="118" r="5" stroke="#3d6b8c" stroke-width="2"/><path d="M72 118h40" stroke="#a89f93" stroke-width="2.4"/><rect x="22" y="12" width="156" height="40" rx="12" fill="#f4efe4" stroke="#d9d2c2" stroke-width="1.8"/><rect x="32" y="21" width="22" height="22" rx="6" fill="#fffdf7" stroke="#d9d2c2" stroke-width="1.4"/><text x="43" y="37" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="11" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><path d="M62 27h54" stroke="#2b2620" stroke-width="2.6"/><path d="M62 37h88" stroke="#a89f93" stroke-width="2.2"/><circle cx="166" cy="14" r="7" fill="#c8553d" stroke="none"/></svg>',
     };
 
     // The pages about what came in this version. They are in the tour for
@@ -157,10 +163,34 @@
       var r = document.documentElement.classList;
       return inApp() && (r.contains("has-pill") || r.contains("pill-top"));
     }
+    // 1.5: what is shown to somebody updating. Things that repeat, dark,
+    // eleven languages first; the rest together on one page.
+    function repeatPage() {
+      return { art: "repeat", title: "Things that repeat",
+        body: "Medication every day, rent every month: add it once to <b>Scheduled tasks</b>, with its time. Do. reminds you, you tick it off each time, and the next one is already waiting." +
+          (inApp() ? " When the reminder rings, press and hold it and tap <b>Done</b>." : "") };
+    }
+    function darkPage() {
+      return { art: "dark", title: "Dark theme",
+        body: (inApp() ? "Do. turns dark with your iPhone, widgets too." : "Do. turns dark with your device.") +
+          " To choose for yourself, open <b>Menu</b> \u203a <b>Appearance</b>: <b>Auto</b>, <b>Light</b> or <b>Dark</b>." };
+    }
+    function langPage() {
+      return { art: "langs", title: "Eleven languages",
+        body: "Do. now speaks English, \u0627\u0644\u0639\u0631\u0628\u064a\u0629, Deutsch, Espa\u00f1ol, Fran\u00e7ais, Italiano, \u65e5\u672c\u8a9e, \ud55c\uad6d\uc5b4, Portugu\u00eas, T\u00fcrk\u00e7e and \u4e2d\u6587. " +
+          (inApp() ? "It follows your iPhone\u2019s language" : "It follows your browser\u2019s language") +
+          "; to pick another, open <b>Menu</b> \u203a <b>Language</b>." };
+    }
+    function morePage() {
+      return { art: "ping", title: "And more",
+        body: (inApp() ? "When someone adds to a <b>shared list</b>, your iPhone tells you. An <b>invitation link</b> now opens straight in Do. " : "") +
+          "And <b>How to use Do.</b> in the Menu shows everything in 14 steps." };
+    }
+    // 1.5: what is free for good; told only on the iPhone, where the plans are
+    function freePage() { return { art: "free", title: "Do. is free",
+      body: "Your <b>Personal</b> list, your calendar, notes and one scheduled task are free for good. Subscribers get the full package." }; }
     function newsPages() {
-      var out = [MENU_PAGE, bellPage(), DAY_PAGE, invitePage(), TWO_PAGE];
-      if (phone()) out.push(COLOURS_PAGE);
-      out.push(fixesPage());
+      var out = (inApp() ? [freePage()] : []).concat([repeatPage(), darkPage(), langPage(), morePage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, tag: "New in " + NEWS_VERSION }; });
     }
 
@@ -234,8 +264,11 @@
       });
     }
 
+    // right to left (Arabic, 1.5): page 2 lies to the left of page 1, so the
+    // row moves the other way, and a swipe to the right is "next"
+    function rtl() { return document.documentElement.getAttribute("dir") === "rtl"; }
     function paint(offset) {
-      track.style.transform = "translateX(calc(" + (-page * 100) + "% + " + (offset || 0) + "px))";
+      track.style.transform = "translateX(calc(" + ((rtl() ? 1 : -1) * page * 100) + "% + " + (offset || 0) + "px))";
     }
     function go(i) {
       page = Math.max(0, Math.min(pages.length - 1, i));
@@ -276,8 +309,8 @@
     function onKey(e) {
       if (!root.classList.contains("show")) return;
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); go(page + 1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(page - 1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); go(page + (rtl() ? -1 : 1)); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(page + (rtl() ? 1 : -1)); }
       else if (e.key === "Tab") {
         // keep the keyboard inside the guide
         var f = [].filter.call(root.querySelectorAll("button"), function (b) {
@@ -318,15 +351,17 @@
       if (!horiz) return;
       dx = mx;
       // resistance past the first and last page
-      if ((page === 0 && dx > 0) || (page === pages.length - 1 && dx < 0)) dx = dx / 3;
+      var back = rtl() ? dx < 0 : dx > 0;
+      if ((page === 0 && back) || (page === pages.length - 1 && !back)) dx = dx / 3;
       paint(dx);
     });
     function release() {
       if (sx === null) return;
       track.classList.remove("dragging");
       var w = viewport.clientWidth || 1;
-      if (horiz && dx < -Math.min(80, w / 4)) go(page + 1);
-      else if (horiz && dx > Math.min(80, w / 4)) go(page - 1);
+      var fwd = rtl() ? dx : -dx;
+      if (horiz && fwd > Math.min(80, w / 4)) go(page + 1);
+      else if (horiz && fwd < -Math.min(80, w / 4)) go(page - 1);
       else paint(0);
       sx = null; horiz = null; dx = 0;
     }

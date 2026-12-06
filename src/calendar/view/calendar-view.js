@@ -1053,6 +1053,8 @@
       var lists = taskLists();
       var saved = localStorage.getItem(CAL_LIST_KEY);
       var found = lists.filter(function (l) { return l.id === saved; })[0];
+      // on the free plan, the list it can add to
+      if (found && typeof freeBlock === "function" && freeBlock(found.id)) found = null;
       return found || lists[0];
     }
 
@@ -1169,6 +1171,7 @@
       function save() {
         var text = input.value.trim();
         if (!text) { keepTyping(); return; }   // nothing to save yet: stay open
+        if (!mayAdd(chosen.id)) { keepTyping(); return; }   // the free plan: what was typed stays
         closeComposer();
         var key = chosen.storageKey;
         var arr = loadTasks(key);

@@ -52,9 +52,8 @@
     on("menu-go-refer", menuShownOn("referral-box"));
     var msub = document.getElementById("menu-member-sub");
     if (msub && typeof membership === "object") {
-      var d = membership.trialDaysLeft;
       put(msub, { lifetime: "Founding member", subscribed: /^team/.test(membership.plan || "") ? "Team plan" : "Subscribed",
-                           trial: d === 1 ? "1 day left" : d + " days left", expired: "Free days ended" }[membership.state] || "");
+                           free: "Free plan" }[membership.state] || "");
     }
     var fsub = document.getElementById("menu-founders-sub");
     if (fsub) {

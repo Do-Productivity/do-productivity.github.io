@@ -10,7 +10,7 @@
   //   2. Somebody without a plan of their own keeps full use of ONE shared
   //      list they were invited to: the first they joined.
   //   3. Their own lists, and a second shared list, need the personal plan
-  //      (after the fourteen free days, like everybody else).
+  //      (like any list but the free one, 1.5).
   //
   // The plan itself is known in Swift, from what Apple has signed. What is
   // written here is drawn from that answer, never the other way round.
@@ -61,7 +61,7 @@
     if (share.role === "member" && teamFreeList() === share.u) return "";
     return share.role === "member"
       ? "Without a plan, Do. keeps one shared list open for you. Adding to a second one needs the personal plan."
-      : "Your " + (m.trialDays || 14) + " free days have ended. Everything in this list is still here; adding to it needs a plan.";
+      : "Adding to this list needs a plan. Everything in it stays yours.";
   }
   // may somebody without a plan join another shared list? "" when they may
   function teamJoinBlock() {

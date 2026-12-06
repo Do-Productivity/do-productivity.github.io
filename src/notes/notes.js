@@ -525,7 +525,7 @@
         select.focus();
         return;
       }
-      if (!mayAdd()) return;
+      if (!mayAdd("notes")) return;
 
       var all = loadNotes();
       var now = Date.now();

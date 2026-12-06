@@ -120,6 +120,7 @@
     // 1.5: what is added here repeats. The sheet asks how often and when;
     // nothing is saved until it is closed with Add.
     function addScheduled() {
+      if (!mayAdd("runs")) return;   // asked before the sheet, so nothing typed into it is lost
       var name = newInput.value.trim();
       newInput.value = "";
       newInput.blur();
@@ -296,7 +297,7 @@
       var dup = el("button", "runbook-act", "Duplicate");
       dup.title = "Make another just like it";
       dup.addEventListener("click", function () {
-        if (!mayAdd()) return;
+        if (!mayAdd("runs")) return;
         var all = loadScheduled();
         var copy = newScheduled(w.name, w.startAt, w.dueAt);
         copy.steps = w.steps.map(function (st, i) { return wsStep(st.text, copy.id, i); });

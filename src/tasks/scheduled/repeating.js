@@ -226,7 +226,7 @@
           ws.mt = Date.now();
         });
       } else {
-        if (!mayAdd()) return;
+        if (!mayAdd("runs")) return;
         var all = loadScheduled();
         all.push(newRepeating(text, every, times, miss));
         saveScheduled(all);
