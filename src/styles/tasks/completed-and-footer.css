@@ -1,0 +1,104 @@
+  /* ── Completed drawer ────────────────────── */
+  .completed-section { margin-top: 14px; }
+  .completed-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 12px 2px;
+  }
+  .completed-toggle { color: var(--ink-soft); }
+  .panel.personal .completed-toggle { color: var(--red); }
+  .panel.business .completed-toggle { color: var(--blue); }
+  .panel.notes .completed-toggle { color: var(--green); }
+  .completed-toggle .arrow {
+    display: inline-block;
+    font-size: 9px;
+    transition: transform 0.2s;
+  }
+  .completed-section.open .arrow { transform: rotate(90deg); }
+  .completed-toggle .count-badge {
+    margin-inline-start: auto;
+    font-size: 10px;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 3px 9px;
+  }
+  .panel.personal .count-badge { background: #eebf8f; }
+  .panel.business .count-badge { background: #a8c4d8; }
+  .panel.notes .count-badge { background: var(--green-soft); }
+
+  .completed-list { list-style: none; display: none; }
+  /* The drawer sits BESIDE the scrolling list, not inside it, so sixty-three
+     completed rows pushed the whole card off the bottom of the page and took
+     the toolbar with it — the search that opened the drawer then looked
+     impossible to undo. Cap it and let it scroll on its own; the open list
+     above has flex:1 and min-height:0, so it yields the space. */
+  .completed-section.open .completed-list {
+    display: block;
+    max-height: min(42vh, 380px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .completed-section { min-height: 0; }
+  .completed-section .empty-state { display: none; padding: 12px 2px 16px; }
+  .completed-section.open .empty-state.visible { display: block; }
+
+  .completed-list .task-text {
+    text-decoration: line-through;
+    color: var(--ink-soft);
+    cursor: default;
+  }
+  .completed-list .task-circle {
+    border-color: var(--ink-faint);
+    background: var(--ink-faint);
+  }
+  .completed-list .task-circle:hover { background: var(--card); }
+
+  /* Recently deleted drawer */
+  .completed-section.trash .completed-toggle { color: var(--ink-faint); }
+  .completed-section.trash .count-badge { background: var(--rule); }
+  .completed-section.trash .task-text {
+    text-decoration: none;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+  .completed-section.trash .task-circle {
+    border-color: var(--ink-faint);
+    background: transparent;
+  }
+  .completed-section.trash .task-circle:hover { background: var(--hover); }
+
+  /* ── Panel footer ────────────────────────── */
+  .panel-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--rule);
+    margin-top: 4px;
+    padding: 16px 2px 8px;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .clear-completed {
+    color: var(--ink-soft);
+    background: none;
+    border: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .clear-completed:hover { color: var(--red); }
+

@@ -88,7 +88,7 @@ enum TodoStore {
               let doc = try? JSONDecoder().decode(FeedDoc.self, from: data),
               let raw = doc.lists else { return nil }
 
-        var titles = ["personal": "Personal", "business": "Business"]
+        var titles = ["personal": WL.t("Personal"), "business": WL.t("Business")]
         for l in doc.customLists ?? [] where l.deleted != true {
             if let id = l.id, let t = l.title { titles[id] = t }
         }
@@ -216,7 +216,7 @@ enum TodoLook {
         // in it: bring it down to where it can still be read.
         let light = 0.2126 * r + 0.7152 * g + 0.0722 * b
         if light > 0.5 { let k = 0.5 / light; r *= k; g *= k; b *= k }
-        return Color(red: r, green: g, blue: b)
+        return listTint(r, g, b)
     }
 
     /// When a task is due, in as few characters as say it: a time today,
@@ -229,7 +229,7 @@ enum TodoLook {
         if cal.isDate(date, inSameDayAs: now) { return (CalStore.clock(date), late) }
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: now),
                                       to: cal.startOfDay(for: date)).day ?? 0
-        if days == 1 { return ("tmrw " + CalStore.clock(date), false) }
+        if days == 1 { return (WL.f("tmrw {time}", ["time": CalStore.clock(date)]), false) }
         if days > 1 && days < 7 { return (CalStore.format(date, "EEE d"), false) }
         return (CalStore.format(date, "d MMM"), late)
     }
@@ -381,9 +381,9 @@ struct TodoWidgetView: View {
         // a grey smear. So these say the one true thing they have room for.
         case .accessoryInline:
             if let first = flat.first {
-                Text("\(openCount) to do · \(first.text)")
+                Text(WL.f("{n} to do · {t}", ["n": "\(openCount)", "t": first.text]))
             } else {
-                Text("Nothing to do")
+                Text(WL.t("Nothing to do"))
             }
 
         case .accessoryCircular:
@@ -392,7 +392,7 @@ struct TodoWidgetView: View {
                 VStack(spacing: 0) {
                     Text("\(openCount)")
                         .font(.system(size: 22, weight: .bold, design: .rounded))
-                    Text("to do").font(.system(size: 9))
+                    Text(WL.t("to do")).font(.system(size: 9))
                 }
             }
 
@@ -402,8 +402,8 @@ struct TodoWidgetView: View {
         default:
             if entry.payload == nil {
                 VStack(alignment: .leading, spacing: 7) {
-                    heading("To do")
-                    Text("Open Do. once to bring your lists in.")
+                    heading(WL.t("To do"))
+                    Text(WL.t("Open Do. once to bring your lists in."))
                         .font(serif(14).italic()).foregroundColor(inkSoft)
                     Spacer(minLength: 0)
                 }
@@ -428,11 +428,11 @@ struct TodoWidgetView: View {
             [(3, 3), (3, 2), (3, 1), (2, 3), (2, 2), (2, 1), (1, 3)]
                 .filter { $0.rows <= max(1, tasks.count) }
         return VStack(alignment: .leading, spacing: 1) {
-            Text("\(openCount) TO DO" + (late > 0 ? " · \(late) LATE" : ""))
+            Text(WL.f("{n} TO DO", ["n": "\(openCount)"]) + (late > 0 ? " · " + WL.f("{n} LATE", ["n": "\(late)"]) : ""))
                 .font(.system(size: 10, weight: .bold))
                 .widgetAccentable()
             if tasks.isEmpty {
-                Text("Nothing open").font(.system(size: 12, weight: .semibold))
+                Text(WL.t("Nothing open")).font(.system(size: 12, weight: .semibold))
             } else {
                 ViewThatFits(in: .vertical) {
                     ForEach(Array(tries.enumerated()), id: \.offset) { _, t in
@@ -478,12 +478,12 @@ struct TodoWidgetView: View {
     private var header: some View {
         let (late, today) = counts
         let small = family == .systemSmall
-        let title = entry.listId == nil ? "To do" : (lists.first?.title ?? "To do")
+        let title = entry.listId == nil ? WL.t("To do") : (lists.first?.title ?? WL.t("To do"))
         return HStack(alignment: .firstTextBaseline, spacing: 4) {
             heading(title)
             Spacer(minLength: 4)
             if late > 0 {
-                Text("\(late) late")
+                Text(WL.f("{n} late", ["n": "\(late)"]))
                     .font(.system(size: 10, weight: .semibold)).foregroundColor(rust)
             }
             // The small one has room for one figure: the urgent one.
@@ -522,7 +522,7 @@ struct TodoWidgetView: View {
         return VStack(alignment: .leading, spacing: 7) {
             header
             if all.isEmpty {
-                Text("Nothing open.").font(serif(14).italic()).foregroundColor(inkSoft)
+                Text(WL.t("Nothing open.")).font(serif(14).italic()).foregroundColor(inkSoft)
                 Spacer(minLength: 0)
             } else {
                 GeometryReader { geo in
@@ -637,7 +637,7 @@ struct TodoWidgetView: View {
                         .font(.system(size: t.title - 1.5)).foregroundColor(inkSoft)
                     Spacer(minLength: 2)
                     if more > 0 {
-                        Text("+\(more) more")
+                        Text(WL.f("+{n} more", ["n": "\(more)"]))
                             .font(.system(size: 9)).foregroundColor(inkSoft).fixedSize()
                     }
                 }
@@ -650,7 +650,7 @@ struct TodoWidgetView: View {
                     .frame(height: n == 1 ? t.line : nil)
             }
             if b.title == nil && more > 0 {
-                Text("+\(more) more")
+                Text(WL.f("+{n} more", ["n": "\(more)"]))
                     .font(.system(size: 9)).foregroundColor(inkSoft)
                     .padding(.leading, 6.5)
                     .frame(height: t.line)
@@ -670,8 +670,8 @@ struct TodoAllWidget: Widget {
         StaticConfiguration(kind: "TodoAllWidget", provider: TodoProvider(listId: nil)) {
             TodoWidgetView(entry: $0)
         }
-        .configurationDisplayName("Do. — every list")
-        .description("Your open tasks across every list.")
+        .configurationDisplayName(WL.t("Do. — every list"))
+        .description(WL.t("Your open tasks across every list."))
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryInline, .accessoryCircular, .accessoryRectangular
@@ -685,8 +685,8 @@ struct TodoPersonalWidget: Widget {
                             provider: TodoProvider(listId: "personal")) {
             TodoWidgetView(entry: $0)
         }
-        .configurationDisplayName("Do. — Personal")
-        .description("The Personal list only.")
+        .configurationDisplayName(WL.t("Do. — Personal"))
+        .description(WL.t("The Personal list only."))
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryInline, .accessoryCircular, .accessoryRectangular
@@ -700,8 +700,8 @@ struct TodoBusinessWidget: Widget {
                             provider: TodoProvider(listId: "business")) {
             TodoWidgetView(entry: $0)
         }
-        .configurationDisplayName("Do. — Business")
-        .description("The Business list only.")
+        .configurationDisplayName(WL.t("Do. — Business"))
+        .description(WL.t("The Business list only."))
         .supportedFamilies([
             .systemSmall, .systemMedium, .systemLarge,
             .accessoryInline, .accessoryCircular, .accessoryRectangular

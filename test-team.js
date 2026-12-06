@@ -1,10 +1,10 @@
 // Shared lists (1.3): the parts with no screen. Run on their own, with the app's own seal and unseal.
 const fs = require("fs"), nodeCrypto = require("crypto");
 const ROOT = __dirname;
-const sync = fs.readFileSync(ROOT + "/src/js/26-private-sync.js", "utf8");
+const sync = fs.readFileSync(ROOT + "/src/sync/private-sync.js", "utf8");
 const cut = (from, to) => { const a = sync.indexOf(from), b = sync.indexOf(to, a); if (a < 0 || b < 0) throw new Error("not found: " + from); return sync.slice(a, b); };
 const helpers = `var utf8 = new TextEncoder();\n` + cut("  function randomBytes(", "  function newVaultId(") + cut("  function seal(", "  function vaultRpc(");
-const core = fs.existsSync(ROOT + "/src/js/02c-team-core.js") ? fs.readFileSync(ROOT + "/src/js/02c-team-core.js", "utf8") : fs.readFileSync(__dirname + "/team-core.js", "utf8");
+const core = fs.existsSync(ROOT + "/src/sharing/lists/core.js") ? fs.readFileSync(ROOT + "/src/sharing/lists/core.js", "utf8") : fs.readFileSync(__dirname + "/team-core.js", "utf8");
 const M = new Function("crypto", "btoa", "atob", "TextEncoder", "TextDecoder", helpers + core +
   "\nreturn { teamNewPair, teamBox, teamUnbox, teamCleanTask, teamLandTask, teamCleanPerson, teamMergePeople, teamLivePeople, teamPerson, teamOwnerOf, teamDocOf, teamReadDoc, teamCloseDoc, teamReadClosed, teamInviteKeys, TEAM_MAX, toB64, toHex, randomBytes, seal, unseal };")(globalThis.crypto, btoa, atob, TextEncoder, TextDecoder);
 let pass = 0, fail = 0;

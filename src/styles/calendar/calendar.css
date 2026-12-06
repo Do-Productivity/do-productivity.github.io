@@ -1,0 +1,643 @@
+  /* The week strip. Seven targets, each one a date you can point at. */
+  .cal-strip {
+    display: flex; gap: 2px; margin: 0 0 8px;
+  }
+  .cal-sday {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    background: none; border: none; cursor: pointer;
+    padding: 5px 0 4px; border-radius: 10px;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s ease;
+  }
+  .cal-sday:hover { background: rgba(var(--ink-rgb), .05); }
+  .cal-sdow {
+    font-family: var(--sans); font-size: 8.5px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .cal-snum {
+    font-family: var(--serif); font-size: 17px; font-weight: 700;
+    line-height: 1.15; color: var(--ink);
+  }
+  /* Today is coloured; the day you are looking at is filled. Two different
+     questions, so two different marks — Superhuman separates them the same
+     way and it is the reason you can always find your way home. */
+  .cal-sday.today .cal-snum,
+  .cal-sday.today .cal-sdow { color: var(--red); }
+  .cal-sday.on { background: var(--ink); }
+  .cal-sday.on .cal-snum,
+  .cal-sday.on .cal-sdow { color: var(--paper); }
+  .cal-sday.on.today .cal-snum,
+  .cal-sday.on.today .cal-sdow { color: var(--today-on); }
+  .cal-sdots { display: flex; gap: 2px; height: 4px; align-items: center; }
+  .cal-sdots i {
+    width: 3px; height: 3px; border-radius: 50%;
+    background: var(--ink-faint); display: block;
+  }
+  .cal-sday.on .cal-sdots i { background: var(--paper); opacity: .7; }
+
+  /* Day or week. Two words, not icons: an icon for "week" is a grid, and a
+     grid is exactly what this week view deliberately is not. */
+  .cal-modes {
+    display: flex; gap: 3px; margin: 0 0 7px;
+    background: rgba(var(--ink-rgb), .05);
+    border-radius: 8px; padding: 2px;
+    align-self: flex-start;
+  }
+  /* Day / Week on the left, the door to the calendars on the right. A
+     button, not a grey line: connecting a calendar is the one thing a new
+     person must not miss on this page. */
+  .cal-modesrow {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin: 0 0 7px;
+  }
+  .cal-modesrow .cal-modes { margin: 0; }
+  .cal-connect {
+    font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .2px;
+    color: #fff; background: var(--tint, #358a87);
+    border: 1px solid var(--tint, #358a87); border-radius: 999px;
+    padding: 0 13px; min-height: 32px; white-space: nowrap; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-connect.quiet { color: var(--tint, #358a87); background: transparent; }
+  .cal-writebox.low { border-bottom: none; margin-bottom: 0; padding-bottom: 2px; }
+  .cal-feedhead {
+    font-family: var(--sans); font-size: 10px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase; color: var(--ink-soft);
+    margin: 4px 0 0;
+  }
+  .cal-mode {
+    font-family: var(--sans); font-size: 10px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase;
+    color: var(--ink-soft); background: none; border: none;
+    padding: 5px 13px; border-radius: 6px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s ease, color .15s ease;
+  }
+  /* A legend, not an instruction. It is there for the person who wonders
+     whether there are keys, and invisible to the phone, which has none. */
+  .cal-keys {
+    font-family: var(--sans); font-size: 9px; letter-spacing: 1.5px;
+    color: var(--ink-faint); align-self: center; padding: 0 4px 0 10px;
+    white-space: nowrap;
+  }
+  @media (hover: none) { .cal-keys { display: none; } }
+  .cal-mode.on {
+    background: var(--surface, #fff);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), .12);
+  }
+
+  .cal-week { flex: 1; min-height: 0; overflow-y: auto; }
+  .cal-wday {
+    display: flex; gap: 10px;
+    padding: 7px 0;
+    border-top: 1px solid var(--rule);
+  }
+  .cal-wday:first-child { border-top: none; }
+  .cal-wday.is-empty { opacity: .55; }
+  .cal-whead {
+    flex: none; width: 46px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+    background: none; border: none; padding: 2px 0 0; cursor: pointer;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-wname {
+    font-family: var(--sans); font-size: 9px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .cal-wnum {
+    font-family: var(--serif); font-size: 19px; font-weight: 700;
+    line-height: 1.1; color: var(--ink);
+  }
+  /* Today is the only day that gets a colour, so finding it costs nothing. */
+  .cal-wday.is-today .cal-wnum { color: var(--red); }
+  .cal-wday.is-today .cal-wname { color: var(--red); }
+  .cal-wcount {
+    font-family: var(--sans); font-size: 9px; color: var(--ink-faint);
+  }
+  .cal-wlines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .cal-wnone { font-family: var(--serif); font-style: italic; color: var(--ink-faint); font-size: 13px; }
+  .cal-wline {
+    display: flex; align-items: baseline; gap: 7px;
+    background: none; border: none;
+    border-left: 3px solid var(--item, var(--ink-soft));
+    border-radius: 3px;
+    padding: 2px 6px; cursor: pointer; text-align: left; width: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-wline:hover { background: color-mix(in srgb, var(--item, #888) 12%, transparent); }
+  .cal-wtime {
+    flex: none; font-family: var(--sans); font-size: 9.5px;
+    color: var(--ink-soft); white-space: nowrap;
+  }
+  .cal-wtext {
+    font-family: var(--sans); font-size: 12px; line-height: 1.3; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+
+  /* One quiet line that only appears when something is wrong, or when the
+     calendar is showing half the picture and you might not know it. */
+  .cal-source {
+    display: block; width: 100%;
+    font-family: var(--sans); font-size: 10px; letter-spacing: .2px;
+    text-align: left; color: var(--ink-soft);
+    background: rgba(var(--ink-rgb), .05);
+    border: none; border-radius: 6px;
+    padding: 5px 8px; margin: 0 0 6px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-source.bad { color: #fff; background: var(--red); }
+  /* An offer, not a warning: this is the first thing a new person sees in
+     the Calendar and it should read as something worth tapping. */
+  .cal-source.invite {
+    color: #fff; background: var(--tint, #358a87); font-weight: 700;
+  }
+  .cal-callist { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+  .cal-calrow {
+    display: flex; align-items: center; gap: 7px;
+    font-family: var(--sans); font-size: 11.5px; color: var(--ink);
+    padding: 3px 0; cursor: pointer;
+  }
+  .cal-calbox { flex: none; width: 15px; height: 15px; accent-color: var(--tint, #358a87); }
+  .cal-caldot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+  .cal-calname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-calacct { flex: none; font-size: 9px; color: var(--ink-faint); }
+
+  /* The opened event. Wide enough to read on a phone, capped so it does
+     not become a column of two words on an unfolded screen. */
+  .ev-modal {
+    max-width: 440px; width: calc(100% - 32px);
+    max-height: 86vh; overflow-y: auto;
+  }
+  .ev-title {
+    font-family: var(--serif); font-size: 21px; line-height: 1.25;
+    font-weight: 700; color: var(--ink); margin: 0 0 4px;
+  }
+  .ev-when {
+    font-family: var(--sans); font-size: 12px; color: var(--violet, #735a99);
+    font-weight: 700; margin-bottom: 12px;
+  }
+  .ev-row { display: flex; gap: 10px; margin-bottom: 9px; align-items: flex-start; }
+  .ev-label {
+    flex: none; width: 66px;
+    font-family: var(--sans); font-size: 9px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--ink-faint);
+    padding-top: 2px;
+  }
+  .ev-value {
+    flex: 1; min-width: 0;
+    font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .ev-who {
+    display: inline-block;
+    font-size: 11.5px; color: var(--ink-soft);
+    background: rgba(var(--ink-rgb), .06);
+    border-radius: 20px; padding: 2px 9px; margin: 0 4px 4px 0;
+  }
+  .ev-who.out { text-decoration: line-through; opacity: .6; }
+  .ev-notes {
+    font-family: var(--sans); font-size: 12.5px; line-height: 1.5;
+    color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere;
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 9px 11px;
+    max-height: 230px; overflow-y: auto; margin-top: 4px;
+  }
+  .ev-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
+  .ev-actions .modal-btn { flex: 1; min-width: 110px; }
+
+  .cal-feedbox {
+    background: var(--surface, #fff);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 8px; margin: 0 0 7px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .cal-feedlist { display: flex; flex-direction: column; gap: 3px; }
+  .cal-writebox {
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 2px 2px 9px; border-bottom: 1px solid var(--rule); margin-bottom: 2px;
+  }
+  .cal-writerow { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .cal-writewords, .cal-alertwords {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
+    font-family: var(--sans); font-size: 12.5px; color: var(--ink); line-height: 1.3;
+  }
+  .cal-writewords small, .cal-alertwords small { font-size: 10.5px; color: var(--ink-soft); }
+  .cal-switch {
+    -webkit-appearance: none; appearance: none; flex: none; margin: 0; cursor: pointer;
+    width: 46px; height: 28px; border-radius: 999px; position: relative;
+    background: rgba(var(--ink-rgb), .16); transition: background .18s ease;
+  }
+  .cal-switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .18s ease;
+  }
+  .cal-switch:checked { background: var(--tint, #358a87); }
+  .cal-switch:checked::after { transform: translateX(18px); }
+  .cal-switch:disabled { opacity: .5; }
+  .cal-writenote { font-family: var(--sans); font-size: 11px; color: var(--ink-soft); margin: 0; }
+  .cal-writenote.bad { color: var(--red); }
+  .cal-writenote.quiet { color: var(--ink-faint); font-size: 10px; }
+  .cal-alerts { display: flex; flex-direction: column; gap: 6px; }
+  .cal-alertrow { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; }
+  .cal-alertpick { flex: none; margin: 2px 0 0; width: 17px; height: 17px; accent-color: var(--tint, #358a87); }
+  .cal-feeditem {
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--sans); font-size: 10.5px; color: var(--ink);
+  }
+  .cal-feedname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-feedkill {
+    flex: none; background: none; border: none; cursor: pointer;
+    font-size: 15px; line-height: 1; color: var(--ink-faint); padding: 2px 5px;
+  }
+  .cal-feedkill:hover { color: var(--red); }
+  .cal-feedrow { display: flex; gap: 6px; }
+  .cal-feedinput {
+    flex: 1; min-width: 0;
+    font-family: var(--sans); font-size: 16px;
+    border: 1px solid var(--rule); border-radius: 7px;
+    padding: 7px 9px; background: var(--paper); color: var(--ink);
+    outline: none;
+  }
+  .cal-feedinput:focus { border-color: var(--tint, var(--ink-soft)); }
+  .cal-feedadd {
+    flex: none; font-family: var(--sans); font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: #fff; background: var(--tint, var(--ink-soft));
+    border: none; border-radius: 7px; padding: 0 14px; cursor: pointer;
+  }
+  .cal-feedadd.alt {
+    background: rgba(var(--ink-rgb), .08); color: var(--ink);
+    padding: 7px 12px; position: relative; overflow: hidden;
+    display: inline-flex; align-items: center;
+  }
+  .cal-feedfile {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
+  }
+  /* A calendar source you added yourself, as a row you can read and a
+     button that says what it does. A bare "x" at the end of a line was
+     not found by the person it was for. */
+  .cal-srccard {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border: 1px solid var(--rule); border-radius: 9px;
+    background: var(--paper);
+  }
+  .cal-srcwords { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-family: var(--sans); }
+  .cal-srcwords b { font-size: 12.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-srcwords small { font-size: 11px; line-height: 1.35; color: var(--ink-soft); }
+  .cal-remove {
+    flex: none; cursor: pointer; font-family: var(--sans); font-size: 12px; font-weight: 700;
+    color: var(--red); background: none; border: 1.5px solid currentColor; border-radius: 999px;
+    padding: 6px 12px; min-height: 32px;
+  }
+  .cal-remove:hover, .cal-remove.sure { color: #fff; background: var(--red); border-color: var(--red); }
+  .cal-moretoggle {
+    align-self: flex-start; background: none; border: none; cursor: pointer; padding: 6px 0;
+    font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--tint, var(--ink-soft));
+  }
+  .cal-importnote {
+    display: flex; align-items: center; gap: 2px;
+    font-family: var(--sans); font-size: 10px; color: var(--ink-soft);
+  }
+  .cal-feedhint {
+    font-family: var(--sans); font-size: 9.5px; line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  /* Things with a date but no hour, above the grid rather than buried in
+     it. Superhuman puts them in the same place, and so does every calendar
+     that has had to solve this, which is usually a sign it is right. */
+  .cal-allday {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    margin: 0 0 6px;
+  }
+  .cal-allchip {
+    font-family: var(--sans); font-size: 10.5px;
+    color: var(--ink); text-align: left;
+    background: color-mix(in srgb, var(--violet, #735a99) 14%, transparent);
+    border: none; border-left: 3px solid #735a99;
+    border-radius: 4px; padding: 4px 8px; cursor: pointer;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A meeting is not yours to tick off, so it does not look like something
+     with a circle waiting for you. Filled and outlined, no action implied. */
+  .cal-item.cal-event {
+    background: color-mix(in srgb, var(--item, #735a99) 22%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--item, #735a99) 35%, transparent);
+    outline-offset: -1px;
+  }
+  .cal-item.cal-event .cal-text { font-style: italic; }
+  .cal-wline.cal-event-line .cal-wtext { font-style: italic; }
+
+  /* The slot composer. It sits where you pointed, so the time it is about
+     is never in doubt, and it carries the list chips with it because a task
+     in the wrong list is worse than no task at all. */
+  .cal-new {
+    position: absolute; left: 0; right: 2px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--item, var(--rule));
+    border-left: 3px solid var(--item, var(--ink-soft));
+    border-radius: 6px;
+    padding: 5px 7px 6px;
+    box-shadow: 0 6px 18px rgba(var(--shade-rgb), .14);
+    z-index: 6;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .cal-newhead { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .cal-newfoot { display: flex; align-items: center; gap: 8px; }
+  .cal-newhint { flex: 1; font-family: var(--sans); font-size: 11px; color: var(--ink-faint); }
+  .cal-newbtn {
+    -webkit-appearance: none; appearance: none; margin: 0; cursor: pointer;
+    font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .3px;
+    padding: 6px 12px; border-radius: 999px;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-newbtn.save { color: #fff; background: var(--item, var(--ink)); border-color: var(--item, var(--ink)); }
+  .cal-newbtn.save:disabled { opacity: .35; cursor: default; }
+  /* On a touch screen: a sheet above the keyboard, sized for a thumb, and a
+     line in the grid where the task will land. */
+  .cal-new.docked {
+    position: fixed; top: auto; bottom: 10px; z-index: 55;
+    left: 10px; right: calc(var(--side, 0px) + 10px);
+    max-width: 620px; margin: 0 auto;
+    padding: 14px 16px 12px; gap: 10px;
+    border-radius: 16px; border-left-width: 4px;
+    box-shadow: 0 -4px 26px rgba(var(--shade-rgb), .20);
+  }
+  .cal-new.docked .cal-newinput { font-size: 18px; padding: 8px 2px; }
+  .cal-newday {
+    font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 1.4px;
+    text-transform: uppercase; color: var(--item, var(--ink-soft));
+  }
+  .cal-new.docked .cal-chip { font-size: 11px; padding: 6px 11px; }
+  .cal-new.docked .cal-newhint { font-size: 12px; }
+  .cal-new.docked .cal-newbtn { font-size: 14px; padding: 10px 18px; min-height: 42px; }
+  .cal-newmark {
+    position: absolute; left: 0; right: 2px; height: 0; z-index: 5; pointer-events: none;
+    border-top: 2px solid var(--item, var(--ink-soft));
+    font-family: var(--sans); font-size: 11px; font-weight: 700; line-height: 1;
+    color: var(--item, var(--ink-soft)); padding: 4px 0 0 6px; white-space: nowrap;
+  }
+  .cal-timebox { display: inline-flex; align-items: center; gap: 6px; }
+  .cal-new .cal-timebox .cal-newtime { min-width: 64px; text-align: center; font-size: 13px; color: var(--ink); }
+  /* named apart from .cal-step, which is the day arrows at the top */
+  .cal-new .cal-nudge {
+    -webkit-appearance: none; appearance: none; margin: 0; min-height: 0; box-shadow: none;
+    width: 36px; height: 36px; flex: none; padding: 0; border-radius: 50%; cursor: pointer;
+    font-family: var(--sans); font-size: 20px; font-weight: 700; line-height: 1; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--rule);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-new .cal-nudge:active { background: var(--rule); }
+  .cal-newtime {
+    font-family: var(--sans); font-size: 9.5px; font-weight: 700;
+    letter-spacing: .4px; color: var(--ink-soft); white-space: nowrap;
+  }
+  .cal-chips { display: flex; gap: 3px; flex-wrap: wrap; }
+  .cal-chip {
+    font-family: var(--sans); font-size: 9px; font-weight: 700;
+    letter-spacing: .4px;
+    color: var(--ink-soft); background: rgba(var(--ink-rgb), .06);
+    border: none; border-radius: 20px; padding: 3px 8px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-chip.on { background: var(--chip); color: #fff; }
+  .cal-newinput {
+    font-family: var(--sans); font-size: 16px;
+    color: var(--ink); background: transparent;
+    border: none; border-bottom: 1px solid var(--rule);
+    padding: 3px 1px; width: 100%; min-width: 0;
+    outline: none;
+  }
+  .cal-newinput:focus { border-bottom-color: var(--item, var(--ink-soft)); }
+
+  /* An empty slot should look like it will take a tap. */
+  .cal-items { cursor: copy; }
+  .cal-item, .cal-new { cursor: pointer; }
+
+  .cal-nowlab {
+    position: absolute; left: -42px; top: -7px;
+    font-family: var(--sans); font-size: 9px; font-weight: 700;
+    color: var(--red); background: var(--surface, transparent);
+    padding-right: 4px; white-space: nowrap;
+  }
+
+  /* ── Calendar ───────────────────────────────────────────
+     Quiet on purpose. A calendar earns its keep by being read at a glance,
+     so the grid is hairlines and the writing is what you see. The only
+     saturated things on it are the items themselves and the line showing
+     where you are in the day. */
+  .cal-nav {
+    display: flex; align-items: center; gap: 4px;
+    margin-bottom: 6px;
+  }
+  .cal-step {
+    flex: none;
+    font-family: var(--sans); font-size: 17px; line-height: 1;
+    color: var(--ink-soft); background: none; border: none;
+    padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-step:hover { background: rgba(var(--ink-rgb), .06); }
+  .cal-day {
+    flex: 1;
+    font-family: var(--serif); font-size: 17px; font-weight: 700;
+    color: var(--ink); background: none; border: none;
+    padding: 5px 6px; border-radius: 8px; cursor: pointer;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Away from today the label stops being a statement and becomes the way
+     back, so it says so. */
+  .cal-day.away { color: var(--tint, var(--ink-soft)); }
+  /* the date opens the month (1.4): a small mark says it opens something */
+  .cal-day::after { content: "\25BE"; display: inline-block; margin-left: 6px; font-family: var(--sans); font-size: 15px; color: var(--ink-soft); vertical-align: 1px; }
+  .cal-day[aria-expanded="true"]::after { content: "\25B4"; }
+
+  /* ── The month, under the date ── */
+  .cal-month {
+    margin: 0 0 10px; padding: 10px 10px 8px; border-radius: 16px;
+    background: var(--paper, #fffdf7); border: 1px solid rgba(var(--ink-rgb), .1);
+    box-shadow: 0 10px 28px rgba(var(--shade-rgb), .14);
+  }
+  .cal-month[hidden] { display: none; }
+  .cal-mhead { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+  .cal-mtitle { flex: 1; text-align: center; font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--ink); }
+  .cal-mstep {
+    flex: none; width: 40px; height: 36px; font-size: 19px; line-height: 1; color: var(--ink-soft);
+    background: none; border: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cal-mstep:hover { background: rgba(var(--ink-rgb), .06); }
+  .cal-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-mdow {
+    text-align: center; padding: 2px 0 4px; font-family: var(--sans); font-size: 9px; font-weight: 700;
+    letter-spacing: .8px; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .cal-mday {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 42px; padding: 4px 0; border: none; border-radius: 12px; background: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-mday:hover { background: rgba(var(--ink-rgb), .05); }
+  .cal-mnum { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+  .cal-mday.out .cal-mnum { color: var(--ink-faint); font-weight: 400; }
+  .cal-mday.today .cal-mnum { color: var(--red); }
+  .cal-mday.on { background: var(--ink); }
+  .cal-mday.on .cal-mnum { color: var(--paper); }
+  .cal-mday.on.today .cal-mnum { color: var(--today-on); }
+  .cal-mday.on .cal-sdots i { background: var(--paper); opacity: .7; }
+  .cal-mtoday {
+    display: block; margin: 8px auto 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
+    color: #fff; background: var(--tint, var(--red)); border: none; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-today {
+    flex: none;
+    font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
+    color: #fff; background: var(--tint, var(--red)); border: none;
+    padding: 7px 12px; margin-left: 2px; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-today[hidden] { display: none; }
+
+  .cal-scroll {
+    flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cal-grid { position: relative; }
+  .empty-state.cal-free { font-size: 13px; padding: 8px 2px 10px; }
+  .cal-hours, .cal-items { position: absolute; inset: 0; }
+  .cal-items { left: 52px; right: 2px; }
+
+  .cal-hour {
+    position: absolute; left: 0; right: 0; height: 0;
+    border-top: 1px solid var(--rule);
+  }
+  /* A shrunken hour still has a line and a label, just a quieter one —
+     it has to stay findable and tappable, it simply stops charging rent
+     it has not earned. */
+  .cal-hour.quiet { border-top-color: color-mix(in srgb, var(--rule) 55%, transparent); }
+  /* Slivers sit 15px apart, which a 9.5px label cannot share without
+     colliding with its neighbours. Every other one carries the text; the
+     rest keep their line, so the grid still reads as hours. */
+  .cal-hour.quiet .cal-hourlab { opacity: .45; font-size: 8px; }
+  .cal-hour.quiet.mute .cal-hourlab { display: none; }
+  .cal-hourlab {
+    position: absolute; left: 0; top: -7px;
+    font-family: var(--sans); font-size: 9.5px; letter-spacing: .4px;
+    color: var(--ink-faint); background: var(--surface, transparent);
+    padding-right: 6px;
+  }
+
+  .cal-item {
+    position: absolute;
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
+    overflow: hidden; text-align: left;
+    padding: 5px 9px;
+    border: none; border-left: 4px solid var(--item, var(--ink-soft));
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--item, #888) 13%, transparent);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .15s ease;
+  }
+  .cal-item:hover { background: color-mix(in srgb, var(--item, #888) 22%, transparent); }
+  /* A window of work is a block you can see the length of; a task is a
+     moment, and pretending it lasts half an hour would be a lie told in
+     pixels. The block gets the fill, the moment gets a line. */
+  /* A moment reads as one line — time, then what it is — because stacking
+     them gave the text a second line it had no height for and cut it in
+     half. A window has a height worth filling, so it keeps the stack. */
+  .cal-item.oneline { flex-direction: row; align-items: center; gap: 8px; padding-top: 3px; padding-bottom: 3px; }
+  .cal-item.oneline .cal-when { flex: none; }
+  .cal-item.oneline .cal-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-item.tight { padding: 4px 6px; }
+  .cal-item.tight .cal-when { display: none; }
+  .cal-item.tight .cal-text { font-size: 12px; line-height: 1.25; }
+  /* A moment keeps its time even when tight: a one-line row has the room,
+     and without it the row is a word floating next to an hour line. */
+  .cal-item.cal-task.tight .cal-when { display: block; }
+
+  .cal-item.cal-task {
+    background: transparent;
+    flex-direction: row; align-items: baseline; gap: 6px;
+  }
+  .cal-item.cal-task:hover { background: color-mix(in srgb, var(--item, #888) 12%, transparent); }
+  .cal-item.cal-task .cal-when { flex: none; }
+  .cal-item.cal-task .cal-text {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cal-past { opacity: .5; }
+  /* Happening now. The now line says where you are in the day; this says
+     what you are supposed to be doing, which is the question actually
+     being asked when somebody opens a calendar mid-afternoon. */
+  .cal-item.cal-live {
+    box-shadow: 0 0 0 1.5px var(--red), 0 2px 10px rgba(200, 85, 61, .25);
+    opacity: 1;
+  }
+  .cal-item.cal-live .cal-when { color: var(--red); font-weight: 700; }
+  .cal-when {
+    font-family: var(--sans); font-size: 9.5px; letter-spacing: .3px;
+    font-weight: 700; color: var(--ink-soft); white-space: nowrap;
+  }
+  /* The writing is the point. A meeting you cannot read is a coloured
+     rectangle telling you that you are busy, which you already knew. */
+  .cal-text {
+    font-family: var(--sans); font-size: 13.5px; line-height: 1.32;
+    font-weight: 600; color: var(--ink); overflow: hidden; min-width: 0;
+  }
+
+  /* Where you actually are. The only thing on this panel that moves by
+     itself, which is exactly why it is the only thing in full colour. */
+  .cal-now {
+    position: absolute; left: 44px; right: 0; height: 0;
+    border-top: 1.5px solid var(--red);
+    pointer-events: none; z-index: 3;
+  }
+  .cal-nowdot {
+    position: absolute; left: -4px; top: -4px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--red);
+  }
+
+  .empty-state {
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-faint);
+    padding: 26px 2px;
+  }
+
+  /* Add Google / Add Outlook (1.3): two buttons in the calendars panel, and the sheet of three steps. */
+  .cal-acctrow { margin: 8px 0 10px; }
+  .cal-acctbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cal-acctbtn {
+    flex: 1 1 120px; min-height: 40px; padding: 0 12px; cursor: pointer;
+    font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .2px;
+    color: var(--tint, #358a87); background: color-mix(in srgb, var(--tint, #358a87) 8%, transparent);
+    border: 1px solid var(--tint, #358a87); border-radius: 999px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-acctbtn:active { background: color-mix(in srgb, var(--tint, #358a87) 18%, transparent); }
+  .calguide-steps { list-style: none; counter-reset: cg; margin: 12px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .calguide-step { counter-increment: cg; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .calguide-art { width: 112px; }
+  .calguide-art svg { display: block; width: 100%; height: auto; }
+  .calguide-words { margin: 0; font-family: var(--sans); font-size: 13.5px; line-height: 1.45; color: var(--ink-soft); }
+  .calguide-words::before { content: counter(cg) ". "; font-weight: 700; color: var(--ink); }
+  .calguide-words b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 349px) { .calguide-step { grid-template-columns: 84px minmax(0, 1fr); } .calguide-art { width: 84px; } }
+  /* with the month open, the week strip and Day/Week step aside: the month already says it */
+  .panel.cal.month-open .cal-strip, .panel.cal.month-open .cal-modesrow { display: none; }
+
+  /* Add Outlook (1.5): three ways in, as a small segmented choice */
+  .calguide-ways { margin: 6px 0 2px; }
+  .calguide-wayshint { margin: 0 0 8px; font: 13px/1.4 var(--sans); color: var(--ink-soft); }
+  .calguide-wayrow { display: flex; padding: 2px; border-radius: 10px; background: var(--hover); }
+  .calguide-way { flex: 1; border: 0; background: none; color: var(--ink-soft); font: 600 13px/1.15 var(--sans); padding: 8px 4px; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .calguide-way[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .18); }

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- The app is one inline script, and this is its fingerprint. Nothing else
+     may run: no CDN, no injected tag, no "javascript:" link that slipped
+     through a sanitiser. The hash is recomputed by bump-build.py on every
+     stamp, because the script changes on every build - and preflight refuses
+     to ship if the two have drifted apart, which would be an app that loads
+     to a blank page on every device at once.
+
+     connect-src allows any https host on purpose: a calendar feed can live
+     anywhere, and the alternative is an allow-list that breaks the moment
+     somebody pastes their own. Everything else is closed. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8JtavtPKnMMRSg9pbEz1a6tLpVTj7Ni0aT+ZRLmTy+Y=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Do.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<title>Do.</title>
+<!-- The language the app speaks (1.5): picks it, and loads its words before the page is drawn. -->
+<script src="lang/pick.js"></script>
+<style>

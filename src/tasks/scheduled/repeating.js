@@ -1,0 +1,449 @@
+  // ── Repeating scheduled tasks on screen (1.5) ────────────
+  // The rows in the Scheduled column, the sheet that adds or changes one,
+  // and the sheet that shows how it has gone. The data is in 04.
+
+  var REP_OFTEN = [
+    ["day", "Every day"], ["weekday", "Weekdays"], ["days", "Some days"],
+    ["week", "Every week"], ["month", "Every month"], ["year", "Every year"]
+  ];
+  var WD_LETTERS = [[1, "M"], [2, "T"], [3, "W"], [4, "T"], [5, "F"], [6, "S"], [0, "S"]];
+  var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
+                     "August", "September", "October", "November", "December"];
+
+  // One sheet at a time, made when it is needed and gone when it closes.
+  function repSheet(cls) {
+    var old = document.getElementById("rep-overlay");
+    if (old) old.remove();
+    var overlay = el("div", "modal-overlay show");
+    overlay.id = "rep-overlay";
+    var sheet = el("div", "modal rep-sheet " + (cls || ""));
+    // in the column's own colour, though the sheet sits outside it
+    var t = tintFor("runs", "amber");
+    if (t) sheet.style.setProperty("--tint", tint(t).solid);
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    var top = el("div", "modal-top");
+    var x = el("button", "modal-x", "×");
+    x.setAttribute("aria-label", "Close");
+    top.appendChild(x);
+    sheet.appendChild(top);
+    overlay.appendChild(sheet);
+    function shut() { overlay.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") shut(); }
+    x.addEventListener("click", shut);
+    // only a press that starts and ends outside the sheet closes it
+    var downOutside = false;
+    overlay.addEventListener("pointerdown", function (e) { downOutside = e.target === overlay; });
+    overlay.addEventListener("click", function (e) { if (e.target === overlay && downOutside) shut(); });
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+    return { sheet: sheet, shut: shut };
+  }
+
+  function repSaved() {
+    refreshScheduled();
+    renderToday();
+  }
+
+  // Adding one (w is null) or changing one.
+  function openRepEditor(w, name) {
+    var s = repSheet("rep-edit");
+    var editing = !!w;
+    var every = cleanEvery(w ? w.every : { unit: "day" });
+    var times = w ? w.times.slice() : [defaultRepTime()];
+    var miss = w ? w.miss : "skip", missTouched = editing;
+
+    s.sheet.appendChild(el("h2", null, editing ? "Change it" : "New scheduled task"));
+
+    s.sheet.appendChild(el("div", "rep-lab", "What"));
+    var what = el("input", "rep-input");
+    what.type = "text";
+    what.maxLength = 200;
+    what.placeholder = "Take my medication";
+    what.value = w ? w.name : (name || "");
+    s.sheet.appendChild(what);
+
+    s.sheet.appendChild(el("div", "rep-lab", "How often"));
+    var often = el("div", "rep-chips");
+    s.sheet.appendChild(often);
+    var onBox = el("div", "rep-on");
+    s.sheet.appendChild(onBox);
+
+    s.sheet.appendChild(el("div", "rep-lab", "Remind me at"));
+    var timeBox = el("div", "rep-times");
+    s.sheet.appendChild(timeBox);
+
+    s.sheet.appendChild(el("div", "rep-lab", "If I don’t tick it"));
+    var missBox = el("div", "rep-miss");
+    s.sheet.appendChild(missBox);
+
+    var save = el("button", "modal-btn primary rep-save", editing ? "Save" : "Add");
+    s.sheet.appendChild(save);
+    if (editing) {
+      var del = el("button", "modal-btn rep-delete", "Delete");
+      s.sheet.appendChild(del);
+      del.addEventListener("click", function () {
+        if (!confirm("Delete “" + w.name + "” and its history?")) return;
+        withScheduled(w.id, function (ws) { ws.deleted = true; ws.deletedAt = Date.now(); ws.mt = Date.now(); });
+        s.shut();
+      });
+    }
+
+    function drawOften() {
+      often.textContent = "";
+      REP_OFTEN.forEach(function (o) {
+        var b = el("button", "rep-chip" + (every.unit === o[0] ? " on" : ""), o[1]);
+        b.type = "button";
+        b.setAttribute("aria-pressed", every.unit === o[0] ? "true" : "false");
+        b.addEventListener("click", function () {
+          var was = every;
+          every = cleanEvery({ unit: o[0], days: was.days, day: was.day, month: was.month });
+          if (o[0] === "days" && (!was.days || was.unit !== "days")) every.days = [1, 2, 3, 4, 5];
+          if ((o[0] === "month" || o[0] === "year") && !was.day) every.day = new Date().getDate();
+          if (o[0] === "year" && was.unit !== "year") every.month = new Date().getMonth();
+          // a bill waits for you; a pill is let go
+          if (!missTouched) miss = (o[0] === "month" || o[0] === "year" || o[0] === "week") ? "keep" : "skip";
+          drawOften(); drawOn(); drawMiss();
+        });
+        often.appendChild(b);
+      });
+    }
+
+    function daySelect(value) {
+      var sel = el("select", "rep-pick");
+      for (var d = 1; d <= 31; d++) {
+        var o = el("option", null, "the " + ordinal(d));
+        o.value = String(d);
+        sel.appendChild(o);
+      }
+      var last = el("option", null, "the last day");
+      last.value = "-1";
+      sel.appendChild(last);
+      sel.value = String(value || 1);
+      return sel;
+    }
+
+    function drawOn() {
+      onBox.textContent = "";
+      if (every.unit === "days" || every.unit === "week") {
+        onBox.appendChild(el("div", "rep-lab", every.unit === "week" ? "On" : "On these days"));
+        var row = el("div", "rep-week");
+        WD_LETTERS.forEach(function (p) {
+          var on = every.days.indexOf(p[0]) >= 0;
+          var b = el("button", "rep-wd" + (on ? " on" : ""), p[1]);
+          b.type = "button";
+          b.setAttribute("aria-label", ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][p[0]]);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.addEventListener("click", function () {
+            if (every.unit === "week") every.days = [p[0]];
+            else if (on && every.days.length > 1) every.days = every.days.filter(function (d) { return d !== p[0]; });
+            else if (!on) every.days = every.days.concat([p[0]]).sort();
+            drawOn();
+          });
+          row.appendChild(b);
+        });
+        onBox.appendChild(row);
+      } else if (every.unit === "month") {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var sel = daySelect(every.day);
+        sel.addEventListener("change", function () { every.day = +sel.value; });
+        onBox.appendChild(sel);
+      } else if (every.unit === "year") {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var line = el("div", "rep-line");
+        var ds = daySelect(every.day);
+        ds.addEventListener("change", function () { every.day = +ds.value; });
+        var ms = el("select", "rep-pick");
+        MONTH_NAMES.forEach(function (m, i) { var o = el("option", null, "of " + m); o.value = String(i); ms.appendChild(o); });
+        ms.value = String(every.month);
+        ms.addEventListener("change", function () { every.month = +ms.value; });
+        line.appendChild(ds);
+        line.appendChild(ms);
+        onBox.appendChild(line);
+      }
+    }
+
+    function drawTimes() {
+      timeBox.textContent = "";
+      times.forEach(function (t, i) {
+        var one = el("div", "rep-time");
+        var input = el("input", "rep-time-input");
+        input.type = "time";
+        input.value = t;
+        input.setAttribute("aria-label", "Reminder time " + (i + 1));
+        input.addEventListener("change", function () { if (input.value) times[i] = input.value; });
+        one.appendChild(input);
+        if (times.length > 1) {
+          var x = el("button", "rep-time-x", "×");
+          x.type = "button";
+          x.setAttribute("aria-label", "Remove this time");
+          x.addEventListener("click", function () { times.splice(i, 1); drawTimes(); });
+          one.appendChild(x);
+        }
+        timeBox.appendChild(one);
+      });
+      if (times.length < 6) {
+        var more = el("button", "rep-more", "+ another time");
+        more.type = "button";
+        more.addEventListener("click", function () {
+          var last = times[times.length - 1].split(":"), h = (+last[0] + 12) % 24;
+          times.push(pad2(h) + ":" + last[1]);
+          drawTimes();
+        });
+        timeBox.appendChild(more);
+      }
+    }
+
+    function drawMiss() {
+      missBox.textContent = "";
+      [["keep", "Keep it until I do", "It waits in Late until you tick it. Right for rent and bills."],
+       ["skip", "Let it go and wait for next time", "It is counted as missed. Right for medication."]].forEach(function (o) {
+        var b = el("button", "rep-opt" + (miss === o[0] ? " on" : ""));
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", miss === o[0] ? "true" : "false");
+        b.appendChild(el("span", "rep-radio"));
+        var t = el("span", "rep-opt-t", o[1]);
+        t.appendChild(el("small", null, o[2]));
+        b.appendChild(t);
+        b.addEventListener("click", function () { miss = o[0]; missTouched = true; drawMiss(); });
+        missBox.appendChild(b);
+      });
+    }
+
+    save.addEventListener("click", function () {
+      var text = what.value.trim();
+      if (!text) { what.focus(); what.classList.add("rep-need"); return; }
+      // a time box that was being typed in when Save was tapped
+      Array.prototype.forEach.call(timeBox.querySelectorAll("input"), function (inp, i) { if (inp.value) times[i] = inp.value; });
+      if (editing) {
+        withScheduled(w.id, function (ws) {
+          ws.name = text;
+          ws.every = cleanEvery(every);
+          ws.times = cleanTimes(times);
+          if (!ws.times.length) ws.times = ["09:00"];
+          ws.miss = miss;
+          ws.mt = Date.now();
+        });
+      } else {
+        if (!mayAdd("runs")) return;
+        var all = loadScheduled();
+        all.push(newRepeating(text, every, times, miss));
+        saveScheduled(all);
+        repSaved();
+      }
+      s.shut();
+    });
+
+    drawOften(); drawOn(); drawTimes(); drawMiss();
+    if (!what.value) what.focus();
+  }
+
+  // The next whole hour, as "14:00": a new one has to start somewhere.
+  function defaultRepTime() {
+    var d = new Date(Date.now() + 36e5);
+    return pad2(d.getHours()) + ":00";
+  }
+
+  function dayName(ts, now) {
+    var d = new Date(ts); d.setHours(0, 0, 0, 0);
+    var t = new Date(now); t.setHours(0, 0, 0, 0);
+    var diff = Math.round((d - t) / 864e5);
+    if (diff === 0) return "Today";
+    if (diff === -1) return "Yesterday";
+    if (diff === 1) return "Tomorrow";
+    var dd = new Date(ts);
+    return WEEKDAY_SHORT[dd.getDay()] + " " + dd.getDate() + " " + MONTHS[dd.getMonth()];
+  }
+  function clockOf(ts) {
+    var d = new Date(ts);
+    return clock12(pad2(d.getHours()) + ":" + pad2(d.getMinutes()));
+  }
+
+  // How it has gone: the run, three weeks of days, the last few times.
+  function openRepHistory(id) {
+    var w = liveScheduled().filter(function (x) { return x.id === id; })[0];
+    if (!w) return;
+    var now = Date.now();
+    var s = repSheet("rep-hist");
+    s.sheet.appendChild(el("h2", null, w.name));
+    s.sheet.appendChild(el("p", "rep-hist-sub", everyLabel(w.every) + " · " + timesLabel(w.times)));
+
+    // three weeks, Monday first, ending with this one
+    var monday = new Date(now); monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) - 14);
+    var gridEnd = new Date(monday); gridEnd.setDate(gridEnd.getDate() + 21);
+    var hist = repHistory(w, monday.getTime(), gridEnd.getTime());
+    var past = hist.filter(function (h) { return h.at <= now; });
+    var doneN = past.filter(function (h) { return h.done; }).length;
+
+    var run = repRun(w, now);
+    var big = el("div", "rep-big");
+    var b1 = el("div"); b1.appendChild(el("b", null, String(run.n))); b1.appendChild(el("span", null, run.unit + " in a row"));
+    var b2 = el("div"); b2.appendChild(el("b", null, doneN + " of " + past.length)); b2.appendChild(el("span", null, "in three weeks"));
+    big.appendChild(b1); big.appendChild(b2);
+    s.sheet.appendChild(big);
+
+    s.sheet.appendChild(el("div", "rep-lab", "The last three weeks"));
+    var cal = el("div", "rep-cal");
+    // Monday first; in the app's language, its own day letters (2 Nov 2026 is a Monday)
+    var heads = ["M", "T", "W", "T", "F", "S", "S"];
+    if (LANG_LOCALE) heads = heads.map(function (x, i) { try { return new Date(2026, 10, 2 + i).toLocaleDateString(LANG_LOCALE, { weekday: "narrow" }); } catch (e) { return x; } });
+    heads.forEach(function (d) { cal.appendChild(el("span", "rep-cal-h", d)); });
+    var byDay = {};
+    hist.forEach(function (h) {
+      var k = h.key.slice(0, 10);
+      byDay[k] = byDay[k] || { all: 0, done: 0, due: 0 };
+      byDay[k].all++;
+      if (h.at <= now) byDay[k].due++;
+      if (h.done) byDay[k].done++;
+    });
+    var todayKey = repKeyOf(now).slice(0, 10);
+    for (var i = 0; i < 21; i++) {
+      var d = new Date(monday); d.setDate(d.getDate() + i);
+      var k = repKeyOf(d.getTime()).slice(0, 10), b = byDay[k], cls = "rep-day";
+      var label = d.getDate() + " " + MONTHS[d.getMonth()];
+      if (b) {
+        if (b.done && b.done === b.all) { cls += " full"; label += ": done"; }
+        else if (b.done) { cls += " half"; label += ": " + b.done + " of " + b.all + " done"; }
+        else if (b.due && k !== todayKey) { cls += " miss"; label += ": missed"; }
+        else { cls += " owed"; label += ": to do"; }
+      } else cls += " none";
+      if (k === todayKey) cls += " is-today";
+      var cell = el("span", cls, String(d.getDate()));
+      cell.setAttribute("aria-label", label);
+      cal.appendChild(cell);
+    }
+    s.sheet.appendChild(cal);
+    s.sheet.appendChild(el("p", "rep-legend", "Full: done · Half: some of the day · Dashed: missed"));
+
+    s.sheet.appendChild(el("div", "rep-lab", "Lately · tap one to tick it or untick it"));
+    var log = el("div", "rep-log");
+    var lately = repHistory(w, now - 60 * 864e5, now + 1);
+    // today's times still to come are part of today
+    var t1 = new Date(now); t1.setHours(24, 0, 0, 0);
+    lately = lately.concat(repHistory(w, now + 1, t1.getTime())).slice(-7).reverse();
+    if (!lately.length) log.appendChild(el("p", "rep-legend", "Nothing yet. Its first time is " + (function () {
+      var nx = repNext(w, now); return nx ? dayName(nx.at, now).toLowerCase() + " at " + clockOf(nx.at) : "not set";
+    })() + "."));
+    lately.forEach(function (h) {
+      var row = el("button", "rep-log-row");
+      row.type = "button";
+      row.appendChild(el("span", null, dayName(h.at, now) + ", " + clockOf(h.at)));
+      var st;
+      if (h.done) st = el("span", "ok", "Done " + clockOf(h.done) + (repKeyOf(h.done).slice(0, 10) !== h.key.slice(0, 10) ? ", " + dayName(h.done, now).toLowerCase() : ""));
+      else if (h.at > now) st = el("span", "soon", "Not yet");
+      else if (w.miss === "keep") st = el("span", "late", "Not done");
+      else st = el("span", "late", "Missed");
+      row.appendChild(st);
+      row.addEventListener("click", function () {
+        withScheduled(w.id, function (ws) { repTick(ws, h.key, !repDoneAt(ws, h.key)); });
+        openRepHistory(w.id);
+      });
+      log.appendChild(row);
+    });
+    s.sheet.appendChild(log);
+
+    var edit = el("button", "modal-btn rep-edit-btn", "Change it");
+    edit.addEventListener("click", function () { s.shut(); openRepEditor(w); });
+    s.sheet.appendChild(edit);
+  }
+
+  // The rows in the column. Returns how many are still to do today or late.
+  function drawRepeating(body, reps, now) {
+    var groups = { late: [], today: [], soon: [] };
+    reps.forEach(function (w) { repRows(w, now).forEach(function (r) { groups[r.state].push(r); }); });
+    var todo = 0;
+    [["late", "Late"], ["today", "Today"], ["soon", "Coming up"]].forEach(function (g) {
+      var rows = groups[g[0]];
+      if (!rows.length) return;
+      rows.sort(function (a, b) { return a.at - b.at || (a.w.name < b.w.name ? -1 : 1); });
+      var head = el("div", "rep-sec" + (g[0] === "late" ? " is-late" : ""));
+      head.appendChild(el("span", null, g[1]));
+      head.appendChild(el("span", null, String(rows.length)));
+      body.appendChild(head);
+      rows.forEach(function (r) {
+        if (!r.done && g[0] !== "soon") todo++;
+        body.appendChild(repRow(r, now));
+      });
+    });
+    return todo;
+  }
+
+  function repRow(r, now) {
+    var w = r.w;
+    var row = el("div", "rep-row task-row" + (r.done ? " is-done" : ""));
+    row.dataset.schedId = w.id;
+    row.dataset.repKey = r.key;
+    var circle = el("button", "task-circle");
+    circle.title = r.done ? "Not done after all" : "Done";
+    circle.setAttribute("aria-label", (r.done ? "Untick " : "Tick ") + w.name + ", " + dayName(r.at, now) + " " + clockOf(r.at));
+    circle.addEventListener("click", function () {
+      var on = !r.done;
+      withScheduled(w.id, function (ws) { repTick(ws, r.key, on); });
+      if (on) { rateTicked(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+    });
+    row.appendChild(circle);
+
+    var main = el("div", "rep-main");
+    var name = el("button", "rep-name", w.name);
+    name.type = "button";
+    name.title = "See how it has gone";
+    name.addEventListener("click", function () { openRepHistory(w.id); });
+    main.appendChild(name);
+
+    var meta = el("div", "rep-meta");
+    if (r.done) meta.appendChild(el("span", "rep-ok", "Done at " + clockOf(r.done)));
+    else if (r.state === "late") {
+      var days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(r.at).setHours(0, 0, 0, 0)) / 864e5);
+      meta.appendChild(el("span", "rep-late", "Was due " + dayName(r.at, now) + " · " + days + (days === 1 ? " day" : " days") + " late"));
+    } else if (r.state === "today") {
+      meta.appendChild(el("span", r.at < now ? "rep-late" : "rep-when", clockOf(r.at)));
+    } else {
+      meta.appendChild(el("span", "rep-when", dayName(r.at, now) + " · " + clockOf(r.at)));
+    }
+    meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    if (w.miss === "keep" && !r.done) {
+      var last = repLastDone(w);
+      if (last) {
+        var said = dayName(last.done, now);      // when it was ticked, not when it was due
+        said = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /.test(said) ? said.slice(4) : said.toLowerCase();
+        meta.appendChild(el("span", "rep-ok", "Done " + said + " \u2713"));
+      }
+    }
+    main.appendChild(meta);
+
+    // the last few times, as dots: filled done, open missed
+    if (w.miss === "skip") {
+      var hist = repHistory(w, now - 21 * 864e5, now + 1).filter(function (h) { return h.key.slice(11) === r.key.slice(11); }).slice(-10);
+      if (hist.length >= 2) {
+        var dots = el("div", "rep-dots");
+        dots.setAttribute("aria-hidden", "true");
+        hist.forEach(function (h) { dots.appendChild(el("i", h.done ? "" : (h.key === r.key ? "now" : "x"))); });
+        main.appendChild(dots);
+      }
+    }
+    row.appendChild(main);
+    return row;
+  }
+
+  // The rows change with the clock: a time passes and goes red, midnight
+  // starts a new day. Drawn again then, and when the app comes back, and
+  // not while somebody is typing in the column.
+  (function () {
+    var checked = Date.now(), day = new Date().toDateString();
+    function tick() {
+      if (document.hidden) return;
+      var now = Date.now(), today = new Date(now).toDateString();
+      var passed = repDueBetween(checked, now + 1).length > 0;
+      checked = now;
+      if (!passed && today === day) return;
+      day = today;
+      var a = document.activeElement, panel = document.querySelector(".panel.runs");
+      if (panel && a && panel.contains(a) && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
+      refreshScheduled();
+      renderToday();
+    }
+    setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { checked = Math.min(checked, Date.now() - 1); day = ""; tick(); } });
+  })();

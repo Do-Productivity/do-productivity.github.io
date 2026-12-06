@@ -5,84 +5,105 @@
 # the script files are parts of one long script, not separate programs, so
 # each one can use what the files above it set up.
 #
+# The files sit in folders by subject (app/, tasks/, calendar/, sharing/ ...),
+# but the order they run in is set here, and only here.
+#
 # One file per line. Anything after a "#" is a note for people.
 # A new file must be added here, or build-app.py refuses to build.
 
-head.html                                  # top of the page: title, icons, the security policy. Ends by opening the style block
+page/head.html                                     # top of the page: title, icons, the security policy. Ends by opening the style block
 
 # The stylesheet
-css/01-base-and-toolbar.css                # colours and fonts, the page frame, the toolbar, the list switcher on phones
-css/02-panels-and-search.css               # the columns (panels) and search
-css/03-lists-and-tasks.css                 # pull to refresh, a list's header, the add row, task rows, scheduled task cards
-css/04-today.css                           # the Today screen
-css/05-due-dates.css                       # due dates on a task, the date picker, the buttons on a task row
-css/06-calendar.css                        # the calendar: week strip, day and week views, an opened event, the hour grid
-css/07-notes.css                           # notes
-css/08-completed-and-footer.css            # the Completed drawer, recently deleted, the foot of a list
-css/09-card-picker.css                     # the All Lists card picker
-css/10-sheets-and-share-a-copy.css         # pop-up sheets in general, share a copy, the rating line
-css/11-membership-referrals-sync.css       # founding members, refer a friend, the Sync sheet, the offline notice, accounts
-css/12-phones.css                          # everything that changes on a phone, with the card deck and the second card style
-css/13-screen-sizes.css                    # other screen sizes: narrow windows, desktop, tablets, the optional columns
-css/14-first-run-guide.css                 # the first-run guide
-css/15-small-screens-duo-print.css         # a phone on its side, short phones, the iPhone Duo, printing
+styles/base/base-and-toolbar.css                   # colours and fonts, the page frame, the toolbar, the list switcher on phones
+styles/layout/panels-and-search.css                # the columns (panels) and search
+styles/tasks/lists-and-tasks.css                   # pull to refresh, a list's header, the add row, task rows, scheduled task cards
+styles/today/today.css                             # the Today screen
+styles/tasks/due-dates.css                         # due dates on a task, the date picker, the buttons on a task row
+styles/calendar/calendar.css                       # the calendar: week strip, day and week views, an opened event, the hour grid
+styles/notes/notes.css                             # notes
+styles/tasks/completed-and-footer.css              # the Completed drawer, recently deleted, the foot of a list
+styles/layout/card-picker.css                      # the All Lists card picker
+styles/sheets/sheets-and-share-a-copy.css          # pop-up sheets in general, share a copy, the rating line
+styles/account/membership-referrals-sync.css       # founding members, refer a friend, the Sync sheet, the offline notice, accounts
+styles/devices/phones.css                          # everything that changes on a phone, with the card deck and the second card style
+styles/devices/screen-sizes.css                    # other screen sizes: narrow windows, desktop, tablets, the optional columns
+styles/onboarding/first-run-guide.css              # the first-run guide
+styles/devices/small-screens-duo-print.css         # a phone on its side, short phones, the iPhone Duo, printing
+styles/languages/languages.css                     # other languages (1.5): the Language row, and Arabic read right to left
 
-body.html                                  # closes the style block, then the page's markup. Ends by opening the script
+page/body.html                                     # closes the style block, then the page's markup. Ends by opening the script
 
 # The script. One long script cut into parts: keep the order.
-js/00-start.js                             # puts back the status area, then opens the one big function all the rest sits inside
-js/01-device-secrets-errors.js             # web or iPhone, where secrets are kept, the error log
-js/01b-app-links.js                        # links that open the iPhone app (1.3): one listener, and each part of the app says which links are its own
-js/02-lists-and-colours.js                 # list names, the list of lists, colours, first-visit data
-js/02b-team-store.js                       # shared lists (1.3): the record this device keeps for each one
-js/02c-team-core.js                        # shared lists (1.3): key pairs, sealed notes, what travels in a task, people, closing and moving a copy
-js/02d-team-plan.js                        # shared lists (1.3): who pays: the owner's "paid until" date, the one free shared list, what blocks adding
-js/02e-team-inbox-store.js                 # notifications inside the app (1.4): what happened in shared lists, kept on this device
-js/03-time-zones-and-repeats.js            # time zones and repeating tasks
-js/04-scheduled-tasks-data.js              # scheduled tasks: how they are stored and stepped
-js/05-task-storage-and-helpers.js          # ticking a task off, loading and saving tasks, date formatting
-js/06-typed-due-dates.js                   # reading a date typed in words ("fri 3pm every week")
-js/06b-voice-words.js                      # tasks by voice (1.3): the task and the list, worked out from what was said
-js/07-reminder-files-and-status.js         # the reminders calendar feed, .ics reminder files, status messages, the offline notice
-js/08-list-panel.js                        # a list on screen: its tasks, the add row, due dates, the Completed drawer
-js/09-self-update-errors-rating.js         # the build id and self-update, the error dot, the version line, asking for a rating
-js/10-notes.js                             # notes
-js/11-scheduled-tasks-column.js            # the Scheduled column
-js/12-calendar-events.js                   # calendar events: reading them, zone changes, the iPhone's meetings on other devices, an opened event
-js/13-calendar-links.js                    # calendars by link and .ics files: the parser, repeats, fetching, importing
-js/14-calendar-on-iphone.js                # dated tasks written into Apple Calendar, asking the phone for its events
-js/15-calendar-view.js                     # the calendar on screen: day, week, tapping a slot (one long function)
-js/15b-calendar-accounts-guide.js          # Add Google / Add Outlook (1.3): three pictured steps for adding the account to the iPhone, and noticing the new calendars
-js/16-columns-and-layout.js                # putting the columns on the page, the phone layout, which columns show
-js/17-search.js                            # search
-js/18-today.js                             # the Today screen, with meetings
-js/19-card-deck.js                         # the card deck on phones (one long function)
-js/20-deck-shrink-and-first-hint.js        # the deck shrinking as a list scrolls, the first-run hint that cards turn
-js/21-first-run-guide.js                   # the first-run guide and What is new
-js/22-card-labels.js                       # what each card says: its count or the next meeting
-js/23-rename-recolour-add-lists.js         # recolouring, renaming, adding and removing lists, the card picker, card style
-js/24-share-a-copy.js                      # share a copy: as words, a page, a link, and a copy arriving
-js/25-cloud-account.js                     # email accounts: signing in and syncing through the account
-js/26-private-sync.js                      # private sync and linking a second device with a code
-js/26b-qr-code.js                          # a QR code drawn on the device (1.3): the grid, and the grid as a picture
-js/26c-recovery-key.js                     # the recovery key (1.3): the 80 characters, its page, saving it, coming back with one, iCloud Keychain
-js/26d-team-sync.js                        # shared lists (1.3): sharing a list, keeping it in step, lists arriving from this person's own sync
-js/26e-team-people.js                      # shared lists (1.3): the Share sheet's first choice, starting to share, the people sheet
-js/26f-team-invite.js                      # shared lists (1.3): the one-time code, approving, the number, joining, invitation links
-js/26g-team-leave.js                       # shared lists (1.3): removing someone with a new key, leaving, stopping sharing, keeping old copies closed
-js/26h-team-inbox.js                       # notifications inside the app (1.4): the sheet, Let in and No, the count on the Menu button
-js/27-founding-members.js                  # founding members
-js/28-refer-a-friend.js                    # refer a friend
-js/29-sync.js                              # the sync engine: merging, pushing, pulling, the older GitHub route
-js/30-membership.js                        # membership: the free trial, plans, restoring a purchase
-js/31-sync-sheet.js                        # the Sync sheet: what it shows and its main buttons
-js/31b-menu-pages.js                       # the Menu as pages (1.4): the main page of switches and rows, each row its page, Back
-js/32-web-push.js                          # web push notifications
-js/33-account-buttons-and-startup.js       # the account buttons in the Sync sheet, then starting sync when the app opens
-js/34-screen-edges-and-pull-refresh.js     # the island and the Duo's status pill, pull to refresh
-js/35-iphone-reminders-and-widgets.js      # inside the iPhone app: reminders, widgets, sharing meetings
-js/36-voice.js                             # tasks by voice (1.3): the microphone by each add box, the sheet that shows what was understood
-js/36b-reminders-switch.js                 # the Reminders switch in the Menu (1.4): permission, Settings, off means nothing rings
-js/99-end.js                               # closes the big function opened in 00-start.js
+app/start.js                                       # puts back the status area, then opens the one big function all the rest sits inside
+app/language/translate.js                          # the app in other languages (1.5): the words table, translating the page as it is drawn
+app/device.js                                      # web or iPhone: where the app is running
+app/secrets.js                                     # where secrets are kept (the Keychain on an iPhone)
+app/error-log.js                                   # the error trap and log
+iphone/app-links.js                                # links that open the iPhone app (1.3): one listener, and each part of the app says which links are its own
+tasks/lists/names.js                               # names you gave the lists
+tasks/lists/registry.js                            # the list of lists
+tasks/lists/colours.js                             # list colours
+tasks/lists/first-visit-data.js                    # the example tasks on a first visit
+sharing/lists/store.js                             # shared lists (1.3): the record this device keeps for each one
+sharing/lists/core.js                              # shared lists (1.3): key pairs, sealed notes, what travels in a task, people, closing and moving a copy
+sharing/lists/plan.js                              # shared lists (1.3): who pays: the owner's "paid until" date, the one free shared list, what blocks adding
+sharing/news/inbox-store.js                        # notifications inside the app (1.4): what happened in shared lists, kept on this device
+tasks/due-dates/time-zones-and-repeats.js          # time zones and repeating tasks
+tasks/scheduled/data.js                            # scheduled tasks: how they are stored and stepped, and the repeating kind (1.5)
+tasks/task-storage.js                              # ticking a task off, loading and saving tasks
+tasks/date-helpers.js                              # date formatting helpers
+tasks/due-dates/typed-dates.js                     # reading a date typed in words ("fri 3pm every week")
+tasks/voice/understanding.js                       # tasks by voice (1.3): the task and the list, worked out from what was said
+tasks/reminders/reminder-files-and-status.js       # the reminders calendar feed, .ics reminder files, status messages, the offline notice
+tasks/lists/list-panel.js                          # a list on screen: its tasks, the add row, due dates, the Completed drawer
+app/self-update.js                                 # the build id and self-update
+app/error-dot.js                                   # the error dot and the version line
+app/rating.js                                      # asking for a rating
+notes/notes.js                                     # notes
+tasks/scheduled/column.js                          # the Scheduled column
+tasks/scheduled/repeating.js                       # repeating scheduled tasks (1.5): their rows, the sheet that adds or changes one, how it has gone
+calendar/events/reading.js                         # reading the calendar
+calendar/events/zone-changes.js                    # when this device changes time zones
+calendar/events/iphone-meetings-elsewhere.js       # the iPhone's meetings, on the person's other devices
+calendar/events/opened-event.js                    # an event, opened
+calendar/accounts/calendar-links.js                # calendars by link and .ics files: the parser, repeats, fetching, importing
+calendar/accounts/iphone-calendar.js               # dated tasks written into Apple Calendar, asking the phone for its events
+calendar/view/calendar-view.js                     # the calendar on screen: day, week, tapping a slot (one long function)
+calendar/accounts/add-account-guide.js             # Add Google / Add Outlook (1.3): three pictured steps for adding the account to the iPhone, and noticing the new calendars
+layout/columns.js                                  # putting the columns on the page, the phone layout, which columns show
+search/search.js                                   # search
+today/today.js                                     # the Today screen, with meetings
+layout/card-deck.js                                # the card deck on phones (one long function)
+layout/deck-shrink-and-first-hint.js               # the deck shrinking as a list scrolls, the first-run hint that cards turn
+onboarding/first-run-guide.js                      # the first-run guide and What is new
+onboarding/tutorial.js                             # How to use Do. (1.5): the 14 steps with pictures, from the Menu
+layout/card-labels.js                              # what each card says: its count or the next meeting
+tasks/lists/manage-lists.js                        # recolouring, renaming, adding and removing lists, the card picker, card style
+sharing/copies/share-a-copy.js                     # share a copy: as words, a page, a link, and a copy arriving
+account/email-account.js                           # email accounts: signing in and syncing through the account
+sync/private-sync.js                               # private sync and linking a second device with a code
+sync/qr-code.js                                    # a QR code drawn on the device (1.3): the grid, and the grid as a picture
+sync/recovery-key.js                               # the recovery key (1.3): the 80 characters, its page, saving it, coming back with one, iCloud Keychain
+sharing/lists/sync.js                              # shared lists (1.3): sharing a list, keeping it in step, lists arriving from this person's own sync
+sharing/people/people.js                           # shared lists (1.3): the Share sheet's first choice, starting to share, the people sheet
+sharing/people/invite.js                           # shared lists (1.3): the one-time code, approving, the number, joining, invitation links
+sharing/people/leave.js                            # shared lists (1.3): removing someone with a new key, leaving, stopping sharing, keeping old copies closed
+sharing/news/inbox.js                              # notifications inside the app (1.4): the sheet, Let in and No, the count on the Menu button
+sharing/news/push.js                               # shared lists (1.5): a notification on the other iPhones when something is added
+account/founding-members.js                        # founding members
+account/refer-a-friend.js                          # refer a friend
+sync/sync-engine.js                                # the sync engine: merging, pushing, pulling, the older GitHub route
+account/membership.js                              # membership: the free plan, plans, restoring a purchase
+sync/sync-sheet.js                                 # the Sync sheet: what it shows and its main buttons
+app/menu/menu-pages.js                             # the Menu as pages (1.4): the main page of switches and rows, each row its page, Back
+app/menu/appearance.js                             # light, dark or follow the phone (1.5): the Menu's Appearance row
+app/language/language-row.js                       # the Menu's Language row (1.5)
+web/web-push.js                                    # web push notifications
+sync/account-buttons-and-startup.js                # the account buttons in the Sync sheet, then starting sync when the app opens
+layout/screen-edges-and-pull-refresh.js            # the island and the Duo's status pill, pull to refresh
+iphone/reminders-and-widgets.js                    # inside the iPhone app: reminders, widgets, sharing meetings
+tasks/voice/microphone.js                          # tasks by voice (1.3): the microphone by each add box, the sheet that shows what was understood
+iphone/reminders-switch.js                         # the Reminders switch in the Menu (1.4): permission, Settings, off means nothing rings
+app/end.js                                         # closes the big function opened in app/start.js
 
-tail.html                                  # closes the script and the page
+page/tail.html                                     # closes the script and the page

@@ -1,0 +1,5 @@
+/* made by build-lang.py from lang/native.json */
+"NSCalendarsFullAccessUsageDescription" = "Do. 把你的会议和任务显示在一起，让日历成为你的完整一天，而不只是一半。如果你开启“在我的其他设备上显示我的会议”，会议还会通过你的加密同步传送，只有你的设备能读取。如果你开启“把我带日期的任务添加到 Apple 日历”，Do. 会把它们写入它自己的名为 Do. 的日历，绝不会更改任何其他日历。";
+"NSCalendarsUsageDescription" = "Do. 把你的会议和任务显示在一起，让日历成为你的完整一天，而不只是一半。如果你开启“在我的其他设备上显示我的会议”，会议还会通过你的加密同步传送，只有你的设备能读取。如果你开启“把我带日期的任务添加到 Apple 日历”，Do. 会把它们写入它自己的名为 Do. 的日历，绝不会更改任何其他日历。";
+"NSMicrophoneUsageDescription" = "Do. 只会在你点按麦克风按钮之后才开始聆听，并在你停顿时停止，以便把你说的话变成任务。声音在这台 iPhone 上转换成文字，绝不会被录制、保存或发送到任何地方。";
+"NSSpeechRecognitionUsageDescription" = "Do. 会把你说的话变成任务，并请你的 iPhone 在设备本机上完成。在 Do. 中，你的声音和你的话不会发送给 Apple 或任何其他人。";

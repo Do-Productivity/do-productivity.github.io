@@ -1,0 +1,364 @@
+  /* All portrait phones: stop the toolbar wrapping onto a second line, which
+     ate a whole row of vertical space. 440px covers every iPhone in portrait —
+     a 400px cutoff missed the 402px iPhone 16 Pro by two pixels. */
+  /* 320px (iPhone SE 1st gen, older Androids) is the floor the layout has to
+     survive. Everything here is a size reduction only — no structural change,
+     so the fan and the panels behave exactly as they do at 390px. */
+  @media (max-width: 349px) {
+    .toolbar { gap: 3px; }
+    .toolbar-btn { padding: 7px 5px; font-size: 8px; letter-spacing: 0.2px; }
+    .toolbar h1::after { letter-spacing: 0.6px; }
+    .toolbar .bell-btn { padding-left: 5px; padding-right: 5px; }
+    .bell-btn { --bell: 14px; }
+    .bell-count { top: -7px; right: -7px; min-width: 16px; height: 16px; font-size: 10px; line-height: 16px; padding: 0 4px; }
+    .build-stamp { display: none; }
+    .panel { padding: 13px calc(10px + var(--panel-gutter, 0px)) 7px 10px; }
+    .add-input, .task-edit { font-size: 16px; }
+    .task-text { font-size: 14.5px; }
+    .mobile-tab { font-size: 15px; }
+    .net-banner { font-size: 11.5px; padding: 8px 12px; }
+  }
+
+  @media (max-width: 440px) {
+    /* A runbook name squeezed into a third of a 320px screen wraps to
+       three lines; give it the full width and put the buttons below. */
+    .runbook-item { flex-wrap: wrap; }
+    .runbook-main { flex: 1 1 100%; margin-bottom: 4px; }
+    .toolbar { flex-wrap: nowrap; gap: 5px; }
+    .toolbar h1 { font-size: 0; letter-spacing: 0; }
+    .toolbar h1::after {
+      content: var(--t-lists, "LISTS");
+      font-size: 10px;
+      letter-spacing: 1.5px;
+    }
+    .toolbar-btn { padding: 8px 7px; font-size: 8.5px; letter-spacing: 0.3px; }
+    /* the bell: as tall as its neighbours, no wider than it needs */
+    .toolbar .bell-btn { min-width: 0; padding-left: 7px; padding-right: 7px; }
+    .bell-btn { --bell: 15px; }
+    /* With Calendar in the row there is no width left for the build
+       number on a phone; it is in the Sync sheet ("This device is running
+       build …"), which is where anyone asking for it is sent. */
+    .build-stamp { display: none; }
+    .layout { padding-left: clamp(6px, env(safe-area-inset-left, 0px), 20px);
+              padding-right: clamp(6px, env(safe-area-inset-right, 0px), 20px); }
+    .panel { padding: 15px calc(12px + var(--panel-gutter, 0px)) 8px 12px; }
+    .mobile-tab { font-size: 16px; padding: 10px 6px 8px; }
+  }
+
+  /* A laptop window dragged narrower than a phone is still a laptop: it has a
+     mouse, a scroll wheel and no status strip to dodge. The accordion is a
+     good use of a narrow window, so it stays — but the phone's furniture is
+     not. The 3-D card fan is a touch toy, and binding the page to the window
+     (overflow:hidden + 100dvh) took the wheel away entirely, which is what
+     broke a half-screen window today. pointer:fine is the test, so phones
+     and tablets (coarse) keep the layout built for them. */
+  @media (max-width: 600px) and (pointer: fine) {
+    html, body { height: auto; overflow: visible; }
+    .layout { height: auto; min-height: 100vh; min-height: 100dvh; }
+    .card-fan, .fan-more { display: none; }
+    .mobile-tabs { display: flex; }
+    /* the page scrolls again, so the open card grows with its list instead
+       of trapping it behind an inner scrollbar */
+    .panel.expanded .task-list,
+    .panel.expanded .note-list,
+    .panel.expanded .run-list { flex: none; overflow-y: visible; }
+    /* sized by its content, not by the free space: the page is what scrolls */
+    .panel.expanded { flex: 0 0 auto; }
+  }
+
+  /* Desktop: equal-height cards that reach the bottom of the window, rather
+     than three ragged cards with dead space beneath them. */
+  @media (min-width: 1201px) and (min-height: 520px) {
+    html, body { height: 100%; }
+    .layout {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .panels { flex: 1; min-height: 0; align-items: stretch; }
+    .panel { display: flex; flex-direction: column; min-height: 0; }
+    .task-list, .note-list, .run-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.view-today .today { flex: 1; }
+    .today-card { height: 100%; }
+    .panel-footer { margin-top: auto; }
+
+    /* Several lists side by side: see fitPanelTracks, which picks the step
+       from the width each column would get. */
+    .panels.narrow { gap: 20px; }
+    .panels.narrow > .panel { padding: 26px 22px 18px; }
+    .panels.narrow .panel-header .panel-title { font-size: 27px; line-height: 1.15; }
+    .panels.narrow .panel-header .panel-subtitle { font-size: 10px; letter-spacing: 2px; }
+    .panels.narrow .add-row { gap: 8px; }
+    .panels.narrow .add-input { padding: 10px 11px; font-size: 15px; }
+    .panels.narrow .add-btn { padding: 0 14px; letter-spacing: 1px; }
+    .panels.narrow .task-row { gap: 11px; padding: 13px 2px; }
+    .panels.narrow .task-text { font-size: 15.5px; }
+
+    .panels.tight { gap: 14px; }
+    .panels.tight > .panel { padding: 22px 16px 16px; }
+    .panels.tight .panel-header .panel-title { font-size: 23px; line-height: 1.15; letter-spacing: 0; }
+    .panels.tight .panel-header .panel-subtitle { font-size: 9.5px; letter-spacing: 1.5px; }
+    .panels.tight .panel-count { margin-left: 6px; padding: 1px 7px; vertical-align: 4px; }
+    .panels.tight .panel-header .divider { margin: 12px 0 14px; }
+    .panels.tight .add-row { gap: 6px; }
+    .panels.tight .add-input { padding: 9px 9px; font-size: 14.5px; }
+    .panels.tight .add-btn { padding: 0 10px; font-size: 11px; letter-spacing: .5px; }
+    .panels.tight .task-row { gap: 9px; padding: 11px 0; }
+    .panels.tight .task-circle { width: 19px; height: 19px; }
+    .panels.tight .task-text { font-size: 14.5px; line-height: 1.4; }
+    .panels.tight .task-body { min-width: 5em; }
+  }
+
+  /* Unfolded phones and tablets (and narrow laptop windows): keep the two
+     columns, but let them fill the screen instead of sitting in the top third,
+     and lift the type for the larger display. */
+  /* Up to 1200, not 1100: four columns out of 1114px (an unfolded Duo) are
+     244px wide, and at the desktop's type size an input in a 244px column
+     shows "What nee" with the date field squeezed to "dd/mm/...". The cut is
+     really about column width — under ~280px the compact set reads better —
+     and with four panels that lands at about 1200px of window. */
+  @media (min-width: 601px) and (max-width: 1200px) and (min-height: 340px),
+         (min-width: 1201px) and (min-height: 340px) and (max-height: 519px) {
+    html, body { height: 100%; }
+    .layout {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-left: clamp(20px, env(safe-area-inset-left, 0px), 28px);
+      padding-right: clamp(20px, env(safe-area-inset-right, 0px), 28px);
+      /* The base layout keeps 28/52 top and bottom, which suits a page that
+         scrolls. This one does not scroll — the cards are the window — so
+         that padding was just 80px of paper nobody can use. Clamped rather
+         than taken from env() outright, because this device reports insets
+         far larger than the glass it is actually protecting. */
+      padding-top: clamp(10px, env(safe-area-inset-top, 0px), 20px);
+      padding-bottom: clamp(8px, env(safe-area-inset-bottom, 0px), 18px);
+    }
+    /* The device draws its clock and signal down the RIGHT edge and reports
+       an inset wider than the 28px the content is capped at. The cards can
+       sit under the rest of that strip, but the toolbar buttons cannot —
+       they were landing under the glyphs. Give the toolbar the remainder. */
+    .toolbar {
+      padding-left: max(0px, calc(env(safe-area-inset-left, 0px) - 28px));
+      padding-right: max(0px, calc(env(safe-area-inset-right, 0px) - 28px));
+    }
+    .toolbar { margin-bottom: 10px; }   /* 22px is a scrolling page's gap */
+    /* The clock and signal sit in the top-right CORNER, and the card under
+       them cannot move without surrendering a column — but its title can.
+       Indent the last card's header only; the list below keeps full width. */
+    .panels > .panel:last-child .panel-header {
+      padding-right: max(0px, calc(env(safe-area-inset-right, 0px) - 28px));
+    }
+    /* Unfolded: all three side by side, like the desktop. */
+    .panels { flex: 1; min-height: 0; align-items: stretch; gap: 12px;
+              grid-auto-columns: minmax(var(--track-min, 195px), 1fr); }
+    .panel.notes { grid-column: auto; }
+    /* grid items default to min-width:auto, so the date input's intrinsic
+       width pushed the columns wider than their track and overflowed */
+    .panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .add-input, .due-input { min-width: 0; }
+    .task-list, .note-list, .run-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.view-today .today { flex: 1; }
+    .today-card { height: 100%; }
+
+    .panel { padding: 13px 12px 5px; border-radius: 12px; }
+    .panel-header .panel-title { font-size: 18px; }
+    .panel-header .panel-subtitle { font-size: 7.5px; letter-spacing: 1.2px; margin-top: 1px; }
+    .panel-header .divider { margin: 6px 0 7px; }
+    /* The count moves into the header so the footer can stop being a
+       whole line of its own — on a 594px-tall screen that line was worth
+       most of a task. */
+    .panel-count {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: var(--paper);
+      border-radius: 9px;
+      padding: 1px 7px;
+      margin-left: 7px;
+      vertical-align: 3px;
+    }
+    .panel-peek { display: none; }           /* nothing is collapsed here */
+    .add-row { gap: 7px; margin-bottom: 6px; }
+    .add-input, .task-edit { font-size: 16px; padding: 11px 12px; border-radius: 8px; }
+    .add-btn { padding: 0 16px; font-size: 10.5px; letter-spacing: 1px; border-radius: 8px; }
+    .due-row { gap: 4px; margin-bottom: 3px; }
+    .due-label { font-size: 8px; letter-spacing: 0.3px; }
+    .due-input { font-size: 13px; padding: 4px 6px; }
+    .smart-due { font-size: 9.5px; line-height: 1.35; gap: 4px; padding: 3px 6px; margin-bottom: 4px; }
+    .smart-due .sd-off { font-size: 9px; padding: 3px 5px; }
+    .smart-due.tip { padding: 1px 0 3px; }
+    .task-row { gap: 7px; padding: 8px 0; }
+    .task-circle { width: 18px; height: 18px; }
+    .task-text { font-size: 14px; line-height: 1.45; }
+    /* the step list tracks the task list exactly at this width */
+    .run-step-text { font-size: 14px; line-height: 1.45; }
+    .run-name { font-size: 15px; }
+    .run-add-step { font-size: 14px; }
+    .task-meta { font-size: 10.5px; }
+    .task-actions { flex-direction: column; gap: 0; align-self: flex-start; }
+    .note-input, .note-edit, .note-text { font-size: 13.5px; }
+    .note-input { min-height: 46px; }
+    .note-row { padding: 8px 0; }
+    .note-compose { margin-bottom: 6px; }
+    .note-link-select { font-size: 12px; padding: 6px 7px; }
+    .note-add-btn { padding: 7px 11px; font-size: 10px; }
+    .note-circle { width: 17px; height: 17px; }
+    .note-chip, .note-linkbtn { font-size: 9.5px; padding: 2px 7px; }
+    .note-date { font-size: 9.5px; }
+    .note-group-head { font-size: 9px; }
+    .completed-section { margin-top: 4px; }
+    .completed-toggle { font-size: 9px; letter-spacing: 1.2px; gap: 6px; padding: 6px 2px; }
+    .completed-toggle .count-badge { font-size: 8.5px; padding: 1px 6px; }
+    .panel-footer {
+      margin-top: 2px;
+      padding: 6px 2px 0;
+      justify-content: flex-end;     /* the "to do" count lives in the header now */
+    }
+    .panel-footer > span:first-child { display: none; }
+    .panel-footer, .clear-completed { font-size: 10px; }
+    .share-copy-btn { font-size: 10px; min-height: 26px; padding: 0 10px; gap: 5px; }
+    .panel-footer.with-share { padding-top: 5px; padding-bottom: 2px; }
+  }
+
+  /* Narrow windows and the unfolded Duo keep their columns side by side —
+     that IS the layout — so the room has to come out of the type and the
+     paddings, not out of the arrangement. Gutters drop to 12px, the gap to
+     8, "DUE / REMIND" shortens to "DUE" (it was costing 80px of a 226px
+     row) and the running text steps down a point. The Scheduled column can
+     be put away with its toolbar button on top of that, which hands about
+     70px to each of the three columns that remain. */
+  @media (min-width: 601px) and (max-width: 980px) {
+    .layout { padding-left: clamp(12px, env(safe-area-inset-left, 0px), 20px);
+              padding-right: clamp(12px, env(safe-area-inset-right, 0px), 20px); }
+    .panels { gap: 8px; }
+    .panel { padding: 11px 10px 5px; }
+    .panel-header .panel-title { font-size: 16px; }
+    .panel-header .panel-subtitle { font-size: 7px; letter-spacing: 1px; }
+    .panel-header .divider { margin: 5px 0 6px; }
+    .panel-count { font-size: 9px; padding: 1px 6px; margin-left: 5px; }
+    .add-row { gap: 5px; margin-bottom: 5px; }
+    .add-input, .task-edit { font-size: 15px; padding: 9px 10px; }
+    .add-btn { padding: 0 11px; font-size: 9.5px; letter-spacing: 0.5px; }
+    .due-row { gap: 4px; margin-bottom: 3px; }
+    .due-label { font-size: 0; }
+    .due-label::after { content: var(--t-due, "DUE"); font-size: 8px; letter-spacing: 0.5px; }
+    .due-input { font-size: 12px; padding: 4px 5px; }
+    .task-row { gap: 6px; padding: 7px 0; }
+    .task-circle { width: 17px; height: 17px; }
+    .task-text, .run-step-text { font-size: 13px; line-height: 1.4; }
+    .task-meta { font-size: 10px; }
+    .note-text, .note-input, .note-edit { font-size: 13px; }
+    .note-chip, .note-linkbtn, .note-date { font-size: 9px; }
+    .run-name { font-size: 14px; }
+    .run-add-step { font-size: 13px; }
+    .run-window { font-size: 10px; }
+  }
+
+  /* The Scheduled column, put away. Phones never hide it — there it is one
+     tap on the tab row or the card fan, and nothing is competing for width. */
+  @media (min-width: 601px) {
+    body.hide-runs .panels > .panel.runs { display: none; }
+  }
+  /* Same for the Calendar column. Five columns is a lot of width to ask
+     for; this is how you ask for four. */
+  @media (min-width: 601px) {
+    body.hide-cal .panels > .panel.cal { display: none; }
+    /* Solo: the calendar alone, with the whole window. */
+    body.cal-solo .panels > .panel:not(.cal) { display: none; }
+    /* A row of icons is a phone thing: there is one list and width to
+       spare. A column of any width is narrow by comparison, and the row
+       pushed the delete button past the card's right edge. */
+    .task-actions { flex-direction: column; gap: 0; }
+    /* The body carries a 7em floor so a task never becomes a column of
+       single letters. In a track it cannot have that much and still leave
+       room for the circle and the buttons, so it stopped shrinking and
+       pushed them out of the card instead — 38px past the edge at five
+       columns. Columns are kept readable by --track-min, not by this. */
+    .task-body { min-width: 0; }
+  }
+  @media (max-width: 600px) {
+    #runs-btn { display: none; }
+  }
+  /* The Lists button, and lists put away with it, belong where lists
+     stand side by side and the controls have room: a wide window, and the
+     Duo opened (its symbols column or row). A phone shows one list at a
+     time in the card deck, and a narrow window's row of words has no room,
+     so there every list stays and the button is not shown. It waits for
+     the Duo's layout class: as a word in the row it would widen the row
+     before that class arrives, and the page would open zoomed out. */
+  @media (max-width: 600px) { #lists-btn { display: none; } }
+  @media (min-width: 601px) and (max-width: 1200px) {
+    html:not(.has-pill):not(.pill-top) #lists-btn { display: none; }
+    html.has-pill .panels > .panel.list-hidden,
+    html.pill-top .panels > .panel.list-hidden { display: none; }
+  }
+  @media (min-width: 1201px) {
+    .panels > .panel.list-hidden { display: none; }
+  }
+  #lists-btn { position: relative; }
+  /* in the Duo's column of symbols the count of hidden lists is a badge */
+  #lists-btn .lists-n { display: none; }
+  html.has-pill #lists-btn .lists-n, html.pill-top #lists-btn .lists-n {
+    display: block; position: absolute; right: -3px; top: -3px;
+    min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box;
+    border-radius: 999px; background: var(--ink); color: var(--card);
+    font: 700 11px/19px var(--sans); text-align: center;
+  }
+  html.has-pill #lists-btn .lists-n:empty, html.pill-top #lists-btn .lists-n:empty { display: none; }
+  @media (pointer: coarse) {
+    .lists-pop { width: 290px; }
+    .lists-pop-row { min-height: 44px; padding: 4px 0; font-size: 16px; }
+    .lists-pop-row input { width: 22px; height: 22px; }
+  }
+  .lists-pop {
+    position: absolute; z-index: 60; width: 270px; max-height: 70vh; overflow: auto;
+    background: var(--card); border: 1px solid var(--rule); border-radius: 10px;
+    box-shadow: 0 14px 40px rgba(var(--shade-rgb), .22); padding: 12px 14px 10px;
+    font-family: var(--sans); color: var(--ink);
+  }
+  .lists-pop-head { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 6px; }
+  .lists-pop-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; cursor: pointer; }
+  .lists-pop-row input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); }
+  .lists-pop-row.locked { cursor: default; color: var(--ink-soft); }
+  .lists-pop-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .lists-pop-sep { border-top: 1px solid var(--rule); margin: 6px 0; }
+  .lists-pop-note { font-size: 11.5px; line-height: 1.4; color: var(--ink-soft); margin: 8px 0 2px; }
+  .toolbar-btn.on { color: var(--ink); border-color: var(--ink-faint); }
+  /* Esc is not a key a phone has. A search result takes you somewhere —
+     another list, sometimes an open drawer — so while you are there a
+     visible Back stands in the toolbar, where the eye already is. It puts
+     the drawer away and brings the search back as you left it. */
+  .toolbar-btn.undo-drawer {
+    color: var(--red);
+    border-color: var(--red);
+    background: var(--red-wash);
+  }
+  .toolbar-btn.undo-drawer:hover { color: var(--red); border-color: var(--red); }
+  .toolbar-btn.undo-drawer { white-space: nowrap; }
+  @media (max-width: 440px) { .undo-long { display: none; } }
+  .toolbar-btn[hidden] { display: none; }
+
+  /* Between phone and desktop (the Duo held upright, 669px, shows the
+     Scheduled button too): a little less room around each button, so the
+     bell and Menu stay on screen. */
+  @media (min-width: 441px) and (max-width: 820px) {
+    html:not(.has-pill):not(.pill-top) .toolbar { gap: 8px; }
+    html:not(.has-pill):not(.pill-top) .toolbar-btn { padding-left: 11px; padding-right: 11px; letter-spacing: 1.2px; }
+  }

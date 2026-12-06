@@ -63,69 +63,16 @@ enum Intended {
     }
 }
 
-// MARK: - The fourteen free days
+// MARK: - The free plan
 
-/// The fourteen days start the first time the app runs and are counted from
-/// a date in the Keychain, which survives deleting the app; a date in
-/// localStorage would hand out a fresh trial to anyone who reinstalled.
+/// 1.5: there are no free days any more. Without a plan Do. is free for good
+/// with one list (Personal), the calendar, notes and one scheduled task; a
+/// plan opens every other list and more scheduled tasks. What counts as
+/// "one" is drawn in the web layer (membership.js, freeBlock), which is told
+/// only whether everything is open.
 ///
-/// A second value keeps the latest moment the app has ever seen. The trial
-/// is measured from whichever is later, that or the clock, so winding the
-/// phone's date back does not wind the trial back with it.
-enum TrialClock {
-    static let days = 14
-    private static let service = "io.github.do-productivity.do.entitlement"
-    private static let startedKey = "trial_started_v1"
-    private static let seenKey = "latest_seen_v1"
-
-    private static func read(_ account: String) -> Double? {
-        let q: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-        var out: CFTypeRef?
-        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess,
-              let data = out as? Data, let s = String(data: data, encoding: .utf8) else { return nil }
-        return Double(s)
-    }
-
-    private static func write(_ account: String, _ value: Double) {
-        let match: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ]
-        SecItemDelete(match as CFDictionary)
-        var add = match
-        add[kSecValueData as String] = String(value).data(using: .utf8)!
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        add[kSecAttrSynchronizable as String] = false
-        SecItemAdd(add as CFDictionary, nil)
-    }
-
-    /// The moment to measure from: never earlier than anything already seen.
-    static func now() -> Date {
-        let clock = Date().timeIntervalSince1970
-        let seen = read(seenKey) ?? 0
-        // write at most once a minute; this is called on every status check
-        if clock > seen + 60 { write(seenKey, clock) }
-        return Date(timeIntervalSince1970: max(clock, seen))
-    }
-
-    static func started() -> Date {
-        if let s = read(startedKey) { return Date(timeIntervalSince1970: s) }
-        let t = Date().timeIntervalSince1970
-        write(startedKey, t)
-        return Date(timeIntervalSince1970: t)
-    }
-
-    static func ends() -> Date {
-        started().addingTimeInterval(Double(days) * 86_400)
-    }
-}
+/// (Until 1.4 a fourteen-day clock lived here, in the Keychain. Its two
+/// entries are left where they are, unread; they hold nothing but dates.)
 
 // MARK: - The store
 
@@ -142,17 +89,15 @@ enum TrialClock {
 final class Store: ObservableObject {
     static let shared = Store()
 
-    /// The one switch. While this is false nothing is ever locked: the trial
-    /// is counted and the plans can be shown, but running out changes
-    /// nothing. It becomes true in the release that ships with the products
+    /// The one switch. While this is false nothing is ever locked: the plans
+    /// can be shown, but the free plan holds nothing back. It became true in the release that ships with the products
     /// live in App Store Connect, and not before — an enforced paywall with
     /// nothing purchasable behind it is a locked door with no key.
     ///
     /// A test build (installed over the cable, or run in the simulator) is
     /// never locked. It talks to Apple's test store, which knows nothing of
     /// what was bought or redeemed in the real one, so a founding member's
-    /// own phone showed "Your 14 free days have ended" the day the trial
-    /// date passed. The build that goes to Apple is a Release build and
+    /// own phone was once told its free days had ended (1.4). The build that goes to Apple is a Release build and
     /// keeps the lock.
     #if DEBUG
     static let enforced = false
@@ -326,30 +271,24 @@ final class Store: ObservableObject {
 
     // What the web layer is told.
     func status() -> [String: Any] {
-        let now = TrialClock.now()
-        let ends = TrialClock.ends()
-        let left = max(0, Int(ceil(ends.timeIntervalSince(now) / 86_400)))
         let state: String
         if owned.contains(Plan.lifetime) { state = "lifetime" }
         else if !owned.isDisjoint(with: Plan.forSale.union(Plan.team)) { state = "subscribed" }
-        else if now < ends { state = "trial" }
-        else { state = "expired" }
+        else { state = "free" }
         return [
             "state": state,
             "plan": owned.contains(Plan.lifetime) ? "founding"
                 : owned.contains(Plan.teamYearly) ? "team-yearly"
                 : owned.contains(Plan.teamMonthly) ? "team-monthly"
                 : owned.contains(Plan.yearly) ? "yearly" : owned.contains(Plan.monthly) ? "monthly" : "",
-            "entitled": state != "expired" || !Store.enforced,
+            // everything open: a plan, a founding seat, or a test build
+            "entitled": state != "free" || !Store.enforced,
             // May this person share a list with people as its owner (1.3)?
             // A team plan or a founding seat. Test builds are never held back.
             "team": hasTeam || !Store.enforced,
             "teamUntil": teamCover(),
             "teamReady": !teamProducts.isEmpty,
             "enforced": Store.enforced,
-            "trialDaysLeft": left,
-            "trialDays": TrialClock.days,
-            "trialEndsAt": ends.timeIntervalSince1970 * 1000,
             "storeReady": load == .ready
         ]
     }
@@ -476,13 +415,14 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
 // MARK: - The screen
 
 enum Palette {
-    static let paper = Color(red: 0.969, green: 0.953, blue: 0.914)
-    static let card = Color(red: 1.0, green: 0.992, blue: 0.969)
-    static let ink = Color(red: 0.169, green: 0.149, blue: 0.125)
-    static let inkSoft = Color(red: 0.42, green: 0.384, blue: 0.349)
-    static let rule = Color(red: 0.851, green: 0.824, blue: 0.761)
-    static let red = Color(red: 0.784, green: 0.333, blue: 0.239)
-    static let green = Color(red: 0.29, green: 0.541, blue: 0.361)
+    // light and dark (1.5), the same values as the page's stylesheet
+    static let paper = Color(UIColor.doPaper)
+    static let card = Color(UIColor.paired(light: 0xfffdf7, dark: 0x24201b))
+    static let ink = Color(UIColor.paired(light: 0x2b2620, dark: 0xede6d9))
+    static let inkSoft = Color(UIColor.paired(light: 0x6b6259, dark: 0xb4aa9b))
+    static let rule = Color(UIColor.paired(light: 0xd9d2c2, dark: 0x3e3830))
+    static let red = Color(UIColor.paired(light: 0xc8553d, dark: 0xe2765f))
+    static let green = Color(UIColor.paired(light: 0x4a8a5c, dark: 0x74b585))
 }
 
 /// The plans, drawn natively.
@@ -504,7 +444,7 @@ struct PlansView: View {
     }
 
     private var status: [String: Any] { store.status() }
-    private var state: String { status["state"] as? String ?? "trial" }
+    private var state: String { status["state"] as? String ?? "free" }
 
     var body: some View {
         ScrollView {
@@ -540,11 +480,10 @@ struct PlansView: View {
                         point("Each shared list has its own key, made on your iPhone")
                         point("Everything in the personal plan is included")
                     } else {
-                        point("Three columns, side by side, on the open iPhone Duo")
-                        point("Every list, note and scheduled task")
-                        point("Your calendar beside the things you owe it")
-                        point("Sync across your devices, reminders that ring")
-                        point("Widgets on the Home and Lock Screen")
+                        point("As many lists as you like, not only one")
+                        point("As many scheduled tasks as you need")
+                        point("Every list beside your calendar, three across on the open iPhone Duo")
+                        point("Free, with or without a plan: one list, your calendar, notes, one scheduled task, reminders, widgets and sync")
                     }
                 }
                 .padding(.top, 26)
@@ -597,7 +536,7 @@ struct PlansView: View {
                 .padding(.top, 10)
                 .disabled(store.busy != nil)
 
-                Text("Your lists are yours either way. If you never pay, everything you have written stays readable and can be exported. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card.")
+                Text("Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card.")
                     .font(.system(size: 12))
                     .foregroundColor(Palette.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -632,7 +571,7 @@ struct PlansView: View {
             }
             .padding(14)
             .background(RoundedRectangle(cornerRadius: 12).fill(Palette.green.opacity(0.10)))
-        } else if state == "trial" || state == "expired" {
+        } else if state == "free" {
             Button {
                 close()
                 store.askReferral?()
@@ -654,11 +593,7 @@ struct PlansView: View {
         switch state {
         case "lifetime": return "Founding member. Yours for good. Thank you."
         case "subscribed": return "You are subscribed. Thank you."
-        case "expired": return "Your \(TrialClock.days) free days have ended."
-        default:
-            let d = status["trialDaysLeft"] as? Int ?? 0
-            return d == 1 ? "One day left of your \(TrialClock.days) free days."
-                          : "\(d) days left of your \(TrialClock.days) free days."
+        default: return "Free for good. A plan opens every list."
         }
     }
 

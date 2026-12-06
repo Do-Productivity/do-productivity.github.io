@@ -10,7 +10,7 @@
  * old code for hours is structurally impossible here.
  */
 
-var BUILD = "2026-12-03-2249";
+var BUILD = "2026-12-06-1630";
 var CACHE = "dia-todo-" + BUILD;
 
 /* Everything needed to open the app cold, offline. */
@@ -18,7 +18,8 @@ var SHELL = [
   "./",
   "index.html",
   "manifest.json",
-  "apple-touch-icon.png"
+  "apple-touch-icon.png",
+  "lang/pick.js"
 ];
 
 self.addEventListener("install", function (event) {

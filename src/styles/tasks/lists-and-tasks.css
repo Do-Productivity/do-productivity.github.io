@@ -1,0 +1,372 @@
+  /* ── Pull-to-refresh indicator ───────────── */
+  .ptr-indicator {
+    position: fixed;
+    top: -54px;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    box-shadow: 0 2px 10px rgba(var(--shade-rgb), 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--ink-soft);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .ptr-indicator.snap { transition: top 0.2s ease; }
+  .ptr-indicator .ptr-arrow { transition: transform 0.15s; }
+  .ptr-indicator.ready .ptr-arrow { color: var(--red); }
+  .ptr-indicator.spinning .ptr-arrow { animation: ptr-spin 0.8s linear infinite; }
+  @keyframes ptr-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .panel {
+    background: var(--card);
+    /* grid children default to min-width:auto; without this the date field's
+       intrinsic width pushes a column past its track and off the page */
+    min-width: 0;
+    border-radius: 4px;
+    border-top: 4px solid;
+    box-shadow: 0 2px 12px rgba(var(--shade-rgb), 0.1);
+    padding: 34px 34px 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 420px;
+  }
+  .panel.personal { border-top-color: var(--red); }
+  .panel.business { border-top-color: var(--blue); }
+
+  .panel-header .panel-title {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .panel-title .dot { font-weight: 700; }
+  /* The open-task count. It was only ever styled inside the phone query, so
+     on a wide screen it rendered as a bare digit welded to the title. */
+  .panel-count {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 2px 9px;
+    margin-left: 10px;
+    vertical-align: 7px;
+  }
+  .panel.personal .dot { color: var(--red); }
+  .panel.business .dot { color: var(--blue); }
+  .panel-header .panel-subtitle {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-top: 6px;
+  }
+  .panel-header .divider {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    height: 4px;
+    margin: 16px 0 20px;
+  }
+
+  /* ── Add row ─────────────────────────────── */
+  .add-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .add-input {
+    /* flex items refuse to shrink below their intrinsic width unless told:
+       an <input> asks for ~180px, which on a 230px column pushed ADD clean
+       off the card and over the next one. Same reason .due-input has it. */
+    flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .panel.personal .add-input:focus { border-color: var(--red); }
+  .panel.business .add-input:focus { border-color: var(--blue); }
+  .add-input::placeholder { color: var(--ink-faint); font-style: italic; }
+  .add-btn {
+    /* the input gives way, never the button: a squeezed ADD loses its label */
+    flex: 0 0 auto;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--paper);
+    /* never the browser's own grey: white lettering on it cannot be read */
+    background: var(--ink);
+    border: none;
+    border-radius: 4px;
+    padding: 0 22px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(var(--shade-rgb), 0.15);
+    transition: filter 0.15s;
+  }
+  .panel.personal .add-btn { background: var(--red); }
+  .panel.business .add-btn { background: var(--blue); }
+  .add-btn:hover { filter: brightness(1.08); }
+  /* the microphone beside the add box, in the iPhone app (1.3) */
+  .add-mic {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 46px; min-height: 44px; padding: 0; border: 1.5px solid var(--rule); border-radius: 4px;
+    background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .add-mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .add-mic:active { background: var(--paper); }
+
+  /* ── Task list ───────────────────────────── */
+  .task-list { list-style: none; flex: 1; }
+  .run-list { flex: 1; }
+  .task-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 2px;
+    border-bottom: 1px solid var(--rule);
+  }
+  /* only newly added rows slide in — re-rendering the list on every tick
+     used to replay the fade for everything, which read as a flicker */
+  .task-row.fresh, .note-row.fresh { animation: slide-in 0.25s ease; }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-circle {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border: 2px solid;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .panel.personal .task-circle { border-color: var(--red); }
+  .panel.business .task-circle { border-color: var(--blue); }
+  .panel.personal .task-circle:hover { background: var(--red-soft); }
+  .panel.business .task-circle:hover { background: var(--blue-soft); }
+
+  .task-body { flex: 1; min-width: 7em; }
+  .task-text {
+    font-size: 17px;
+    line-height: 1.45;
+    cursor: text;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
+  }
+  .task-edit {
+    width: 100%;
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 2px 6px;
+    outline: none;
+  }
+  .task-meta {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+
+  /* ── Runs ────────────────────────────────── */
+  .run-list { padding-top: 2px; }
+  .run-card {
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 11px 12px 8px;
+    margin-bottom: 10px;
+    background: var(--paper);
+  }
+  .run-card.is-done { opacity: .62; }
+  .run-head { display: flex; align-items: baseline; gap: 8px; }
+  /* Serif, like every other piece of content in a card — the step list was
+     the only place in the app setting its own typeface. */
+  .run-name {
+    flex: 1; min-width: 0; font-size: 16px; font-weight: 700; color: var(--ink);
+  }
+  .run-progress {
+    flex: none; font-family: var(--sans); font-size: 11px; font-weight: 700;
+    color: var(--ink-soft); background: var(--card);
+    border-radius: 999px; padding: 1px 8px;
+  }
+  .run-meta {
+    font-family: var(--sans); font-size: 11px; color: var(--ink-faint);
+    margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline;
+  }
+  .run-window {
+    color: var(--ink-soft); cursor: pointer;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .run-window.is-late { color: var(--red); font-weight: 700; }
+  .run-window-edit {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+    margin: 2px 0 8px;
+  }
+  .run-window-edit .due-input { flex: 1 1 100%; font-size: 12px; }
+  .run-window-label {
+    font-family: var(--sans); font-size: 9px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--ink-faint); flex: 0 0 auto;
+  }
+  .run-step {
+    display: flex; align-items: flex-start; gap: 9px; padding: 6px 0;
+  }
+  .run-step .task-circle { width: 17px; height: 17px; margin-top: 1px; }
+  .run-step-text {
+    flex: 1; min-width: 0; font-size: 15px; line-height: 1.5; color: var(--ink);
+  }
+  .run-step.is-done .run-step-text { color: var(--ink-faint); text-decoration: line-through; }
+  .run-done-list .run-card { margin-top: 10px; }
+
+  /* ── Scheduled task card actions ─────────── */
+  .run-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+  .runbook-act {
+    flex: none; font-family: var(--sans); font-size: 10px; font-weight: 700;
+    letter-spacing: .5px; text-transform: uppercase;
+    background: none; border: 1px solid var(--rule); border-radius: 5px;
+    padding: 5px 8px; cursor: pointer; color: var(--ink-faint);
+  }
+  .runbook-act.danger { color: var(--red); border-color: var(--red-soft); }
+  .run-add-step {
+    width: 100%; font-family: var(--serif); font-style: italic;
+    font-size: 15px; color: var(--ink);
+    background: transparent; border: none; border-bottom: 1px dashed var(--rule);
+    padding: 7px 2px 5px; margin-top: 4px; outline: none;
+  }
+  .run-add-step::placeholder { color: var(--ink-faint); font-style: italic; }
+  .run-add-step:focus { border-bottom-style: solid; border-bottom-color: var(--ink-faint); }
+  .run-head .task-edit { flex: 1; min-width: 0; font-size: 14px; }
+  .today-row .task-circle.is-locked { opacity: .45; cursor: default; }
+
+  /* Shared lists (1.3): who a task is for, and the Everyone / Mine choice. */
+  .task-to { position: relative; display: inline-flex; align-items: center; margin-top: 4px; min-height: 24px; padding: 0 9px; border: 1px dashed var(--rule); border-radius: 999px; font: 600 11px/1 var(--sans); color: var(--ink-faint); cursor: pointer; max-width: 100%; }
+  .task-to.set { border-style: solid; color: var(--ink-soft); }
+  .task-to.mine { border-color: var(--tint, var(--ink-soft)); color: var(--ink); background: color-mix(in srgb, var(--tint, var(--ink-soft)) 10%, transparent); }
+  .task-to-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .task-to-pick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  /* two people on one task (1.4): the second label sits beside the first */
+  .task-to-box { display: inline-flex; flex-wrap: wrap; gap: 5px; max-width: 100%; }
+  .task-to2:not(.set) { color: var(--ink-faint); padding: 0 8px; }
+  .team-mine { display: flex; gap: 6px; margin: 2px 0 8px; }
+  .team-mine-btn { min-height: 30px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 999px; background: none; font: 600 11px/1 var(--sans); letter-spacing: .3px; color: var(--ink-soft); cursor: pointer; }
+  .team-mine-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  /* a shared list that takes nothing new for now, and why (1.3) */
+  .team-paused { margin: 2px 0 10px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; font: 500 12.5px/1.45 var(--sans); color: var(--ink-soft); background: var(--card); }
+
+  /* ── Repeating scheduled tasks (1.5) ── */
+  .rep-sec {
+    display: flex; justify-content: space-between; margin: 16px 2px 0; padding-bottom: 6px;
+    font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-faint);
+    border-bottom: 1px solid var(--rule);
+  }
+  .rep-sec.is-late { color: var(--red); }
+  .rep-row { gap: 12px; padding: 12px 2px; }
+  .rep-row .task-circle { position: relative; }
+  .rep-row.is-done .task-circle { background: var(--tint, #b3701f); border-color: var(--tint, #b3701f); }
+  .rep-row.is-done .task-circle::after {
+    content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .rep-main { flex: 1; min-width: 0; }
+  .rep-name {
+    display: block; width: 100%; text-align: left; padding: 0; border: 0; background: none; cursor: pointer;
+    font: 400 17px/1.35 var(--serif); color: var(--ink); overflow-wrap: anywhere; unicode-bidi: plaintext;
+  }
+  .rep-row.is-done .rep-name { color: var(--ink-soft); }
+  .rep-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font: 600 12px/1.3 var(--sans); color: var(--ink-soft); }
+  .rep-when { color: var(--tint, #b3701f); }
+  .rep-late { color: var(--red); }
+  .rep-ok { color: var(--green); }
+  .rep-chip-s { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; padding: 2px 8px; font-weight: 600; color: var(--ink-soft); }
+  .rep-dots { display: flex; gap: 3px; margin-top: 7px; }
+  .rep-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--tint, #b3701f); }
+  .rep-dots i.x { background: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); }
+  .rep-dots i.now { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tint, #b3701f); }
+
+  /* the sheets: add or change one, and how it has gone */
+  .modal.rep-sheet { --tint: #b3701f; font-family: var(--sans); max-width: 480px; padding: 24px 22px; }
+  .rep-sheet h2 { font-family: var(--serif); }
+  .rep-lab { margin: 16px 0 7px; font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-faint); }
+  .rep-input { width: 100%; box-sizing: border-box; border: 1px solid var(--rule); border-radius: 10px; padding: 11px 12px; font: 17px var(--serif); background: var(--field); color: var(--ink); }
+  .rep-input.rep-need { border-color: var(--red); }
+  .rep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rep-chip, .rep-wd, .rep-more, .rep-time-x {
+    border: 1px solid var(--rule); background: var(--field); color: var(--ink); border-radius: 999px;
+    padding: 8px 12px; font: 600 14px/1 var(--sans); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .rep-chip.on { background: var(--tint); border-color: var(--tint); color: #fff; }
+  .rep-week { display: flex; gap: 5px; }
+  .rep-wd { flex: 1; padding: 10px 0; border-radius: 10px; }
+  .rep-wd.on { background: color-mix(in srgb, var(--tint) 18%, var(--field)); border-color: var(--tint); color: var(--ink); }
+  .rep-pick { border: 1px solid var(--rule); border-radius: 10px; padding: 9px 10px; font: 600 15px var(--sans); background: var(--field); color: var(--ink); }
+  .rep-line { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rep-times { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rep-time { display: flex; align-items: center; gap: 4px; }
+  .rep-time-input { border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font: 600 16px var(--sans); background: var(--field); color: var(--ink); }
+  .rep-time-x { padding: 6px 10px; color: var(--ink-soft); }
+  .rep-more { border-style: dashed; color: var(--tint); }
+  .rep-miss { border: 1px solid var(--rule); border-radius: 12px; background: var(--field); overflow: hidden; }
+  .rep-opt {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 12px; border: 0;
+    border-bottom: 1px solid var(--rule); background: none; font: 15px/1.3 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .rep-opt:last-child { border-bottom: 0; }
+  .rep-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--rule); margin-top: 1px; }
+  .rep-opt.on .rep-radio { border: 6px solid var(--tint); }
+  .rep-opt-t small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-soft); }
+  .rep-save { margin-top: 20px; }
+  .modal .modal-btn.rep-save { background: var(--tint); border-color: var(--tint); }
+  .rep-delete { margin-top: 8px; color: var(--red); }
+  .rep-hist-sub { margin: 0; font-size: 13px; color: var(--ink-soft); }
+  .rep-big { display: flex; gap: 10px; margin-top: 14px; }
+  .rep-big div { flex: 1; border: 1px solid var(--rule); border-radius: 12px; padding: 10px; text-align: center; background: var(--field); }
+  .rep-big b { display: block; font: 700 26px/1.2 var(--serif); color: var(--ink); }
+  .rep-big span { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+  .rep-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+  .rep-cal-h { font: 700 11px var(--sans); color: var(--ink-faint); }
+  .rep-day { height: 32px; border-radius: 8px; display: grid; place-items: center; font: 600 12px var(--sans); color: var(--ink); background: var(--field); border: 1px solid var(--rule); box-sizing: border-box; }
+  .rep-day.none { background: transparent; border-color: transparent; color: var(--ink-faint); }
+  .rep-day.full { background: var(--tint); border-color: var(--tint); color: #fff; }
+  .rep-day.half { background: color-mix(in srgb, var(--tint) 30%, var(--field)); border-color: color-mix(in srgb, var(--tint) 45%, var(--field)); }
+  .rep-day.miss { border: 1.5px dashed var(--red); color: var(--red); }
+  .rep-day.is-today { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .rep-legend { margin: 8px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .rep-log-row {
+    display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 11px 2px; border: 0;
+    border-bottom: 1px solid var(--rule); background: none; font: 14px var(--sans); color: var(--ink); cursor: pointer; text-align: left;
+  }
+  .rep-log-row .ok { color: var(--green); font-weight: 600; }
+  .rep-log-row .late { color: var(--red); font-weight: 600; }
+  .rep-log-row .soon { color: var(--ink-faint); }
+  .rep-edit-btn { margin-top: 18px; }
