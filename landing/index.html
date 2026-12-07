@@ -252,40 +252,26 @@
   footer small { display: block; width: 100%; color: var(--faint); font-size: 12px; margin-top: 6px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 
-  /* How to use: the tutorial video and its 14 steps, on the home page. */
+  /* How to use: the tutorial film. A drawn arrow in the film shows where to tap; the steps under it jump to each part. */
   .learn .tv { max-width: 980px; margin: clamp(28px, 4vw, 44px) auto 0; padding: clamp(8px, 1.2vw, 12px); background: var(--card);
                border: 1px solid var(--rule); border-radius: 26px; box-shadow: 0 24px 60px rgba(43, 38, 32, .14); }
   .learn .tv video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 18px; background: var(--night); }
   .learn .tv-note { font-size: 13px; color: var(--faint); margin: 12px 0 0; }
+  .chap { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; max-width: 980px; margin: 22px auto 0; padding: 0; }
+  .chap button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 5px 13px 5px 6px; border-radius: 999px; background: var(--card);
+                 border: 1px solid var(--rule); color: var(--ink); font: 600 14px/1 var(--sans); cursor: pointer; }
+  .chap button:hover { border-color: var(--ink); }
+  .chap button b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--paper); color: var(--soft); font-size: 12px; }
+  .chap button small { color: var(--faint); font-size: 12px; font-weight: 600; }
+  .chap button.on { border-color: var(--red); }
+  .chap button.on b { background: var(--red); color: #fff; }
   .play { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; font-weight: 700; font-size: 15px; color: var(--ink); text-decoration: none; }
   .play i { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff; font-style: normal; font-size: 12px; padding-left: 2px; box-sizing: border-box; box-shadow: 0 6px 14px rgba(200, 85, 61, .3); }
   .play:hover span { text-decoration: underline; }
-  .steps-top { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-top: clamp(48px, 7vw, 80px); text-align: left; }
-  .steps-top h3 { font: 700 clamp(24px, 3vw, 32px)/1.1 var(--serif); margin: 0; }
-  .steps-top p { color: var(--soft); margin: 6px 0 0; font-size: 15px; }
-  .arrows { display: flex; gap: 10px; flex: none; }
-  .arrows button { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink);
-                   font: 700 18px/1 var(--sans); cursor: pointer; }
-  .arrows button:hover:not(:disabled) { border-color: var(--ink); }
-  .arrows button:disabled { opacity: .35; cursor: default; }
-  .stepnav { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 20px 0 0; padding: 0; }
-  .stepnav a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 6px; border-radius: 999px; background: var(--card);
-               border: 1px solid var(--rule); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
-  .stepnav a b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: var(--paper); color: var(--soft); font-size: 12px; }
-  .stepnav a.on { border-color: var(--red); }
-  .stepnav a.on b { background: var(--red); color: #fff; }
-  .track { display: flex; gap: 18px; list-style: none; margin: 22px 0 0; padding: 4px 2px 18px; overflow-x: auto; scroll-snap-type: x mandatory;
-           scroll-padding: 0 2px; scrollbar-width: thin; overscroll-behavior-x: contain; }
-  .track li { flex: 0 0 clamp(250px, 30%, 350px); scroll-snap-align: start; }
-  .track img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--rule); box-shadow: 0 10px 26px rgba(43, 38, 32, .10); }
   @media (max-width: 700px) {
-    .steps-top { align-items: center; }
-    .steps-top p { display: none; }
-    .stepnav { flex-wrap: nowrap; overflow-x: auto; margin-left: calc(-1 * var(--gut)); margin-right: calc(-1 * var(--gut)); padding: 0 var(--gut) 4px; scrollbar-width: none; }
-    .stepnav::-webkit-scrollbar { display: none; }
-    .stepnav a { white-space: nowrap; }
-    .track { margin-left: calc(-1 * var(--gut)); margin-right: calc(-1 * var(--gut)); padding-left: var(--gut); padding-right: var(--gut); scroll-padding: 0 var(--gut); }
-    .track li { flex-basis: 80%; }
+    .chap { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-left: calc(-1 * var(--gut)); margin-right: calc(-1 * var(--gut)); padding: 0 var(--gut) 4px; scrollbar-width: none; }
+    .chap::-webkit-scrollbar { display: none; }
+    .chap button { white-space: nowrap; flex: none; }
   }
 </style>
 </head>
@@ -293,7 +279,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="qr" viewBox="0 0 31 31"><rect width="31" height="31" fill="#fff"/><path d="M1 1h7v1h-7zM9 1h3v1h-3zM16 1h5v1h-5zM23 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM15 2h2v1h-2zM19 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM11 3h6v1h-6zM19 3h3v1h-3zM23 3h1v1h-1zM25 3h3v1h-3zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM9 4h1v1h-1zM12 4h2v1h-2zM18 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM25 4h3v1h-3zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM12 5h3v1h-3zM18 5h1v1h-1zM20 5h1v1h-1zM23 5h1v1h-1zM25 5h3v1h-3zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM12 6h2v1h-2zM15 6h1v1h-1zM20 6h2v1h-2zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h7v1h-7zM9 8h1v1h-1zM12 8h1v1h-1zM14 8h3v1h-3zM18 8h3v1h-3zM1 9h1v1h-1zM3 9h2v1h-2zM6 9h3v1h-3zM12 9h1v1h-1zM14 9h2v1h-2zM17 9h3v1h-3zM23 9h1v1h-1zM26 9h1v1h-1zM28 9h2v1h-2zM2 10h1v1h-1zM5 10h1v1h-1zM8 10h4v1h-4zM17 10h1v1h-1zM20 10h4v1h-4zM25 10h1v1h-1zM29 10h1v1h-1zM4 11h2v1h-2zM7 11h2v1h-2zM13 11h1v1h-1zM15 11h4v1h-4zM22 11h2v1h-2zM25 11h1v1h-1zM27 11h2v1h-2zM1 12h1v1h-1zM3 12h3v1h-3zM8 12h3v1h-3zM14 12h2v1h-2zM17 12h1v1h-1zM29 12h1v1h-1zM1 13h4v1h-4zM6 13h6v1h-6zM13 13h1v1h-1zM16 13h3v1h-3zM24 13h1v1h-1zM26 13h2v1h-2zM1 14h3v1h-3zM8 14h1v1h-1zM10 14h2v1h-2zM14 14h1v1h-1zM18 14h3v1h-3zM23 14h1v1h-1zM27 14h3v1h-3zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM13 15h1v1h-1zM15 15h3v1h-3zM20 15h1v1h-1zM23 15h1v1h-1zM27 15h3v1h-3zM1 16h3v1h-3zM6 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM19 16h3v1h-3zM25 16h1v1h-1zM28 16h1v1h-1zM4 17h2v1h-2zM7 17h1v1h-1zM9 17h5v1h-5zM17 17h1v1h-1zM20 17h3v1h-3zM25 17h2v1h-2zM28 17h1v1h-1zM2 18h2v1h-2zM5 18h2v1h-2zM8 18h1v1h-1zM12 18h3v1h-3zM16 18h1v1h-1zM18 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h3v1h-3zM1 19h1v1h-1zM3 19h2v1h-2zM7 19h2v1h-2zM10 19h4v1h-4zM16 19h3v1h-3zM21 19h2v1h-2zM25 19h1v1h-1zM27 19h1v1h-1zM3 20h2v1h-2zM8 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM16 20h1v1h-1zM18 20h2v1h-2zM24 20h1v1h-1zM27 20h1v1h-1zM2 21h1v1h-1zM4 21h2v1h-2zM7 21h2v1h-2zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h12v1h-12zM9 22h3v1h-3zM13 22h3v1h-3zM18 22h2v1h-2zM21 22h1v1h-1zM25 22h5v1h-5zM1 23h7v1h-7zM9 23h2v1h-2zM12 23h3v1h-3zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h2v1h-2zM23 23h1v1h-1zM25 23h2v1h-2zM28 23h1v1h-1zM1 24h1v1h-1zM7 24h1v1h-1zM9 24h2v1h-2zM12 24h2v1h-2zM16 24h2v1h-2zM19 24h1v1h-1zM21 24h1v1h-1zM25 24h2v1h-2zM28 24h2v1h-2zM1 25h1v1h-1zM3 25h3v1h-3zM7 25h1v1h-1zM10 25h4v1h-4zM15 25h1v1h-1zM18 25h1v1h-1zM21 25h5v1h-5zM27 25h1v1h-1zM29 25h1v1h-1zM1 26h1v1h-1zM3 26h3v1h-3zM7 26h1v1h-1zM9 26h1v1h-1zM12 26h5v1h-5zM18 26h1v1h-1zM21 26h2v1h-2zM25 26h2v1h-2zM28 26h1v1h-1zM1 27h1v1h-1zM3 27h3v1h-3zM7 27h1v1h-1zM9 27h2v1h-2zM15 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM21 27h2v1h-2zM24 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h2v1h-2zM19 28h1v1h-1zM21 28h2v1h-2zM24 28h3v1h-3zM28 28h1v1h-1zM1 29h7v1h-7zM9 29h1v1h-1zM11 29h1v1h-1zM14 29h1v1h-1zM17 29h2v1h-2zM20 29h2v1h-2zM24 29h1v1h-1zM28 29h1v1h-1z" fill="#2b2620"/></symbol></svg>
 <aside class="dock" id="dock" aria-label="Download Do.">
   <img src="apple-touch-icon.png" alt="" width="40" height="40">
-  <div>Do.<span>Free to download</span></div>
+  <div>Do.<span>Free to use</span></div>
   <a class="btn" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8">Download</a>
 </aside>
 
@@ -319,8 +305,8 @@
       <a class="btn" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8">Download on the App Store</a>
       <a class="btn ghost" href="app/">Open Do. in your browser</a>
     </div>
-    <p class="soon"><b>Free to download.</b> No account, no email, no ads. For every iPhone. The web version is free, with no sign-up.</p>
-    <a class="play" href="#tutorial"><i aria-hidden="true">&#9654;</i><span>Watch how it works, in two minutes</span></a>
+    <p class="soon"><b>Free for good</b> with your Personal list, your calendar, notes and one scheduled task. No account, no email, no ads. For every iPhone. The web version is free, with no sign-up.</p>
+    <a class="play" href="#tutorial"><i aria-hidden="true">&#9654;</i><span>Watch how it works, in 2 minutes</span></a>
     <br>
     <a class="scan" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8" aria-label="Download Do. on the App Store">
       <svg role="img" aria-label="QR code that opens Do. on the App Store"><use href="#qr"/></svg>
@@ -376,55 +362,34 @@
       </ul>
     </div>
     <div class="cta one"><a class="btn" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8">Download on the App Store</a></div>
-    <p class="cta-note">Free to download. No account needed.</p>
+    <p class="cta-note">Free to use. No account needed.</p>
   </section>
 
   <section id="tutorial" class="wrap center learn">
     <p class="eyebrow">How to use Do.</p>
-    <h2>Learn it in two minutes<i class="dot">.</i></h2>
-    <p class="sub">Everything Do. does, in one short video. Or go through the 14 steps below, one picture at a time.</p>
+    <h2>Watch where to tap<i class="dot">.</i></h2>
+    <p class="sub">The whole app in 14 steps. At every step a red arrow shows where to tap and a line says what to do. Tap a step below to jump to it.</p>
     <div class="tv">
-      <video controls playsinline preload="none" poster="tutorial/poster.jpg" width="1920" height="1080" aria-label="How to use Do., a two-minute tutorial video with music and captions on screen">
-        <source src="tutorial/do-tutorial.mp4" type="video/mp4">
+      <video id="tut-film" controls playsinline preload="metadata" poster="tutorial/poster-15.jpg" width="1920" height="1080" aria-label="How to use Do.: a 2-minute video. At every step a red arrow shows where to tap, with captions on screen.">
+        <source src="tutorial/do-tutorial-15.mp4" type="video/mp4">
       </video>
     </div>
     <p class="tv-note">The real app, with invented tasks. Music, and captions on screen.</p>
-
-    <div class="steps-top">
-      <div><h3>The 14 steps<i class="dot">.</i></h3><p>The same steps as the video. Swipe through them, or tap a step.</p></div>
-      <div class="arrows"><button type="button" id="step-prev" aria-label="Previous step">&larr;</button><button type="button" id="step-next" aria-label="Next step">&rarr;</button></div>
-    </div>
-    <ol class="stepnav" id="stepnav" aria-label="Jump to a step">
-      <li><a href="#step-1"><b>1</b>Lists</a></li>
-      <li><a href="#step-2"><b>2</b>Add a task</a></li>
-      <li><a href="#step-3"><b>3</b>Done</a></li>
-      <li><a href="#step-4"><b>4</b>By voice</a></li>
-      <li><a href="#step-5"><b>5</b>Today</a></li>
-      <li><a href="#step-6"><b>6</b>Calendar</a></li>
-      <li><a href="#step-7"><b>7</b>Notes</a></li>
-      <li><a href="#step-8"><b>8</b>Scheduled tasks</a></li>
-      <li><a href="#step-9"><b>9</b>Search</a></li>
-      <li><a href="#step-10"><b>10</b>Share</a></li>
-      <li><a href="#step-11"><b>11</b>Who does what</a></li>
-      <li><a href="#step-12"><b>12</b>Notifications</a></li>
-      <li><a href="#step-13"><b>13</b>Menu</a></li>
-      <li><a href="#step-14"><b>14</b>Widgets</a></li>
-    </ol>
-    <ol class="track" id="track" aria-label="The 14 steps">
-      <li id="step-1"><img src="tutorial/step-01.jpg" width="1080" height="1350" loading="lazy" alt="Step 1, Lists: A card for every part of your life. Tap the cards at the top to see them all, then tap one to open it."></li>
-      <li id="step-2"><img src="tutorial/step-02.jpg" width="1080" height="1350" loading="lazy" alt="Step 2, Add a task: Type it the way you say it. Write the day and time in the sentence. Do. sets the date and the reminder."></li>
-      <li id="step-3"><img src="tutorial/step-03.jpg" width="1080" height="1350" loading="lazy" alt="Step 3, Done: Tap the circle to tick it off. Finished tasks move to Completed at the bottom of the list."></li>
-      <li id="step-4"><img src="tutorial/step-04.jpg" width="1080" height="1350" loading="lazy" alt="Step 4, By voice: Or tap the microphone. Say the task with its day and time. Check what Do. heard, then tap Add."></li>
-      <li id="step-5"><img src="tutorial/step-05.jpg" width="1080" height="1350" loading="lazy" alt="Step 5, Today: Today shows just today. What is due and your meetings, in the order they happen. Tap Today at the top."></li>
-      <li id="step-6"><img src="tutorial/step-06.jpg" width="1080" height="1350" loading="lazy" alt="Step 6, Calendar: Your meetings, beside your tasks. Tap the date at the top to see the whole month and pick any day."></li>
-      <li id="step-7"><img src="tutorial/step-07.jpg" width="1080" height="1350" loading="lazy" alt="Step 7, Notes: Notes, beside your tasks. For the thoughts that are not tasks yet. Link a note to the task it is about."></li>
-      <li id="step-8"><img src="tutorial/step-08.jpg" width="1080" height="1350" loading="lazy" alt="Step 8, Scheduled tasks: Big jobs, step by step. A start, a deadline and the steps in between. Tick each step as you go."></li>
-      <li id="step-9"><img src="tutorial/step-09.jpg" width="1080" height="1350" loading="lazy" alt="Step 9, Search: Find anything. Every task and note, in every list. Tap Search at the top."></li>
-      <li id="step-10"><img src="tutorial/step-10.jpg" width="1080" height="1350" loading="lazy" alt="Step 10, Share: Share a list with people. Tap Share under a list, then Share with people. Send one link; each person asks to join and you tap Let in."></li>
-      <li id="step-11"><img src="tutorial/step-11.jpg" width="1080" height="1350" loading="lazy" alt="Step 11, Who does what: Give a task to one person or two. In a shared list, tap For under a task. Tap Mine to see only yours."></li>
-      <li id="step-12"><img src="tutorial/step-12.jpg" width="1080" height="1350" loading="lazy" alt="Step 12, Notifications: The bell tells you what changed. Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one."></li>
-      <li id="step-13"><img src="tutorial/step-13.jpg" width="1080" height="1350" loading="lazy" alt="Step 13, Menu: Everything else is in the Menu. Sync and Reminders are switches at the top. No account and no sign-up."></li>
-      <li id="step-14"><img src="tutorial/step-14.jpg" width="1080" height="1350" loading="lazy" alt="Step 14, Widgets: See your day without opening it. Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."></li>
+    <ol class="chap" id="chap" aria-label="Jump to a step">
+      <li><button type="button" data-t="3.7"><b>1</b>Lists<small>0:03</small></button></li>
+      <li><button type="button" data-t="12.0"><b>2</b>Add a task<small>0:12</small></button></li>
+      <li><button type="button" data-t="21.0"><b>3</b>Done<small>0:21</small></button></li>
+      <li><button type="button" data-t="25.5"><b>4</b>By voice<small>0:25</small></button></li>
+      <li><button type="button" data-t="36.4"><b>5</b>Today<small>0:36</small></button></li>
+      <li><button type="button" data-t="45.2"><b>6</b>Calendar<small>0:45</small></button></li>
+      <li><button type="button" data-t="62.2"><b>7</b>Notes<small>1:02</small></button></li>
+      <li><button type="button" data-t="71.4"><b>8</b>Scheduled tasks<small>1:11</small></button></li>
+      <li><button type="button" data-t="81.1"><b>9</b>Search<small>1:21</small></button></li>
+      <li><button type="button" data-t="90.2"><b>10</b>Share<small>1:30</small></button></li>
+      <li><button type="button" data-t="110.5"><b>11</b>Who does what<small>1:50</small></button></li>
+      <li><button type="button" data-t="115.5"><b>12</b>Notifications<small>1:55</small></button></li>
+      <li><button type="button" data-t="121.1"><b>13</b>Menu<small>2:01</small></button></li>
+      <li><button type="button" data-t="127.7"><b>14</b>Widgets<small>2:08</small></button></li>
     </ol>
   </section>
 
@@ -531,10 +496,64 @@
 
   <section id="new" class="wrap">
     <div class="center">
-      <p class="eyebrow">New in version 1.4</p>
+      <p class="eyebrow">New in version 1.5</p>
       <h2>Just added<i class="dot">.</i></h2>
+      <p class="sub">Do. is free to use. And things that repeat, a dark theme and eleven languages.</p>
+    </div>
+
+    <div class="rows">
+      <div class="row">
+        <div class="shot ph"><div class="dev phone"><img src="media/iphone-free.jpg" width="640" height="1391" loading="lazy" alt="The first page of What is new in Do. 1.5: Do. is free. Your Personal list, your calendar, notes and one scheduled task are free for good."></div></div>
+        <div>
+          <p class="tag">Free</p>
+          <h3>Do. is free<i class="dot">.</i></h3>
+          <p>Your <b>Personal</b> list, your calendar, notes and one scheduled task are free for good, with reminders, widgets and sync. No account, no email, no ads. Subscribers get the full package: every list you want and as many scheduled tasks as you need.</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="shot ph"><div class="dev phone"><img src="media/iphone-repeat.jpg" width="640" height="1391" loading="lazy" alt="Scheduled tasks on iPhone: pay the internet bill every month, take my medication every day, water the plants on Sundays, each with what is done and what is next."></div></div>
+        <div>
+          <p class="tag">Things that repeat</p>
+          <h3>Add it once, it comes back<i class="dot">.</i></h3>
+          <p>Scheduled tasks now hold anything that comes back, like medication every day or rent every month. Add it once with its time. Do. reminds you, you tick it off, and the next one is already waiting. You can even tap Done right on the reminder.</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="shot ph"><div class="dev phone"><img src="media/iphone-dark.jpg" width="640" height="1391" loading="lazy" alt="The Personal list on iPhone in the dark theme."></div></div>
+        <div>
+          <p class="tag">Dark theme</p>
+          <h3>Easy on the eyes at night<i class="dot">.</i></h3>
+          <p>Do. turns dark with your iPhone, widgets too. Or choose Auto, Light or Dark yourself in Menu &gt; Appearance.</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="shot ph"><div class="dev phone"><img src="media/iphone-arabic.jpg" width="640" height="1391" loading="lazy" alt="Do. on iPhone in Arabic, laid out right to left, in the dark theme."></div></div>
+        <div>
+          <p class="tag">Eleven languages</p>
+          <h3>Do. speaks your language<i class="dot">.</i></h3>
+          <p>English, Arabic, German, Spanish, French, Italian, Japanese, Korean, Portuguese, Turkish and Chinese. Do. follows your iPhone&rsquo;s language, or you pick one in Menu &gt; Language. Arabic reads right to left.</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="shot ph"><div class="dev phone"><img src="media/iphone-more15.jpg" width="640" height="1391" loading="lazy" alt="What is new in Do. 1.5: when someone adds to a shared list your iPhone tells you, and an invitation link opens straight in Do."></div></div>
+        <div>
+          <p class="tag">Shared lists</p>
+          <h3>Your iPhone tells you<i class="dot">.</i></h3>
+          <p>When someone adds to a list you share, your iPhone tells you, even with Do. closed. Invitation links now open straight in the app. And How to use Do. in the Menu walks you through everything in fourteen steps.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="center later">
+      <p class="eyebrow">Added in version 1.4</p>
+      <h2>And just before<i class="dot">.</i></h2>
       <p class="sub">A bell that tells you what changed, one link to invite people to a list, and a month to pick any day from.</p>
     </div>
+
 
     <div class="rows">
       <div class="row">
@@ -585,7 +604,7 @@
 
     <div class="center later">
       <p class="eyebrow">Added in version 1.3</p>
-      <h2>And just before<i class="dot">.</i></h2>
+      <h2>And before that<i class="dot">.</i></h2>
       <p class="sub">A list you keep together with other people, tasks you add by saying them, and a way back to your lists on a new phone.</p>
     </div>
 
@@ -671,7 +690,7 @@
     <h2>Start with one list<i class="dot">.</i></h2>
     <p class="sub" style="margin-left:auto;margin-right:auto">Get Do. on the App Store, or open it in your browser now. No sign-up. Turn on sync and your lists follow you between iPhone and computer.</p>
     <div class="cta" id="cta-end"><a class="btn" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8">Download on the App Store</a><a class="btn ghost" href="app/">Open Do. in your browser</a></div>
-    <p class="cta-note">Free to download. No account, no email, no ads.</p>
+    <p class="cta-note">Free to use. No account, no email, no ads.</p>
     <p class="cta-note"><a href="#tutorial">New to Do.? Watch the two-minute tutorial</a></p>
     <a class="scan" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8" aria-label="Download Do. on the App Store">
       <svg role="img" aria-label="QR code that opens Do. on the App Store"><use href="#qr"/></svg>
@@ -731,34 +750,24 @@
   })();
 </script>
 <script>
-  // The 14 steps: the numbers and arrows move the row of pictures sideways
-  // (the page itself stays put), and the number of the step in view is lit.
+  // The steps under the tutorial film: tapping one jumps the film to it, and the step playing is lit.
   (function () {
-    var track = document.getElementById("track"), nav = document.getElementById("stepnav");
-    if (!track || !nav) return;
-    var items = [].slice.call(track.children), links = [].slice.call(nav.querySelectorAll("a"));
-    var prev = document.getElementById("step-prev"), next = document.getElementById("step-next"), cur = 0;
-    function go(i) {
-      i = Math.max(0, Math.min(items.length - 1, i));
-      track.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: "smooth" });
-    }
+    var v = document.getElementById("tut-film"), list = document.getElementById("chap");
+    if (!v || !list) return;
+    var bs = [].slice.call(list.querySelectorAll("button"));
+    bs.forEach(function (b) { b.addEventListener("click", function () {
+      v.currentTime = +b.getAttribute("data-t");
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    }); });
     function mark() {
-      var x = track.scrollLeft, best = 0, d = Infinity;
-      items.forEach(function (li, i) { var e = Math.abs(li.offsetLeft - items[0].offsetLeft - x); if (e < d) { d = e; best = i; } });
-      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) best = Math.max(best, cur);
-      cur = best;
-      links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
-      prev.disabled = x <= 4;
-      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      var on = links[cur];
-      if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2, behavior: "smooth" });
+      var t = v.currentTime, on = -1;
+      bs.forEach(function (b, i) { if (t + 0.05 >= +b.getAttribute("data-t")) on = i; });
+      if (v.currentTime < 0.1 && v.paused) on = -1;
+      bs.forEach(function (b, i) { b.classList.toggle("on", i === on); });
+      var x = bs[on];
+      if (x && list.scrollWidth > list.clientWidth) list.scrollTo({ left: x.offsetLeft - list.clientWidth / 2 + x.offsetWidth / 2, behavior: "smooth" });
     }
-    links.forEach(function (a, i) { a.addEventListener("click", function (e) { e.preventDefault(); cur = i; go(i); }); });
-    prev.addEventListener("click", function () { go(cur - 1); });
-    next.addEventListener("click", function () { go(cur + 1); });
-    var t; track.addEventListener("scroll", function () { clearTimeout(t); t = setTimeout(mark, 60); }, { passive: true });
-    window.addEventListener("resize", mark);
-    mark();
+    v.addEventListener("timeupdate", mark); v.addEventListener("seeked", mark);
   })();
 </script>
 </body>
