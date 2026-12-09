@@ -41,21 +41,20 @@
   function banner() {
     var css = document.createElement("style");
     css.textContent =
-      "#do-cookies{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:560px;margin:0 auto;" +
-      "background:#fffdf9;color:#2b2620;border:1px solid rgba(43,38,32,.15);border-radius:16px;padding:14px 16px;" +
-      "box-shadow:0 10px 30px rgba(43,38,32,.18);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
-      "display:flex;gap:12px;align-items:center;flex-wrap:wrap}" +
-      "#do-cookies p{margin:0;flex:1 1 260px}#do-cookies a{color:inherit}" +
-      "#do-cookies button{font:inherit;border-radius:999px;padding:8px 16px;cursor:pointer;border:1px solid #2b2620}" +
-      "#do-cookies .ok{background:#2b2620;color:#fffdf9}#do-cookies .no{background:transparent;color:#2b2620}" +
-      "@media (prefers-color-scheme:dark){#do-cookies{background:#24201b;color:#f3ede4;border-color:rgba(243,237,228,.2)}" +
-      "#do-cookies button{border-color:#f3ede4}#do-cookies .ok{background:#f3ede4;color:#24201b}#do-cookies .no{color:#f3ede4}}";
+      "#do-cookies{position:fixed;left:12px;bottom:12px;z-index:9999;max-width:calc(100% - 24px);" +
+      "background:rgba(255,253,249,.96);color:#5a5248;border:1px solid rgba(43,38,32,.12);border-radius:10px;padding:6px 8px 6px 12px;" +
+      "box-shadow:0 2px 10px rgba(43,38,32,.08);font:12px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;" +
+      "display:flex;gap:8px;align-items:center}" +
+      "#do-cookies p{margin:0}#do-cookies a{color:inherit}" +
+      "#do-cookies button{font:inherit;background:none;border:0;padding:4px 6px;cursor:pointer;color:inherit}" +
+      "#do-cookies .ok{font-weight:600;color:#2b2620}" +
+      "@media (prefers-color-scheme:dark){#do-cookies{background:rgba(36,32,27,.96);color:#cfc6ba;border-color:rgba(243,237,228,.15)}#do-cookies .ok{color:#f3ede4}}";
     document.head.appendChild(css);
     var box = document.createElement("div");
     box.id = "do-cookies";
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", "Cookies");
-    box.innerHTML = '<p>This website uses cookies to see which ads lead to downloads. Your lists are never part of this. <a href="/privacy/#website">More</a></p>' +
+    box.innerHTML = '<p>This site uses cookies. <a href="/privacy/#website">Privacy</a></p>' +
       '<button type="button" class="no">No thanks</button><button type="button" class="ok">OK</button>';
     document.body.appendChild(box);
     box.querySelector(".ok").onclick = function () { remember("yes"); box.remove(); load(); };
