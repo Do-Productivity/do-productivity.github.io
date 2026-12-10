@@ -33,8 +33,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 WWW = ROOT / "native" / "www"
 COPY = ["index.html", "manifest.json", "apple-touch-icon.png"]
-# How to use Do. (1.5): the pictures of the 14 steps
-COPY += ["tour/%02d.jpg" % i for i in range(1, 15)]
+# How to use Do. (1.5): the pictures of its steps, every one in tour/ (15 from 1.6)
+COPY += sorted("tour/" + p.name for p in (ROOT / "tour").glob("[0-9][0-9].jpg"))
 # Other languages (1.5): what picks one, and the words of each
 COPY += sorted("lang/" + p.name for p in (ROOT / "lang").glob("*.js"))
 STAMP = WWW / "native-build.json"

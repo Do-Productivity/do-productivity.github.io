@@ -28,7 +28,10 @@ function slice(fromMarker, toMarker, what) {
 
 // The reader calls defaultDue, which lives with the repeat model, so both
 // blocks are evaluated together in one scope.
+// 1.5: the app's words can be in another language; these tests read the English, so the
+// language helpers the copied code calls are stood in for by ones that leave English as it is.
 var sandbox = new Function(
+  "var LANG_LOCALE = null; function l10nNames(a) { return a; } function l10nClock() { return null; }\n" +
   slice("// ── Repeating tasks", "function normalizeTasks(", "the repeat model") +
   slice("// ── Natural-language due dates", "function ensureNotifyPermission()", "the date reader") +
   "\nreturn { parseNaturalDue: parseNaturalDue, repLabel: repLabel," +

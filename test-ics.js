@@ -13,7 +13,7 @@ function grab(startMarker, endMarker) {
 const zones = grab('  // ── Time zones', '  var REP_UNITS');
 const src = grab('  function icsUnfold(text)', '  // ── Fetching ──');
 const startOfDay = (ts, plus) => { const d = new Date(ts); d.setHours(0,0,0,0); if (plus) d.setDate(d.getDate()+plus); return d.getTime(); };
-const mod = new Function('startOfDay', zones + src + '; return {icsParse, icsExpand, icsTime, icsUnfold, icsZone};')(startOfDay);
+const mod = new Function('startOfDay', "var LANG_LOCALE = null; function l10nNames(a) { return a; } function l10nClock() { return null; }\n" + zones + src + '; return {icsParse, icsExpand, icsTime, icsUnfold, icsZone};')(startOfDay);
 
 let pass = 0, fail = 0;
 function check(name, got, want) {

@@ -17,7 +17,10 @@
 var fs = require("fs"), path = require("path");
 var src = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 function slice(a, b) { var i = src.indexOf(a), j = src.indexOf(b); if (i < 0 || j < 0 || j < i) { console.error("markers moved: " + a); process.exit(2); } return src.slice(i, j); }
+// 1.5: the app's words can be in another language; these tests read the English, so the
+// language helpers the copied code calls are stood in for by ones that leave English as it is.
 var box = new Function(
+  "var LANG_LOCALE = null; function l10nNames(a) { return a; } function l10nClock() { return null; }\n" +
   slice("// ── Repeating tasks", "function normalizeTasks(") +
   slice("// ── Natural-language due dates", "function ensureNotifyPermission()") +
   "\nreturn { voiceRead: voiceRead, parseNaturalDue: parseNaturalDue };")();

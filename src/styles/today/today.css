@@ -95,3 +95,22 @@
     background: color-mix(in srgb, var(--violet, #735a99) 12%, transparent);
   }
 
+  /* 1.6: the one-time card about the referral code */
+  .today-refer {
+    position: relative; margin: 4px 0 14px; padding: 16px 44px 16px 18px; border-radius: 16px;
+    background: linear-gradient(160deg, #c8553d, #a8432f); color: #fff;
+    box-shadow: 0 6px 18px rgba(var(--shade-rgb), .18);
+  }
+  .today-refer-title { margin: 0 0 6px; font: 700 21px/1.2 var(--serif); color: #fff; }
+  .today-refer-body { margin: 0 0 12px; font: 15px/1.45 var(--sans); color: rgba(255, 255, 255, .92); }
+  .today-refer-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .today-refer-share {
+    min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #fff; color: #a8432f;
+    font: 700 15px/1 var(--sans); cursor: pointer;
+  }
+  .today-refer-later, .today-refer-x {
+    min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: none; color: #fff;
+    font: 600 15px/1 var(--sans); cursor: pointer;
+  }
+  .today-refer-x { position: absolute; top: 4px; right: 2px; padding: 0; font-size: 24px; font-weight: 400; }
+  .today-refer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

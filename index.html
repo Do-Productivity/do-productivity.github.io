@@ -12,7 +12,7 @@
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
      somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8JtavtPKnMMRSg9pbEz1a6tLpVTj7Ni0aT+ZRLmTy+Y=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iNytZoGsdVJvNM/sFR8vc/wvPYalsrq7LP1eKJI5d58=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -803,6 +803,23 @@
   .rep-log-row .late { color: var(--red); font-weight: 600; }
   .rep-log-row .soon { color: var(--ink-faint); }
   .rep-edit-btn { margin-top: 18px; }
+
+  /* 1.6: every 2 weeks / 3 / 6 months, and when it ends */
+  .rep-falls { margin: 8px 0 0; font: 600 13px/1.35 var(--sans); color: var(--tint); }
+  .rep-ends .rep-opt { display: block; cursor: default; }
+  .rep-opt-pick {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 0; border: 0;
+    background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .rep-end-date { margin: 10px 0 0 28px; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font: 600 15px var(--sans); background: var(--card); color: var(--ink); }
+  .rep-count { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0 28px; }
+  .rep-count .rep-falls { margin: 0; }
+  .rep-step { min-width: 40px; min-height: 36px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); font: 700 18px/1 var(--sans); cursor: pointer; }
+  .rep-count-n { width: 64px; text-align: center; border: 1px solid var(--rule); border-radius: 10px; padding: 7px 4px; font: 700 17px var(--sans); background: var(--card); color: var(--ink); }
+  .rep-ends-s { border-color: color-mix(in srgb, var(--red) 35%, var(--rule)); color: var(--red); background: color-mix(in srgb, var(--red) 7%, var(--paper)); }
+  .rep-sec.is-finished { margin-top: 22px; }
+  .rep-row.is-finished .rep-finished-mark { display: grid; place-items: center; font-size: 0; }
+
   /* ── Today ───────────────────────────────── */
   /* One screen that answers "what now": overdue, then today, then tomorrow,
      across every list. It replaces the lists rather than sitting beside
@@ -900,6 +917,25 @@
     background: color-mix(in srgb, var(--violet, #735a99) 12%, transparent);
   }
 
+  /* 1.6: the one-time card about the referral code */
+  .today-refer {
+    position: relative; margin: 4px 0 14px; padding: 16px 44px 16px 18px; border-radius: 16px;
+    background: linear-gradient(160deg, #c8553d, #a8432f); color: #fff;
+    box-shadow: 0 6px 18px rgba(var(--shade-rgb), .18);
+  }
+  .today-refer-title { margin: 0 0 6px; font: 700 21px/1.2 var(--serif); color: #fff; }
+  .today-refer-body { margin: 0 0 12px; font: 15px/1.45 var(--sans); color: rgba(255, 255, 255, .92); }
+  .today-refer-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .today-refer-share {
+    min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #fff; color: #a8432f;
+    font: 700 15px/1 var(--sans); cursor: pointer;
+  }
+  .today-refer-later, .today-refer-x {
+    min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: none; color: #fff;
+    font: 600 15px/1 var(--sans); cursor: pointer;
+  }
+  .today-refer-x { position: absolute; top: 4px; right: 2px; padding: 0; font-size: 24px; font-weight: 400; }
+  .today-refer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   /* ── Due dates ───────────────────────────── */
   .due-row {
     display: flex;
@@ -2464,6 +2500,8 @@
   .menu-sheet .menu-page { display: none; }
   .menu-sheet[data-page="root"] .menu-page[data-page="root"],
   .menu-sheet[data-page="inbox"] .menu-page[data-page="inbox"],
+  .menu-sheet[data-page="yourday"] .menu-page[data-page="yourday"],
+  .menu-sheet[data-page="tellus"] .menu-page[data-page="tellus"],
   .menu-sheet[data-page="join"] .menu-page[data-page="join"],
   .menu-sheet[data-page="devices"] .menu-page[data-page="devices"],
   .menu-sheet[data-page="member"] .menu-page[data-page="member"],
@@ -2738,6 +2776,37 @@
   .join-getapp-t { margin: 0 0 4px; font: 700 17px/1.25 var(--serif); color: var(--ink); }
   .join-getapp .modal-btn { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; text-align: center; text-decoration: none; }
   .join-elsewhere #team-join-steps, .join-elsewhere #team-join-invited { display: none !important; }
+
+/* Menu › Your day (1.6) */
+.yd-time-row { justify-content: space-between; }
+.yd-time { border: 1px solid var(--rule); border-radius: 10px; padding: 7px 10px; font: 600 16px var(--sans); background: var(--field); color: var(--ink); }
+.yd-time:disabled { opacity: .45; }
+.yd-preview { margin: 6px 0 4px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(170deg, #3a5873, #1d2b3b); }
+.yd-preview:empty { display: none; }
+.yd-preview b, .yd-preview span { display: block; color: #2b2620; background: rgba(245, 240, 232, .92); }
+.yd-preview b { padding: 10px 12px 2px; border-radius: 14px 14px 0 0; font: 700 15px/1.3 var(--sans); }
+.yd-preview span { padding: 2px 12px 11px; border-radius: 0 0 14px 14px; font: 14px/1.35 var(--sans); }
+
+  /* 1.6: Tell us what would help */
+  .tu-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 2px 6px; }
+  .tu-pick {
+    min-height: 40px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card);
+    font: 600 15px/1 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .tu-pick[aria-pressed="true"] { background: #b3701f; border-color: #b3701f; color: #fff; }
+  .tu-text {
+    display: block; width: 100%; box-sizing: border-box; margin: 4px 0 14px; padding: 12px 14px; resize: vertical;
+    border: 1px solid var(--rule); border-radius: 12px; background: var(--field, var(--card)); color: var(--ink);
+    font: 17px/1.4 var(--serif);
+  }
+  .tu-text::placeholder { color: var(--ink-faint); font-style: italic; }
+  .tu-send {
+    display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px;
+    background: #b3701f; color: #fff; font: 700 17px/1 var(--sans); text-decoration: none;
+  }
+  .menu-sheet a.tu-send, .menu-sheet a.tu-send:visited, .menu-sheet a.tu-send:hover { color: #fff; text-decoration: none; }
+  .tu-send[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  .tu-note { margin: 10px 4px 0; text-align: center; font: 13px/1.4 var(--serif); color: var(--ink-soft); }
   /* Phones (iPhone 16 Pro & co.): keep the two lists side by side, just compact.
      NOTE: must stay AFTER the base rules — equal specificity, cascade order decides.
      Inputs stay at 16px so iOS Safari doesn't zoom-jump when they're focused.
@@ -2761,6 +2830,22 @@
       padding-right: max(0px, calc(env(safe-area-inset-right, 0px) - 20px), calc(var(--occl-w, 0px) - 4px));
     }
     .toolbar { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    /* The status line ("Due Dec 8 at 3:00 PM — read from …") was the spacer
+       in the toolbar row. On a phone the buttons leave it almost no width, so
+       it wrapped into a tall column and pushed the whole screen down for three
+       seconds. It is a toast here, as it already is on the Duo; the first
+       visible button takes over the job of pushing the row to the right. */
+    html:not(.has-pill):not(.pill-top) .toolbar .status-msg {
+      position: fixed; z-index: 60; flex: none;
+      left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      text-align: center; padding: 9px 14px; border-radius: 999px;
+      font-size: 13px; line-height: 1.35;
+      background: var(--ink); color: var(--card); pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+    }
+    html:not(.has-pill):not(.pill-top) .toolbar #undo-drawer:not([hidden]),
+    html:not(.has-pill):not(.pill-top) .toolbar #undo-drawer[hidden] + #search-btn { margin-left: auto; }
 
     /* The folded Duo paints its clock, signal and wifi over the page at the
        right-hand edge. The toolbar already steps aside; the cards below it
@@ -3696,6 +3781,10 @@
   .guide-dots.lots .guide-dot i { width: 5px; height: 5px; }
   .guide-dots.lots .guide-dot[aria-current="step"] { width: 18px; }
   .guide-dots.lots .guide-dot[aria-current="step"] i { width: 12px; }
+  .guide-dots.heaps .guide-dot { width: 6px; }
+  .guide-dots.heaps .guide-dot i { width: 4px; height: 4px; }
+  .guide-dots.heaps .guide-dot[aria-current="step"] { width: 14px; }
+  .guide-dots.heaps .guide-dot[aria-current="step"] i { width: 10px; }
   .guide-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   /* on a phone the guide is the screen, not a card on it */
   @media (max-width: 600px) {
@@ -3790,6 +3879,51 @@
   .tut-pic.wall img { border-color: #24384c; }
   @media (max-width: 520px) {
     .tut-sheet { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+  }
+
+  /* 1.6: the widget steps, and the three boxes at the end of the tour */
+  .guide-steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: gs; max-width: 340px; text-align: left; }
+  .guide-steps li { counter-increment: gs; position: relative; padding: 8px 0 8px 38px; font-size: 15px; line-height: 1.4; color: var(--ink-soft); border-bottom: 1px solid var(--rule); }
+  .guide-steps li:last-child { border-bottom: 0; }
+  .guide-steps li::before {
+    content: counter(gs); position: absolute; left: 0; top: 7px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--red); color: #fff; font: 700 13px/26px var(--sans); text-align: center;
+  }
+  .guide-steps b { color: var(--ink); font-weight: 600; }
+  .guide-three-page { justify-content: flex-start; padding-top: 8px; }
+  .guide-three-page .guide-title { margin-bottom: 6px; }
+  .guide-three-page .guide-body { font-size: 15px; }
+  .guide-three { width: 100%; max-width: 360px; margin-top: 16px; text-align: left; }
+  .guide-three-line {
+    display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; align-items: center;
+    border: 1px solid var(--rule); border-radius: 12px; background: var(--field); padding: 9px 12px; margin-bottom: 8px; cursor: text;
+  }
+  .guide-three-circle { width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--red); }
+  .guide-three-input { min-width: 0; border: 0; background: none; padding: 2px 0; font: 17px/1.3 var(--serif); color: var(--ink); outline: none; }
+  .guide-three-input::placeholder { color: var(--ink-faint); font-style: italic; }
+  .guide-three-when { grid-column: 2; font: 600 12px/1.3 var(--sans); color: var(--tint, #b3701f); }
+  .guide-three-when:empty { display: none; }
+  .guide-three-or { margin: 6px 0 6px; font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-faint); }
+  .guide-ideas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 360px; }
+  .guide-idea { border: 1px dashed var(--rule); border-radius: 999px; background: var(--card); padding: 7px 11px; font: 600 13px/1 var(--sans); color: var(--ink-soft); cursor: pointer; }
+  .guide-page.has-steps .guide-art { width: 150px; height: 112px; margin-bottom: 14px; }
+  .guide-page.has-steps .guide-title { margin-bottom: 8px; }
+  .guide-page.has-steps .guide-steps { margin-top: 10px; }
+  .guide-page.has-steps .guide-steps li { padding: 6px 0 6px 36px; font-size: 14.5px; }
+  .guide-page.has-steps .guide-steps li::before { top: 5px; }
+  /* not much height: the steps matter more than the drawing */
+  @media (max-height: 700px) {
+    .guide-page.has-steps .guide-art { display: none; }
+    .guide-page.has-steps .guide-body { font-size: 15px; }
+  }
+  /* on its side, a page of steps or boxes is one column the full width, not drawing-and-words */
+  @media (min-width: 601px) and (max-height: 480px) {
+    .guide-page.has-steps, .guide-page.guide-three-page { display: flex; align-items: flex-start; justify-content: flex-start; padding-top: 6px; }
+    .guide-page.has-steps .guide-art { display: none; }
+    .guide-page.has-steps .guide-steps { margin-top: 6px; max-width: none; width: 100%; }
+    .guide-page.has-steps .guide-body, .guide-page.guide-three-page .guide-body { max-width: none; }
+    .guide-three-page .guide-three, .guide-three-page .guide-ideas { max-width: none; }
+    .guide-three-page .guide-ideas { justify-content: flex-start; }
   }
   /* Phone held sideways: width is plentiful, height is the scarce resource,
      so spend the savings vertically — drop the subtitle line, thin the
@@ -4100,6 +4234,7 @@
       <div class="menu-group" id="menu-group-device">On this iPhone</div>
       <label class="menu-row menu-switch" id="menu-sync-row" for="menu-sync-switch"><span>Sync across devices<small class="menu-sub" id="menu-sync-sub">Same lists everywhere</small></span><input type="checkbox" class="switch" id="menu-sync-switch" role="switch"></label>
       <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
+      <button class="menu-row menu-go" type="button" id="menu-go-yourday" data-go="yourday" style="display:none"><span>Your day<small class="menu-sub" id="yourday-sub">Morning summary and evening check</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <label class="menu-row menu-switch" id="teampush-row" for="teampush-switch" style="display:none"><span>Shared list news<small class="menu-sub">A notification when someone adds a task</small></span><input type="checkbox" class="switch" id="teampush-switch" role="switch" checked></label>
       <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch" style="display:none"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
       <p class="modal-hint" id="keycloud-msg" role="status"></p>
@@ -4114,7 +4249,8 @@
       <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Refer a friend</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
-      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">14 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">15 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-tellus" data-go="tellus"><span>Tell us what would help<small class="menu-sub">One line to the person who makes Do.</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
     </section>
     <section class="menu-page" data-page="inbox">
@@ -4123,6 +4259,39 @@
       <ul class="inbox-list" id="inbox-list"></ul>
       <p class="modal-hint" id="inbox-empty">No notifications. Someone asking to join your list, a task given to you, and new tasks in a shared list show up here.</p>
       <p class="modal-hint" id="inbox-msg" role="status"></p>
+    </section>
+    <section class="menu-page" data-page="yourday">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Your day</h2>
+      <p class="modal-hint">Two notifications a day, made on this iPhone from what is in Do. Nothing leaves the phone.</p>
+      <div class="menu-group">Every morning</div>
+      <label class="menu-row menu-switch" for="yd-morning"><span>Morning summary<small class="menu-sub">What today holds, before it starts</small></span><input type="checkbox" class="switch" id="yd-morning" role="switch" checked></label>
+      <label class="menu-row yd-time-row" for="yd-mtime"><span>Time</span><input type="time" class="yd-time" id="yd-mtime" value="08:00"></label>
+      <div class="menu-group">Every evening</div>
+      <label class="menu-row menu-switch" for="yd-evening"><span>Evening check<small class="menu-sub">Anything left today, with one tap to move it to tomorrow</small></span><input type="checkbox" class="switch" id="yd-evening" role="switch" checked></label>
+      <label class="menu-row yd-time-row" for="yd-etime"><span>Time</span><input type="time" class="yd-time" id="yd-etime" value="20:00"></label>
+      <div class="menu-group">Quiet days</div>
+      <label class="menu-row menu-switch" for="yd-skip"><span>Skip days with nothing in them<small class="menu-sub">No summary on an empty day</small></span><input type="checkbox" class="switch" id="yd-skip" role="switch" checked></label>
+      <p class="modal-hint" id="yd-note" role="status"></p>
+      <div class="menu-group" id="yd-prev-head">The next one will say</div>
+      <div class="yd-preview" id="yd-preview"></div>
+    </section>
+    <section class="menu-page" data-page="tellus">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Tell us what would help</h2>
+      <p class="modal-hint">What would make you open Do. every day? One line is plenty. It goes straight to the person who makes Do.</p>
+      <div class="menu-group" id="tu-picks-head">Quick picks</div>
+      <div class="tu-picks" id="tu-picks" role="group" aria-labelledby="tu-picks-head">
+        <button type="button" class="tu-pick" aria-pressed="false">A daily plan</button>
+        <button type="button" class="tu-pick" aria-pressed="false">Better reminders</button>
+        <button type="button" class="tu-pick" aria-pressed="false">Habits</button>
+        <button type="button" class="tu-pick" aria-pressed="false">An Apple Watch app</button>
+        <button type="button" class="tu-pick" aria-pressed="false">Something else</button>
+      </div>
+      <label class="menu-group" for="tu-text">In your words</label>
+      <textarea class="tu-text" id="tu-text" rows="4" maxlength="1500" placeholder="I'd like a reminder the night before, not only on the day…"></textarea>
+      <a class="tu-send" id="tu-send" href="mailto:hello.doproductivity@gmail.com" role="button" aria-disabled="true">Send</a>
+      <p class="tu-note" id="tu-note">Opens your email, with your words in it. Nothing is sent without you.</p>
     </section>
     <section class="menu-page" data-page="join">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
@@ -6475,6 +6644,14 @@
   //   every  { unit: day | weekday | days | week | month | year,
   //            days: [0-6] for "days" and "week", day: 1-31 or -1 (the last
   //            day) for month and year, month: 0-11 for year }
+  //          1.6 adds, without a new unit so that a phone still on 1.5
+  //          reads it as every week or every month rather than every day:
+  //            n: 2 on "week" (every 2 weeks), with wk0 "YYYY-MM-DD", the
+  //               Monday of a week it falls in
+  //            n: 3 or 6 on "month" (every 3 or 6 months), with month 0-11,
+  //               a month it falls in
+  //   until  (1.6) "YYYY-MM-DD": the last day it falls on; none means never
+  //   count  (1.6) when it was set as "after N times", that N, for "3 of 12 left"
   //   times  ["09:00", "21:00"]: one reminder, and one tick, for each
   //   miss   "keep": an untouched one waits, late, until it is ticked (rent)
   //          "skip": it is let go and counted as missed (medication)
@@ -6517,11 +6694,29 @@
       var day = e.day | 0;
       out.day = (day === -1 || (day >= 1 && day <= 31)) ? day : 1;
     }
-    if (unit === "year") {
+    var n = e.n | 0;
+    if (unit === "week" && n === 2) {
+      out.n = 2;
+      out.wk0 = mondayKey(typeof e.wk0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.wk0) ? repAtOf(e.wk0 + " 12:00") : Date.now());
+    }
+    if (unit === "month" && (n === 3 || n === 6)) out.n = n;
+    if (unit === "year" || out.n) {
       var m = e.month | 0;
-      out.month = (m >= 0 && m <= 11) ? m : 0;
+      out.month = (m >= 0 && m <= 11) ? m : (unit === "year" ? 0 : new Date().getMonth());
     }
     return out;
+  }
+
+  // "YYYY-MM-DD" of the Monday of the week ts falls in.
+  function mondayKey(ts) {
+    var d = new Date(ts); d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return repKeyOf(d.getTime()).slice(0, 10);
+  }
+  // Whole weeks from the Monday wk0 to the week d falls in.
+  function weeksFrom(wk0, d) {
+    var a = repAtOf(wk0 + " 12:00"), b = repAtOf(mondayKey(d.getTime()) + " 12:00");
+    return Math.round((b - a) / (7 * 864e5));
   }
 
   function normalizeRepeating(w, out) {
@@ -6530,6 +6725,10 @@
     out.times = cleanTimes(w.times);
     if (!out.times.length) out.times = ["09:00"];
     out.miss = w.miss === "keep" ? "keep" : "skip";
+    if (typeof w.until === "string" && /^\d{4}-\d\d-\d\d$/.test(w.until)) out.until = w.until;
+    else delete out.until;
+    if (out.until && w.count === (w.count | 0) && w.count >= 1 && w.count <= 999) out.count = w.count;
+    else delete out.count;
     out.since = typeof w.since === "number" ? w.since : (typeof w.mt === "number" ? w.mt : Date.now());
     if (typeof w.paid === "number") out.paid = w.paid;
     out.log = {};
@@ -6584,8 +6783,13 @@
     switch (every.unit) {
       case "day": return true;
       case "weekday": return wd >= 1 && wd <= 5;
-      case "days": case "week": return (every.days || []).indexOf(wd) >= 0;
-      case "month": return d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
+      case "days": return (every.days || []).indexOf(wd) >= 0;
+      case "week":
+        if ((every.days || []).indexOf(wd) < 0) return false;
+        return every.n === 2 ? (weeksFrom(every.wk0, d) % 2 + 2) % 2 === 0 : true;
+      case "month":
+        if (every.n && ((d.getMonth() - every.month) % every.n + every.n) % every.n !== 0) return false;
+        return d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
       case "year": return d.getMonth() === every.month &&
         d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
     }
@@ -6596,6 +6800,7 @@
   function repOccurrences(w, from, to, limit) {
     var out = [];
     from = Math.max(from, w.since || 0);
+    if (w.until) to = Math.min(to, repEndAt(w));
     if (to <= from) return out;
     var d = new Date(from); d.setHours(0, 0, 0, 0);
     for (var i = 0; i < 800 && d.getTime() < to; i++) {
@@ -6612,6 +6817,40 @@
     }
     return out;
   }
+  // The first moment after its last day, or Infinity when it never ends.
+  function repEndAt(w) {
+    if (!w.until) return Infinity;
+    var d = new Date(repAtOf(w.until + " 00:00")); d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  // The last day of "after n times", counted from a start: the day the
+  // rule falls on for the nth time, as "YYYY-MM-DD".
+  function repUntilForCount(every, since, n) {
+    var d = new Date(since); d.setHours(0, 0, 0, 0);
+    var hits = 0;
+    for (var i = 0; i < 366 * 60; i++) {
+      if (repOnDay(every, d) && ++hits >= n) return repKeyOf(d.getTime()).slice(0, 10);
+      d.setDate(d.getDate() + 1);
+    }
+    return null;
+  }
+  // How many days it still falls on, from today to its last day.
+  function repDaysLeft(w, now) {
+    if (!w.until) return null;
+    var d = new Date(now); d.setHours(0, 0, 0, 0);
+    var end = repEndAt(w), n = 0;
+    for (var i = 0; i < 366 * 60 && d.getTime() < end; i++) {
+      if (repOnDay(w.every, d)) n++;
+      d.setDate(d.getDate() + 1);
+    }
+    return n;
+  }
+  // Over: its last day has gone, and nothing it asked for is still owed.
+  function repEnded(w, now) {
+    if (!w.until || now < repEndAt(w)) return false;
+    return !repRows(w, now).some(function (r) { return !r.done; });
+  }
+
   function repNext(w, after) {
     return repOccurrences(w, after + 1, after + 800 * 864e5, 1)[0] || null;
   }
@@ -6717,7 +6956,7 @@
     return { n: days, unit: days === 1 ? "day" : "days" };
   }
 
-  function newRepeating(name, every, times, miss) {
+  function newRepeating(name, every, times, miss, end) {
     var now = Date.now();
     var w = {
       id: "w" + now.toString(36) + Math.random().toString(36).slice(2, 6),
@@ -6726,8 +6965,12 @@
       name: name, kind: "rep", steps: [], since: new Date(now).setHours(0, 0, 0, 0), log: {}, mt: now
     };
     var out = {};
-    normalizeRepeating({ every: every, times: times, miss: miss, since: w.since, log: {} }, out);
+    var until = end && end.until, count = end && end.count;
+    if (count && !until) until = repUntilForCount(cleanEvery(every), w.since, count);
+    normalizeRepeating({ every: every, times: times, miss: miss, since: w.since, log: {}, until: until, count: count }, out);
     w.every = out.every; w.times = out.times; w.miss = out.miss;
+    if (out.until) w.until = out.until;
+    if (out.count) w.count = out.count;
     return w;
   }
 
@@ -6764,8 +7007,8 @@
       case "day": return "Every day";
       case "weekday": return "Weekdays";
       case "days": return e.days.length === 7 ? "Every day" : e.days.map(function (d) { return WEEKDAY_SHORT[d]; }).join(", ");
-      case "week": return "Every " + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
-      case "month": return "Every month on the " + (e.day === -1 ? "last day" : ordinal(e.day));
+      case "week": return (e.n === 2 ? "Every 2 weeks on " : "Every ") + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
+      case "month": return (e.n === 3 ? "Every 3 months on the " : e.n === 6 ? "Every 6 months on the " : "Every month on the ") + (e.day === -1 ? "last day" : ordinal(e.day));
       case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
     }
     return "";
@@ -8339,7 +8582,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-06-1630";
+  var BUILD = "2026-12-10-1936";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -9447,10 +9690,15 @@
   // The rows in the Scheduled column, the sheet that adds or changes one,
   // and the sheet that shows how it has gone. The data is in 04.
 
+  // [chip, unit, n, words]: every 2 weeks and every 3 or 6 months are
+  // every week and every month with a step (see cleanEvery in data.js).
   var REP_OFTEN = [
-    ["day", "Every day"], ["weekday", "Weekdays"], ["days", "Some days"],
-    ["week", "Every week"], ["month", "Every month"], ["year", "Every year"]
+    ["day", "day", 0, "Every day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
+    ["week", "week", 0, "Every week"], ["week2", "week", 2, "Every 2 weeks"],
+    ["month", "month", 0, "Every month"], ["month3", "month", 3, "Every 3 months"], ["month6", "month", 6, "Every 6 months"],
+    ["year", "year", 0, "Every year"]
   ];
+  function oftenKey(every) { return every.unit + (every.n || ""); }
   var WD_LETTERS = [[1, "M"], [2, "T"], [3, "W"], [4, "T"], [5, "F"], [6, "S"], [0, "S"]];
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
                      "August", "September", "October", "November", "December"];
@@ -9497,6 +9745,10 @@
     var every = cleanEvery(w ? w.every : { unit: "day" });
     var times = w ? w.times.slice() : [defaultRepTime()];
     var miss = w ? w.miss : "skip", missTouched = editing;
+    // how it ends: never, on a day, or after a number of times
+    var endKind = w && w.until ? (w.count ? "count" : "date") : "never";
+    var endDate = w && w.until ? w.until : "";
+    var endCount = w && w.count ? w.count : 12;
 
     s.sheet.appendChild(el("h2", null, editing ? "Change it" : "New scheduled task"));
 
@@ -9522,6 +9774,10 @@
     var missBox = el("div", "rep-miss");
     s.sheet.appendChild(missBox);
 
+    s.sheet.appendChild(el("div", "rep-lab", "Ends"));
+    var endBox = el("div", "rep-miss rep-ends");
+    s.sheet.appendChild(endBox);
+
     var save = el("button", "modal-btn primary rep-save", editing ? "Save" : "Add");
     s.sheet.appendChild(save);
     if (editing) {
@@ -9537,18 +9793,20 @@
     function drawOften() {
       often.textContent = "";
       REP_OFTEN.forEach(function (o) {
-        var b = el("button", "rep-chip" + (every.unit === o[0] ? " on" : ""), o[1]);
+        var on = oftenKey(every) === o[0];
+        var b = el("button", "rep-chip" + (on ? " on" : ""), o[3]);
         b.type = "button";
-        b.setAttribute("aria-pressed", every.unit === o[0] ? "true" : "false");
+        b.setAttribute("aria-pressed", on ? "true" : "false");
         b.addEventListener("click", function () {
           var was = every;
-          every = cleanEvery({ unit: o[0], days: was.days, day: was.day, month: was.month });
-          if (o[0] === "days" && (!was.days || was.unit !== "days")) every.days = [1, 2, 3, 4, 5];
-          if ((o[0] === "month" || o[0] === "year") && !was.day) every.day = new Date().getDate();
-          if (o[0] === "year" && was.unit !== "year") every.month = new Date().getMonth();
+          var month = was.unit === "year" || was.n ? was.month : new Date().getMonth();
+          every = cleanEvery({ unit: o[1], n: o[2], days: was.days, day: was.day, month: month, wk0: was.wk0 });
+          if (o[1] === "days" && (!was.days || was.unit !== "days")) every.days = [1, 2, 3, 4, 5];
+          if ((o[1] === "month" || o[1] === "year") && !was.day) every.day = new Date().getDate();
+          if (o[1] === "year" && was.unit !== "year") every.month = new Date().getMonth();
           // a bill waits for you; a pill is let go
-          if (!missTouched) miss = (o[0] === "month" || o[0] === "year" || o[0] === "week") ? "keep" : "skip";
-          drawOften(); drawOn(); drawMiss();
+          if (!missTouched) miss = (o[1] === "month" || o[1] === "year" || o[1] === "week") ? "keep" : "skip";
+          drawOften(); drawOn(); drawMiss(); drawEnd();
         });
         often.appendChild(b);
       });
@@ -9583,16 +9841,43 @@
             if (every.unit === "week") every.days = [p[0]];
             else if (on && every.days.length > 1) every.days = every.days.filter(function (d) { return d !== p[0]; });
             else if (!on) every.days = every.days.concat([p[0]]).sort();
-            drawOn();
+            drawOn(); drawEnd();
           });
           row.appendChild(b);
         });
         onBox.appendChild(row);
+        if (every.n === 2) {
+          // which of the two weeks: the first one comes this week or next
+          onBox.appendChild(el("div", "rep-lab", "Starting"));
+          var wkRow = el("div", "rep-chips");
+          var thisMon = mondayKey(Date.now()), nextMon = mondayKey(Date.now() + 7 * 864e5);
+          var isThis = ((weeksFrom(every.wk0, new Date()) % 2) + 2) % 2 === 0;
+          [["This week", thisMon, isThis], ["Next week", nextMon, !isThis]].forEach(function (c) {
+            var b = el("button", "rep-chip" + (c[2] ? " on" : ""), c[0]);
+            b.type = "button";
+            b.setAttribute("aria-pressed", c[2] ? "true" : "false");
+            b.addEventListener("click", function () { every.wk0 = c[1]; drawOn(); drawEnd(); });
+            wkRow.appendChild(b);
+          });
+          onBox.appendChild(wkRow);
+          onBox.appendChild(el("p", "rep-falls", nextFew(3)));
+        }
       } else if (every.unit === "month") {
         onBox.appendChild(el("div", "rep-lab", "On"));
         var sel = daySelect(every.day);
-        sel.addEventListener("change", function () { every.day = +sel.value; });
-        onBox.appendChild(sel);
+        sel.addEventListener("change", function () { every.day = +sel.value; drawOn(); drawEnd(); });
+        if (every.n) {
+          var mline = el("div", "rep-line");
+          var st = el("select", "rep-pick");
+          st.setAttribute("aria-label", "Starting in");
+          MONTH_NAMES.forEach(function (m, i) { var o = el("option", null, "starting in " + m); o.value = String(i); st.appendChild(o); });
+          st.value = String(every.month);
+          st.addEventListener("change", function () { every.month = +st.value; drawOn(); drawEnd(); });
+          mline.appendChild(sel);
+          mline.appendChild(st);
+          onBox.appendChild(mline);
+          onBox.appendChild(el("p", "rep-falls", monthsItFalls()));
+        } else onBox.appendChild(sel);
       } else if (every.unit === "year") {
         onBox.appendChild(el("div", "rep-lab", "On"));
         var line = el("div", "rep-line");
@@ -9606,6 +9891,87 @@
         line.appendChild(ms);
         onBox.appendChild(line);
       }
+    }
+
+    // "1 Jan · 1 Apr · 1 Jul · 1 Oct": the months in a year it falls in
+    function monthsItFalls() {
+      var out = [];
+      for (var k = 0; k < 12 / every.n; k++) {
+        var m = (every.month + k * every.n) % 12;
+        out.push((every.day === -1 ? "last day of " : every.day + " ") + MONTHS[m]);
+      }
+      return out.join(" · ");
+    }
+    // the next few days it falls on, from today: "Next: Mon 14 Dec · Mon 28 Dec"
+    function nextFew(n) {
+      var d = new Date(); d.setHours(0, 0, 0, 0);
+      var out = [];
+      for (var i = 0; i < 400 && out.length < n; i++) {
+        if (repOnDay(every, d)) out.push(dayName(d.getTime(), Date.now()));
+        d.setDate(d.getDate() + 1);
+      }
+      return out.length ? "Next: " + out.join(" · ") : "";
+    }
+
+    function drawEnd() {
+      endBox.textContent = "";
+      var since = w ? w.since : new Date().setHours(0, 0, 0, 0);
+      [["never", "Never", "It keeps coming back. Right for rent and medication."],
+       ["date", "On a date", ""],
+       ["count", "After a number of times", ""]].forEach(function (o) {
+        var picked = endKind === o[0];
+        var b = el("div", "rep-opt" + (picked ? " on" : ""));
+        var pick = el("button", "rep-opt-pick");
+        pick.type = "button";
+        pick.setAttribute("role", "radio");
+        pick.setAttribute("aria-checked", picked ? "true" : "false");
+        pick.appendChild(el("span", "rep-radio"));
+        var t = el("span", "rep-opt-t", o[1]);
+        if (o[2]) t.appendChild(el("small", null, o[2]));
+        pick.appendChild(t);
+        pick.addEventListener("click", function () {
+          endKind = o[0];
+          if (endKind === "date" && !endDate) {
+            var d = new Date(); d.setMonth(d.getMonth() + 3);
+            endDate = repKeyOf(d.getTime()).slice(0, 10);
+          }
+          drawEnd();
+        });
+        b.appendChild(pick);
+        if (picked && o[0] === "date") {
+          var inp = el("input", "rep-end-date");
+          inp.type = "date";
+          inp.value = endDate;
+          inp.min = repKeyOf(Date.now()).slice(0, 10);
+          inp.setAttribute("aria-label", "Last day");
+          inp.addEventListener("change", function () { if (inp.value) endDate = inp.value; });
+          b.appendChild(inp);
+        }
+        if (picked && o[0] === "count") {
+          var line = el("div", "rep-count");
+          var minus = el("button", "rep-step", "\u2212"), plus = el("button", "rep-step", "+");
+          minus.type = plus.type = "button";
+          minus.setAttribute("aria-label", "One fewer");
+          plus.setAttribute("aria-label", "One more");
+          var num = el("input", "rep-count-n");
+          num.type = "number"; num.min = "1"; num.max = "999"; num.inputMode = "numeric";
+          num.value = String(endCount);
+          num.setAttribute("aria-label", "How many times");
+          var last = el("span", "rep-falls");
+          function showLast() {
+            var u = repUntilForCount(cleanEvery(every), since, endCount);
+            last.textContent = u ? "Last one: " + dayName(repAtOf(u + " 12:00"), Date.now()) + " " + u.slice(0, 4) : "";
+          }
+          function setN(v) { endCount = Math.max(1, Math.min(999, v | 0 || 1)); num.value = String(endCount); showLast(); }
+          minus.addEventListener("click", function () { setN(endCount - 1); });
+          plus.addEventListener("click", function () { setN(endCount + 1); });
+          num.addEventListener("change", function () { setN(+num.value); });
+          line.appendChild(minus); line.appendChild(num); line.appendChild(plus); line.appendChild(last);
+          b.appendChild(line);
+          showLast();
+        }
+        endBox.appendChild(b);
+      });
     }
 
     function drawTimes() {
@@ -9661,6 +10027,10 @@
       if (!text) { what.focus(); what.classList.add("rep-need"); return; }
       // a time box that was being typed in when Save was tapped
       Array.prototype.forEach.call(timeBox.querySelectorAll("input"), function (inp, i) { if (inp.value) times[i] = inp.value; });
+      var dateBox = endBox.querySelector(".rep-end-date");
+      if (dateBox && dateBox.value) endDate = dateBox.value;
+      var end = endKind === "date" && endDate ? { until: endDate }
+              : endKind === "count" ? { count: endCount } : null;
       if (editing) {
         withScheduled(w.id, function (ws) {
           ws.name = text;
@@ -9668,19 +10038,25 @@
           ws.times = cleanTimes(times);
           if (!ws.times.length) ws.times = ["09:00"];
           ws.miss = miss;
+          delete ws.until; delete ws.count;
+          if (end && end.until) ws.until = end.until;
+          if (end && end.count) {
+            var u = repUntilForCount(ws.every, ws.since, end.count);
+            if (u) { ws.until = u; ws.count = end.count; }
+          }
           ws.mt = Date.now();
         });
       } else {
         if (!mayAdd("runs")) return;
         var all = loadScheduled();
-        all.push(newRepeating(text, every, times, miss));
+        all.push(newRepeating(text, every, times, miss, end));
         saveScheduled(all);
         repSaved();
       }
       s.shut();
     });
 
-    drawOften(); drawOn(); drawTimes(); drawMiss();
+    drawOften(); drawOn(); drawTimes(); drawMiss(); drawEnd();
     if (!what.value) what.focus();
   }
 
@@ -9712,7 +10088,8 @@
     var now = Date.now();
     var s = repSheet("rep-hist");
     s.sheet.appendChild(el("h2", null, w.name));
-    s.sheet.appendChild(el("p", "rep-hist-sub", everyLabel(w.every) + " · " + timesLabel(w.times)));
+    var endSay = repEnded(w, now) ? "Ended" : repEndLabel(w, now);
+    s.sheet.appendChild(el("p", "rep-hist-sub", everyLabel(w.every) + " · " + timesLabel(w.times) + (endSay ? " · " + endSay : "")));
 
     // three weeks, Monday first, ending with this one
     var monday = new Date(now); monday.setHours(0, 0, 0, 0);
@@ -9797,7 +10174,11 @@
   // The rows in the column. Returns how many are still to do today or late.
   function drawRepeating(body, reps, now) {
     var groups = { late: [], today: [], soon: [] };
-    reps.forEach(function (w) { repRows(w, now).forEach(function (r) { groups[r.state].push(r); }); });
+    var ended = reps.filter(function (w) { return repEnded(w, now); });
+    reps.forEach(function (w) {
+      if (ended.indexOf(w) >= 0) return;
+      repRows(w, now).forEach(function (r) { groups[r.state].push(r); });
+    });
     var todo = 0;
     [["late", "Late"], ["today", "Today"], ["soon", "Coming up"]].forEach(function (g) {
       var rows = groups[g[0]];
@@ -9812,7 +10193,56 @@
         body.appendChild(repRow(r, now));
       });
     });
+    // the ones that have run their course, newest end first; still there,
+    // with how it went, until somebody deletes them
+    if (ended.length) {
+      ended.sort(function (a, b) { return a.until < b.until ? 1 : a.until > b.until ? -1 : 0; });
+      var head = el("div", "rep-sec is-finished");
+      head.appendChild(el("span", null, "Finished"));
+      head.appendChild(el("span", null, String(ended.length)));
+      body.appendChild(head);
+      ended.forEach(function (w) { body.appendChild(repFinishedRow(w, now)); });
+    }
     return todo;
+  }
+
+  function repFinishedRow(w, now) {
+    var row = el("div", "rep-row task-row is-done is-finished");
+    row.dataset.schedId = w.id;
+    var mark = el("span", "task-circle rep-finished-mark", "\u2713");
+    mark.setAttribute("aria-hidden", "true");
+    row.appendChild(mark);
+    var main = el("div", "rep-main");
+    var name = el("button", "rep-name", w.name);
+    name.type = "button";
+    name.title = "See how it has gone";
+    name.addEventListener("click", function () { openRepHistory(w.id); });
+    main.appendChild(name);
+    var meta = el("div", "rep-meta");
+    var hist = repHistory(w, Math.max(w.since || 0, repEndAt(w) - 800 * 864e5), repEndAt(w));
+    var done = hist.filter(function (h) { return h.done; }).length;
+    var last = new Date(repAtOf(w.until + " 12:00"));
+    // each half on its own: "Ended {1}" would otherwise swallow the whole line, the count in English
+    meta.appendChild(el("span", "rep-ok", TF("Ended {1}", { 1: last.getDate() + " " + MONTHS[last.getMonth()] }) + " \u00b7 " +
+      TF("{n} of {m} done", { n: done, m: hist.length })));
+    meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    main.appendChild(meta);
+    row.appendChild(main);
+    return row;
+  }
+
+  // "11 of 12 left", "Until 27 Mar", or near the end "Ends Wed 16 Dec · 6 days left"
+  function repEndLabel(w, now) {
+    if (!w.until) return "";
+    var left = repDaysLeft(w, now);
+    if (w.count) return TF("{n} of {m} left", { n: left, m: w.count });
+    var end = repAtOf(w.until + " 12:00");
+    var days = Math.round((new Date(end).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
+    // translated here, part by part, for the same reason as "Ended" above
+    if (days <= 7) return TF("Ends {1}", { 1: T(dayName(end, now)) }) + " \u00b7 " +
+      (days === 0 ? T("last day") : days === 1 ? T("1 day left") : TF("{n} days left", { n: days }));
+    var d = new Date(end);
+    return TF("Until {1}", { 1: d.getDate() + " " + MONTHS[d.getMonth()] + (d.getFullYear() !== new Date(now).getFullYear() ? " " + d.getFullYear() : "") });
   }
 
   function repRow(r, now) {
@@ -9848,6 +10278,8 @@
       meta.appendChild(el("span", "rep-when", dayName(r.at, now) + " · " + clockOf(r.at)));
     }
     meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    var endsSay = repEndLabel(w, now);
+    if (endsSay) meta.appendChild(el("span", "rep-chip-s rep-ends-s", endsSay));
     if (w.miss === "keep" && !r.done) {
       var last = repLastDone(w);
       if (last) {
@@ -13681,6 +14113,8 @@
     card.appendChild(top);
 
     var scroll = el("div", "today-scroll");
+    var refer = typeof referralCard === "function" ? referralCard(now) : null;
+    if (refer) scroll.appendChild(refer);
     var anyToday = g.today.length || mt.today.length || mt.allToday.length;
     if (anyToday) scroll.appendChild(todayGroup("Today", g.today, now, false, mt.today, mt.allToday));
     else {
@@ -14892,7 +15326,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.5";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.6";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -14929,8 +15363,8 @@
             if (Object.prototype.hasOwnProperty.call(msEventsAt, k)) delete msEventsAt[k];
           }
           if (typeof refreshCalendar === "function") refreshCalendar();
-          finish();
           flashStatus("Reading your calendars\u2026");
+          if (page < pages.length - 1) go(page + 1); else finish();
         } else {
           calAnswer = "no";
           msEvNote("no calendar permission");
@@ -14979,6 +15413,9 @@
       langs: '<svg ' + S + '><rect x="60" y="40" width="80" height="70" rx="18" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="100" y="86" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="30" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><rect x="14" y="16" width="44" height="28" rx="10" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.8"/><text x="36" y="35" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">Aa</text><rect x="142" y="14" width="44" height="28" rx="10" fill="#fbe1da" stroke="#c8553d" stroke-width="1.8"/><text x="164" y="33" text-anchor="middle" font-family="-apple-system, Geeza Pro, Arial" font-size="14" font-weight="700" fill="#2b2620" stroke="none">ع</text><rect x="10" y="110" width="44" height="28" rx="10" fill="#dfeadf" stroke="#4a8a5c" stroke-width="1.8"/><text x="32" y="129" text-anchor="middle" font-family="-apple-system, Hiragino Sans, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">あ</text><rect x="146" y="108" width="44" height="28" rx="10" fill="#fbe6d4" stroke="#d98a3d" stroke-width="1.8"/><text x="168" y="127" text-anchor="middle" font-family="-apple-system, Apple SD Gothic Neo, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">가</text><path d="M58 40l8 8M142 42l-8 8M54 112l10-8M146 110l-10-8" stroke="#a89f93" stroke-width="1.8"/></svg>',
       free: '<svg ' + S + '><rect x="24" y="30" width="104" height="100" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M24 44a14 14 0 0 1 14-14h76a14 14 0 0 1 14 14v6H24z" fill="#c8553d" stroke="none"/><path d="M38 40h40" stroke="#fffdf7" stroke-width="3"/><circle cx="44" cy="72" r="7" fill="#c8553d" stroke="none"/><path d="M40.5 72l2.6 2.6 4.6-5" stroke="#fffdf7" stroke-width="2"/><path d="M58 72h50" stroke="#2b2620" stroke-width="2.6"/><circle cx="44" cy="100" r="7" stroke="#c8553d" stroke-width="2"/><path d="M58 100h38" stroke="#a89f93" stroke-width="2.4"/><rect x="112" y="58" width="68" height="62" rx="10" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2"/><path d="M112 76h68" stroke="#3d6b8c" stroke-width="2"/><circle cx="126" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="140" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="154" cy="90" r="3" fill="#c8553d" stroke="none"/><circle cx="168" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="126" cy="105" r="3" fill="#a89f93" stroke="none"/><circle cx="140" cy="105" r="3" fill="#a89f93" stroke="none"/><path d="M150 14l22 0 10 10-22 22-20-20z" fill="#4f8a5f" stroke="none"/><circle cx="170" cy="22" r="3.2" fill="#fffdf7" stroke="none"/><path d="M152 30l6 6 10-12" stroke="#fffdf7" stroke-width="2.6"/></svg>',
       ping: '<svg ' + S + '><rect x="40" y="52" width="120" height="86" rx="14" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2.4"/><path d="M56 74h50" stroke="#2b2620" stroke-width="3"/><circle cx="60" cy="96" r="5" stroke="#3d6b8c" stroke-width="2"/><path d="M72 96h56" stroke="#a89f93" stroke-width="2.4"/><circle cx="60" cy="118" r="5" stroke="#3d6b8c" stroke-width="2"/><path d="M72 118h40" stroke="#a89f93" stroke-width="2.4"/><rect x="22" y="12" width="156" height="40" rx="12" fill="#f4efe4" stroke="#d9d2c2" stroke-width="1.8"/><rect x="32" y="21" width="22" height="22" rx="6" fill="#fffdf7" stroke="#d9d2c2" stroke-width="1.4"/><text x="43" y="37" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="11" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><path d="M62 27h54" stroke="#2b2620" stroke-width="2.6"/><path d="M62 37h88" stroke="#a89f93" stroke-width="2.2"/><circle cx="166" cy="14" r="7" fill="#c8553d" stroke="none"/></svg>',
+      // 1.6: a widget on the Home Screen
+      yourday: '<svg ' + S + '><rect x="24" y="22" width="152" height="50" rx="12" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="46" cy="47" r="10" fill="#e6b93c" stroke="none"/><path d="M64 40h70" stroke="#2b2620" stroke-width="3"/><path d="M64 54h92" stroke="#a89f93" stroke-width="2.4"/><text x="166" y="36" text-anchor="end" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#8a8176" stroke="none">8:00</text><rect x="24" y="82" width="152" height="50" rx="12" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M52 98a10 10 0 1 0 0 18 8 8 0 0 1 0-18z" fill="#3d6b8c" stroke="none"/><path d="M64 100h56" stroke="#2b2620" stroke-width="3"/><rect x="64" y="110" width="66" height="13" rx="6.5" fill="#c8553d" stroke="none"/><text x="97" y="120" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="7.5" font-weight="700" fill="#fff" stroke="none">TOMORROW</text><text x="166" y="96" text-anchor="end" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#8a8176" stroke="none">20:00</text></svg>',
+      widget: '<svg ' + S + '><rect x="56" y="8" width="88" height="136" rx="16" fill="#e9dcc6" stroke="#a89f93" stroke-width="2"/><rect x="64" y="22" width="72" height="44" rx="9" fill="#fffdf7" stroke="#d9d2c2" stroke-width="1.6"/><text x="71" y="36" font-family="Iowan Old Style, Georgia, serif" font-size="10" font-weight="700" fill="#2b2620">To do<tspan fill="#c8553d">.</tspan></text><path d="M71 45h34M71 53h26M71 61h30" stroke="#c8553d" stroke-width="2.4"/><path d="M112 45h16M112 53h12" stroke="#a89f93" stroke-width="2"/><rect x="66" y="76" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="88" y="76" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="110" y="76" width="16" height="16" rx="4" fill="#fffdf7" stroke="#c8553d" stroke-width="1.6"/><rect x="66" y="98" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="88" y="98" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="110" y="98" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><circle cx="170" cy="40" r="14" fill="#c8553d"/><path d="M170 33v14M163 40h14" stroke="#fff" stroke-width="2.6"/></svg>',
     };
 
     // The pages about what came in this version. They are in the tour for
@@ -15072,9 +15509,41 @@
     // 1.5: what is free for good; told only on the iPhone, where the plans are
     function freePage() { return { art: "free", title: "Do. is free",
       body: "Your <b>Personal</b> list, your calendar, notes and one scheduled task are free for good. Subscribers get the full package." }; }
+    // 1.6: a widget, so the day is in sight without opening Do.
+    // Apple lets no app put one there itself, so the page says how.
+    function widgetPage() {
+      return { art: "widget", tag: "One more thing", title: "Keep your day in sight",
+        body: "Put Do. on your <b>Home Screen</b> and <b>Lock Screen</b>. You see what is next every time you pick up your phone.",
+        steps: ["Press and hold an empty spot on your <b>Home Screen</b>.",
+                "Tap <b>Edit</b>, then <b>Add Widget</b>, and search for <b>Do.</b>",
+                "Pick <b>every list</b> or <b>today</b>, and tap <b>Add Widget</b>."] };
+    }
+    // 1.6: the last step of the tour, three real things written down, so
+    // nobody leaves the tour with an empty app
+    var THREE_PAGE = { three: true, tag: "Last step", title: "Write down three things",
+      body: "What is on your mind? Add a day or a time in plain words, like <b translate=\"no\">tomorrow 3pm</b>, and Do. sets the reminder." };
+    var THREE_IDEAS = ["Gym Monday 7am", "Pay rent on the 1st", "Book the dentist", "Call Mum on Sunday"];
+    var threeText = ["", "", ""];
+    function threeFilled() { return threeText.filter(function (t) { return t.trim(); }); }
+
+    // 1.6: what is shown to somebody updating. Your day first (it is on
+    // for them from now on, so they are told how to change it), then the
+    // new ways to repeat, the widget, and the rest together.
+    function yourDayNewsPage() {
+      return { art: "yourday", title: "A morning summary, an evening check",
+        body: "At <b>8 in the morning</b>, your iPhone tells you what today holds. At <b>8 in the evening</b>, what is left, with <b>Move to tomorrow</b>. To change the times or turn them off, open <b>Menu</b> \u203a <b>Your day</b>." };
+    }
+    function repeatMorePage() {
+      return { art: "repeat", title: "More ways to repeat",
+        body: "<b>Scheduled tasks</b> can now repeat <b>every 2 weeks</b>, <b>every 3 months</b> or <b>every 6 months</b>. And each one can end: on a date, or after a number of times. Ended ones wait under <b>Finished</b>." };
+    }
+    function moreNewsPage() {
+      return { art: "ping", title: "And more",
+        body: "Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
+    }
     function newsPages() {
-      var out = (inApp() ? [freePage()] : []).concat([repeatPage(), darkPage(), langPage(), morePage()]);
-      return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, tag: "New in " + NEWS_VERSION }; });
+      var out = (inApp() ? [yourDayNewsPage()] : []).concat([repeatMorePage()], inApp() ? [widgetPage()] : [], [moreNewsPage()]);
+      return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 
     function build() {
@@ -15101,7 +15570,8 @@
         SHARE_PAGE,
         teamTourPage(),
         { art: "today", title: "Your day, in order",
-          body: "<b>Today</b> puts today’s tasks and meetings in time order. The <b>Calendar</b> shows your meetings beside your tasks; tap its <b>date</b> to pick any day from the month." },
+          body: "<b>Today</b> puts today’s tasks and meetings in time order. The <b>Calendar</b> shows your meetings beside your tasks; tap its <b>date</b> to pick any day from the month." +
+            (inApp() ? " Each morning at 8, your iPhone tells you what the day holds, and at 8 in the evening what is left, with <b>Move to tomorrow</b>." : "") },
         bellPage(),
         { art: "find", title: "Find it. Keep it with you.",
           body: "<b>Search</b> finds any task, note or step, even finished ones. <b>Sync</b>, in the <b>Menu</b>, is optional and needs no account: your lists are encrypted on your device before they leave it." },
@@ -15121,6 +15591,9 @@
             ? "Your iPhone’s calendar is connected. Your meetings show in the <b>Calendar</b> and in <b>Today</b>, beside your tasks."
             : "Show your meetings beside your tasks. Do. reads the calendars already on this iPhone: iCloud, Google, Outlook, whatever the Calendar app has. They are read on this phone, and stay on it unless you choose to share them with your other devices." });
       }
+      if (inApp()) pages.push(widgetPage());
+      threeText = ["", "", ""];
+      pages.push(THREE_PAGE);
       draw();
     }
     function draw() {
@@ -15128,23 +15601,86 @@
       // more pages than the row has room for at full size, beside Back and a long last button
       dotsEl.classList.toggle("many", pages.length > 7);
       dotsEl.classList.toggle("lots", pages.length > 10);
+      dotsEl.classList.toggle("heaps", pages.length > 13);
       pages.forEach(function (pg, i) {
         var sec = el("section", "guide-page");
         sec.setAttribute("aria-roledescription", "page");
         sec.id = "guide-p" + i;
-        var art = el("div", "guide-art"); art.innerHTML = ART[pg.art]; art.setAttribute("aria-hidden", "true");
+        var art = el("div", "guide-art"); art.innerHTML = pg.art ? ART[pg.art] : ""; art.setAttribute("aria-hidden", "true");
         var h = el("h2", "guide-title"); h.innerHTML = pg.title; h.id = "guide-h" + i;
         var p = el("p", "guide-body"); p.innerHTML = pg.body;
         sec.setAttribute("aria-labelledby", h.id);
-        sec.appendChild(art);
+        if (pg.art) sec.appendChild(art);
         if (pg.tag) sec.appendChild(el("p", "guide-tag", pg.tag));
         sec.appendChild(h); sec.appendChild(p);
+        if (pg.steps) {
+          sec.classList.add("has-steps");
+          var ol = el("ol", "guide-steps");
+          pg.steps.forEach(function (st) { var li = el("li"); li.innerHTML = st; ol.appendChild(li); });
+          sec.appendChild(ol);
+        }
+        if (pg.three) drawThree(sec);
         track.appendChild(sec);
         var d = el("button", "guide-dot"); d.appendChild(el("i"));
         d.setAttribute("aria-label", "Page " + (i + 1) + " of " + pages.length);
         d.addEventListener("click", function () { go(i); });
         dotsEl.appendChild(d);
       });
+    }
+
+    // the three boxes, and ideas that fill the next empty one
+    function drawThree(sec) {
+      sec.classList.add("guide-three-page");
+      var box = el("div", "guide-three");
+      var inputs = threeText.map(function (t, i) {
+        var line = el("label", "guide-three-line");
+        line.appendChild(el("span", "guide-three-circle"));
+        var inp = el("input", "guide-three-input");
+        inp.type = "text"; inp.maxLength = 200; inp.value = t;
+        inp.placeholder = i === 0 ? T("Call the bank tomorrow 3pm") : i === 1 ? T("Buy milk") : T("One more\u2026");
+        inp.setAttribute("aria-label", TF("Task {n}", { n: i + 1 }));
+        inp.enterKeyHint = i < 2 ? "next" : "done";
+        inp.addEventListener("input", function () { threeText[i] = inp.value; go(page); });
+        line.appendChild(inp);
+        var when = el("span", "guide-three-when");
+        line.appendChild(when);
+        box.appendChild(line);
+        return inp;
+      });
+      sec.appendChild(box);
+      sec.appendChild(el("p", "guide-three-or", "Or tap one"));
+      var ideas = el("div", "guide-ideas");
+      THREE_IDEAS.forEach(function (idea) {
+        // already in the person's language, and holding English date words the
+        // translator must not take for its own ("7am"), so it is left alone
+        var b = el("button", "guide-idea", "+ " + T(idea));
+        b.type = "button";
+        b.setAttribute("translate", "no");
+        b.addEventListener("click", function () {
+          var k = threeText.findIndex(function (t) { return !t.trim(); });
+          if (k < 0) return;
+          threeText[k] = T(idea);
+          inputs[k].value = threeText[k];
+          go(page);
+        });
+        ideas.appendChild(b);
+      });
+      sec.appendChild(ideas);
+    }
+    // what each box will become: "Fri 11 Dec · 3:00 PM", read the way the list reads it
+    function paintThree() {
+      [].forEach.call(track.querySelectorAll(".guide-three-line"), function (line, i) {
+        var w = line.querySelector(".guide-three-when"), t = threeText[i].trim(), read = null;
+        try { read = t ? parseNaturalDue(t) : null; } catch (e) {}
+        w.textContent = read && read.due ? formatDateTime(read.due) + " \ud83d\udd14" : "";
+      });
+    }
+    function addThree() {
+      var list = panelAdders.personal ? "personal" : Object.keys(panelAdders)[0];
+      var put = panelAdders[list], n = 0;
+      if (!put) return 0;
+      threeFilled().forEach(function (t) { if (put(t.replace(/\s+/g, " ").trim())) n++; });
+      return n;
     }
 
     // right to left (Arabic, 1.5): page 2 lies to the left of page 1, so the
@@ -15154,6 +15690,7 @@
       track.style.transform = "translateX(calc(" + ((rtl() ? 1 : -1) * page * 100) + "% + " + (offset || 0) + "px))";
     }
     function go(i) {
+      var was = page;
       page = Math.max(0, Math.min(pages.length - 1, i));
       paint(0);
       [].forEach.call(dotsEl.children, function (d, j) {
@@ -15162,19 +15699,32 @@
       [].forEach.call(track.children, function (sec, j) {
         sec.setAttribute("aria-hidden", j === page ? "false" : "true");
         sec.inert = j !== page;
-        if (j === page) sec.scrollTop = 0;
+        if (j === page && (page !== was || !sec.contains(document.activeElement))) sec.scrollTop = 0;
       });
       var first = page === 0, last = page === pages.length - 1;
       backBtn.setAttribute("aria-hidden", first ? "true" : "false");
       backBtn.tabIndex = first ? -1 : 0;
       var asking = calPage() && !calConnected() && calAnswer !== "no";
-      nextBtn.textContent = asking ? "Connect calendar" : (last ? (mode === "news" ? "Done" : "Get started") : "Next");
-      // on the calendar page the top button is the way to say no
-      skipBtn.textContent = asking ? "Not now" : "Skip";
-      skipBtn.style.visibility = last && !asking ? "hidden" : "";
+      var three = !!(pages[page] && pages[page].three), n = threeFilled().length;
+      nextBtn.textContent = asking ? T("Connect calendar")
+        : three && n ? (n === 1 ? T("Add 1 task") : TF("Add {n} tasks", { n: n }))
+        : (last ? (mode === "news" ? T("Done") : T("Get started")) : T("Next"));
+      // on the calendar page the top button is the way to say no; on the
+      // three boxes, it is the way to leave them for later
+      skipBtn.textContent = asking ? T("Not now") : three ? T("Later") : T("Skip");
+      skipBtn.style.visibility = last && !asking && !three ? "hidden" : "";
+      if (three) paintThree();
       root.setAttribute("aria-labelledby", "guide-h" + page);
       if (live) live.textContent = "Page " + (page + 1) + " of " + pages.length + ": " +
         document.getElementById("guide-h" + page).textContent;
+    }
+    // the three boxes, written into Personal, and the day they made shown
+    function finishThree() {
+      var n = addThree();
+      finish();
+      if (!n) return;
+      if (typeof showToday === "function") showToday(true);
+      flashStatus(n === 1 ? T("1 task added. Do. will remind you when it is due.") : TF("{n} tasks added. Do. will remind you when they are due.", { n: n }));
     }
     function finish() {
       // either way they have now seen this version: the tour covers it
@@ -15191,6 +15741,18 @@
     }
     function onKey(e) {
       if (!root.classList.contains("show")) return;
+      // typing in the three boxes: the arrows move the cursor, not the page
+      // (the guide listens first, so Return moving to the next box is done here)
+      if (e.target && e.target.tagName === "INPUT" && e.key !== "Escape" && e.key !== "Tab") {
+        e.stopPropagation();
+        if (e.key === "Enter" && e.target.classList.contains("guide-three-input")) {
+          e.preventDefault();
+          var boxes = [].slice.call(track.querySelectorAll(".guide-page[aria-hidden=false] .guide-three-input"));
+          var k = boxes.indexOf(e.target);
+          if (k >= 0 && k < boxes.length - 1) boxes[k + 1].focus(); else e.target.blur();
+        }
+        return;
+      }
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); go(page + (rtl() ? -1 : 1)); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(page + (rtl() ? 1 : -1)); }
@@ -15207,14 +15769,30 @@
     }
     nextBtn.addEventListener("click", function () {
       if (calPage() && !calConnected() && calAnswer !== "no") { connectCalendar(); return; }
+      if (pages[page] && pages[page].three) { finishThree(); return; }
       if (page === pages.length - 1) finish(); else go(page + 1);
     });
     backBtn.addEventListener("click", function () { go(page - 1); });
-    // Skip goes to the one question left, as Material's Skip goes to the
-    // end; there, it is "Not now" and closes the guide
+    // Skip goes to the next question left, as Material's Skip goes to the
+    // end: the calendar, then the three boxes. On the calendar it is "Not
+    // now" and moves on; on the three boxes it is "Later" and closes.
+    function nextAsk(from) {
+      for (var k = from + 1; k < pages.length; k++) {
+        if (pages[k].calendar && !calConnected() && calAnswer !== "no") return k;
+        if (pages[k].three) return k;
+      }
+      return -1;
+    }
     skipBtn.addEventListener("click", function () {
-      var last = pages.length - 1;
-      if (page !== last && pages[last].calendar && !calConnected() && calAnswer !== "no") { go(last); return; }
+      if (calPage() && !calConnected() && calAnswer !== "no") {
+        calAnswer = "no";
+        var t3 = nextAsk(page);
+        if (t3 >= 0) { go(t3); return; }
+        finish(); return;
+      }
+      if (pages[page] && pages[page].three) { finish(); return; }
+      var k = nextAsk(page);
+      if (k >= 0) { go(k); return; }
       finish();
     });
 
@@ -15309,11 +15887,11 @@
     }, 0);
   })();
 
-  // ── How to use Do. (1.5) ─────────────────────────────────
-  // The 14 steps of the walkthrough film, inside the app: a number, a
+  // ── How to use Do. (1.5; step 15, Your day, in 1.6) ─────────────────────────────────
+  // The steps of the walkthrough film (14, and Your day from 1.6), inside the app: a number, a
   // headline and one plain sentence over a picture of the screen. The words
   // are text, not part of the picture, so they read in the person's
-  // language. The pictures are in tour/ next to index.html (01.jpg ... 14.jpg)
+  // language. The pictures are in tour/ next to index.html (01.jpg ... 15.jpg)
   // and are fetched only for the step on screen and the ones beside it.
   var TUT_STEPS = [
     ["Lists", "A card for every part of your life", "Tap the cards at the top to see them all, then tap one to open it."],
@@ -15323,13 +15901,14 @@
     ["Today", "Today shows just today", "What is due and your meetings, in the order they happen. Tap Today at the top."],
     ["Calendar", "Your meetings, beside your tasks", "Tap the date at the top to see the whole month and pick any day."],
     ["Notes", "Notes, beside your tasks", "For the thoughts that are not tasks yet. Link a note to the task it is about."],
-    ["Scheduled tasks", "Things that repeat", "Medication every day, rent every month. Do. reminds you, and you tick it each time."],
+    ["Scheduled tasks", "Things that repeat", "Medication every day, rent every month, the dentist every 6 months. Do. reminds you, and you tick it each time."],
     ["Search", "Find anything", "Every task and note, in every list. Tap Search at the top."],
     ["Share", "Share a list with people", "Tap Share under a list, then Share with people. Send one link; each person asks to join and you tap Let in."],
     ["Who does what", "Give a task to one person or two", "In a shared list, tap For under a task. Tap Mine to see only yours."],
     ["Notifications", "The bell tells you what changed", "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one."],
     ["Menu", "Everything else is in the Menu", "Sync and Reminders are switches at the top. No account and no sign-up."],
-    ["Widgets", "See your day without opening it", "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."]
+    ["Widgets", "See your day without opening it", "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."],
+    ["Your day", "A summary each morning", "At 8 in the morning, what the day holds. At 8 in the evening, what is left, with Move to tomorrow. Change both in Menu › Your day."]
   ];
   var openTutorial = (function () {
     var root = document.getElementById("tut"), track = document.getElementById("tut-track");
@@ -19677,7 +20256,7 @@
     });
   })();
   // ── Founding members ─────────────────────────────────────
-  // The first 1,000 people hold a founding seat. A seat is a number and a
+  // The first 100 people hold a founding seat. A seat is a number and a
   // code to give to friends; an invited person holds a record that they
   // were invited. Neither has a name or an email address behind it.
   //
@@ -19794,9 +20373,9 @@
       seal.hidden = !f;
       if (f) seal.title = "Founding member No. " + f.no;
     }
-    // Shown once the server has answered, or straight away to someone who
-    // already holds a seat or an invitation.
-    box.style.display = (memberSeen.ok || f || inv) ? "" : "none";
+    // 1.6: only for the founding members themselves (Ahmed, 10 Dec). Everyone
+    // else has no Founding members page and no Menu row; the seats are closed.
+    box.style.display = f ? "" : "none";
     document.getElementById("founder-none").style.display = f ? "none" : "";
     document.getElementById("founder-on").style.display = f ? "" : "none";
     document.getElementById("invite-none").style.display = (f || inv) ? "none" : "";
@@ -20034,6 +20613,7 @@
       var mt = /^#invite=([A-Za-z0-9-]{8,12})$/.exec(frag);
       if (!mt && frag !== "#founder") return;
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      if (!founderSeat()) return;   // 1.6: the page is for founding members only
       openMemberBox();
       if (mt && input && !founderSeat() && !invitedHere()) input.value = mt[1].toUpperCase();
     }
@@ -20160,6 +20740,7 @@
       refSeen.missing = false;
       refSeen.mine = r && r.ok ? r : null;
       drawReferral();
+      if (typeof renderToday === "function") renderToday();
     }).catch(function (err) {
       if (err && err.missing) refSeen.missing = true;   // not switched on on the server yet
       drawReferral();
@@ -20218,6 +20799,48 @@
       navigator.clipboard.writeText(text + "\n" + link).then(function () { flashStatus("Referral code copied."); },
         function () { flashStatus("Copy the code shown above."); });
     } else flashStatus("Copy the code shown above.");
+  }
+
+  // 1.6: once, a card on Today about the code. Most people with a code
+  // never open the Menu page where it lives. It shows on one day only, not
+  // on the first launch, and goes for good when any of its buttons is tapped.
+  var REF_CARD_KEY = "dia_todo_refcard_v1";
+  function refCardDay(ms) { var d = new Date(ms); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function refCardDone() { try { localStorage.setItem(REF_CARD_KEY, "done"); } catch (e) {} }
+  function referralCard(now) {
+    if (!refOn() || FIRST_VISIT) return null;
+    var seen = "";
+    try { seen = localStorage.getItem(REF_CARD_KEY) || ""; } catch (e) { return null; }
+    if (seen === "done" || (seen && seen !== refCardDay(now))) return null;
+    var mine = refSeen.mine;
+    // Only once the code is known (it is fetched when the Menu opens). Drawing
+    // Today never asks the server itself: doing so made a referral key and a
+    // sync push mid-render, and on a phone in a shared list that chain kept the
+    // list's newest changes from being taken in (t_team, 10 Dec).
+    if (!mine || !mine.code) return null;
+    if (!seen) { try { localStorage.setItem(REF_CARD_KEY, refCardDay(now)); } catch (e) {} }
+    var card = el("section", "today-refer");
+    card.id = "today-refer";
+    card.setAttribute("aria-labelledby", "today-refer-h");
+    var h = el("h3", "today-refer-title", "Give a friend a free month");
+    h.id = "today-refer-h";
+    card.appendChild(h);
+    card.appendChild(el("p", "today-refer-body", "Share your code. When a friend subscribes with it, you both get a month of Do. free."));
+    var row = el("div", "today-refer-row");
+    var share = el("button", "today-refer-share", "Share my code");
+    share.type = "button";
+    share.addEventListener("click", function () { refCardDone(); shareReferral(); renderToday(); });
+    var later = el("button", "today-refer-later", "Not now");
+    later.type = "button";
+    later.addEventListener("click", function () { refCardDone(); renderToday(); });
+    row.appendChild(share); row.appendChild(later);
+    card.appendChild(row);
+    var x = el("button", "today-refer-x", "\u00d7");
+    x.type = "button";
+    x.setAttribute("aria-label", "Close");
+    x.addEventListener("click", function () { refCardDone(); renderToday(); });
+    card.appendChild(x);
+    return card;
   }
 
   // A friend who entered a code has just subscribed: pass Apple's signed
@@ -22238,8 +22861,11 @@
     // The Done button on a repeating task's reminder (1.5). It opens Do. for
     // a moment: the tick is written by the app, the same way a tap writes it.
     var REP_ACTIONS = "do-repeat";
+    // Move to tomorrow on the evening check (1.6), the same way.
+    var EVENING_ACTIONS = "do-evening";
     if (LN && LN.registerActionTypes) {
-      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: T("Done"), foreground: true }] }] })
+      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: T("Done"), foreground: true }] },
+                                       { id: EVENING_ACTIONS, actions: [{ id: "move", title: T("Move to tomorrow"), foreground: true }] }] })
         .catch(function (e) { errRecord("native", "reminder buttons not set: " + (e && e.message), "actions"); });
     }
     var OURS = 1000000;      // our ids start here, so we only ever cancel ours
@@ -22312,6 +22938,8 @@
       // When Apple Calendar does the ringing, Do. still plans each reminder,
       // silent and without words, only to put the number on its icon.
       var items = muted ? [] : dueItems();
+      // the morning summary and the evening check (1.6), planned with them
+      var days = muted ? [] : yourDayPlan(Date.now());
       // Rescheduling identical work on every resume would ask iOS to churn
       // through 48 notifications for nothing.
       // The zone is part of the plan: each reminder's text says when it is
@@ -22323,7 +22951,8 @@
       // Notifications, plus the reminders that will have rung by then.
       var base = inboxBadge();
       var plan = "b" + base + "|" + (standDown ? "calendar|" : "") + (muted ? "muted|" : "") + zoneStamp() + "|" +
-        items.map(function (i) { return i.id + "@" + i.due; }).join("|");
+        items.map(function (i) { return i.id + "@" + i.due; }).join("|") + "|" +
+        days.map(function (d) { return d.key + "@" + d.at + ":" + d.title + ":" + d.body; }).join("|");
       if (plan === lastPlan) return Promise.resolve();
 
       return LN.getPending().then(function (p) {
@@ -22332,9 +22961,17 @@
         }).map(function (n) { return { id: Number(n.id) }; });
         return mine.length ? LN.cancel({ notifications: mine }) : null;
       }).then(function () {
-        if (!items.length) return null;
+        if (!items.length && !days.length) return null;
+        // no number on the icon for these: they are news, not something owed
+        var dayNotes = days.map(function (d) {
+          var n = { id: nid(d.key), title: d.title, body: d.body,
+                    schedule: { at: new Date(d.at), allowWhileIdle: true },
+                    extra: { yourDay: d.evening ? "evening" : "morning" } };
+          if (d.evening) { n.actionTypeId = EVENING_ACTIONS; n.extra.tasks = d.tasks; }
+          return n;
+        });
         return LN.schedule({
-          notifications: items.map(function (i, k) {
+          notifications: dayNotes.concat(items.map(function (i, k) {
             if (standDown) return { id: nid(i.id), title: "", body: "", badge: base + k + 1,
                                     schedule: { at: new Date(i.due), allowWhileIdle: true }, extra: { listId: i.listId, taskId: i.id, quiet: true } };
             // A repeating one says how often, and can be ticked from the
@@ -22357,7 +22994,7 @@
               schedule: { at: new Date(i.due), allowWhileIdle: true },
               extra: { listId: i.listId, taskId: i.id }
             };
-          })
+          }))
         });
       }).then(function () {
         lastPlan = plan;
@@ -22670,6 +23307,17 @@
     if (LN && LN.addListener) {
       LN.addListener("localNotificationActionPerformed", function (ev) {
         var extra = (ev && ev.notification && ev.notification.extra) || {};
+        // Your day (1.6): Move to tomorrow moves the evening's tasks; a tap
+        // on either opens Today
+        if (extra.yourDay) {
+          try {
+            if (ev.actionId === "move" && extra.tasks) yourDayMove(extra.tasks);
+            if (typeof showToday === "function") showToday(true);
+          } catch (e) {
+            errRecord("native", "Your day from a notification failed: " + e.message, "yourday");
+          }
+          return;
+        }
         // Done on a repeating task's reminder: written the way a tap on its
         // circle writes it, through storage, and the column drawn again.
         if (ev && ev.actionId === "done" && extra.schedId && extra.repKey) {
@@ -22904,6 +23552,256 @@
     });
     // coming back from Settings: show what is true now
     document.addEventListener("visibilitychange", function () { if (!document.hidden) paint().then(function (p) { if (p === "granted") remindersApply(); }); });
+    paint();
+  })();
+  // ── Your day (1.6) ───────────────────────────────────────
+  // Two notifications a day, made on the phone like the reminders:
+  //   morning  what today holds, before it starts: "Your day: 3 tasks,
+  //            2 meetings. First up: Team standup at 9:30."
+  //   evening  anything left today, with Move to tomorrow on the
+  //            notification itself (press and hold it).
+  // Both on unless switched off in Menu › Your day (Ahmed, 10 Dec: on for
+  // everyone, people who already have Do. included). They are planned with
+  // the reminders, six days ahead, and planned again whenever a task or the
+  // calendar changes. Nobody opens Do. for six days: they stop, so it never
+  // nags somebody who has left. Reminders off in the Menu: these are off too.
+  var YD_KEY = "dia_todo_your_day_v1";
+  function ydSettings() {
+    var s = { morning: true, mt: "08:00", evening: true, et: "20:00", skip: true };
+    try {
+      var v = JSON.parse(localStorage.getItem(YD_KEY) || "{}");
+      if (typeof v.morning === "boolean") s.morning = v.morning;
+      if (typeof v.evening === "boolean") s.evening = v.evening;
+      if (typeof v.skip === "boolean") s.skip = v.skip;
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v.mt || "")) s.mt = v.mt;
+      if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v.et || "")) s.et = v.et;
+    } catch (e) {}
+    return s;
+  }
+  function ydSave(s) {
+    try { localStorage.setItem(YD_KEY, JSON.stringify(s)); } catch (e) {}
+    if (typeof remindersApply === "function") remindersApply();
+  }
+  function ydAt(d0, hm) {
+    var p = hm.split(":"), d = new Date(d0);
+    d.setHours(+p[0], +p[1], 0, 0);
+    return d.getTime();
+  }
+
+  // What one day holds: this phone's own dated tasks, the repeating ones,
+  // and the meetings already read from the calendar (nothing is fetched).
+  function ydDay(d0) {
+    var d1 = startOfDay(d0, 1), items = [], late = 0;
+    taskLists().forEach(function (l) {
+      loadTasks(l.storageKey).forEach(function (t) {
+        if (t.done || t.deleted || !t.due) return;
+        if (teamForOther(l.id, t)) return;
+        if (t.due < d0) { late++; return; }
+        if (t.due >= d1) return;
+        items.push({ kind: "task", text: t.text, at: t.due, listId: l.id, id: t.id, rep: !!t.rep });
+      });
+    });
+    try {
+      repDueBetween(d0, d1).forEach(function (r) { items.push({ kind: "task", text: r.w.name, at: r.at, sched: true }); });
+    } catch (e) {}
+    try {
+      if (calendarReadable()) meetingsFor(d0).forEach(function (m) {
+        items.push({ kind: m.allDay ? "allday" : "meet", text: m.text, at: Math.max(m.start, d0) });
+      });
+    } catch (e) {}
+    items.sort(function (a, b) { return a.at - b.at; });
+    return { items: items, late: late };
+  }
+
+  function ydCount(n, one, many) { return n === 1 ? T(one) : TF(many, { n: n }); }
+
+  // The morning words for the day starting d0, read at the moment at.
+  function ydMorning(d0, at, skip) {
+    var day = ydDay(d0);
+    var tasks = day.items.filter(function (i) { return i.kind === "task"; }).length;
+    var meets = day.items.filter(function (i) { return i.kind === "meet"; }).length;
+    var allDay = day.items.filter(function (i) { return i.kind === "allday"; });
+    if (!tasks && !meets) {
+      if (day.late) return { title: T("Your day"), body: TF("Nothing planned today, and {n} late.", { n: day.late }) };
+      if (skip) return null;
+      return { title: T("Your day is clear"), body: T("Nothing planned. A good day to get ahead.") };
+    }
+    var parts = [];
+    if (tasks) parts.push(ydCount(tasks, "1 task", "{n} tasks"));
+    if (meets) parts.push(ydCount(meets, "1 meeting", "{n} meetings"));
+    var title = TF("Your day: {1}", { 1: parts.join(", ") });
+    var timed = day.items.filter(function (i) { return i.kind !== "allday"; });
+    var ahead = timed.filter(function (i) { return i.at >= at; });
+    if (!ahead.length) ahead = timed;
+    var body = [];
+    if (allDay.length) body.push(TF("All day: {1}.", { 1: allDay[0].text }));
+    if (ahead[0]) body.push(TF("First up: {1} at {2}.", { 1: ahead[0].text, 2: clockOf(ahead[0].at) }));
+    if (ahead[2]) body.push(TF("Then {1} at {2}, and {3} at {4}.", { 1: ahead[1].text, 2: clockOf(ahead[1].at), 3: ahead[2].text, 4: clockOf(ahead[2].at) }));
+    else if (ahead[1]) body.push(TF("Then {1} at {2}.", { 1: ahead[1].text, 2: clockOf(ahead[1].at) }));
+    if (ahead.length > 3) body.push(TF("And {n} more.", { n: ahead.length - 3 }));
+    if (day.late) body.push(day.late === 1 ? T("Plus 1 late.") : TF("Plus {n} late.", { n: day.late }));
+    return { title: title, body: body.join(" ") };
+  }
+
+  // The evening words: this phone's own list tasks due that day by the
+  // evening time and not yet done. Repeating ones are left out: moving one
+  // a day would move every time after it.
+  function ydLeft(d0, at) {
+    return ydDay(d0).items.filter(function (i) { return i.kind === "task" && i.id && !i.sched && !i.rep && i.at <= at; });
+  }
+  function ydEvening(d0, at) {
+    var left = ydLeft(d0, at);
+    if (!left.length) return null;
+    var names = left.slice(0, 3).map(function (i) { return i.text; }).join(" · ");
+    if (left.length > 3) names += " \u00b7 " + TF("and {n} more", { n: left.length - 3 });
+    return { title: left.length === 1 ? T("1 left today") : TF("{n} left today", { n: left.length }), body: names,
+             tasks: left.map(function (i) { return { l: i.listId, id: i.id }; }) };
+  }
+
+  // Everything to plan from now: [{ key, at, title, body, evening, tasks }].
+  function yourDayPlan(now) {
+    var s = ydSettings(), out = [];
+    if (!s.morning && !s.evening) return out;
+    for (var k = 0; k < 6; k++) {
+      var d0 = startOfDay(now, k);
+      try {
+        if (s.morning) {
+          var ma = ydAt(d0, s.mt);
+          var m = ma > now ? ydMorning(d0, ma, s.skip) : null;
+          if (m) out.push({ key: "yd:m@" + d0, at: ma, title: m.title, body: m.body });
+        }
+        if (s.evening) {
+          var ea = ydAt(d0, s.et);
+          var e = ea > now ? ydEvening(d0, ea) : null;
+          if (e) out.push({ key: "yd:e@" + d0, at: ea, title: e.title, body: e.body, evening: true, tasks: e.tasks });
+        }
+      } catch (err) {
+        errRecord("native", "your day not planned: " + err.message, "yourday");
+      }
+    }
+    return out;
+  }
+
+  // Move to tomorrow, from the evening notification: each task still open
+  // and still on that day moves one day on, at the same time.
+  function yourDayMove(list) {
+    var byList = {}, moved = 0;
+    (list || []).forEach(function (x) { if (x && x.l && x.id) (byList[x.l] = byList[x.l] || []).push(x.id); });
+    Object.keys(byList).forEach(function (lid) {
+      var key = keyForListId(lid);
+      if (!key) return;
+      var arr = loadTasks(key), touched = [];
+      arr.forEach(function (t) {
+        if (byList[lid].indexOf(t.id) < 0 || t.done || t.deleted || !t.due || t.rep) return;
+        var d = new Date(t.due); d.setDate(d.getDate() + 1);
+        t.due = d.getTime();
+        delete t.notified;
+        t.mt = Date.now();
+        touched.push(t);
+      });
+      if (!touched.length) return;
+      moved += touched.length;
+      saveTasks(key, arr);
+      var title = (taskLists().filter(function (l) { return l.id === lid; })[0] || {}).title;
+      touched.forEach(function (t) {
+        try { syncTaskToOutlook(t, title, function () { saveTasks(key, arr); scheduleSyncPush(); }); } catch (e) {}
+      });
+    });
+    if (moved) {
+      scheduleSyncPush();
+      panelReloaders.forEach(function (r) { r(); });
+      renderToday();
+    }
+    flashStatus(moved === 1 ? T("1 task moved to tomorrow") : moved ? TF("{n} tasks moved to tomorrow", { n: moved })
+                            : T("Nothing to move: they are done or already moved"));
+    return moved;
+  }
+
+  // ── Menu › Your day ──
+  (function () {
+    var row = document.getElementById("menu-go-yourday");
+    if (!row || !NATIVE) return;
+    row.style.display = "";
+    var mSw = document.getElementById("yd-morning"), eSw = document.getElementById("yd-evening"), kSw = document.getElementById("yd-skip");
+    var mT = document.getElementById("yd-mtime"), eT = document.getElementById("yd-etime");
+    var sub = document.getElementById("yourday-sub"), prev = document.getElementById("yd-preview"), note = document.getElementById("yd-note");
+    function paint() {
+      var s = ydSettings();
+      mSw.checked = s.morning; eSw.checked = s.evening; kSw.checked = s.skip;
+      mT.value = s.mt; eT.value = s.et;
+      mT.disabled = !s.morning; eT.disabled = !s.evening;
+      var said = s.morning && s.evening ? TF("Morning {1} · evening {2}", { 1: clock12(s.mt), 2: clock12(s.et) })
+        : s.morning ? TF("Every morning at {1}", { 1: clock12(s.mt) })
+        : s.evening ? TF("Every evening at {1}", { 1: clock12(s.et) }) : T("Off");
+      if (sub.textContent !== said) sub.textContent = said;
+      note.textContent = remindersMuted() ? T("Reminders are off in the Menu, so these will not ring either.") : "";
+      // the next morning's words, from what is in Do. now
+      var now = Date.now(), d0 = startOfDay(now, ydAt(startOfDay(now, 0), s.mt) > now ? 0 : 1);
+      var m = ydMorning(d0, ydAt(d0, s.mt), false);
+      prev.textContent = "";
+      document.getElementById("yd-prev-head").style.display = s.morning && m ? "" : "none";
+      if (s.morning && m) {
+        prev.appendChild(el("b", null, m.title));
+        prev.appendChild(el("span", null, m.body));
+      }
+    }
+    function save() {
+      var s = ydSettings();
+      s.morning = mSw.checked; s.evening = eSw.checked; s.skip = kSw.checked;
+      if (mT.value) s.mt = mT.value;
+      if (eT.value) s.et = eT.value;
+      ydSave(s);
+      paint();
+    }
+    [mSw, eSw, kSw, mT, eT].forEach(function (x) { x.addEventListener("change", save); });
+    row.addEventListener("click", paint);
+    paint();
+  })();
+  // ── Tell us what would help (1.6) ────────────────────────
+  // A short question in the Menu, for people who stopped using Do. or never
+  // really started. The answer goes as an email the person sends themselves:
+  // Send opens their own mail app with the words already in it, so nothing
+  // leaves the phone unless they press send there. No server, no account.
+  var TELLUS_TO = "hello.doproductivity@gmail.com";
+  (function () {
+    var picks = document.getElementById("tu-picks"), text = document.getElementById("tu-text"), send = document.getElementById("tu-send");
+    if (!picks || !text || !send) return;
+    function chosen() {
+      return [].filter.call(picks.querySelectorAll(".tu-pick"), function (b) { return b.getAttribute("aria-pressed") === "true"; })
+        .map(function (b) { return b.textContent; });
+    }
+    // the email is written in the words the person saw, and ends with what
+    // helps to answer it: which Do., where, in which language. Nothing else.
+    function mail() {
+      var c = chosen(), words = text.value.replace(/\s+$/, "");
+      var where = NATIVE ? "iPhone app" : "web";
+      var body = (c.length ? c.join(", ") + "\n\n" : "") + (words ? words + "\n\n" : "") +
+        "—\nDo. " + NEWS_VERSION + " (" + BUILD + "), " + where + ", " + LANG;
+      return "mailto:" + TELLUS_TO + "?subject=" + encodeURIComponent(T("What would help")) + "&body=" + encodeURIComponent(body);
+    }
+    function paint() {
+      var any = chosen().length || text.value.trim();
+      send.setAttribute("aria-disabled", any ? "false" : "true");
+      send.href = mail();
+    }
+    picks.addEventListener("click", function (e) {
+      var b = e.target.closest(".tu-pick");
+      if (!b) return;
+      b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      paint();
+    });
+    text.addEventListener("input", paint);
+    send.addEventListener("click", function (e) {
+      if (send.getAttribute("aria-disabled") === "true") { e.preventDefault(); return; }
+      send.href = mail();
+      // the words stay until the mail app has them; then the page is ready for next time
+      setTimeout(function () {
+        text.value = "";
+        [].forEach.call(picks.querySelectorAll(".tu-pick"), function (b) { b.setAttribute("aria-pressed", "false"); });
+        paint();
+        flashStatus("Thank you. Your email app has your words, ready to send.");
+      }, 600);
+    });
     paint();
   })();
 })();

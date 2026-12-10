@@ -226,6 +226,8 @@
   .menu-sheet .menu-page { display: none; }
   .menu-sheet[data-page="root"] .menu-page[data-page="root"],
   .menu-sheet[data-page="inbox"] .menu-page[data-page="inbox"],
+  .menu-sheet[data-page="yourday"] .menu-page[data-page="yourday"],
+  .menu-sheet[data-page="tellus"] .menu-page[data-page="tellus"],
   .menu-sheet[data-page="join"] .menu-page[data-page="join"],
   .menu-sheet[data-page="devices"] .menu-page[data-page="devices"],
   .menu-sheet[data-page="member"] .menu-page[data-page="member"],
