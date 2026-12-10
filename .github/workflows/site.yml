@@ -15,15 +15,16 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Let a publish that has started finish; a newer push waits its turn.
+  cancel-in-progress: false
 
+# Two jobs, as GitHub recommends: build and upload first, then publish.
+# In one job the publish step sometimes asked for the upload before GitHub
+# had registered it ("No artifacts named github-pages were found", 9 Dec).
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - run: python3 build-site.py _site
@@ -32,5 +33,14 @@ jobs:
           path: _site
           # .well-known (the app-link file iPhones read) starts with a dot: keep it
           include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
