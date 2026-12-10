@@ -177,6 +177,14 @@
   //   every  { unit: day | weekday | days | week | month | year,
   //            days: [0-6] for "days" and "week", day: 1-31 or -1 (the last
   //            day) for month and year, month: 0-11 for year }
+  //          1.6 adds, without a new unit so that a phone still on 1.5
+  //          reads it as every week or every month rather than every day:
+  //            n: 2 on "week" (every 2 weeks), with wk0 "YYYY-MM-DD", the
+  //               Monday of a week it falls in
+  //            n: 3 or 6 on "month" (every 3 or 6 months), with month 0-11,
+  //               a month it falls in
+  //   until  (1.6) "YYYY-MM-DD": the last day it falls on; none means never
+  //   count  (1.6) when it was set as "after N times", that N, for "3 of 12 left"
   //   times  ["09:00", "21:00"]: one reminder, and one tick, for each
   //   miss   "keep": an untouched one waits, late, until it is ticked (rent)
   //          "skip": it is let go and counted as missed (medication)
@@ -219,11 +227,29 @@
       var day = e.day | 0;
       out.day = (day === -1 || (day >= 1 && day <= 31)) ? day : 1;
     }
-    if (unit === "year") {
+    var n = e.n | 0;
+    if (unit === "week" && n === 2) {
+      out.n = 2;
+      out.wk0 = mondayKey(typeof e.wk0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.wk0) ? repAtOf(e.wk0 + " 12:00") : Date.now());
+    }
+    if (unit === "month" && (n === 3 || n === 6)) out.n = n;
+    if (unit === "year" || out.n) {
       var m = e.month | 0;
-      out.month = (m >= 0 && m <= 11) ? m : 0;
+      out.month = (m >= 0 && m <= 11) ? m : (unit === "year" ? 0 : new Date().getMonth());
     }
     return out;
+  }
+
+  // "YYYY-MM-DD" of the Monday of the week ts falls in.
+  function mondayKey(ts) {
+    var d = new Date(ts); d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return repKeyOf(d.getTime()).slice(0, 10);
+  }
+  // Whole weeks from the Monday wk0 to the week d falls in.
+  function weeksFrom(wk0, d) {
+    var a = repAtOf(wk0 + " 12:00"), b = repAtOf(mondayKey(d.getTime()) + " 12:00");
+    return Math.round((b - a) / (7 * 864e5));
   }
 
   function normalizeRepeating(w, out) {
@@ -232,6 +258,10 @@
     out.times = cleanTimes(w.times);
     if (!out.times.length) out.times = ["09:00"];
     out.miss = w.miss === "keep" ? "keep" : "skip";
+    if (typeof w.until === "string" && /^\d{4}-\d\d-\d\d$/.test(w.until)) out.until = w.until;
+    else delete out.until;
+    if (out.until && w.count === (w.count | 0) && w.count >= 1 && w.count <= 999) out.count = w.count;
+    else delete out.count;
     out.since = typeof w.since === "number" ? w.since : (typeof w.mt === "number" ? w.mt : Date.now());
     if (typeof w.paid === "number") out.paid = w.paid;
     out.log = {};
@@ -286,8 +316,13 @@
     switch (every.unit) {
       case "day": return true;
       case "weekday": return wd >= 1 && wd <= 5;
-      case "days": case "week": return (every.days || []).indexOf(wd) >= 0;
-      case "month": return d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
+      case "days": return (every.days || []).indexOf(wd) >= 0;
+      case "week":
+        if ((every.days || []).indexOf(wd) < 0) return false;
+        return every.n === 2 ? (weeksFrom(every.wk0, d) % 2 + 2) % 2 === 0 : true;
+      case "month":
+        if (every.n && ((d.getMonth() - every.month) % every.n + every.n) % every.n !== 0) return false;
+        return d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
       case "year": return d.getMonth() === every.month &&
         d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
     }
@@ -298,6 +333,7 @@
   function repOccurrences(w, from, to, limit) {
     var out = [];
     from = Math.max(from, w.since || 0);
+    if (w.until) to = Math.min(to, repEndAt(w));
     if (to <= from) return out;
     var d = new Date(from); d.setHours(0, 0, 0, 0);
     for (var i = 0; i < 800 && d.getTime() < to; i++) {
@@ -314,6 +350,40 @@
     }
     return out;
   }
+  // The first moment after its last day, or Infinity when it never ends.
+  function repEndAt(w) {
+    if (!w.until) return Infinity;
+    var d = new Date(repAtOf(w.until + " 00:00")); d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  // The last day of "after n times", counted from a start: the day the
+  // rule falls on for the nth time, as "YYYY-MM-DD".
+  function repUntilForCount(every, since, n) {
+    var d = new Date(since); d.setHours(0, 0, 0, 0);
+    var hits = 0;
+    for (var i = 0; i < 366 * 60; i++) {
+      if (repOnDay(every, d) && ++hits >= n) return repKeyOf(d.getTime()).slice(0, 10);
+      d.setDate(d.getDate() + 1);
+    }
+    return null;
+  }
+  // How many days it still falls on, from today to its last day.
+  function repDaysLeft(w, now) {
+    if (!w.until) return null;
+    var d = new Date(now); d.setHours(0, 0, 0, 0);
+    var end = repEndAt(w), n = 0;
+    for (var i = 0; i < 366 * 60 && d.getTime() < end; i++) {
+      if (repOnDay(w.every, d)) n++;
+      d.setDate(d.getDate() + 1);
+    }
+    return n;
+  }
+  // Over: its last day has gone, and nothing it asked for is still owed.
+  function repEnded(w, now) {
+    if (!w.until || now < repEndAt(w)) return false;
+    return !repRows(w, now).some(function (r) { return !r.done; });
+  }
+
   function repNext(w, after) {
     return repOccurrences(w, after + 1, after + 800 * 864e5, 1)[0] || null;
   }
@@ -419,7 +489,7 @@
     return { n: days, unit: days === 1 ? "day" : "days" };
   }
 
-  function newRepeating(name, every, times, miss) {
+  function newRepeating(name, every, times, miss, end) {
     var now = Date.now();
     var w = {
       id: "w" + now.toString(36) + Math.random().toString(36).slice(2, 6),
@@ -428,8 +498,12 @@
       name: name, kind: "rep", steps: [], since: new Date(now).setHours(0, 0, 0, 0), log: {}, mt: now
     };
     var out = {};
-    normalizeRepeating({ every: every, times: times, miss: miss, since: w.since, log: {} }, out);
+    var until = end && end.until, count = end && end.count;
+    if (count && !until) until = repUntilForCount(cleanEvery(every), w.since, count);
+    normalizeRepeating({ every: every, times: times, miss: miss, since: w.since, log: {}, until: until, count: count }, out);
     w.every = out.every; w.times = out.times; w.miss = out.miss;
+    if (out.until) w.until = out.until;
+    if (out.count) w.count = out.count;
     return w;
   }
 
@@ -466,8 +540,8 @@
       case "day": return "Every day";
       case "weekday": return "Weekdays";
       case "days": return e.days.length === 7 ? "Every day" : e.days.map(function (d) { return WEEKDAY_SHORT[d]; }).join(", ");
-      case "week": return "Every " + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
-      case "month": return "Every month on the " + (e.day === -1 ? "last day" : ordinal(e.day));
+      case "week": return (e.n === 2 ? "Every 2 weeks on " : "Every ") + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
+      case "month": return (e.n === 3 ? "Every 3 months on the " : e.n === 6 ? "Every 6 months on the " : "Every month on the ") + (e.day === -1 ? "last day" : ordinal(e.day));
       case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
     }
     return "";

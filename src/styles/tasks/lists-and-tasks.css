@@ -370,3 +370,20 @@
   .rep-log-row .late { color: var(--red); font-weight: 600; }
   .rep-log-row .soon { color: var(--ink-faint); }
   .rep-edit-btn { margin-top: 18px; }
+
+  /* 1.6: every 2 weeks / 3 / 6 months, and when it ends */
+  .rep-falls { margin: 8px 0 0; font: 600 13px/1.35 var(--sans); color: var(--tint); }
+  .rep-ends .rep-opt { display: block; cursor: default; }
+  .rep-opt-pick {
+    display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; padding: 0; border: 0;
+    background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .rep-end-date { margin: 10px 0 0 28px; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font: 600 15px var(--sans); background: var(--card); color: var(--ink); }
+  .rep-count { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0 28px; }
+  .rep-count .rep-falls { margin: 0; }
+  .rep-step { min-width: 40px; min-height: 36px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); font: 700 18px/1 var(--sans); cursor: pointer; }
+  .rep-count-n { width: 64px; text-align: center; border: 1px solid var(--rule); border-radius: 10px; padding: 7px 4px; font: 700 17px var(--sans); background: var(--card); color: var(--ink); }
+  .rep-ends-s { border-color: color-mix(in srgb, var(--red) 35%, var(--rule)); color: var(--red); background: color-mix(in srgb, var(--red) 7%, var(--paper)); }
+  .rep-sec.is-finished { margin-top: 22px; }
+  .rep-row.is-finished .rep-finished-mark { display: grid; place-items: center; font-size: 0; }
+

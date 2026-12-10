@@ -43,6 +43,7 @@
       <div class="menu-group" id="menu-group-device">On this iPhone</div>
       <label class="menu-row menu-switch" id="menu-sync-row" for="menu-sync-switch"><span>Sync across devices<small class="menu-sub" id="menu-sync-sub">Same lists everywhere</small></span><input type="checkbox" class="switch" id="menu-sync-switch" role="switch"></label>
       <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
+      <button class="menu-row menu-go" type="button" id="menu-go-yourday" data-go="yourday" style="display:none"><span>Your day<small class="menu-sub" id="yourday-sub">Morning summary and evening check</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <label class="menu-row menu-switch" id="teampush-row" for="teampush-switch" style="display:none"><span>Shared list news<small class="menu-sub">A notification when someone adds a task</small></span><input type="checkbox" class="switch" id="teampush-switch" role="switch" checked></label>
       <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch" style="display:none"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
       <p class="modal-hint" id="keycloud-msg" role="status"></p>
@@ -57,7 +58,8 @@
       <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Refer a friend</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
-      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">14 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">15 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-tellus" data-go="tellus"><span>Tell us what would help<small class="menu-sub">One line to the person who makes Do.</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
     </section>
     <section class="menu-page" data-page="inbox">
@@ -66,6 +68,39 @@
       <ul class="inbox-list" id="inbox-list"></ul>
       <p class="modal-hint" id="inbox-empty">No notifications. Someone asking to join your list, a task given to you, and new tasks in a shared list show up here.</p>
       <p class="modal-hint" id="inbox-msg" role="status"></p>
+    </section>
+    <section class="menu-page" data-page="yourday">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Your day</h2>
+      <p class="modal-hint">Two notifications a day, made on this iPhone from what is in Do. Nothing leaves the phone.</p>
+      <div class="menu-group">Every morning</div>
+      <label class="menu-row menu-switch" for="yd-morning"><span>Morning summary<small class="menu-sub">What today holds, before it starts</small></span><input type="checkbox" class="switch" id="yd-morning" role="switch" checked></label>
+      <label class="menu-row yd-time-row" for="yd-mtime"><span>Time</span><input type="time" class="yd-time" id="yd-mtime" value="08:00"></label>
+      <div class="menu-group">Every evening</div>
+      <label class="menu-row menu-switch" for="yd-evening"><span>Evening check<small class="menu-sub">Anything left today, with one tap to move it to tomorrow</small></span><input type="checkbox" class="switch" id="yd-evening" role="switch" checked></label>
+      <label class="menu-row yd-time-row" for="yd-etime"><span>Time</span><input type="time" class="yd-time" id="yd-etime" value="20:00"></label>
+      <div class="menu-group">Quiet days</div>
+      <label class="menu-row menu-switch" for="yd-skip"><span>Skip days with nothing in them<small class="menu-sub">No summary on an empty day</small></span><input type="checkbox" class="switch" id="yd-skip" role="switch" checked></label>
+      <p class="modal-hint" id="yd-note" role="status"></p>
+      <div class="menu-group" id="yd-prev-head">The next one will say</div>
+      <div class="yd-preview" id="yd-preview"></div>
+    </section>
+    <section class="menu-page" data-page="tellus">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Tell us what would help</h2>
+      <p class="modal-hint">What would make you open Do. every day? One line is plenty. It goes straight to the person who makes Do.</p>
+      <div class="menu-group" id="tu-picks-head">Quick picks</div>
+      <div class="tu-picks" id="tu-picks" role="group" aria-labelledby="tu-picks-head">
+        <button type="button" class="tu-pick" aria-pressed="false">A daily plan</button>
+        <button type="button" class="tu-pick" aria-pressed="false">Better reminders</button>
+        <button type="button" class="tu-pick" aria-pressed="false">Habits</button>
+        <button type="button" class="tu-pick" aria-pressed="false">An Apple Watch app</button>
+        <button type="button" class="tu-pick" aria-pressed="false">Something else</button>
+      </div>
+      <label class="menu-group" for="tu-text">In your words</label>
+      <textarea class="tu-text" id="tu-text" rows="4" maxlength="1500" placeholder="I'd like a reminder the night before, not only on the day…"></textarea>
+      <a class="tu-send" id="tu-send" href="mailto:hello.doproductivity@gmail.com" role="button" aria-disabled="true">Send</a>
+      <p class="tu-note" id="tu-note">Opens your email, with your words in it. Nothing is sent without you.</p>
     </section>
     <section class="menu-page" data-page="join">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>

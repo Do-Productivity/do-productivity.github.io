@@ -250,3 +250,34 @@
   .join-getapp-t { margin: 0 0 4px; font: 700 17px/1.25 var(--serif); color: var(--ink); }
   .join-getapp .modal-btn { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; text-align: center; text-decoration: none; }
   .join-elsewhere #team-join-steps, .join-elsewhere #team-join-invited { display: none !important; }
+
+/* Menu › Your day (1.6) */
+.yd-time-row { justify-content: space-between; }
+.yd-time { border: 1px solid var(--rule); border-radius: 10px; padding: 7px 10px; font: 600 16px var(--sans); background: var(--field); color: var(--ink); }
+.yd-time:disabled { opacity: .45; }
+.yd-preview { margin: 6px 0 4px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(170deg, #3a5873, #1d2b3b); }
+.yd-preview:empty { display: none; }
+.yd-preview b, .yd-preview span { display: block; color: #2b2620; background: rgba(245, 240, 232, .92); }
+.yd-preview b { padding: 10px 12px 2px; border-radius: 14px 14px 0 0; font: 700 15px/1.3 var(--sans); }
+.yd-preview span { padding: 2px 12px 11px; border-radius: 0 0 14px 14px; font: 14px/1.35 var(--sans); }
+
+  /* 1.6: Tell us what would help */
+  .tu-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 2px 6px; }
+  .tu-pick {
+    min-height: 40px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--card);
+    font: 600 15px/1 var(--sans); color: var(--ink); cursor: pointer;
+  }
+  .tu-pick[aria-pressed="true"] { background: #b3701f; border-color: #b3701f; color: #fff; }
+  .tu-text {
+    display: block; width: 100%; box-sizing: border-box; margin: 4px 0 14px; padding: 12px 14px; resize: vertical;
+    border: 1px solid var(--rule); border-radius: 12px; background: var(--field, var(--card)); color: var(--ink);
+    font: 17px/1.4 var(--serif);
+  }
+  .tu-text::placeholder { color: var(--ink-faint); font-style: italic; }
+  .tu-send {
+    display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 12px;
+    background: #b3701f; color: #fff; font: 700 17px/1 var(--sans); text-decoration: none;
+  }
+  .menu-sheet a.tu-send, .menu-sheet a.tu-send:visited, .menu-sheet a.tu-send:hover { color: #fff; text-decoration: none; }
+  .tu-send[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  .tu-note { margin: 10px 4px 0; text-align: center; font: 13px/1.4 var(--serif); color: var(--ink-soft); }

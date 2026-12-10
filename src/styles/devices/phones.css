@@ -22,6 +22,22 @@
     }
     .toolbar { flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 
+    /* The status line ("Due Dec 8 at 3:00 PM — read from …") was the spacer
+       in the toolbar row. On a phone the buttons leave it almost no width, so
+       it wrapped into a tall column and pushed the whole screen down for three
+       seconds. It is a toast here, as it already is on the Duo; the first
+       visible button takes over the job of pushing the row to the right. */
+    html:not(.has-pill):not(.pill-top) .toolbar .status-msg {
+      position: fixed; z-index: 60; flex: none;
+      left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      text-align: center; padding: 9px 14px; border-radius: 999px;
+      font-size: 13px; line-height: 1.35;
+      background: var(--ink); color: var(--card); pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+    }
+    html:not(.has-pill):not(.pill-top) .toolbar #undo-drawer:not([hidden]),
+    html:not(.has-pill):not(.pill-top) .toolbar #undo-drawer[hidden] + #search-btn { margin-left: auto; }
+
     /* The folded Duo paints its clock, signal and wifi over the page at the
        right-hand edge. The toolbar already steps aside; the cards below it
        did not, so the glyphs sat on top of the card's own right-hand

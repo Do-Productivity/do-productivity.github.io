@@ -26,8 +26,11 @@
     // The Done button on a repeating task's reminder (1.5). It opens Do. for
     // a moment: the tick is written by the app, the same way a tap writes it.
     var REP_ACTIONS = "do-repeat";
+    // Move to tomorrow on the evening check (1.6), the same way.
+    var EVENING_ACTIONS = "do-evening";
     if (LN && LN.registerActionTypes) {
-      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: T("Done"), foreground: true }] }] })
+      LN.registerActionTypes({ types: [{ id: REP_ACTIONS, actions: [{ id: "done", title: T("Done"), foreground: true }] },
+                                       { id: EVENING_ACTIONS, actions: [{ id: "move", title: T("Move to tomorrow"), foreground: true }] }] })
         .catch(function (e) { errRecord("native", "reminder buttons not set: " + (e && e.message), "actions"); });
     }
     var OURS = 1000000;      // our ids start here, so we only ever cancel ours
@@ -100,6 +103,8 @@
       // When Apple Calendar does the ringing, Do. still plans each reminder,
       // silent and without words, only to put the number on its icon.
       var items = muted ? [] : dueItems();
+      // the morning summary and the evening check (1.6), planned with them
+      var days = muted ? [] : yourDayPlan(Date.now());
       // Rescheduling identical work on every resume would ask iOS to churn
       // through 48 notifications for nothing.
       // The zone is part of the plan: each reminder's text says when it is
@@ -111,7 +116,8 @@
       // Notifications, plus the reminders that will have rung by then.
       var base = inboxBadge();
       var plan = "b" + base + "|" + (standDown ? "calendar|" : "") + (muted ? "muted|" : "") + zoneStamp() + "|" +
-        items.map(function (i) { return i.id + "@" + i.due; }).join("|");
+        items.map(function (i) { return i.id + "@" + i.due; }).join("|") + "|" +
+        days.map(function (d) { return d.key + "@" + d.at + ":" + d.title + ":" + d.body; }).join("|");
       if (plan === lastPlan) return Promise.resolve();
 
       return LN.getPending().then(function (p) {
@@ -120,9 +126,17 @@
         }).map(function (n) { return { id: Number(n.id) }; });
         return mine.length ? LN.cancel({ notifications: mine }) : null;
       }).then(function () {
-        if (!items.length) return null;
+        if (!items.length && !days.length) return null;
+        // no number on the icon for these: they are news, not something owed
+        var dayNotes = days.map(function (d) {
+          var n = { id: nid(d.key), title: d.title, body: d.body,
+                    schedule: { at: new Date(d.at), allowWhileIdle: true },
+                    extra: { yourDay: d.evening ? "evening" : "morning" } };
+          if (d.evening) { n.actionTypeId = EVENING_ACTIONS; n.extra.tasks = d.tasks; }
+          return n;
+        });
         return LN.schedule({
-          notifications: items.map(function (i, k) {
+          notifications: dayNotes.concat(items.map(function (i, k) {
             if (standDown) return { id: nid(i.id), title: "", body: "", badge: base + k + 1,
                                     schedule: { at: new Date(i.due), allowWhileIdle: true }, extra: { listId: i.listId, taskId: i.id, quiet: true } };
             // A repeating one says how often, and can be ticked from the
@@ -145,7 +159,7 @@
               schedule: { at: new Date(i.due), allowWhileIdle: true },
               extra: { listId: i.listId, taskId: i.id }
             };
-          })
+          }))
         });
       }).then(function () {
         lastPlan = plan;
@@ -458,6 +472,17 @@
     if (LN && LN.addListener) {
       LN.addListener("localNotificationActionPerformed", function (ev) {
         var extra = (ev && ev.notification && ev.notification.extra) || {};
+        // Your day (1.6): Move to tomorrow moves the evening's tasks; a tap
+        // on either opens Today
+        if (extra.yourDay) {
+          try {
+            if (ev.actionId === "move" && extra.tasks) yourDayMove(extra.tasks);
+            if (typeof showToday === "function") showToday(true);
+          } catch (e) {
+            errRecord("native", "Your day from a notification failed: " + e.message, "yourday");
+          }
+          return;
+        }
         // Done on a repeating task's reminder: written the way a tap on its
         // circle writes it, through storage, and the column drawn again.
         if (ev && ev.actionId === "done" && extra.schedId && extra.repKey) {

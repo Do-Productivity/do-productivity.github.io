@@ -8,7 +8,7 @@
 --   alerts stop depending on a GitHub token that only Ahmed has.
 -- Part 3 lets a person delete their own account from inside the app.
 -- Part 4 is private sync: no accounts, and nothing stored that can be read.
--- Part 5 is the founding members: 1,000 seats and invitation codes, with
+-- Part 5 is the founding members: 100 seats and invitation codes, with
 --   no names and no email addresses.
 
 -- ═══ PART 1 · the usage tracker is gone ═════════════════════════════

@@ -1,8 +1,8 @@
-  // ── How to use Do. (1.5) ─────────────────────────────────
-  // The 14 steps of the walkthrough film, inside the app: a number, a
+  // ── How to use Do. (1.5; step 15, Your day, in 1.6) ─────────────────────────────────
+  // The steps of the walkthrough film (14, and Your day from 1.6), inside the app: a number, a
   // headline and one plain sentence over a picture of the screen. The words
   // are text, not part of the picture, so they read in the person's
-  // language. The pictures are in tour/ next to index.html (01.jpg ... 14.jpg)
+  // language. The pictures are in tour/ next to index.html (01.jpg ... 15.jpg)
   // and are fetched only for the step on screen and the ones beside it.
   var TUT_STEPS = [
     ["Lists", "A card for every part of your life", "Tap the cards at the top to see them all, then tap one to open it."],
@@ -12,13 +12,14 @@
     ["Today", "Today shows just today", "What is due and your meetings, in the order they happen. Tap Today at the top."],
     ["Calendar", "Your meetings, beside your tasks", "Tap the date at the top to see the whole month and pick any day."],
     ["Notes", "Notes, beside your tasks", "For the thoughts that are not tasks yet. Link a note to the task it is about."],
-    ["Scheduled tasks", "Things that repeat", "Medication every day, rent every month. Do. reminds you, and you tick it each time."],
+    ["Scheduled tasks", "Things that repeat", "Medication every day, rent every month, the dentist every 6 months. Do. reminds you, and you tick it each time."],
     ["Search", "Find anything", "Every task and note, in every list. Tap Search at the top."],
     ["Share", "Share a list with people", "Tap Share under a list, then Share with people. Send one link; each person asks to join and you tap Let in."],
     ["Who does what", "Give a task to one person or two", "In a shared list, tap For under a task. Tap Mine to see only yours."],
     ["Notifications", "The bell tells you what changed", "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one."],
     ["Menu", "Everything else is in the Menu", "Sync and Reminders are switches at the top. No account and no sign-up."],
-    ["Widgets", "See your day without opening it", "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."]
+    ["Widgets", "See your day without opening it", "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."],
+    ["Your day", "A summary each morning", "At 8 in the morning, what the day holds. At 8 in the evening, what is left, with Move to tomorrow. Change both in Menu › Your day."]
   ];
   var openTutorial = (function () {
     var root = document.getElementById("tut"), track = document.getElementById("tut-track");

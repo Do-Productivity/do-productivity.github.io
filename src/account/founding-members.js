@@ -1,5 +1,5 @@
   // ── Founding members ─────────────────────────────────────
-  // The first 1,000 people hold a founding seat. A seat is a number and a
+  // The first 100 people hold a founding seat. A seat is a number and a
   // code to give to friends; an invited person holds a record that they
   // were invited. Neither has a name or an email address behind it.
   //
@@ -116,9 +116,9 @@
       seal.hidden = !f;
       if (f) seal.title = "Founding member No. " + f.no;
     }
-    // Shown once the server has answered, or straight away to someone who
-    // already holds a seat or an invitation.
-    box.style.display = (memberSeen.ok || f || inv) ? "" : "none";
+    // 1.6: only for the founding members themselves (Ahmed, 10 Dec). Everyone
+    // else has no Founding members page and no Menu row; the seats are closed.
+    box.style.display = f ? "" : "none";
     document.getElementById("founder-none").style.display = f ? "none" : "";
     document.getElementById("founder-on").style.display = f ? "" : "none";
     document.getElementById("invite-none").style.display = (f || inv) ? "none" : "";
@@ -356,6 +356,7 @@
       var mt = /^#invite=([A-Za-z0-9-]{8,12})$/.exec(frag);
       if (!mt && frag !== "#founder") return;
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      if (!founderSeat()) return;   // 1.6: the page is for founding members only
       openMemberBox();
       if (mt && input && !founderSeat() && !invitedHere()) input.value = mt[1].toUpperCase();
     }

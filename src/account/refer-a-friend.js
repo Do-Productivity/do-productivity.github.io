@@ -113,6 +113,7 @@
       refSeen.missing = false;
       refSeen.mine = r && r.ok ? r : null;
       drawReferral();
+      if (typeof renderToday === "function") renderToday();
     }).catch(function (err) {
       if (err && err.missing) refSeen.missing = true;   // not switched on on the server yet
       drawReferral();
@@ -171,6 +172,48 @@
       navigator.clipboard.writeText(text + "\n" + link).then(function () { flashStatus("Referral code copied."); },
         function () { flashStatus("Copy the code shown above."); });
     } else flashStatus("Copy the code shown above.");
+  }
+
+  // 1.6: once, a card on Today about the code. Most people with a code
+  // never open the Menu page where it lives. It shows on one day only, not
+  // on the first launch, and goes for good when any of its buttons is tapped.
+  var REF_CARD_KEY = "dia_todo_refcard_v1";
+  function refCardDay(ms) { var d = new Date(ms); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function refCardDone() { try { localStorage.setItem(REF_CARD_KEY, "done"); } catch (e) {} }
+  function referralCard(now) {
+    if (!refOn() || FIRST_VISIT) return null;
+    var seen = "";
+    try { seen = localStorage.getItem(REF_CARD_KEY) || ""; } catch (e) { return null; }
+    if (seen === "done" || (seen && seen !== refCardDay(now))) return null;
+    var mine = refSeen.mine;
+    // Only once the code is known (it is fetched when the Menu opens). Drawing
+    // Today never asks the server itself: doing so made a referral key and a
+    // sync push mid-render, and on a phone in a shared list that chain kept the
+    // list's newest changes from being taken in (t_team, 10 Dec).
+    if (!mine || !mine.code) return null;
+    if (!seen) { try { localStorage.setItem(REF_CARD_KEY, refCardDay(now)); } catch (e) {} }
+    var card = el("section", "today-refer");
+    card.id = "today-refer";
+    card.setAttribute("aria-labelledby", "today-refer-h");
+    var h = el("h3", "today-refer-title", "Give a friend a free month");
+    h.id = "today-refer-h";
+    card.appendChild(h);
+    card.appendChild(el("p", "today-refer-body", "Share your code. When a friend subscribes with it, you both get a month of Do. free."));
+    var row = el("div", "today-refer-row");
+    var share = el("button", "today-refer-share", "Share my code");
+    share.type = "button";
+    share.addEventListener("click", function () { refCardDone(); shareReferral(); renderToday(); });
+    var later = el("button", "today-refer-later", "Not now");
+    later.type = "button";
+    later.addEventListener("click", function () { refCardDone(); renderToday(); });
+    row.appendChild(share); row.appendChild(later);
+    card.appendChild(row);
+    var x = el("button", "today-refer-x", "\u00d7");
+    x.type = "button";
+    x.setAttribute("aria-label", "Close");
+    x.addEventListener("click", function () { refCardDone(); renderToday(); });
+    card.appendChild(x);
+    return card;
   }
 
   // A friend who entered a code has just subscribed: pass Apple's signed

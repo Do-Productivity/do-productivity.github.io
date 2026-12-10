@@ -488,6 +488,41 @@ Notifications: the bell in the toolbar opens a list of what happened in shared l
 
 **Screenshots:** the same as 1.3 (Ahmed, 3 December 2026: keep the App Store pictures as they are).
 
+## 7g. Version 1.6: What's New, review notes and search wording (drafted 10 December 2026, not yet approved)
+
+Build: 1.6 (number when Ahmed says upload). If 7e's subtitle and keywords are not live yet, apply them on this version's page.
+
+**What's New in This Version**
+
+```
+Your day: at 8 in the morning, a short summary of what today holds. At 8 in the evening, what is left, with Move to tomorrow on the notification itself. Change the times or turn either off in Menu > Your day.
+
+More ways to repeat: scheduled tasks can now repeat every 2 weeks, every 3 months or every 6 months.
+
+Every scheduled task can end: on a date, or after a number of times. The list shows "11 of 12 left", and ended ones move to Finished with how they went.
+
+A better start: the first tour ends by writing down three things, and shows how to put Do. on your Home Screen.
+
+Tell us what would help: a short question in the Menu that opens your own email with your words in it.
+```
+
+**Promotional text**
+
+```
+New: a morning summary and an evening check, repeats every 2 weeks, 3 months or 6 months, and an end date for anything that repeats. Still no account.
+```
+
+**Notes for App Review** (add "New in 1.6"):
+
+```
+New in 1.6.
+Your day: two local notifications a day (8:00 and 20:00 by default), made on the device from the user's own tasks and calendar; nothing is sent to a server. The evening one has a "Move to tomorrow" action. Settings: Menu > Your day. Turning Reminders off in the Menu turns these off too.
+Tell us what would help: Menu > "Tell us what would help" opens the device's own mail app with a prefilled message to hello.doproductivity@gmail.com; the app sends nothing itself.
+No new permissions are asked for.
+```
+
+**Screenshots:** to decide with Ahmed. Plan 1.6 says lead with Today; new pictures would come from the 1.6 build in the Simulator.
+
 ## 8. What is left, in order
 
 Yours:

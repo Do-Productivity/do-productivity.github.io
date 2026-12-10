@@ -104,6 +104,8 @@ layout/screen-edges-and-pull-refresh.js            # the island and the Duo's st
 iphone/reminders-and-widgets.js                    # inside the iPhone app: reminders, widgets, sharing meetings
 tasks/voice/microphone.js                          # tasks by voice (1.3): the microphone by each add box, the sheet that shows what was understood
 iphone/reminders-switch.js                         # the Reminders switch in the Menu (1.4): permission, Settings, off means nothing rings
+iphone/your-day.js                                 # Your day (1.6): the morning summary and the evening check, Move to tomorrow, Menu › Your day
+app/menu/tell-us.js                                # Tell us what would help (1.6): quick picks and a line, sent from the person's own email app
 app/end.js                                         # closes the big function opened in app/start.js
 
 page/tail.html                                     # closes the script and the page

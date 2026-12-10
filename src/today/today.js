@@ -289,6 +289,8 @@
     card.appendChild(top);
 
     var scroll = el("div", "today-scroll");
+    var refer = typeof referralCard === "function" ? referralCard(now) : null;
+    if (refer) scroll.appendChild(refer);
     var anyToday = g.today.length || mt.today.length || mt.allToday.length;
     if (anyToday) scroll.appendChild(todayGroup("Today", g.today, now, false, mt.today, mt.allToday));
     else {

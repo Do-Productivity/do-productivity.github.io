@@ -9,7 +9,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.5";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.6";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -46,8 +46,8 @@
             if (Object.prototype.hasOwnProperty.call(msEventsAt, k)) delete msEventsAt[k];
           }
           if (typeof refreshCalendar === "function") refreshCalendar();
-          finish();
           flashStatus("Reading your calendars\u2026");
+          if (page < pages.length - 1) go(page + 1); else finish();
         } else {
           calAnswer = "no";
           msEvNote("no calendar permission");
@@ -96,6 +96,9 @@
       langs: '<svg ' + S + '><rect x="60" y="40" width="80" height="70" rx="18" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="100" y="86" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="30" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><rect x="14" y="16" width="44" height="28" rx="10" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.8"/><text x="36" y="35" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">Aa</text><rect x="142" y="14" width="44" height="28" rx="10" fill="#fbe1da" stroke="#c8553d" stroke-width="1.8"/><text x="164" y="33" text-anchor="middle" font-family="-apple-system, Geeza Pro, Arial" font-size="14" font-weight="700" fill="#2b2620" stroke="none">ع</text><rect x="10" y="110" width="44" height="28" rx="10" fill="#dfeadf" stroke="#4a8a5c" stroke-width="1.8"/><text x="32" y="129" text-anchor="middle" font-family="-apple-system, Hiragino Sans, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">あ</text><rect x="146" y="108" width="44" height="28" rx="10" fill="#fbe6d4" stroke="#d98a3d" stroke-width="1.8"/><text x="168" y="127" text-anchor="middle" font-family="-apple-system, Apple SD Gothic Neo, Arial" font-size="13" font-weight="700" fill="#2b2620" stroke="none">가</text><path d="M58 40l8 8M142 42l-8 8M54 112l10-8M146 110l-10-8" stroke="#a89f93" stroke-width="1.8"/></svg>',
       free: '<svg ' + S + '><rect x="24" y="30" width="104" height="100" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M24 44a14 14 0 0 1 14-14h76a14 14 0 0 1 14 14v6H24z" fill="#c8553d" stroke="none"/><path d="M38 40h40" stroke="#fffdf7" stroke-width="3"/><circle cx="44" cy="72" r="7" fill="#c8553d" stroke="none"/><path d="M40.5 72l2.6 2.6 4.6-5" stroke="#fffdf7" stroke-width="2"/><path d="M58 72h50" stroke="#2b2620" stroke-width="2.6"/><circle cx="44" cy="100" r="7" stroke="#c8553d" stroke-width="2"/><path d="M58 100h38" stroke="#a89f93" stroke-width="2.4"/><rect x="112" y="58" width="68" height="62" rx="10" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2"/><path d="M112 76h68" stroke="#3d6b8c" stroke-width="2"/><circle cx="126" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="140" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="154" cy="90" r="3" fill="#c8553d" stroke="none"/><circle cx="168" cy="90" r="3" fill="#a89f93" stroke="none"/><circle cx="126" cy="105" r="3" fill="#a89f93" stroke="none"/><circle cx="140" cy="105" r="3" fill="#a89f93" stroke="none"/><path d="M150 14l22 0 10 10-22 22-20-20z" fill="#4f8a5f" stroke="none"/><circle cx="170" cy="22" r="3.2" fill="#fffdf7" stroke="none"/><path d="M152 30l6 6 10-12" stroke="#fffdf7" stroke-width="2.6"/></svg>',
       ping: '<svg ' + S + '><rect x="40" y="52" width="120" height="86" rx="14" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2.4"/><path d="M56 74h50" stroke="#2b2620" stroke-width="3"/><circle cx="60" cy="96" r="5" stroke="#3d6b8c" stroke-width="2"/><path d="M72 96h56" stroke="#a89f93" stroke-width="2.4"/><circle cx="60" cy="118" r="5" stroke="#3d6b8c" stroke-width="2"/><path d="M72 118h40" stroke="#a89f93" stroke-width="2.4"/><rect x="22" y="12" width="156" height="40" rx="12" fill="#f4efe4" stroke="#d9d2c2" stroke-width="1.8"/><rect x="32" y="21" width="22" height="22" rx="6" fill="#fffdf7" stroke="#d9d2c2" stroke-width="1.4"/><text x="43" y="37" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="11" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><path d="M62 27h54" stroke="#2b2620" stroke-width="2.6"/><path d="M62 37h88" stroke="#a89f93" stroke-width="2.2"/><circle cx="166" cy="14" r="7" fill="#c8553d" stroke="none"/></svg>',
+      // 1.6: a widget on the Home Screen
+      yourday: '<svg ' + S + '><rect x="24" y="22" width="152" height="50" rx="12" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="46" cy="47" r="10" fill="#e6b93c" stroke="none"/><path d="M64 40h70" stroke="#2b2620" stroke-width="3"/><path d="M64 54h92" stroke="#a89f93" stroke-width="2.4"/><text x="166" y="36" text-anchor="end" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#8a8176" stroke="none">8:00</text><rect x="24" y="82" width="152" height="50" rx="12" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><path d="M52 98a10 10 0 1 0 0 18 8 8 0 0 1 0-18z" fill="#3d6b8c" stroke="none"/><path d="M64 100h56" stroke="#2b2620" stroke-width="3"/><rect x="64" y="110" width="66" height="13" rx="6.5" fill="#c8553d" stroke="none"/><text x="97" y="120" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="7.5" font-weight="700" fill="#fff" stroke="none">TOMORROW</text><text x="166" y="96" text-anchor="end" font-family="-apple-system, Helvetica, Arial" font-size="9" fill="#8a8176" stroke="none">20:00</text></svg>',
+      widget: '<svg ' + S + '><rect x="56" y="8" width="88" height="136" rx="16" fill="#e9dcc6" stroke="#a89f93" stroke-width="2"/><rect x="64" y="22" width="72" height="44" rx="9" fill="#fffdf7" stroke="#d9d2c2" stroke-width="1.6"/><text x="71" y="36" font-family="Iowan Old Style, Georgia, serif" font-size="10" font-weight="700" fill="#2b2620">To do<tspan fill="#c8553d">.</tspan></text><path d="M71 45h34M71 53h26M71 61h30" stroke="#c8553d" stroke-width="2.4"/><path d="M112 45h16M112 53h12" stroke="#a89f93" stroke-width="2"/><rect x="66" y="76" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="88" y="76" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="110" y="76" width="16" height="16" rx="4" fill="#fffdf7" stroke="#c8553d" stroke-width="1.6"/><rect x="66" y="98" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="88" y="98" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><rect x="110" y="98" width="16" height="16" rx="4" fill="#fffdf7" opacity=".7"/><circle cx="170" cy="40" r="14" fill="#c8553d"/><path d="M170 33v14M163 40h14" stroke="#fff" stroke-width="2.6"/></svg>',
     };
 
     // The pages about what came in this version. They are in the tour for
@@ -189,9 +192,41 @@
     // 1.5: what is free for good; told only on the iPhone, where the plans are
     function freePage() { return { art: "free", title: "Do. is free",
       body: "Your <b>Personal</b> list, your calendar, notes and one scheduled task are free for good. Subscribers get the full package." }; }
+    // 1.6: a widget, so the day is in sight without opening Do.
+    // Apple lets no app put one there itself, so the page says how.
+    function widgetPage() {
+      return { art: "widget", tag: "One more thing", title: "Keep your day in sight",
+        body: "Put Do. on your <b>Home Screen</b> and <b>Lock Screen</b>. You see what is next every time you pick up your phone.",
+        steps: ["Press and hold an empty spot on your <b>Home Screen</b>.",
+                "Tap <b>Edit</b>, then <b>Add Widget</b>, and search for <b>Do.</b>",
+                "Pick <b>every list</b> or <b>today</b>, and tap <b>Add Widget</b>."] };
+    }
+    // 1.6: the last step of the tour, three real things written down, so
+    // nobody leaves the tour with an empty app
+    var THREE_PAGE = { three: true, tag: "Last step", title: "Write down three things",
+      body: "What is on your mind? Add a day or a time in plain words, like <b translate=\"no\">tomorrow 3pm</b>, and Do. sets the reminder." };
+    var THREE_IDEAS = ["Gym Monday 7am", "Pay rent on the 1st", "Book the dentist", "Call Mum on Sunday"];
+    var threeText = ["", "", ""];
+    function threeFilled() { return threeText.filter(function (t) { return t.trim(); }); }
+
+    // 1.6: what is shown to somebody updating. Your day first (it is on
+    // for them from now on, so they are told how to change it), then the
+    // new ways to repeat, the widget, and the rest together.
+    function yourDayNewsPage() {
+      return { art: "yourday", title: "A morning summary, an evening check",
+        body: "At <b>8 in the morning</b>, your iPhone tells you what today holds. At <b>8 in the evening</b>, what is left, with <b>Move to tomorrow</b>. To change the times or turn them off, open <b>Menu</b> \u203a <b>Your day</b>." };
+    }
+    function repeatMorePage() {
+      return { art: "repeat", title: "More ways to repeat",
+        body: "<b>Scheduled tasks</b> can now repeat <b>every 2 weeks</b>, <b>every 3 months</b> or <b>every 6 months</b>. And each one can end: on a date, or after a number of times. Ended ones wait under <b>Finished</b>." };
+    }
+    function moreNewsPage() {
+      return { art: "ping", title: "And more",
+        body: "Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
+    }
     function newsPages() {
-      var out = (inApp() ? [freePage()] : []).concat([repeatPage(), darkPage(), langPage(), morePage()]);
-      return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, tag: "New in " + NEWS_VERSION }; });
+      var out = (inApp() ? [yourDayNewsPage()] : []).concat([repeatMorePage()], inApp() ? [widgetPage()] : [], [moreNewsPage()]);
+      return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 
     function build() {
@@ -218,7 +253,8 @@
         SHARE_PAGE,
         teamTourPage(),
         { art: "today", title: "Your day, in order",
-          body: "<b>Today</b> puts today’s tasks and meetings in time order. The <b>Calendar</b> shows your meetings beside your tasks; tap its <b>date</b> to pick any day from the month." },
+          body: "<b>Today</b> puts today’s tasks and meetings in time order. The <b>Calendar</b> shows your meetings beside your tasks; tap its <b>date</b> to pick any day from the month." +
+            (inApp() ? " Each morning at 8, your iPhone tells you what the day holds, and at 8 in the evening what is left, with <b>Move to tomorrow</b>." : "") },
         bellPage(),
         { art: "find", title: "Find it. Keep it with you.",
           body: "<b>Search</b> finds any task, note or step, even finished ones. <b>Sync</b>, in the <b>Menu</b>, is optional and needs no account: your lists are encrypted on your device before they leave it." },
@@ -238,6 +274,9 @@
             ? "Your iPhone’s calendar is connected. Your meetings show in the <b>Calendar</b> and in <b>Today</b>, beside your tasks."
             : "Show your meetings beside your tasks. Do. reads the calendars already on this iPhone: iCloud, Google, Outlook, whatever the Calendar app has. They are read on this phone, and stay on it unless you choose to share them with your other devices." });
       }
+      if (inApp()) pages.push(widgetPage());
+      threeText = ["", "", ""];
+      pages.push(THREE_PAGE);
       draw();
     }
     function draw() {
@@ -245,23 +284,86 @@
       // more pages than the row has room for at full size, beside Back and a long last button
       dotsEl.classList.toggle("many", pages.length > 7);
       dotsEl.classList.toggle("lots", pages.length > 10);
+      dotsEl.classList.toggle("heaps", pages.length > 13);
       pages.forEach(function (pg, i) {
         var sec = el("section", "guide-page");
         sec.setAttribute("aria-roledescription", "page");
         sec.id = "guide-p" + i;
-        var art = el("div", "guide-art"); art.innerHTML = ART[pg.art]; art.setAttribute("aria-hidden", "true");
+        var art = el("div", "guide-art"); art.innerHTML = pg.art ? ART[pg.art] : ""; art.setAttribute("aria-hidden", "true");
         var h = el("h2", "guide-title"); h.innerHTML = pg.title; h.id = "guide-h" + i;
         var p = el("p", "guide-body"); p.innerHTML = pg.body;
         sec.setAttribute("aria-labelledby", h.id);
-        sec.appendChild(art);
+        if (pg.art) sec.appendChild(art);
         if (pg.tag) sec.appendChild(el("p", "guide-tag", pg.tag));
         sec.appendChild(h); sec.appendChild(p);
+        if (pg.steps) {
+          sec.classList.add("has-steps");
+          var ol = el("ol", "guide-steps");
+          pg.steps.forEach(function (st) { var li = el("li"); li.innerHTML = st; ol.appendChild(li); });
+          sec.appendChild(ol);
+        }
+        if (pg.three) drawThree(sec);
         track.appendChild(sec);
         var d = el("button", "guide-dot"); d.appendChild(el("i"));
         d.setAttribute("aria-label", "Page " + (i + 1) + " of " + pages.length);
         d.addEventListener("click", function () { go(i); });
         dotsEl.appendChild(d);
       });
+    }
+
+    // the three boxes, and ideas that fill the next empty one
+    function drawThree(sec) {
+      sec.classList.add("guide-three-page");
+      var box = el("div", "guide-three");
+      var inputs = threeText.map(function (t, i) {
+        var line = el("label", "guide-three-line");
+        line.appendChild(el("span", "guide-three-circle"));
+        var inp = el("input", "guide-three-input");
+        inp.type = "text"; inp.maxLength = 200; inp.value = t;
+        inp.placeholder = i === 0 ? T("Call the bank tomorrow 3pm") : i === 1 ? T("Buy milk") : T("One more\u2026");
+        inp.setAttribute("aria-label", TF("Task {n}", { n: i + 1 }));
+        inp.enterKeyHint = i < 2 ? "next" : "done";
+        inp.addEventListener("input", function () { threeText[i] = inp.value; go(page); });
+        line.appendChild(inp);
+        var when = el("span", "guide-three-when");
+        line.appendChild(when);
+        box.appendChild(line);
+        return inp;
+      });
+      sec.appendChild(box);
+      sec.appendChild(el("p", "guide-three-or", "Or tap one"));
+      var ideas = el("div", "guide-ideas");
+      THREE_IDEAS.forEach(function (idea) {
+        // already in the person's language, and holding English date words the
+        // translator must not take for its own ("7am"), so it is left alone
+        var b = el("button", "guide-idea", "+ " + T(idea));
+        b.type = "button";
+        b.setAttribute("translate", "no");
+        b.addEventListener("click", function () {
+          var k = threeText.findIndex(function (t) { return !t.trim(); });
+          if (k < 0) return;
+          threeText[k] = T(idea);
+          inputs[k].value = threeText[k];
+          go(page);
+        });
+        ideas.appendChild(b);
+      });
+      sec.appendChild(ideas);
+    }
+    // what each box will become: "Fri 11 Dec · 3:00 PM", read the way the list reads it
+    function paintThree() {
+      [].forEach.call(track.querySelectorAll(".guide-three-line"), function (line, i) {
+        var w = line.querySelector(".guide-three-when"), t = threeText[i].trim(), read = null;
+        try { read = t ? parseNaturalDue(t) : null; } catch (e) {}
+        w.textContent = read && read.due ? formatDateTime(read.due) + " \ud83d\udd14" : "";
+      });
+    }
+    function addThree() {
+      var list = panelAdders.personal ? "personal" : Object.keys(panelAdders)[0];
+      var put = panelAdders[list], n = 0;
+      if (!put) return 0;
+      threeFilled().forEach(function (t) { if (put(t.replace(/\s+/g, " ").trim())) n++; });
+      return n;
     }
 
     // right to left (Arabic, 1.5): page 2 lies to the left of page 1, so the
@@ -271,6 +373,7 @@
       track.style.transform = "translateX(calc(" + ((rtl() ? 1 : -1) * page * 100) + "% + " + (offset || 0) + "px))";
     }
     function go(i) {
+      var was = page;
       page = Math.max(0, Math.min(pages.length - 1, i));
       paint(0);
       [].forEach.call(dotsEl.children, function (d, j) {
@@ -279,19 +382,32 @@
       [].forEach.call(track.children, function (sec, j) {
         sec.setAttribute("aria-hidden", j === page ? "false" : "true");
         sec.inert = j !== page;
-        if (j === page) sec.scrollTop = 0;
+        if (j === page && (page !== was || !sec.contains(document.activeElement))) sec.scrollTop = 0;
       });
       var first = page === 0, last = page === pages.length - 1;
       backBtn.setAttribute("aria-hidden", first ? "true" : "false");
       backBtn.tabIndex = first ? -1 : 0;
       var asking = calPage() && !calConnected() && calAnswer !== "no";
-      nextBtn.textContent = asking ? "Connect calendar" : (last ? (mode === "news" ? "Done" : "Get started") : "Next");
-      // on the calendar page the top button is the way to say no
-      skipBtn.textContent = asking ? "Not now" : "Skip";
-      skipBtn.style.visibility = last && !asking ? "hidden" : "";
+      var three = !!(pages[page] && pages[page].three), n = threeFilled().length;
+      nextBtn.textContent = asking ? T("Connect calendar")
+        : three && n ? (n === 1 ? T("Add 1 task") : TF("Add {n} tasks", { n: n }))
+        : (last ? (mode === "news" ? T("Done") : T("Get started")) : T("Next"));
+      // on the calendar page the top button is the way to say no; on the
+      // three boxes, it is the way to leave them for later
+      skipBtn.textContent = asking ? T("Not now") : three ? T("Later") : T("Skip");
+      skipBtn.style.visibility = last && !asking && !three ? "hidden" : "";
+      if (three) paintThree();
       root.setAttribute("aria-labelledby", "guide-h" + page);
       if (live) live.textContent = "Page " + (page + 1) + " of " + pages.length + ": " +
         document.getElementById("guide-h" + page).textContent;
+    }
+    // the three boxes, written into Personal, and the day they made shown
+    function finishThree() {
+      var n = addThree();
+      finish();
+      if (!n) return;
+      if (typeof showToday === "function") showToday(true);
+      flashStatus(n === 1 ? T("1 task added. Do. will remind you when it is due.") : TF("{n} tasks added. Do. will remind you when they are due.", { n: n }));
     }
     function finish() {
       // either way they have now seen this version: the tour covers it
@@ -308,6 +424,18 @@
     }
     function onKey(e) {
       if (!root.classList.contains("show")) return;
+      // typing in the three boxes: the arrows move the cursor, not the page
+      // (the guide listens first, so Return moving to the next box is done here)
+      if (e.target && e.target.tagName === "INPUT" && e.key !== "Escape" && e.key !== "Tab") {
+        e.stopPropagation();
+        if (e.key === "Enter" && e.target.classList.contains("guide-three-input")) {
+          e.preventDefault();
+          var boxes = [].slice.call(track.querySelectorAll(".guide-page[aria-hidden=false] .guide-three-input"));
+          var k = boxes.indexOf(e.target);
+          if (k >= 0 && k < boxes.length - 1) boxes[k + 1].focus(); else e.target.blur();
+        }
+        return;
+      }
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); go(page + (rtl() ? -1 : 1)); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); go(page + (rtl() ? 1 : -1)); }
@@ -324,14 +452,30 @@
     }
     nextBtn.addEventListener("click", function () {
       if (calPage() && !calConnected() && calAnswer !== "no") { connectCalendar(); return; }
+      if (pages[page] && pages[page].three) { finishThree(); return; }
       if (page === pages.length - 1) finish(); else go(page + 1);
     });
     backBtn.addEventListener("click", function () { go(page - 1); });
-    // Skip goes to the one question left, as Material's Skip goes to the
-    // end; there, it is "Not now" and closes the guide
+    // Skip goes to the next question left, as Material's Skip goes to the
+    // end: the calendar, then the three boxes. On the calendar it is "Not
+    // now" and moves on; on the three boxes it is "Later" and closes.
+    function nextAsk(from) {
+      for (var k = from + 1; k < pages.length; k++) {
+        if (pages[k].calendar && !calConnected() && calAnswer !== "no") return k;
+        if (pages[k].three) return k;
+      }
+      return -1;
+    }
     skipBtn.addEventListener("click", function () {
-      var last = pages.length - 1;
-      if (page !== last && pages[last].calendar && !calConnected() && calAnswer !== "no") { go(last); return; }
+      if (calPage() && !calConnected() && calAnswer !== "no") {
+        calAnswer = "no";
+        var t3 = nextAsk(page);
+        if (t3 >= 0) { go(t3); return; }
+        finish(); return;
+      }
+      if (pages[page] && pages[page].three) { finish(); return; }
+      var k = nextAsk(page);
+      if (k >= 0) { go(k); return; }
       finish();
     });
 
