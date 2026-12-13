@@ -216,8 +216,13 @@
             loadTasks(l.storageKey).forEach(function (t) {
               if (t.done || t.deleted || !t.due) return;
               if (t.due < d0 || t.due >= d1) return;
-              dayItems.push({ text: t.text, start: t.due, end: t.due,
-                              kind: "task", tint: l.tint || "amber" });
+              // A task with a length (1.7) has an end, which the widgets
+              // write as "6–7pm"; an all day one goes with the all day
+              // meetings. One without stays a moment, as before.
+              var sp = taskSpan(t);
+              dayItems.push(sp.allDay
+                ? { text: t.text, start: sp.start, end: sp.end, kind: "allday", tint: l.tint || "amber" }
+                : { text: t.text, start: t.due, end: sp.end, kind: "task", tint: l.tint || "amber" });
             });
           });
           // repeating ones still to do that day (1.5)
@@ -292,8 +297,14 @@
         taskLists().forEach(function (l) {
           loadTasks(l.storageKey).forEach(function (t) {
             if (t.done || t.deleted || !t.due) return;
-            out.push({ id: "t:" + (t.id || t.text), title: "To do: " + t.text, due: t.due,
-                       notes: "From Do. \u00b7 " + (l.title || "") });
+            var item = { id: "t:" + (t.id || t.text), title: "To do: " + t.text, due: t.due,
+                         notes: "From Do. \u00b7 " + (l.title || "") };
+            // How long it lasts (1.7): minutes, or the whole day. Left out
+            // when it has none, so the phone gives it the 15 minutes it
+            // always did, and the plan below reads as it did before.
+            if (t.allDay) item.allDay = true;
+            else if (t.mins) item.mins = t.mins;
+            out.push(item);
           });
         });
         loadScheduled().forEach(function (w) {

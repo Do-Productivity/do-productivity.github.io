@@ -1,6 +1,15 @@
 {
-  "originHash" : "f847e860f8c8e2e5e52f67c261bf456eee7341ea60f6ee7a737adad91f8c8f7a",
+  "originHash" : "4df182ed41241ce6ba623820347a3476efc744861ffbb2fc3f533e0e7b868ac0",
   "pins" : [
+    {
+      "identity" : "appsflyerframework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AppsFlyerSDK/AppsFlyerFramework",
+      "state" : {
+        "revision" : "edd3e30e4bafe527bc3df51250479302120510f3",
+        "version" : "6.18.1"
+      }
+    },
     {
       "identity" : "capacitor-swift-pm",
       "kind" : "remoteSourceControl",

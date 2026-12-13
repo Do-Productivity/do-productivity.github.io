@@ -40,7 +40,7 @@ enum Plan {
 
 /// What the two plans are meant to cost, for the one moment the App Store
 /// cannot say: before the products exist there. These figures are drawn only
-/// on the preview below, which cannot be tapped and disappears the day
+/// on the preview below, which cannot buy anything and disappears the day
 /// `Store.enforced` is switched on. A price anybody can pay always comes from
 /// StoreKit, in the buyer's own currency.
 enum Intended {
@@ -53,13 +53,64 @@ enum Intended {
 
     /// "A year for less than 4 months of the monthly plan", worked out from
     /// the two prices on the screen — so it is true in every currency, or it
-    /// is not said at all.
+    /// is not said at all. (Until 1.6 the yearly card said this; since 1.7 it
+    /// shows its saving instead, see `Saving`.)
     static func worth(yearly: Double, monthly: Double) -> String? {
         guard monthly > 0, yearly > monthly, yearly < monthly * 12 else { return nil }
         let ratio = yearly / monthly
         let whole = ratio.rounded(.up)
         return whole == ratio ? "A year for the price of \(Int(whole)) months"
                               : "A year for less than \(Int(whole)) months of the monthly plan"
+    }
+}
+
+// MARK: - What the yearly plan saves
+
+/// What a year of the yearly plan saves beside twelve months of the monthly
+/// one (1.7): "SAVE 72%", "Just $0.83 a month", and $35.88 struck through.
+/// All three are worked out from the two prices StoreKit gave for this
+/// storefront, so they are true in every currency; when the two prices do
+/// not make a saving (or are not a year and a month), none of them is said.
+/// The percentage is rounded down, so it never claims more than is true.
+struct Saving: Equatable {
+    /// the whole percent saved, rounded down
+    let percent: Int
+    /// the yearly price spread over twelve months, in the store's currency
+    let perMonth: String
+    /// twelve months of the monthly price, to strike through
+    let twelveMonths: String
+
+    static func of(yearly: Decimal, monthly: Decimal, format: (Decimal) -> String) -> Saving? {
+        guard monthly > 0, yearly > monthly else { return nil }
+        let twelve = monthly * 12
+        guard yearly < twelve else { return nil }
+        var share = (twelve - yearly) * 100 / twelve
+        var whole = Decimal()
+        NSDecimalRound(&whole, &share, 0, .down)
+        let percent = NSDecimalNumber(decimal: whole).intValue
+        guard percent >= 1, percent < 100 else { return nil }
+        return Saving(percent: percent, perMonth: format(yearly / 12), twelveMonths: format(twelve))
+    }
+
+    /// From the App Store's products, in the buyer's own currency, each
+    /// figure rounded the way that currency is written.
+    static func of(yearly: Product?, monthly: Product?) -> Saving? {
+        guard let yearly, let monthly,
+              let y = yearly.subscription?.subscriptionPeriod, y.unit == .year, y.value == 1,
+              let m = monthly.subscription?.subscriptionPeriod, m.unit == .month, m.value == 1,
+              yearly.priceFormatStyle.currencyCode == monthly.priceFormatStyle.currencyCode
+        else { return nil }
+        let style = yearly.priceFormatStyle.rounded(rule: .toNearestOrAwayFromZero)
+        return of(yearly: yearly.price, monthly: monthly.price) { $0.formatted(style) }
+    }
+
+    /// For the test-build preview, from the intended dollar prices.
+    static func intended(yearly: Double, monthly: Double) -> Saving? {
+        guard let y = Decimal(string: String(format: "%.2f", yearly)),
+              let m = Decimal(string: String(format: "%.2f", monthly)) else { return nil }
+        let usd = Decimal.FormatStyle.Currency(code: "USD", locale: Locale(identifier: "en_US"))
+            .rounded(rule: .toNearestOrAwayFromZero)
+        return of(yearly: y, monthly: m) { $0.formatted(usd) }
     }
 }
 
@@ -210,6 +261,7 @@ final class Store: ObservableObject {
             case .success(let result):
                 if case .verified(let t) = result {
                     await t.finish()
+                    Analytics.purchased(product)
                     await refresh()
                     if Plan.forSale.contains(t.productID) { purchased?(result.jwsRepresentation, t.productID) }
                 } else {
@@ -321,6 +373,21 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
                 self?.notifyListeners("askReferral", data: [:])
             }
             Store.shared.start()
+            #if DEBUG
+            // For pictures of the plans in the simulator: launched with
+            // `-DoPlansPreview personal` (or `team`), a test build opens the
+            // screen by itself. Never in the build that goes to Apple.
+            if let kind = UserDefaults.standard.string(forKey: "DoPlansPreview") {
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                guard let host = self?.bridge?.viewController, host.presentedViewController == nil else { return }
+                let sheet = UIHostingController(rootView: PlansView(store: Store.shared, team: kind == "team") { [weak host] in
+                    host?.dismiss(animated: true)
+                })
+                sheet.modalPresentationStyle = .pageSheet
+                sheet.view.backgroundColor = UIColor(Palette.paper)
+                host.present(sheet, animated: false)
+            }
+            #endif
         }
     }
 
@@ -430,11 +497,26 @@ enum Palette {
 /// Every price on this screen comes from StoreKit, in the buyer's own
 /// currency — none is typed into the app, so the screen cannot promise one
 /// figure and charge another. There is no card field here or anywhere else
-/// in Do.: tapping a plan hands over to Apple's payment sheet.
+/// in Do.: Continue hands over to Apple's payment sheet.
+///
+/// 1.7: the screen is an offer rather than a list of points. The free plan
+/// stands next to a plan, row by row; the yearly plan shows what it saves
+/// beside paying monthly; real uses are shown as chips; and the team plan
+/// has a tab of its own. Tapping a plan only picks it. The one thing that
+/// starts a purchase is a tap on Continue, so nothing is bought by a stray
+/// key press, a change of focus or a tap that lands while the screen moves.
 struct PlansView: View {
     @ObservedObject var store: Store
     /// Which plans are on the screen: the personal ones, or the team ones.
     @State private var team: Bool
+    /// Which of the two plans on the screen is picked: the yearly one unless
+    /// the person picks the monthly one.
+    @State private var yearly = true
+    /// Continue does nothing until this moment: for a little while after the
+    /// screen appears and after a tab is changed, while things are still
+    /// moving under the finger.
+    @State private var armedAt = Date.distantFuture
+    @Environment(\.dynamicTypeSize) private var typeSize
     let close: () -> Void
 
     init(store: Store, team: Bool = false, close: @escaping () -> Void) {
@@ -445,117 +527,555 @@ struct PlansView: View {
 
     private var status: [String: Any] { store.status() }
     private var state: String { status["state"] as? String ?? "free" }
+    private var founding: Bool { store.owned.contains(Plan.lifetime) }
+    private var ownsTeam: Bool { !store.owned.isDisjoint(with: Plan.team) }
+    /// From the largest text sizes on, a row of the table is laid out from
+    /// top to bottom, because side by side it would be one word wide.
+    private var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Spacer()
-                    Button(action: close) {
-                        Text("Close")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(Palette.ink)
-                            .padding(.horizontal, 16).padding(.vertical, 9)
-                            .background(Capsule().fill(Palette.ink.opacity(0.08)))
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Color.clear.frame(height: 0).id("top")
+                    HStack {
+                        Spacer()
+                        Button(action: close) {
+                            Text(WL.t("Close"))
+                                .font(.subheadline.weight(.bold))
+                                .foregroundColor(Palette.ink)
+                                .padding(.horizontal, 16).padding(.vertical, 9)
+                                .background(Capsule().fill(Palette.ink.opacity(0.08)))
+                        }
+                        .buttonStyle(.plain)
                     }
-                }
-                .padding(.top, 18)
+                    .padding(.top, 16)
 
-                (Text("Do").foregroundColor(Palette.ink) + Text(".").foregroundColor(Palette.red))
-                    .font(.system(size: 54, weight: .bold, design: .serif))
-                    .padding(.top, 6)
+                    // A founding seat has everything: there is nothing to
+                    // choose between, so there are no tabs.
+                    if !founding { tabs.padding(.top, 10) }
 
-                Text(headline)
-                    .font(.system(size: 21, weight: .regular, design: .serif))
-                    .italic()
-                    .foregroundColor(Palette.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-
-                VStack(alignment: .leading, spacing: 13) {
-                    if team {
-                        point("Share a list with the people you work or live with")
-                        point("The people you invite join free")
-                        point("Give a task to someone, and see who has what")
-                        point("Each shared list has its own key, made on your iPhone")
-                        point("Everything in the personal plan is included")
-                    } else {
-                        point("As many lists as you like, not only one")
-                        point("As many scheduled tasks as you need")
-                        point("Every list beside your calendar, three across on the open iPhone Duo")
-                        point("Free, with or without a plan: one list, your calendar, notes, one scheduled task, reminders, widgets and sync")
-                    }
-                }
-                .padding(.top, 26)
-
-                if team {
-                    teamPlans.padding(.top, 22)
-                } else {
-                    referralLine.padding(.top, 22)
-                    plans.padding(.top, 18)
-                }
-
-                // One way across, each way: the other pair of plans.
-                if !store.owned.contains(Plan.lifetime) {
-                    Button {
-                        store.note = nil
-                        team.toggle()
-                    } label: {
-                        Text(team ? "Only for yourself? See the personal plan"
-                                  : "Sharing lists with people? See the team plan")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(Palette.ink)
-                            .underline()
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 10)
-                    }
-                    .padding(.top, 8)
-                    .disabled(store.busy != nil)
-                }
-
-                if let note = store.note {
-                    Text(note)
-                        .font(.system(size: 14))
-                        .foregroundColor(Palette.red)
+                    title.padding(.top, 16)
+                    Text(WL.t(subtitle))
+                        .font(.subheadline)
+                        .foregroundColor(Palette.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 14)
-                }
+                        .padding(.top, 6)
 
-                Button {
-                    Task { await store.restore() }
-                } label: {
-                    HStack(spacing: 8) {
-                        if store.busy == "restore" { ProgressView() }
-                        Text("Restore purchases")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(Palette.ink)
+                    // The prices and the one Continue button come first, so
+                    // they are on the first screen without scrolling (Ahmed,
+                    // 12 Dec 2026); what a plan adds follows, for anyone who
+                    // wants the reasons before deciding.
+                    offer(area).padding(.top, 16).id("plans")
+
+                    if let note = store.note {
+                        Text(WL.t(note))
+                            .font(.subheadline)
+                            .foregroundColor(Palette.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 12)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                }
-                .padding(.top, 10)
-                .disabled(store.busy != nil)
 
-                Text("Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card.")
-                    .font(.system(size: 12))
-                    .foregroundColor(Palette.inkSoft)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                    if team {
+                        table(Self.teamRows, columns: false).padding(.top, 20).id("compare")
+                        chips(Self.sharing).padding(.top, 14)
+                    } else {
+                        table(Self.personalRows, columns: true).padding(.top, 20).id("compare")
+                    }
 
-                // A subscription screen has to carry these two, where they can be opened.
-                HStack(spacing: 18) {
-                    Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                    Link("Privacy Policy", destination: URL(string: "https://do-productivity.github.io/privacy/")!)
+                    if !team {
+                        referralLine.padding(.top, 16).id("uses")
+                        heading("People use more lists for").padding(.top, 24)
+                        chips(Self.listUses).padding(.top, 10)
+                        heading("And scheduled tasks for").padding(.top, 18)
+                        chips(Self.repeatUses).padding(.top, 10)
+                    }
+
+                    // One way across, each way: the other pair of plans.
+                    if !founding {
+                        Button {
+                            switchTo(team: !team)
+                        } label: {
+                            Text(WL.t(team ? "Only for yourself? See the personal plan"
+                                           : "Sharing lists with people? See the team plan"))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundColor(Palette.ink)
+                                .underline()
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 10)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 14)
+                        .disabled(store.busy != nil)
+                    }
+
+                    Button {
+                        Task { await store.restore() }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if store.busy == "restore" { ProgressView() }
+                            Text(WL.t("Restore purchases"))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundColor(Palette.ink)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 6)
+                    .disabled(store.busy != nil)
+
+                    Text(WL.t("Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card."))
+                        .font(.caption)
+                        .foregroundColor(Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+
+                    // A subscription screen has to carry these two, where they can be opened.
+                    HStack(spacing: 18) {
+                        Link(WL.t("Terms of Use"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                        Link(WL.t("Privacy Policy"), destination: URL(string: "https://do-productivity.github.io/privacy/")!)
+                    }
+                    .font(.caption.weight(.semibold))
+                    .tint(Palette.ink)
+                    .padding(.top, 10)
+                    .padding(.bottom, 30)
                 }
-                .font(.system(size: 12, weight: .semibold))
-                .tint(Palette.ink)
-                .padding(.top, 10)
-                .padding(.bottom, 30)
+                .padding(.horizontal, 20)
+                // on a wide screen (the open iPhone Duo) a line stays readable
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 24)
+            .onChange(of: team) { _ in
+                withAnimation(.easeOut(duration: 0.2)) { scroll.scrollTo("top", anchor: .top) }
+            }
+            #if DEBUG
+            // pictures of the lower part, in a test build only: `-DoPlansPreviewAt plans`
+            .onAppear {
+                if let at = UserDefaults.standard.string(forKey: "DoPlansPreviewAt") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { scroll.scrollTo(at, anchor: .top) }
+                }
+            }
+            #endif
         }
         .background(Palette.paper.ignoresSafeArea())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .onAppear { armedAt = Date().addingTimeInterval(0.6) }
     }
+
+    private func switchTo(team: Bool) {
+        guard self.team != team else { return }
+        store.note = nil
+        self.team = team
+        yearly = true
+        armedAt = Date().addingTimeInterval(0.6)
+    }
+
+    // MARK: The top
+
+    private var tabs: some View {
+        HStack(spacing: 0) {
+            tab("Just me", on: !team) { switchTo(team: false) }
+            tab("With people", on: team) { switchTo(team: true) }
+        }
+        .padding(3)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Palette.ink.opacity(0.07)))
+        .disabled(store.busy != nil)
+    }
+
+    private func tab(_ label: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(WL.t(label))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(on ? Palette.ink : Palette.inkSoft)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .padding(.vertical, 2)
+                .background(
+                    RoundedRectangle(cornerRadius: 9)
+                        .fill(on ? Palette.card : Color.clear)
+                        .shadow(color: Color.black.opacity(on ? 0.08 : 0), radius: 2, y: 1)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var title: some View {
+        (Text(WL.t(team ? "Share lists with your people" : "Do more with Do")).foregroundColor(Palette.ink)
+            + Text(".").foregroundColor(Palette.red))
+            .font(.system(.title, design: .serif).weight(.bold))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var subtitle: String {
+        if team {
+            if founding { return "Founding member. Sharing with people is included." }
+            if ownsTeam { return "You have the team plan. Thank you." }
+            return "Everyone you invite joins free. Each shared list is locked with its own key."
+        }
+        switch state {
+        case "lifetime": return "Founding member. Yours for good. Thank you."
+        case "subscribed": return ownsTeam ? "You have the team plan. Thank you." : "You are subscribed. Thank you."
+        default: return "You are on the free plan. Here is what a plan opens up."
+        }
+    }
+
+    // MARK: Free next to a plan
+
+    private enum Mark { case text(String), none, yes }
+    private struct Row {
+        let title: String
+        var sub: String? = nil
+        var free: Mark = .yes
+        var plan: Mark = .yes
+        /// the rows where the two differ are tinted
+        var differs = false
+    }
+
+    // What the free plan really holds back is decided in membership.js
+    // (freeBlock): one list, Personal; one scheduled task; notes, the
+    // calendar, reminders, widgets and sync are never held back. A task in
+    // a list can repeat on the free plan too, so the second row counts
+    // scheduled tasks, which is what the limit counts.
+    private static let personalRows: [Row] = [
+        Row(title: "Lists", sub: "Work, Shopping, Family, a trip\u{2026}", free: .text("1"), plan: .text("Unlimited"), differs: true),
+        Row(title: "Scheduled tasks", sub: "Meds 9 AM & 9 PM, rent, bills, bins", free: .text("1"), plan: .text("Unlimited"), differs: true),
+        Row(title: "Every list beside your calendar", sub: "Your whole week on one screen", free: .none, plan: .yes, differs: true),
+        Row(title: "Reminders, widgets, notes, calendar"),
+        Row(title: "Sync, and your lists stay private")
+    ]
+    // What the team plan adds to the personal one.
+    private static let teamRows: [Row] = [
+        Row(title: "Give a task to someone", sub: "See who has what, and when it is done", differs: true),
+        Row(title: "A notification when something is added", differs: true),
+        Row(title: "Everything in the personal plan")
+    ]
+
+    @ScaledMetric(relativeTo: .subheadline) private var freeWidth: CGFloat = 44
+    @ScaledMetric(relativeTo: .subheadline) private var planWidth: CGFloat = 84
+
+    private func table(_ rows: [Row], columns: Bool) -> some View {
+        VStack(spacing: 0) {
+            if columns && !stacked {
+                HStack(spacing: 8) {
+                    Spacer(minLength: 0)
+                    Text(WL.t("Free")).kerning(0.8).foregroundColor(Palette.inkSoft).frame(width: freeWidth)
+                    Text(WL.t("Plan")).kerning(0.8).foregroundColor(Palette.red).frame(width: planWidth)
+                }
+                .font(.caption2.weight(.heavy))
+                .textCase(.uppercase)
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .background(Palette.paper.opacity(0.6))
+                .accessibilityHidden(true)
+                rule
+            }
+            ForEach(rows.indices, id: \.self) { i in
+                if i > 0 { rule }
+                tableRow(rows[i], columns: columns)
+            }
+        }
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.rule))
+    }
+
+    private var rule: some View { Rectangle().fill(Palette.rule).frame(height: 1) }
+
+    @ViewBuilder private func tableRow(_ row: Row, columns: Bool) -> some View {
+        let words = VStack(alignment: .leading, spacing: 2) {
+            Text(WL.t(row.title))
+                .font(.subheadline)
+                .foregroundColor(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let sub = row.sub {
+                Text(WL.t(sub))
+                    .font(.caption)
+                    .foregroundColor(Palette.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Group {
+            if stacked {
+                VStack(alignment: .leading, spacing: 6) {
+                    words
+                    HStack(spacing: 14) {
+                        if columns {
+                            HStack(spacing: 6) { Text(WL.t("Free")).foregroundColor(Palette.inkSoft); mark(row.free, plan: false) }
+                            HStack(spacing: 6) { Text(WL.t("Plan")).foregroundColor(Palette.red); mark(row.plan, plan: true) }
+                        } else {
+                            mark(row.plan, plan: true)
+                        }
+                    }
+                    .font(.subheadline)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 8) {
+                    words.frame(maxWidth: .infinity, alignment: .leading)
+                    if columns { mark(row.free, plan: false).frame(width: freeWidth) }
+                    mark(row.plan, plan: true).frame(width: planWidth)
+                }
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 11)
+        .background(row.differs ? Palette.red.opacity(0.05) : Color.clear)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func mark(_ m: Mark, plan: Bool) -> some View {
+        switch m {
+        case .text(let t):
+            Text(WL.t(t))
+                .font(.subheadline.weight(plan ? .bold : .semibold))
+                .foregroundColor(plan ? Palette.green : Palette.inkSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        case .none:
+            Text("\u{2014}")
+                .font(.subheadline)
+                .foregroundColor(Palette.inkSoft)
+                .accessibilityLabel(Text(WL.t("Not included")))
+        case .yes:
+            Image(systemName: "checkmark")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(plan ? Palette.green : Palette.inkSoft)
+                .accessibilityLabel(Text(WL.t("Included")))
+        }
+    }
+
+    // MARK: The plans to pick from
+
+    /// One plan on the screen, with its product when it can be bought; the
+    /// test-build preview has none.
+    private struct Choice {
+        let yearly: Bool
+        let price: String
+        let product: Product?
+    }
+    private struct Offer {
+        let choices: [Choice]
+        let saving: Saving?
+        var preview: Bool { choices.allSatisfy { $0.product == nil } }
+    }
+    private enum Area {
+        case loading
+        case notice(String, String)
+        case offer(Offer)
+    }
+
+    /// What goes where the plans are: the plans, a reason there are none to
+    /// buy, or a wait while the App Store answers.
+    private var area: Area {
+        if team {
+            if founding {
+                return .notice("You are a founding member.",
+                               "Sharing lists with people is part of your seat, so there is nothing here to buy.")
+            }
+            if store.load == .loading { return .loading }
+            if store.teamProducts.isEmpty {
+                if Store.enforced {
+                    return .notice("The team plan could not be loaded.",
+                                   "Check the connection and open this screen again. Everything you have written is still here.")
+                }
+                // Before the products exist in App Store Connect: the two
+                // plans as they will be, to look at and not to buy.
+                return .offer(Offer(choices: [Choice(yearly: true, price: Intended.teamYearly.text, product: nil),
+                                              Choice(yearly: false, price: Intended.teamMonthly.text, product: nil)],
+                                    saving: Saving.intended(yearly: Intended.teamYearly.value, monthly: Intended.teamMonthly.value)))
+            }
+            return .offer(live(store.teamProducts, yearly: Plan.teamYearly, monthly: Plan.teamMonthly))
+        }
+        if founding {
+            return .notice("You are a founding member.", "Do. is yours for good, so there is nothing here to buy.")
+        }
+        if ownsTeam {
+            return .notice("You have the team plan.",
+                           "It includes everything in the personal plan, so there is nothing more here to buy.")
+        }
+        switch store.load {
+        case .loading:
+            return .loading
+        case .unavailable:
+            if Store.enforced {
+                return .notice("The plans could not be loaded.",
+                               "Check the connection and open this screen again. Everything you have written is still here.")
+            }
+            return .offer(Offer(choices: [Choice(yearly: true, price: Intended.yearly.text, product: nil),
+                                          Choice(yearly: false, price: Intended.monthly.text, product: nil)],
+                                saving: Saving.intended(yearly: Intended.yearly.value, monthly: Intended.monthly.value)))
+        case .ready:
+            return .offer(live(store.products, yearly: Plan.yearly, monthly: Plan.monthly))
+        }
+    }
+
+    private func live(_ list: [Product], yearly: String, monthly: String) -> Offer {
+        let year = list.first { $0.id == yearly }, month = list.first { $0.id == monthly }
+        var choices: [Choice] = []
+        if let year { choices.append(Choice(yearly: true, price: year.displayPrice, product: year)) }
+        if let month { choices.append(Choice(yearly: false, price: month.displayPrice, product: month)) }
+        return Offer(choices: choices, saving: Saving.of(yearly: year, monthly: month))
+    }
+
+    @ViewBuilder private func offer(_ area: Area) -> some View {
+        switch area {
+        case .loading:
+            HStack { Spacer(); ProgressView(); Spacer() }.padding(.vertical, 30)
+        case .notice(let title, let body):
+            notice(title, body)
+        case .offer(let offer):
+            let picked = offer.choices.first { $0.yearly == yearly } ?? offer.choices.first
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(offer.choices.indices, id: \.self) { i in
+                    let c = offer.choices[i]
+                    card(c, saving: c.yearly ? offer.saving : nil, picked: c.yearly == picked?.yearly)
+                }
+                if let picked, !isMine(picked) {
+                    continueButton(picked).padding(.top, 2)
+                    Text(WL.t(picked.yearly ? "Renews each year until you cancel in Settings. Paid through Apple."
+                                            : "Renews each month until you cancel in Settings. Paid through Apple."))
+                        .font(.caption)
+                        .foregroundColor(Palette.inkSoft)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                }
+                if offer.preview {
+                    Text(WL.t(team ? "These open with the App Store release. In this test build sharing with people already works and nothing can be bought."
+                                   : "These open with the App Store release. Until then nothing is locked and nothing can be bought."))
+                        .font(.footnote)
+                        .foregroundColor(Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func isMine(_ c: Choice) -> Bool {
+        guard let p = c.product else { return false }
+        return store.owned.contains(p.id)
+    }
+
+    /// One plan. Tapping it picks it, and nothing more.
+    private func card(_ c: Choice, saving: Saving?, picked: Bool) -> some View {
+        let name = team ? (c.yearly ? "Team, yearly" : "Team, monthly") : (c.yearly ? "Yearly" : "Monthly")
+        let mine = isMine(c)
+        return Button {
+            yearly = c.yearly
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                ZStack {
+                    if picked {
+                        Circle().fill(Palette.card).frame(width: 22, height: 22)
+                        Circle().fill(Palette.ink).frame(width: 9, height: 9)
+                    } else {
+                        Circle().stroke(Palette.inkSoft.opacity(0.6), lineWidth: 1.5).frame(width: 22, height: 22)
+                    }
+                }
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    nameAndBadge(name, saving: saving)
+                    Text(saving.map { WL.f("Just {price} a month", ["price": $0.perMonth]) } ?? WL.t("Cancel any time"))
+                        .font(.subheadline)
+                        .opacity(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                // inside a button a wrapped line centres itself unless told otherwise
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 6)
+                if store.busy == c.product?.id && c.product != nil {
+                    ProgressView().tint(picked ? Palette.card : Palette.ink)
+                } else if mine {
+                    Text(WL.t("Yours")).font(.subheadline.weight(.bold))
+                } else {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        if let saving {
+                            Text(saving.twelveMonths)
+                                .font(.caption)
+                                .strikethrough()
+                                .opacity(0.6)
+                                .lineLimit(1)
+                                .accessibilityHidden(true)
+                        }
+                        Text(c.price)
+                            .font(.system(.title3, design: .rounded).weight(.bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(WL.t(c.yearly ? "a year" : "a month"))
+                            .font(.caption2)
+                            .opacity(0.75)
+                    }
+                    .layoutPriority(1)
+                }
+            }
+            .foregroundColor(picked ? Palette.card : Palette.ink)
+            .padding(.horizontal, 16).padding(.vertical, 15)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 18).fill(picked ? Palette.ink : Palette.card))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(picked ? Color.clear : Palette.rule))
+            .contentShape(RoundedRectangle(cornerRadius: 18))
+        }
+        .buttonStyle(.plain)
+        .disabled(store.busy != nil)
+        .accessibilityAddTraits(picked ? .isSelected : [])
+    }
+
+    /// The plan's name with its saving beside it, or under it when there is
+    /// no room beside it (a small iPhone, larger text).
+    @ViewBuilder private func nameAndBadge(_ name: String, saving: Saving?) -> some View {
+        let label = Text(WL.t(name)).font(.system(.title3, design: .serif).weight(.bold))
+        if let saving {
+            let badge = Text(WL.f("SAVE {n}%", ["n": String(saving.percent)]))
+                .font(.caption2.weight(.heavy))
+                .kerning(0.5)
+                .foregroundColor(Palette.card)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 8).padding(.vertical, 3)
+                .background(Capsule().fill(Palette.red))
+            if #available(iOS 16.0, *) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { label.lineLimit(1).fixedSize(); badge }
+                    VStack(alignment: .leading, spacing: 4) { label; badge }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 4) { label; badge }
+            }
+        } else {
+            label
+        }
+    }
+
+    /// The one button that buys: the plan that is picked, on Apple's sheet.
+    private func continueButton(_ c: Choice) -> some View {
+        let busy = c.product != nil && store.busy == c.product?.id
+        return Button {
+            // Only a tap that is meant: not while the screen is still
+            // arriving or changing, not twice, and never without a product.
+            guard Date() >= armedAt, store.busy == nil, let product = c.product,
+                  !store.owned.contains(product.id) else { return }
+            Task { await store.buy(product) }
+        } label: {
+            HStack(spacing: 8) {
+                if busy { ProgressView().tint(Palette.card) }
+                Text(WL.t(c.yearly ? "Continue with Yearly" : "Continue with Monthly"))
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+            }
+            .foregroundColor(Palette.card)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .padding(.vertical, 2)
+            .background(RoundedRectangle(cornerRadius: 14).fill(Palette.red))
+            .contentShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .disabled(c.product == nil || store.busy != nil)
+        .opacity(c.product == nil ? 0.45 : 1)
+    }
+
+    // MARK: Referral, real uses
 
     /// A friend's code, entered in Do., shows here so the person knows it
     /// will apply; without one, a way to enter it (it is entered in the
@@ -564,155 +1084,92 @@ struct PlansView: View {
         if let code = store.referral {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "gift").foregroundColor(Palette.green)
-                Text("Referral code \(code) applied. Subscribe below and your free month appears in Do. straight after.")
-                    .font(.system(size: 14))
+                Text(WL.f("Referral code {code} applied. Subscribe below and your free month appears in Do. straight after.", ["code": code]))
+                    .font(.subheadline)
                     .foregroundColor(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 12).fill(Palette.green.opacity(0.10)))
         } else if state == "free" {
             Button {
                 close()
                 store.askReferral?()
             } label: {
-                Text("Have a referral code?")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(Palette.ink)
-                    .underline()
+                HStack(alignment: .center, spacing: 10) {
+                    Text("\u{1F381}").accessibilityHidden(true)
+                    Text(WL.t("Got a code from a friend? You both get a free month."))
+                        .font(.subheadline.weight(.semibold))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
+                }
+                .foregroundColor(Palette.red)
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Palette.red.opacity(0.07)))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.red.opacity(0.35)))
             }
+            .buttonStyle(.plain)
+            .disabled(store.busy != nil)
         }
     }
 
-    private var headline: String {
-        if team {
-            if state == "lifetime" { return "Founding member. Sharing with people is included." }
-            if !store.owned.isDisjoint(with: Plan.team) { return "You have the team plan. Thank you." }
-            return "Share a list with your people. They join free."
-        }
-        switch state {
-        case "lifetime": return "Founding member. Yours for good. Thank you."
-        case "subscribed": return "You are subscribed. Thank you."
-        default: return "Free for good. A plan opens every list."
+    // Invented examples of what people use Do. for. The pictures are
+    // decoration and are not read out.
+    private static let listUses: [(String, String)] = [
+        ("\u{1F4BC}", "Work"), ("\u{1F6D2}", "Shopping"), ("\u{1F3E0}", "Family"),
+        ("\u{2708}\u{FE0F}", "Trip to Rome"), ("\u{1F393}", "Studies"), ("\u{1F3CB}\u{FE0F}", "Training")
+    ]
+    private static let repeatUses: [(String, String)] = [
+        ("\u{1F48A}", "Meds at 9 AM and 9 PM"), ("\u{1F3E0}", "Rent on the 1st"), ("\u{1F4A7}", "Water bill every 3 months"),
+        ("\u{1F9B7}", "Dentist every 6 months"), ("\u{1F5D1}\u{FE0F}", "Bins every 2 weeks")
+    ]
+    private static let sharing: [(String, String)] = [
+        ("\u{1F3E0}", "Family groceries"), ("\u{1F476}", "Who picks up Emma"),
+        ("\u{1F4BC}", "The Q4 launch"), ("\u{1F389}", "Omar's birthday")
+    ]
+
+    private func heading(_ text: String) -> some View {
+        Text(WL.t(text))
+            .font(.caption.weight(.heavy))
+            .kerning(1)
+            .textCase(.uppercase)
+            .foregroundColor(Palette.inkSoft)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder private func chips(_ items: [(String, String)]) -> some View {
+        let all = ForEach(items.indices, id: \.self) { i in chip(items[i].0, items[i].1) }
+        if #available(iOS 16.0, *) {
+            FlowLayout(spacing: 8) { all }
+        } else {
+            VStack(alignment: .leading, spacing: 8) { all }
         }
     }
 
-    private func point(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Circle().fill(Palette.red).frame(width: 7, height: 7).offset(y: -2)
-            Text(text)
-                .font(.system(size: 16))
+    private func chip(_ picture: String, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            Text(picture).accessibilityHidden(true)
+            Text(WL.t(text))
                 .foregroundColor(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    @ViewBuilder private var plans: some View {
-        switch store.load {
-        case .loading:
-            HStack { Spacer(); ProgressView(); Spacer() }.padding(.vertical, 30)
-        case .unavailable:
-            if Store.enforced {
-                notice("The plans could not be loaded.",
-                       "Check the connection and open this screen again. Everything you have written is still here.")
-            } else {
-                // Before the products exist in App Store Connect: the two
-                // plans as they will be, to look at and not to tap.
-                VStack(alignment: .leading, spacing: 12) {
-                    card(yearly: true, price: Intended.yearly.text,
-                         worth: Intended.worth(yearly: Intended.yearly.value, monthly: Intended.monthly.value),
-                         mine: false, busy: false, action: nil)
-                    card(yearly: false, price: Intended.monthly.text, worth: nil,
-                         mine: false, busy: false, action: nil)
-                    Text("These open with the App Store release. Until then nothing is locked and nothing can be bought.")
-                        .font(.system(size: 13))
-                        .foregroundColor(Palette.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        case .ready:
-            if store.owned.contains(Plan.lifetime) {
-                notice("You are a founding member.",
-                       "Do. is yours for good, so there is nothing here to buy.")
-            } else if !store.owned.isDisjoint(with: Plan.team) {
-                notice("You have the team plan.",
-                       "It includes everything in the personal plan, so there is nothing more here to buy.")
-            } else {
-                VStack(spacing: 12) {
-                    ForEach(store.products, id: \.id) { product in
-                        card(yearly: product.id == Plan.yearly,
-                             price: product.displayPrice,
-                             worth: product.id == Plan.yearly ? worth : nil,
-                             mine: store.owned.contains(product.id),
-                             busy: store.busy == product.id) {
-                            Task { await store.buy(product) }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /// The team plans. A founding seat already includes them. Before the two
-    /// products exist in App Store Connect a test build draws them as they
-    /// will be, and a released build says they could not be loaded.
-    @ViewBuilder private var teamPlans: some View {
-        if store.owned.contains(Plan.lifetime) {
-            notice("You are a founding member.",
-                   "Sharing lists with people is part of your seat, so there is nothing here to buy.")
-        } else if store.load == .loading {
-            HStack { Spacer(); ProgressView(); Spacer() }.padding(.vertical, 30)
-        } else if store.teamProducts.isEmpty {
-            if Store.enforced {
-                notice("The team plan could not be loaded.",
-                       "Check the connection and open this screen again. Everything you have written is still here.")
-            } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    card(yearly: true, team: true, price: Intended.teamYearly.text,
-                         worth: Intended.worth(yearly: Intended.teamYearly.value, monthly: Intended.teamMonthly.value),
-                         mine: false, busy: false, action: nil)
-                    card(yearly: false, team: true, price: Intended.teamMonthly.text, worth: nil,
-                         mine: false, busy: false, action: nil)
-                    Text("These open with the App Store release. In this test build sharing with people already works and nothing can be bought.")
-                        .font(.system(size: 13))
-                        .foregroundColor(Palette.inkSoft)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        } else {
-            VStack(spacing: 12) {
-                ForEach(store.teamProducts, id: \.id) { product in
-                    card(yearly: product.id == Plan.teamYearly, team: true,
-                         price: product.displayPrice,
-                         worth: product.id == Plan.teamYearly ? teamWorth : nil,
-                         mine: store.owned.contains(product.id),
-                         busy: store.busy == product.id) {
-                        Task { await store.buy(product) }
-                    }
-                }
-            }
-        }
-    }
-
-    /// The yearly price measured in months of the monthly one, from the
-    /// prices StoreKit gave for this storefront.
-    private var worth: String? { worth(of: store.products, yearly: Plan.yearly, monthly: Plan.monthly) }
-    private var teamWorth: String? { worth(of: store.teamProducts, yearly: Plan.teamYearly, monthly: Plan.teamMonthly) }
-
-    private func worth(of list: [Product], yearly: String, monthly: String) -> String? {
-        guard let year = list.first(where: { $0.id == yearly }),
-              let month = list.first(where: { $0.id == monthly }) else { return nil }
-        return Intended.worth(yearly: NSDecimalNumber(decimal: year.price).doubleValue,
-                              monthly: NSDecimalNumber(decimal: month.price).doubleValue)
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Palette.rule))
     }
 
     private func notice(_ title: String, _ body: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.system(size: 17, weight: .semibold, design: .serif))
+            Text(WL.t(title))
+                .font(.system(.headline, design: .serif))
                 .foregroundColor(Palette.ink)
-            Text(body)
-                .font(.system(size: 14))
+            Text(WL.t(body))
+                .font(.subheadline)
                 .foregroundColor(Palette.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -721,69 +1178,43 @@ struct PlansView: View {
         .background(RoundedRectangle(cornerRadius: 16).fill(Palette.card))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.rule))
     }
+}
 
-    /// One plan. With an action it is a button that hands over to Apple's
-    /// payment sheet; without one it is a picture of a plan and nothing more.
-    @ViewBuilder
-    private func card(yearly: Bool, team: Bool = false, price: String, worth: String?, mine: Bool, busy: Bool,
-                      action: (() -> Void)?) -> some View {
-        let face = HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                if worth != nil {
-                    Text("BEST VALUE")
-                        .font(.system(size: 10, weight: .heavy))
-                        .kerning(0.6)
-                        .foregroundColor(Palette.card)
-                        .padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(Capsule().fill(Palette.red))
-                        .padding(.bottom, 3)
-                }
-                Text(team ? (yearly ? "Team, yearly" : "Team, monthly") : (yearly ? "Yearly" : "Monthly"))
-                    .font(.system(size: 19, weight: .bold, design: .serif))
-                Text(yearly ? "Renews each year. Cancel any time."
-                            : "Renews each month. Cancel any time.")
-                    .font(.system(size: 13))
-                    .opacity(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let worth {
-                    Text(worth)
-                        .font(.system(size: 13, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+/// Chips laid out like words in a paragraph: along a line, then on to the
+/// next. A chip wider than the line wraps its own words instead.
+@available(iOS 16.0, *)
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    private func lines(_ width: CGFloat, _ subviews: Subviews) -> [(CGPoint, CGSize)] {
+        var out: [(CGPoint, CGSize)] = []
+        var x: CGFloat = 0, y: CGFloat = 0, tallest: CGFloat = 0
+        for v in subviews {
+            let size = v.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if x > 0 && x + size.width > width {
+                x = 0
+                y += tallest + spacing
+                tallest = 0
             }
-            // inside a button a wrapped line centres itself unless told otherwise
-            .multilineTextAlignment(.leading)
-            Spacer(minLength: 8)
-            if busy {
-                ProgressView().tint(yearly ? Palette.card : Palette.ink)
-            } else if mine {
-                Text("Yours").font(.system(size: 15, weight: .bold))
-            } else {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(price)
-                        .font(.system(size: 21, weight: .bold, design: .rounded))
-                        .lineLimit(1)
-                        .fixedSize()
-                    Text(yearly ? "a year" : "a month").font(.system(size: 11)).opacity(0.75)
-                }
-            }
+            out.append((CGPoint(x: x, y: y), size))
+            x += size.width + spacing
+            tallest = max(tallest, size.height)
         }
-        .foregroundColor(yearly ? Palette.card : Palette.ink)
-        .padding(.horizontal, 18).padding(.vertical, 17)
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 18)
-                .fill(yearly ? Palette.ink : Palette.card)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(yearly ? Color.clear : Palette.rule)
-        )
-        if let action {
-            Button(action: action) { face }
-                .disabled(store.busy != nil || mine)
-        } else {
-            face
+        return out
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let placed = lines(width, subviews)
+        let w = placed.map { $0.0.x + $0.1.width }.max() ?? 0
+        let h = placed.map { $0.0.y + $0.1.height }.max() ?? 0
+        return CGSize(width: proposal.width ?? w, height: h)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (v, (at, size)) in zip(subviews, lines(bounds.width, subviews)) {
+            v.place(at: CGPoint(x: bounds.minX + at.x, y: bounds.minY + at.y), anchor: .topLeading,
+                    proposal: ProposedViewSize(width: size.width, height: size.height))
         }
     }
 }

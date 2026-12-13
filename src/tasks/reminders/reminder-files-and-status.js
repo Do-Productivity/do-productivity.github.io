@@ -11,6 +11,33 @@
   function icsUTC(ts) {
     return new Date(ts).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   }
+  // A calendar day, "20261212", for an all day event (1.7). The day is the
+  // one the task is due on by this device's clock, which is how it is shown.
+  function icsDay(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
+  // When a task's event starts and ends (1.7). A task with a length is a
+  // block that long; an all day one is its whole day, and its alert is given
+  // as the moment itself so it still rings at the due time rather than at
+  // midnight. A task with a length is time really taken, so it is busy
+  // (12 Dec 2026), as the Do. calendar on the iPhone marks it; an all day one
+  // stays free, so a whole-day note never blocks out anyone's day. One
+  // without a length is the point in time it always was.
+  function icsWhen(task) {
+    if (task.allDay) {
+      var next = new Date(task.due);
+      next.setDate(next.getDate() + 1);
+      return ["DTSTART;VALUE=DATE:" + icsDay(task.due), "DTEND;VALUE=DATE:" + icsDay(next.getTime()),
+              "TRANSP:TRANSPARENT"];
+    }
+    var out = ["DTSTART:" + icsUTC(task.due), "DTEND:" + icsUTC(task.due + (task.mins || 0) * 60000)];
+    if (task.mins) out.push("TRANSP:OPAQUE");
+    return out;
+  }
+  function icsTrigger(task) {
+    return task.allDay ? "TRIGGER;VALUE=DATE-TIME:" + icsUTC(task.due) : "TRIGGER:-PT0S";
+  }
   function textHash(s) {
     return Math.abs(s.split("").reduce(function (h, c) {
       return (h * 31 + c.charCodeAt(0)) | 0;
@@ -72,15 +99,17 @@
           // rewrites the feed and makes subscribers re-process events that
           // haven't actually changed.
           "DTSTAMP:" + icsUTC(modified),
-          "LAST-MODIFIED:" + icsUTC(modified),
-          // The instant, in UTC. These used to be written as bare local
-          // times, which a subscriber reads on its own clock: a task due at
-          // 2 pm in Hong Kong showed, and rang, at 2 pm in Cairo, six hours
-          // late. Two devices in different zones also wrote two different
-          // feeds for the same tasks.
-          "DTSTART:" + icsUTC(task.due),
-          // zero duration — shows as a point-in-time marker, not a 30-min block
-          "DTEND:" + icsUTC(task.due),
+          "LAST-MODIFIED:" + icsUTC(modified)
+        );
+        // The instant, in UTC. These used to be written as bare local
+        // times, which a subscriber reads on its own clock: a task due at
+        // 2 pm in Hong Kong showed, and rang, at 2 pm in Cairo, six hours
+        // late. Two devices in different zones also wrote two different
+        // feeds for the same tasks.
+        // With no length, zero duration: a point-in-time marker, not a
+        // 30-min block. With one (1.7), that long, or the whole day.
+        lines.push.apply(lines, icsWhen(task));
+        lines.push(
           "SUMMARY:" + icsEscape("To do: " + task.text),
           "DESCRIPTION:" + icsEscape("From My To Do List (" + list.name + ")"),
           "BEGIN:VALARM",
@@ -88,8 +117,9 @@
           "ACTION:DISPLAY",
           "DESCRIPTION:" + icsEscape(task.text),
           // Apple's own export format for "at time of event"; -PT0M is
-          // accepted unevenly and can be dropped silently.
-          "TRIGGER:-PT0S",
+          // accepted unevenly and can be dropped silently. An all day one
+          // names the moment, so it rings at the due time, not at midnight.
+          icsTrigger(task),
           "END:VALARM",
           "END:VEVENT"
         );
@@ -113,19 +143,18 @@
       "UID:" + uid,
       "DTSTAMP:" + icsUTC(Date.now()),
       // UTC, so the reminder keeps its instant if the phone changes zones
-      "DTSTART:" + icsUTC(task.due),
-      "DTEND:" + icsUTC(task.due),
+    ].concat(icsWhen(task), [
       "SUMMARY:" + icsEscape("To do: " + task.text),
       "DESCRIPTION:" + icsEscape("From My To Do List (" + listTitle + ")"),
       "BEGIN:VALARM",
       "UID:alarm-" + uid,
       "ACTION:DISPLAY",
       "DESCRIPTION:" + icsEscape(task.text),
-      "TRIGGER:-PT0S",
+      icsTrigger(task),
       "END:VALARM",
       "END:VEVENT",
       "END:VCALENDAR"
-    ];
+    ]);
     var blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
     var url = URL.createObjectURL(blob);
     // On iOS, opening a text/calendar blob can hand straight to the Calendar

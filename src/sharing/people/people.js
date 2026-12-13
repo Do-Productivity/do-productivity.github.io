@@ -194,6 +194,7 @@
         teamPaintButtons();
         closeShareSheet();
         openTeamSheet(id);
+        usageCount("shared_list_created");
         flashStatus("“" + (share && share.title || "The list") + "” is now a shared list.");
       }, function (err) {
         btn.disabled = false;

@@ -280,7 +280,16 @@
 
     var add = el("button", "picker-tile add-tile", "\uFF0B  New list");
     add.addEventListener("click", function () {
-      if (!mayAdd("+list")) return;   // the free plan: asked before anything is typed
+      if (!mayAdd("+list")) {
+        // the free plan: asked before anything is typed. 1.7: the tile
+        // becomes the reason and the way to the plans, for when they close
+        if (!add.parentNode) return;
+        var card = planLimitCard("Your free list is in use",
+          "The free plan has one list. A plan adds as many as you need: work, shopping, family, a trip\u2026", "personal");
+        card.classList.add("picker-limit");
+        grid.replaceChild(card, add);
+        return;
+      }
       closeCardPicker();
       openNewListSheet();
     });
@@ -365,8 +374,8 @@
       // a colour from the longer range is kept beside the list, as a recolour is
       if (chosen.charAt(0) === "#") {
         var made = createList(name, document.getElementById("nl-sub").value.trim(), "amber");
-        if (made) { setTintFor(made, chosen); repaintTints(); }
-      } else createList(name, document.getElementById("nl-sub").value.trim(), chosen);
+        if (made) { setTintFor(made, chosen); repaintTints(); usageCount("list_created"); }
+      } else if (createList(name, document.getElementById("nl-sub").value.trim(), chosen)) usageCount("list_created");
     };
   }
 

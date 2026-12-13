@@ -40,7 +40,7 @@
 <main>
   <header>
     <img src="../apple-touch-icon.png" alt="Do. app icon">
-    <div><h1>Privacy Policy<i>.</i></h1><p>Do. for iPhone, iPhone Duo and the web · Effective 12 November 2026, updated for founding members and for versions 1.1, 1.2 and 1.3</p></div>
+    <div><h1>Privacy Policy<i>.</i></h1><p>Do. for iPhone, iPhone Duo and the web · Effective 12 November 2026, updated for founding members and for versions 1.1 to 1.3, and for 1.7 on 12 December 2026</p></div>
   </header>
 
   <div class="short"><b>The short version</b>
@@ -91,6 +91,11 @@
   <p>Your referral code works like a founding seat: your device makes a random key and sends only its fingerprint (a SHA-256 hash). The server keeps that fingerprint, your code, the time it was made and the day your app last checked it.</p>
   <p>If you enter a friend's code, the server keeps a fingerprint of a random token made on your device, the code you entered, and the time. If you then subscribe, the app sends the server Apple's signed record of that purchase, so the server can check with Apple's signature that it is real. From it the server keeps only Apple's transaction number (a number, not a name), which plan, when it was paid, whether it was refunded, and whether it was a test purchase. The rest of Apple's record is checked and not kept. Apple also tells the server when a purchase is refunded, and the server uses that only to mark the refund.</p>
   <p>Free months and years are Apple offer codes. The server keeps which code was given for which referral, so that no code is handed out twice. Nothing in these records is a name, an email address or a device identifier, and none of it is linked to your lists.</p>
+  <p><b>Give &amp; get</b> (iPhone, from version 1.7). Your Give &amp; get page shows how many friends joined with your code, each as a date and a status (on the free plan, or subscribed), never a name. If you switch on <b>Tell me when a friend joins</b>, your iPhone gives our server its push address (a token Apple makes for Do. on that phone), filed under your code's fingerprint, so a friend joining, or your free month being ready, can ring it. Switch it off and the address is deleted from our server.</p>
+
+  <h3>Counting, in the iPhone app <span class="when">· from version 1.7</span></h3>
+  <p>To learn where people get stuck, the iPhone app counts a few steps: opening Do. that day, how far the tour got, the first task added, how many tasks were added that day (a number only), a list made, the plans screen seen and from where, a plan bought (which one), a referral code sent or used, Your day switched on, calendars allowed, a list shared, and a widget step done. Each count is a fixed word with at most two numbers.</p>
+  <p>The counts are filed under a random number Do. makes on your iPhone. It is not your phone's identifier, nor Apple's advertising identifier, and it is not linked to your lists, your sync key, a founding seat or a referral code. With each batch go the app's version, the app's language and the country part of your phone's region setting (such as "US"), not your location. The counts go only to Do.'s own server, and only we see them, added up. Never what you write in a task, list, note or event, never a name, and never where you are. Do. on the web counts nothing.</p>
 
   <h3>Calendars you connect yourself <span class="when">· only if you connect one</span></h3>
   <p>Calendars are connected in the iPhone app only. If you add a calendar subscription link there, your iPhone downloads it straight from that address, and the events do not pass through us. Do. on the web connects no calendar of its own: it shows meetings only if you turn on sharing on your iPhone, as described above.</p>
@@ -105,14 +110,16 @@
   <p>Apple takes the payment. We never see your card or your Apple Account details. The app learns from Apple only whether a plan is active on your device, and which one. If you subscribe after entering a friend's referral code, Apple's record of that purchase is sent as described under Referrals.</p>
 
   <h3>If you came from an ad <span class="when">· from version 1.2</span></h3>
-  <p>If you install Do. after tapping an ad for it, Apple tells the ad network that an install happened. Apple does this itself, without saying who you are and without any identifier from your phone. Do. sends nothing to the ad network, asks for no tracking permission and contains no advertiser's code.</p>
+  <h3>Which ad brought you <span class="when">· iPhone, from version 1.7</span></h3>
+  <p>To learn which ads bring people who stay, the iPhone app uses AppsFlyer. When Do. is opened for the first time, AppsFlyer works out whether you came from an ad and tells that ad network (such as Meta, TikTok, Google or Apple Ads) that Do. was installed. After that it tells them about a few fixed steps: the tour finished, a first task added, a task added, a list made, the plans screen seen, and a plan bought with its price. Each step is a fixed name with plain numbers; never a word you wrote, never a list, task, note, event or name.</p>
+  <p>Apple asks you once whether Do. may track you. If you allow it, your phone's advertising identifier goes with these reports so an ad network can match the install to its ad. If you do not, it is never sent, and only Apple's own install reports (which say nothing about who you are) are used. You can change your answer at any time in Settings &rsaquo; Privacy &amp; Security &rsaquo; Tracking. AppsFlyer also receives the technical details any app connection has, such as the phone model, the iOS version and an IP address.</p>
 
   <h2>What Do. never does<i>.</i></h2>
   <ul>
-    <li>No advertising, and no advertising or analytics code from other companies.</li>
+    <li>No advertising inside Do. The only code from another company is AppsFlyer, described above, which hears about installs and a few fixed steps, never your lists.</li>
     <li>No accounts, and no email addresses. A founding seat is a number, and a referral code is a code. The name you type for a shared list is encrypted inside that list, and we cannot read it.</li>
-    <li>No counting of who opens the app, and no device identifiers.</li>
-    <li>No tracking across other apps or websites.</li>
+    <li>No device identifiers in Do.'s own counting: it uses a random number Do. makes. The advertising identifier goes to AppsFlyer only if you allow tracking when Apple asks.</li>
+    <li>No tracking across other apps or websites unless you allow it when Apple asks, and then only to match an install to the ad that brought it.</li>
     <li>No selling, renting or trading of your data.</li>
     <li>No reading of your contacts, photos or location.</li>
     <li>No listening. The microphone is on only after you tap it to say a task, it goes off when you pause, and what it hears stays on your iPhone.</li>
@@ -121,8 +128,9 @@
   <h2>Who else handles data<i>.</i></h2>
   <div class="scroll"><table>
     <tr><th>Company</th><th>What for</th><th>When</th></tr>
-    <tr><td>Supabase</td><td>Hosts the database that holds the encrypted copy of synced lists and of shared lists, the founding seats and invitations, and referrals</td><td>Only if you turn on sync, share or join a list, take a seat or an invitation, or share or use a referral code. The home page asks it how many seats are left</td></tr>
-    <tr><td>Apple</td><td>App Store and payments. iCloud Keychain, which keeps your sync key between your own devices. Apple's push service, which delivers shared-list notifications (encrypted)</td><td>When you download or buy. iCloud Keychain only if you switch on Keep my key in iCloud Keychain. Push only for an iPhone in a shared list with Shared list news on</td></tr>
+    <tr><td>Supabase</td><td>Hosts the database that holds the encrypted copy of synced lists and of shared lists, the founding seats and invitations, and referrals, and the counting in the iPhone app</td><td>Counting: in the iPhone app from version 1.7. The rest only if you turn on sync, share or join a list, take a seat or an invitation, or share or use a referral code. The home page asks it how many seats are left</td></tr>
+    <tr><td>Apple</td><td>App Store and payments. iCloud Keychain, which keeps your sync key between your own devices. Apple's push service, which delivers shared-list notifications (encrypted) and Give &amp; get notifications</td><td>When you download or buy. iCloud Keychain only if you switch on Keep my key in iCloud Keychain. Push only for an iPhone in a shared list with Shared list news on, or with Tell me when a friend joins on</td></tr>
+    <tr><td>AppsFlyer</td><td>Works out which ad, if any, brought an install, and tells that ad network about the install, a few fixed steps and a plan bought</td><td>In the iPhone app, from version 1.7. The advertising identifier only if you allow tracking</td></tr>
     <tr><td>GitHub</td><td>Hosts this website and the web version of Do.</td><td>When you use the web version, or its gist sync</td></tr>
   </table></div>
   <p>These companies may process data in countries other than your own. Like any internet service, they keep short-lived technical logs, such as IP addresses, when your device contacts them.</p>
@@ -133,6 +141,8 @@
     <li><b>The encrypted copy of synced lists:</b> until you erase it in the app.</li>
     <li><b>The encrypted copy of a shared list:</b> until its owner stops sharing it. What is left under an old key after a change is a short encrypted note with no tasks, deleted after about 45 days. An invitation nobody collects is replaced by the next one and holds nothing readable.</li>
     <li><b>A push address for shared-list notifications:</b> until you switch Shared list news off, leave the list, or the list's copy is deleted.</li>
+    <li><b>The counts from the iPhone app:</b> about 13 months (400 days), then deleted. Only totals are looked at.</li>
+    <li><b>A push address for Give &amp; get:</b> until you switch Tell me when a friend joins off, or stop using your referral code.</li>
     <li><b>The key in iCloud Keychain:</b> until you switch that off in the app, which removes it.</li>
     <li><b>A founding seat or an invitation:</b> until you give it up in the app. A seat that no device has opened for a long time may be released for someone else.</li>
     <li><b>Your referral code:</b> until you stop using it in the app. The record of a referred purchase (Apple's transaction number, plan, date, refunded or not) is kept while the referral programme runs, so that one purchase can never be counted twice.</li>
@@ -142,7 +152,7 @@
   <ul>
     <li>Use Do. without sync. It is optional, and there is no account either way.</li>
     <li>Give up a founding seat, or forget an invitation, at any time. Open the Menu and look under Founding members. The record is deleted from the server straight away.</li>
-    <li>Stop using your referral code at any time. Open the Menu, then Refer a friend, then How it works. The code and its rewards are deleted from the server straight away; friends already counted stay counted.</li>
+    <li>Stop using your referral code at any time. Open the Menu, then Give &amp; get, then More about referrals. The code and its rewards are deleted from the server straight away; friends already counted stay counted.</li>
     <li>Turn calendar access, the microphone or speech recognition off at any time in Settings on your iPhone.</li>
     <li>Leave a shared list at any time, or, as its owner, remove someone or stop sharing it. Open the list, tap Share, then the people in it. When you leave, the list is taken off your device and the others keep it. When the owner stops sharing, or removes someone, the copy each person already has stays on their device.</li>
     <li>Switch <b>Keep my key in iCloud Keychain</b> off at any time in the Menu. The key is removed from iCloud Keychain.</li>

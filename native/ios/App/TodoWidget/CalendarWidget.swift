@@ -215,11 +215,14 @@ enum CalStore {
 
     /// A meeting's start and end, "2pm–3:45pm", wherever there is room
     /// for both: how long it is matters as much as when it starts. One
-    /// already running reads "now–3:45pm". Tasks are a moment and all-day
-    /// events have no hours, so those keep label(). `compact` drops the
-    /// first "pm" when both ends share it, "2–3:45pm", for narrow columns.
+    /// already running reads "now–3:45pm". All-day events have no hours,
+    /// so those keep label(), as does a task with no length, which is a
+    /// moment. A task given a length (1.7) has an end, and shows it until
+    /// its time comes; after that it is a task that is due, and says so.
+    /// `compact` drops the first "pm" when both ends share it, "2–3:45pm",
+    /// for narrow columns.
     static func span(_ it: CalItem, at now: Date, compact: Bool = false) -> String {
-        if it.isAllDay || it.isTask || it.end <= it.start { return label(it, at: now) }
+        if it.isAllDay || it.isTask && it.startsAt <= now || it.end <= it.start { return label(it, at: now) }
         let end = clock(it.endsAt)
         if it.isNow(at: now) { return WL.t("now") + "\u{2013}" + end }
         var start = clock(it.startsAt)

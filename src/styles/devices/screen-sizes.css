@@ -204,6 +204,10 @@
     .smart-due { font-size: 9.5px; line-height: 1.35; gap: 4px; padding: 3px 6px; margin-bottom: 4px; }
     .smart-due .sd-off { font-size: 9px; padding: 3px 5px; }
     .smart-due.tip { padding: 1px 0 3px; }
+    .len-row { gap: 4px; margin-bottom: 4px; }
+    .len-label { font-size: 8px; letter-spacing: 0.3px; padding-top: 4px; }
+    .len-chip { font-size: 9.5px; padding: 2px 6px; }
+    .len-end { font-size: 12px; padding: 2px 4px; }
     .task-row { gap: 7px; padding: 8px 0; }
     .task-circle { width: 18px; height: 18px; }
     .task-text { font-size: 14px; line-height: 1.45; }

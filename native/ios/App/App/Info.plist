@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>AppsFlyerDevKey</key>
+	<string>REPLACE_WITH_APPSFLYER_DEV_KEY</string>
 	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
@@ -53,6 +55,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAdvertisingAttributionReportEndpoint</key>
+	<string>https://appsflyer-skadnetwork.com/</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Do. shows your meetings beside your tasks, so the Calendar is your whole day rather than half of it. If you turn on Show my meetings on my other devices, they also travel inside your encrypted sync, which only your devices can read. If you turn on Add my dated tasks to Apple Calendar, Do. writes them into a calendar of its own called Do. and never changes any other calendar.</string>
 	<key>NSCalendarsUsageDescription</key>
@@ -61,6 +65,8 @@
 	<string>Do. listens only after you tap the microphone button, and stops when you pause, to turn what you say into a task. The sound is turned into words on this iPhone and is never recorded, kept or sent anywhere.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Do. turns what you say into a task, and asks your iPhone to do it on the device itself. In Do. your voice and your words are not sent to Apple or to anyone else.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Allow this to let Do. know which ad, if any, brought you here, so we spend less on ads that do not help. Your lists, tasks and notes are never part of this: they stay encrypted and nobody else can read them.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
@@ -70,6 +76,18 @@
 		<dict>
 			<key>SKAdNetworkIdentifier</key>
 			<string>n38lu8286q.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>238da6jt44.skadnetwork</string>
+		</dict>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>22mmun2rn5.skadnetwork</string>
 		</dict>
 	</array>
 	<key>UIApplicationSceneManifest</key>

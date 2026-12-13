@@ -11,8 +11,11 @@
 
      connect-src allows any https host on purpose: a calendar feed can live
      anywhere, and the alternative is an allow-list that breaks the moment
-     somebody pastes their own. Everything else is closed. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iNytZoGsdVJvNM/sFR8vc/wvPYalsrq7LP1eKJI5d58=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+     somebody pastes their own. Everything else is closed.
+
+     media-src and img-src name the website (1.7): the 2-minute film, its
+     poster and its subtitles stream from there instead of being bundled. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NLrebWfQBKwVoupGCBknF6DXpAc7klxamMMCtm00f4o=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -716,6 +719,15 @@
   .team-mine-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
   /* a shared list that takes nothing new for now, and why (1.3) */
   .team-paused { margin: 2px 0 10px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; font: 500 12.5px/1.45 var(--sans); color: var(--ink-soft); background: var(--card); }
+  .team-paused-text { margin: 0; }
+  /* 1.7: no dead ends. A limit says why, with a button to the plans (picture 12) */
+  .plan-adds-btn { display: inline-block; margin-top: 9px; padding: 9px 14px; min-height: 38px; border: none; border-radius: 9px;
+                   background: var(--red); color: #fff; font: 700 13.5px/1.2 var(--sans); cursor: pointer; text-align: center; }
+  .limit-card { margin: 2px 0 12px; padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 12px; background: var(--card); text-align: start; }
+  .limit-title { margin: 0 0 6px; font: 600 17px/1.25 var(--serif); color: var(--ink); }
+  .limit-line { margin: 0; font: 13.5px/1.45 var(--sans); color: var(--ink-soft); }
+  .limit-card .plan-adds-btn { margin-top: 12px; }
+  .picker-limit { grid-column: 1 / -1; margin: 0; }
 
   /* ── Repeating scheduled tasks (1.5) ── */
   .rep-sec {
@@ -917,25 +929,21 @@
     background: color-mix(in srgb, var(--violet, #735a99) 12%, transparent);
   }
 
-  /* 1.6: the one-time card about the referral code */
+  /* 1.7: the line about Give & get, in place of 1.6's one-time card. Slim,
+     so the day's tasks stay the first thing on the screen. */
   .today-refer {
-    position: relative; margin: 4px 0 14px; padding: 16px 44px 16px 18px; border-radius: 16px;
-    background: linear-gradient(160deg, #c8553d, #a8432f); color: #fff;
-    box-shadow: 0 6px 18px rgba(var(--shade-rgb), .18);
+    display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+    margin: 2px 0 12px; padding: 10px 12px; min-height: 44px; text-align: start;
+    border: 1.5px solid color-mix(in srgb, var(--red) 55%, transparent); border-radius: 12px;
+    background: var(--red-wash); color: var(--red); cursor: pointer;
+    font: 700 14px/1.35 var(--sans); -webkit-tap-highlight-color: transparent;
   }
-  .today-refer-title { margin: 0 0 6px; font: 700 21px/1.2 var(--serif); color: #fff; }
-  .today-refer-body { margin: 0 0 12px; font: 15px/1.45 var(--sans); color: rgba(255, 255, 255, .92); }
-  .today-refer-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .today-refer-share {
-    min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #fff; color: #a8432f;
-    font: 700 15px/1 var(--sans); cursor: pointer;
-  }
-  .today-refer-later, .today-refer-x {
-    min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: none; color: #fff;
-    font: 600 15px/1 var(--sans); cursor: pointer;
-  }
-  .today-refer-x { position: absolute; top: 4px; right: 2px; padding: 0; font-size: 24px; font-weight: 400; }
-  .today-refer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .today-refer:active { background: color-mix(in srgb, var(--red) 14%, var(--red-wash)); }
+  .today-refer-gift { flex: none; font-size: 20px; line-height: 1; }
+  .today-refer-text { flex: 1; min-width: 0; }
+  .today-refer-chev { flex: none; font-size: 20px; line-height: 1; opacity: .8; }
+  html[dir="rtl"] .today-refer-chev { transform: scaleX(-1); }
+  .today-refer:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   /* ── Due dates ───────────────────────────── */
   .due-row {
     display: flex;
@@ -1005,6 +1013,89 @@
   /* The one-time hint, which is advice rather than a decision */
   .smart-due.tip { color: var(--ink-faint); background: none; padding: 2px 0 6px; }
   body.nl-tip-done .smart-due.tip { display: none !important; }
+
+  /* How long it lasts (1.7): one quiet line of small buttons under a due
+     time. It is never a question that has to be answered, so it is drawn
+     smaller and fainter than the date above it. Where one line is not
+     enough the buttons wrap: scrolling sideways hid End time off the edge,
+     where nobody would find it. */
+  .len-row {
+    display: none;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 0 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .len-row.show { display: flex; }
+  .len-label {
+    flex: none;
+    padding-top: 6px;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+  .len-chips {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .len-chip {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: rgba(var(--ink-rgb), .06);
+    border: 1px solid transparent;
+    border-radius: 20px;
+    padding: 4px 9px;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .len-chip.on {
+    color: var(--ink);
+    font-weight: 700;
+    background: var(--card);
+    border-color: var(--ink-faint);
+  }
+  .len-chip[data-len="end"].open:not(.on) { border-color: var(--rule); }
+  .len-end {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 3px 6px;
+    outline: none;
+  }
+  .len-end[hidden] { display: none; }
+  /* in a task's own date row it takes a line of its own, like the repeat menu */
+  .due-edit-row .len-row { flex: 1 1 100%; margin: 0; }
+  /* and in the calendar's new task box, under what is being typed */
+  .cal-new .len-row { margin: 6px 0 2px; }
+  /* docked above the keyboard, the chips keep to one line that scrolls
+     sideways: wrapped onto two, the sheet grew tall enough on a short screen
+     (the closed iPhone Duo) to cover the line at the time that was tapped */
+  .cal-new.docked .len-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .cal-new.docked .len-chips::-webkit-scrollbar { display: none; }
+  /* how long, after the due time on a task row and on the Today screen */
+  .task-len, .today-len { color: var(--ink-faint); }
+  /* an all day task above the hours, in its list's colour rather than a meeting's */
+  .cal-allchip.cal-alltask {
+    background: color-mix(in srgb, var(--item, #b3701f) 14%, transparent);
+    border-left-color: var(--item, #b3701f);
+  }
 
   .task-due { cursor: pointer; }
   /* display: the Today screen's own ".today { display: none }" above also
@@ -2807,6 +2898,108 @@
   .menu-sheet a.tu-send, .menu-sheet a.tu-send:visited, .menu-sheet a.tu-send:hover { color: #fff; text-decoration: none; }
   .tu-send[aria-disabled="true"] { opacity: .45; pointer-events: none; }
   .tu-note { margin: 10px 4px 0; text-align: center; font: 13px/1.4 var(--serif); color: var(--ink-soft); }
+
+  /* ── Give & get (1.7) ── */
+  /* The gift in the toolbar, beside the bell: red, so it is seen, with the
+     number of friends who joined. As tall as the buttons with words: an
+     invisible letter sets the height, as for the bell. */
+  .toolbar .gift-btn { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    background: var(--red); border-color: var(--red); color: #fff; padding-left: 9px; padding-right: 9px; }
+  .toolbar .gift-btn::before { content: "\200b"; display: inline-block; width: 0; }
+  .toolbar .gift-btn:hover { color: #fff; border-color: var(--red); }
+  .toolbar .gift-btn[hidden] { display: none !important; }
+  .gift-btn svg { flex: none; width: calc(var(--bell, 18px) * .9); height: calc(var(--bell, 18px) * .9); margin: -4px 0;
+    fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .gift-count { letter-spacing: 0; }
+  .gift-count:empty { display: none; }
+  @media (max-width: 440px) { .toolbar .gift-btn { padding-left: 6px; padding-right: 6px; gap: 3px; } }
+  /* the gift takes the room of the small "My Lists" label on phones: in French,
+     Spanish and Portuguese the row would otherwise push Menu off the screen */
+  @media (max-width: 430px) {
+    html:not(.has-pill):not(.pill-top) .toolbar:has(#gift-btn:not([hidden])) h1 { display: none; }
+  }
+  @media (max-width: 349px) {
+    .toolbar .gift-btn { padding-left: 4px; padding-right: 4px; }
+    /* at 320 points the longer French, Spanish, Portuguese and Italian words leave no
+       room at all: the gift stays off the row there (the line on Today and
+       the Menu still lead to Give & get) */
+    html:lang(fr):not(.has-pill):not(.pill-top) .toolbar .gift-btn,
+    html:lang(es):not(.has-pill):not(.pill-top) .toolbar .gift-btn,
+    html:lang(pt):not(.has-pill):not(.pill-top) .toolbar .gift-btn,
+    html:lang(it):not(.has-pill):not(.pill-top) .toolbar .gift-btn { display: none !important; }
+  }
+  /* the round buttons beside the Duo's status area: the symbol in red on the
+     button's own colour, the number as a badge, like the bell's */
+  html.has-pill #gift-btn, html.pill-top #gift-btn { min-width: 0; }
+  html.has-pill #gift-btn svg, html.pill-top #gift-btn svg {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+    width: calc(var(--rail-b, 52px) * .46); height: calc(var(--rail-b, 52px) * .46); stroke: var(--red); }
+  html.has-pill #gift-btn .gift-count, html.pill-top #gift-btn .gift-count {
+    position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+    border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--sans); text-align: center; }
+
+  /* The Give & get page */
+  .gg-hero {
+    margin: 4px 0 16px; padding: 20px 16px 16px; border-radius: 16px; text-align: center; color: #fff;
+    background: linear-gradient(160deg, #c8553d, #a8432f); box-shadow: 0 6px 18px rgba(var(--shade-rgb), .16);
+  }
+  .gg-count { font: 700 64px/1 var(--serif); font-variant-numeric: tabular-nums; }
+  .gg-label { margin-top: 6px; font: 700 15px/1.3 var(--sans); }
+  .gg-live { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 5px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, .16); font: 700 11px/1 var(--sans); letter-spacing: 1.4px; text-transform: uppercase; }
+  .gg-dot { width: 7px; height: 7px; border-radius: 50%; background: #7ee08f; }
+  .gg-live.off .gg-dot { background: rgba(255, 255, 255, .5); }
+  .gg-progress { margin: 0 0 16px; }
+  .gg-progress-t { margin-bottom: 7px; font: 700 11px/1.3 var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-soft); }
+  .gg-bar { height: 10px; border-radius: 5px; background: var(--hover); overflow: hidden; }
+  .gg-bar i { display: block; height: 100%; width: 0; min-width: 10px; border-radius: 5px; background: var(--red); transition: width .4s ease; }
+  html[dir="rtl"] .gg-bar i { margin-inline-start: 0; }
+  .gg-code { width: max-content; max-width: 100%; margin: 0 auto 14px; padding: 8px 18px; box-sizing: border-box;
+    border: 2px dashed var(--red); border-radius: 10px; color: var(--ink);
+    font: 700 24px/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 2px; user-select: all; -webkit-user-select: all; }
+  .gg-send { min-height: 48px; letter-spacing: 0; }
+  .gg-friends { list-style: none; margin: 0; padding: 0; }
+  .gg-friend { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    padding: 11px 2px; border-bottom: 1px solid var(--rule); font: 14px/1.35 var(--sans); }
+  .gg-friend-when { color: var(--ink-soft); }
+  .gg-friend-what { flex: 1 1 auto; font-weight: 700; text-align: end; }
+  .gg-friend-what.sub { color: var(--green); }
+  .gg-friend-what.free { color: #b07a1e; }
+  html[data-theme="dark"] .gg-friend-what.free { color: #e0b05a; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .gg-friend-what.free { color: #e0b05a; } }
+  .gg-names { text-align: center; }
+  .gg-how { margin: 0 0 12px; padding-inline-start: 22px; font: 14px/1.45 var(--sans); color: var(--ink); }
+  .gg-how li { margin: 3px 0; }
+
+  /* the shared-list invitation: the gift goes with it */
+  .team-gift { margin: 4px 0 12px; padding: 12px 14px; border-radius: 12px; color: #fff;
+    background: linear-gradient(160deg, #c8553d, #a8432f); font: 14px/1.4 var(--sans); }
+  .team-gift b { display: block; margin-bottom: 3px; font: 700 17px/1.25 var(--serif); }
+
+  /* "All done today": a card at the foot of the screen, at a good moment */
+  .ref-done {
+    position: fixed; z-index: 45; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    max-width: 480px; margin: 0 auto; padding: 16px 18px 14px; border-radius: 16px; box-sizing: border-box;
+    background: var(--ink); color: var(--card); box-shadow: 0 14px 40px rgba(var(--shade-rgb), .3);
+    opacity: 0; transform: translateY(16px); transition: opacity .25s ease, transform .25s ease;
+  }
+  .ref-done.show { opacity: 1; transform: none; }
+  .ref-done-title { margin: 0 0 6px; font: 700 21px/1.2 var(--serif); color: var(--card); }
+  .ref-done-body { margin: 0 0 12px; font: 15px/1.45 var(--sans); }
+  .ref-done-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ref-done-send { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--red); color: #fff; font: 700 15px/1 var(--sans); cursor: pointer; }
+  .ref-done-later { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: none; color: var(--card); opacity: .8; font: 600 15px/1 var(--sans); cursor: pointer; }
+  .ref-done button:focus-visible { outline: 2px solid var(--card); outline-offset: 2px; }
+  html.has-pill .ref-done { right: calc(var(--side, 12px) + 6px); }
+  @media (prefers-reduced-motion: reduce) { .ref-done { transition: none; } }
+
+  /* the web page a friend's link opens without the app */
+  .ref-banner p { margin: 0 0 6px; }
+  .ref-banner .ref-banner-code { font: 700 18px/1.3 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 1px; }
+  .ref-banner .ref-banner-tip { color: var(--ink-soft); font-size: 13px; }
+  .ref-banner .ref-banner-get { display: block; margin: 8px 0 0; text-align: center; text-decoration: none; }
+  html[dir="rtl"] .ref-banner { padding: 14px 16px 14px 44px; }
+  html[dir="rtl"] .ref-banner .ref-banner-x { right: auto; left: 6px; }
   /* Phones (iPhone 16 Pro & co.): keep the two lists side by side, just compact.
      NOTE: must stay AFTER the base rules — equal specificity, cascade order decides.
      Inputs stay at 16px so iOS Safari doesn't zoom-jump when they're focused.
@@ -2937,6 +3130,7 @@
     .panel.collapsed .add-row,
     .panel.collapsed .due-row,
     .panel.collapsed .smart-due,
+    .panel.collapsed .len-row,
     .panel.collapsed .task-list,
     .panel.collapsed .note-compose,
     .panel.collapsed .note-filter,
@@ -3015,6 +3209,11 @@
     .due-label { font-size: 9px; letter-spacing: 0.5px; }
     .due-input { font-size: 16px; padding: 5px 8px; border-radius: 7px; }
     .smart-due { font-size: 11px; gap: 6px; margin-bottom: 6px; }
+    .len-row { gap: 6px; margin-bottom: 6px; }
+    .len-label { font-size: 9px; letter-spacing: 0.5px; padding-top: 8px; }
+    .len-chip { font-size: 11.5px; padding: 5px 8px; }
+    /* 16px, or iOS zooms the page in when the clock is tapped */
+    .len-end { font-size: 16px; padding: 3px 6px; border-radius: 7px; }
     .task-row { gap: 11px; padding: 13px 0; }
     .task-circle { width: 22px; height: 22px; border-width: 2px; margin-top: 0; }
     .task-text { font-family: var(--sans); font-size: 15px; line-height: 1.5; }
@@ -3551,6 +3750,10 @@
     .smart-due { font-size: 9.5px; line-height: 1.35; gap: 4px; padding: 3px 6px; margin-bottom: 4px; }
     .smart-due .sd-off { font-size: 9px; padding: 3px 5px; }
     .smart-due.tip { padding: 1px 0 3px; }
+    .len-row { gap: 4px; margin-bottom: 4px; }
+    .len-label { font-size: 8px; letter-spacing: 0.3px; padding-top: 4px; }
+    .len-chip { font-size: 9.5px; padding: 2px 6px; }
+    .len-end { font-size: 12px; padding: 2px 4px; }
     .task-row { gap: 7px; padding: 8px 0; }
     .task-circle { width: 18px; height: 18px; }
     .task-text { font-size: 14px; line-height: 1.45; }
@@ -3925,6 +4128,113 @@
     .guide-three-page .guide-three, .guide-three-page .guide-ideas { max-width: none; }
     .guide-three-page .guide-ideas { justify-content: flex-start; }
   }
+
+  /* "Got a code from a friend?" on the welcome page (1.7): small, so it is
+     there for whoever has one and easy to pass by for everyone else */
+  .guide-code-slot:empty { display: none; }
+  .guide-code { width: 100%; max-width: 340px; margin: 14px auto 0; padding: 12px 14px 8px; box-sizing: border-box;
+    border: 1px dashed var(--rule); border-radius: 14px; text-align: center; }
+  .guide-code-q { margin: 0 0 8px; font: 700 14px/1.3 var(--sans); color: var(--ink); }
+  .guide-code-row { display: flex; gap: 8px; }
+  .guide-code-input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; box-sizing: border-box;
+    border: 1px solid var(--rule); border-radius: 10px; background: var(--field); color: var(--ink);
+    font: 600 16px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 1px; text-transform: uppercase; text-align: center; }
+  .guide-code-input::placeholder { color: var(--ink-faint); letter-spacing: 2px; }
+  .guide-code-paste { flex: none; min-width: 72px; height: 44px; padding: 0 14px; border: 0; border-radius: 10px;
+    background: var(--red); color: #fff; font: 700 15px/1 var(--sans); cursor: pointer; }
+  .guide-code-msg { min-height: 1.3em; margin: 6px 0 0; font: 13px/1.3 var(--sans); color: var(--ink-soft); }
+  .guide-code-ok { display: inline-block; margin: 0 0 4px; padding: 7px 14px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green); font: 700 15px/1.2 var(--sans); }
+  /* ── The 2-minute film (1.7) ──────────────────────────────
+     The steps' paper and buttons around an upright film. On a phone it is
+     the whole screen: the film as large as it fits, Close at the top, and
+     the chapters as a row of chips under it that a finger scrolls. */
+  .tut-film {
+    flex: none; align-self: center; display: inline-flex; align-items: center; gap: 9px;
+    min-height: 40px; margin: 6px 22px 2px; padding: 0 16px 0 13px;
+    border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink);
+    font: 600 14px/1.2 var(--sans); cursor: pointer; box-shadow: 0 1px 2px rgba(var(--shade-rgb), .08);
+  }
+  /* a play triangle: media controls point the same way in every language */
+  .tut-film::before {
+    content: ""; flex: none; width: 0; height: 0;
+    border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent var(--red);
+  }
+  .tut-film:active { transform: scale(.98); }
+  .tut-film:focus:not(:focus-visible) { outline: none; }
+
+  /* the tour's first page: a quiet way to watch instead of reading */
+  .guide-film-link {
+    margin-top: 14px; min-height: 44px; padding: 0 10px; border: 0; background: none; cursor: pointer;
+    font: 600 14px/1.3 var(--sans); color: var(--ink-soft);
+    text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), .3); text-underline-offset: 4px;
+  }
+  .guide-film-link:hover, .guide-film-link:focus-visible { color: var(--ink); }
+
+  .film {
+    position: fixed; inset: 0; z-index: 72; display: none;
+    background: rgba(var(--shade-rgb), 0.45);
+    align-items: center; justify-content: center;
+    font-family: var(--sans); color: var(--ink);
+  }
+  .film.show { display: flex; }
+  .film-sheet {
+    position: relative; display: flex; flex-direction: column;
+    width: min(460px, 100vw); height: min(860px, 100vh); height: min(860px, 100dvh);
+    background: var(--paper); border-radius: 22px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(var(--shade-rgb), .28);
+  }
+  .film-top {
+    display: flex; align-items: center; justify-content: space-between; flex: none;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0 22px;
+  }
+  .film-title { font: 600 13px/1 var(--sans); color: var(--ink-faint); letter-spacing: .4px; }
+  .film-stage { flex: 1; min-height: 0; position: relative; margin: 6px 12px 0; }
+  .film-video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    background: transparent; border-radius: 14px;
+  }
+  .film-video[hidden] { display: none; }
+  .film-msg {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 0 24px; text-align: center;
+  }
+  .film-msg[hidden] { display: none; }
+  /* its own name, not .guide-title: the tour counts its pages by that */
+  .film-msg .film-msg-title { font: 700 23px/1.15 var(--serif); margin: 0; }
+  .film-msg .film-msg-title .dot { color: var(--red); }
+  .film-msg .guide-body { margin: 0 0 8px; }
+  .film-chapters {
+    flex: none; display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .film-chapters[hidden] { display: none; }
+  .film-chapters::-webkit-scrollbar { display: none; }
+  .film-ch {
+    flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px;
+    border: 1px solid var(--rule); border-radius: 999px; background: var(--card); color: var(--ink-soft);
+    font: 600 13px/1 var(--sans); white-space: nowrap; cursor: pointer;
+  }
+  .film-ch-n {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px;
+    margin-inline-start: -6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 11px; box-sizing: border-box;
+  }
+  .film-ch.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  .film button:focus:not(:focus-visible) { outline: none; }
+  .film button:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 3px; }
+  @media (max-width: 520px) {
+    .film-sheet { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
+    .film-stage { margin: 4px 8px 0; }
+  }
+  /* the Duo: clear of the status pill, as the tour is */
+  html.has-pill .film { padding-right: var(--side); }
+  html.pill-top .film { padding-top: calc(var(--occl-b, 0px) + 8px); }
+  /* a short, wide screen (a phone on its side): a wider sheet, so the film
+     keeps its height and the chapters sit closer under it */
+  @media (min-width: 601px) and (max-height: 560px) {
+    .film-sheet { width: min(760px, calc(100vw - 24px)); height: calc(100vh - 16px); height: calc(100dvh - 16px); }
+    .film-chapters { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  }
   /* Phone held sideways: width is plentiful, height is the scarce resource,
      so spend the savings vertically — drop the subtitle line, thin the
      toolbar and tighten the paddings. */
@@ -4166,11 +4476,56 @@
   /* ── Print ───────────────────────────────── */
   @media print {
     html, body { background: #fff; }
-    .toolbar-btn, .add-row, .due-row, .smart-due, .task-delete, .task-datebtn, .due-bell, .clear-completed, .status-msg, .modal-overlay, .ptr-indicator, .mobile-tabs, .completed-section.trash { display: none !important; }
+    .toolbar-btn, .add-row, .due-row, .smart-due, .len-row, .task-delete, .task-datebtn, .due-bell, .clear-completed, .status-msg, .modal-overlay, .ptr-indicator, .mobile-tabs, .completed-section.trash { display: none !important; }
     .panels .panel { display: block !important; } /* print both lists even from the tab view */
     .panel { box-shadow: none; border: 1px solid var(--rule); break-inside: avoid; }
     .panels { gap: 16px; }
   }
+  /* 1.7: Do. numbers, the owner's page. Figures on cards, the funnel as
+     bars of one colour, and the line that says where people stop in red,
+     as in the picture (brand/ideas-1.7/08-numbers.jpg). */
+  .menu-sheet[data-page="numbers"] .menu-page[data-page="numbers"] { display: block; }
+  .nb-title .dot { color: var(--red); }
+  .nb-sub { margin: 0 0 12px; font: 700 11px/1.3 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+  .nb-range { margin: 0 0 4px; }
+  .nb-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 6px; }
+  .nb-kpi { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 12px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); text-align: center; min-width: 0; }
+  .nb-kpi b { font: 600 26px/1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .nb-kpi span { font: 600 12px/1.25 var(--sans); color: var(--ink-soft); }
+  .modal .nb-note { margin: 4px 2px 0; font: 13px/1.4 var(--serif); color: var(--ink-soft); }
+  .nb-bars { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 2px; }
+  .nb-bar-row { display: grid; grid-template-columns: minmax(0, 142px) minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 22px; }
+  .nb-bar-label { font: 15px/1.25 var(--sans); color: var(--ink); overflow-wrap: anywhere; }
+  .nb-bar-track { display: block; height: 18px; }
+  .nb-bar { display: block; height: 100%; border-radius: 4px; background: var(--red); min-width: 0; }
+  .nb-bar-n { min-width: 2.2em; text-align: end; font: 700 15px/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+  /* under the bar it explains, starting where the bars start */
+  .modal .nb-stop { margin: -4px 0 2px; padding-inline-start: 152px; font: 700 13px/1.35 var(--sans); color: var(--red); }
+  .nb-cols { display: flex; align-items: flex-end; gap: 2px; height: 64px; margin: 6px 0 4px; padding-bottom: 1px; border-bottom: 1px solid var(--rule); }
+  .nb-col { flex: 1 1 0; min-width: 2px; border-radius: 2px 2px 0 0; background: var(--red); opacity: .85; }
+  .nb-cols-ends { display: flex; justify-content: space-between; font: 12px/1 var(--sans); color: var(--ink-faint); }
+  .nb-kinds, .nb-sales { list-style: none; margin: 0; padding: 0; }
+  .nb-kinds li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 2px; font: 14px/1.3 var(--sans); color: var(--ink); }
+  .nb-kinds b { font-variant-numeric: tabular-nums; }
+  .nb-sales { margin-top: 6px; border-top: 1px solid var(--rule); }
+  .nb-sales li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+  .nb-sale-date { font: 13px/1.2 var(--sans); color: var(--ink-soft); }
+  .nb-sale-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .nb-sale-what b { font: 600 15px/1.25 var(--sans); color: var(--ink); }
+  .nb-sale-what small { font: 12.5px/1.25 var(--sans); color: var(--ink-soft); }
+  .nb-sale-price { font: 700 15px/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+  /* the hidden way in: the key box under the version line */
+  .version-line { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .nb-key[hidden] { display: none; }
+  .nb-key-input { display: block; width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--field); color: var(--ink); font: 16px/1.2 var(--sans); }
+  /* a small iPhone: the label column gives way */
+  @media (max-width: 380px) {
+    .nb-bar-row { grid-template-columns: minmax(0, 124px) minmax(0, 1fr) auto; gap: 8px; }
+    .modal .nb-stop { padding-inline-start: 132px; }
+    .nb-kpi b { font-size: 22px; }
+  }
+  /* a finger-sized target, though it looks like a quiet link */
+  #nb-forget { min-height: 44px; }
   /* ── Other languages (1.5) ────────────────────────────────
      Arabic reads right to left: the page is turned round by dir="rtl" on
      <html>, which flexible rows and text already follow. What is placed by
@@ -4207,6 +4562,7 @@
     <button class="toolbar-btn" id="lists-btn" title="Choose which lists show as columns" aria-haspopup="dialog" data-label="Lists">Lists</button>
     <button class="toolbar-btn" id="runs-btn" title="Show or hide the Scheduled tasks column" data-label="Scheduled">Scheduled</button>
     <button class="toolbar-btn" id="cal-btn" title="Show or hide the Calendar column" data-label="Calendar">Calendar</button>
+    <button class="toolbar-btn gift-btn" id="gift-btn" type="button" data-label="Give" aria-label="Give &amp; get" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20"/><path d="M12 8.5C10.6 5.2 7 4.6 7 6.6c0 1.4 2.4 1.9 5 1.9zM12 8.5c1.4-3.3 5-3.9 5-1.9 0 1.4-2.4 1.9-5 1.9z"/></svg><span class="gift-count"></span></button>
     <button class="toolbar-btn bell-btn" id="bell-btn" type="button" data-label="Alerts" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bell-count"></span></button>
     <button class="toolbar-btn" id="sync-btn" data-label="Menu">Menu</button>
   </div>
@@ -4247,11 +4603,22 @@
       <button class="menu-row menu-go" type="button" id="menu-go-devices" data-go="devices"><span>Devices and recovery<small class="menu-sub" id="menu-devices-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-member" data-go="member"><span>Membership<small class="menu-sub" id="menu-member-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Refer a friend</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Give &amp; get<small class="menu-sub" id="menu-refer-sub">A free month for a friend, and one for you</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
       <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">15 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-tellus" data-go="tellus"><span>Tell us what would help<small class="menu-sub">One line to the person who makes Do.</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-numbers" data-go="numbers" style="display:none"><span>Do. numbers<small class="menu-sub">Only on this iPhone</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+    </section>
+    <section class="menu-page" data-page="numbers">
+      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2 class="nb-title">Do. numbers<span class="dot">.</span></h2>
+      <p class="nb-sub" id="nb-sub">Last 30 days · only for you</p>
+      <div class="theme-seg nb-range" id="nb-range" role="radiogroup" aria-label="Days"><button type="button" role="radio" data-nb-days="7">7 days</button><button type="button" role="radio" data-nb-days="30" aria-checked="true">30 days</button><button type="button" role="radio" data-nb-days="90">90 days</button></div>
+      <p class="modal-hint" id="nb-msg" role="status"></p>
+      <div class="nb-body" id="nb-body"></div>
+      <button class="modal-btn" id="nb-refresh" type="button">Refresh</button>
+      <button class="modal-btn quiet" id="nb-forget" type="button">Forget this key</button>
     </section>
     <section class="menu-page" data-page="inbox">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
@@ -4615,7 +4982,7 @@
     </section>
     <section class="menu-page" data-page="refer">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
-      <h2>Refer a friend</h2>
+      <h2>Give &amp; get</h2>
       <div id="referral-box" style="display:none">
         
         <div id="ref-friend" style="display:none">
@@ -4624,21 +4991,41 @@
           <button class="modal-btn primary" id="ref-friend-plans" style="display:none">See the plans</button>
         </div>
         <div id="ref-mine">
-          <p><b>Give a month, get a month.</b> Share your code. When a friend subscribes with it, you both get a free month. Every 10 friends, you get a free year.</p>
-          <div class="vault-code" id="ref-code">&nbsp;</div>
-          <button class="modal-btn" id="ref-share-btn">Share my code</button>
+          <div class="gg-hero">
+            <div class="gg-count" id="ref-joined">0</div>
+            <div class="gg-label" id="ref-joined-label">friends joined with your code</div>
+            <div class="gg-live off" id="ref-live"><span class="gg-dot" aria-hidden="true"></span><span id="ref-live-text">Live</span></div>
+          </div>
+          <div class="gg-progress">
+            <div class="gg-progress-t" id="ref-progress-t" aria-hidden="true"></div>
+            <div class="gg-bar" id="ref-bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i id="ref-bar-fill"></i></div>
+          </div>
+          <div class="gg-code" id="ref-code">&nbsp;</div>
+          <button class="modal-btn primary gg-send" id="ref-share-btn">Send to a friend &middot; you both get a month</button>
           <p class="modal-hint" id="ref-tally" role="status"></p>
+          <div id="ref-friends-box" style="display:none">
+            <div class="menu-group">Your friends</div>
+            <ul class="gg-friends" id="ref-friends"></ul>
+            <p class="modal-hint gg-names">Do. never learns your friends&rsquo; names. You see only when each one joined.</p>
+          </div>
           <div id="ref-rewards"></div>
+          <div class="menu-group">How it works</div>
+          <ol class="gg-how">
+            <li>Send your code to a friend.</li>
+            <li>They enter it in Do. and subscribe. Their first month is free.</li>
+            <li>14 days later, your free month is here. 10 friends make a free year.</li>
+          </ol>
+          <label class="menu-row menu-switch" id="ref-push-row" for="ref-push-switch" style="display:none"><span>Tell me when a friend joins<small class="menu-sub">A notification on this iPhone</small></span><input type="checkbox" class="switch" id="ref-push-switch" role="switch" checked></label>
         </div>
         <div id="ref-enter">
-          <div class="cloud-or">Have a friend's code?</div>
+          <div class="cloud-or">Got a code from a friend?</div>
           <p class="modal-hint">Enter it before you subscribe to get your first month free.</p>
           <input class="sync-token" id="ref-input" placeholder="Referral code" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button class="modal-btn" id="ref-use-btn">Use this code</button>
           <p class="modal-hint" id="ref-msg" role="status"></p>
         </div>
         <details class="modal-details" id="ref-how">
-          <summary>How it works</summary>
+          <summary>More about referrals</summary>
           <p class="modal-hint">Your friend enters your code in Do. before they subscribe, monthly or yearly. Their free month appears in the app as soon as they subscribe, to redeem in the App Store. Yours appears 14 days after their first payment, as long as it was not refunded. Every 10 friends who count this way, you also get a free year.</p>
           <p class="modal-hint">Free months and years are Apple codes, redeemed in the App Store. Each works once and has to be redeemed within six months. After a free month or year the plan renews at its usual price unless you cancel it in Settings › Apple Account › Subscriptions. One referral per friend; a code cannot be used by the person it belongs to. No names or email addresses are involved: your code is a code.</p>
           <p class="modal-hint">Stopping deletes your code and its rewards from the server. Friends already counted stay counted, and the code stops working for anyone new. If you open this again later, you get a new code.</p>
@@ -4657,7 +5044,10 @@
           <li><b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server.</li>
           <li><b>A shared list,</b> only if you share or join one: a scrambled copy of that list goes to the app's server, with the name you typed for it inside. Only the people in the list hold its key, so nobody else can read the list or the names.</li>
           <li><b>Shared list news,</b> on an iPhone in a shared list: the phone's push address for that list, so a task someone adds can ring it. Who added what travels sealed with the list's key: the server passes it to Apple and cannot read it. Switch it off in the Menu and the address is deleted.</li>
-          <li><b>Never:</b> no email address, no counting of who opens the app, no advertising, no tracking. A name is asked for only in a shared list, and it is whatever you choose to type.</li>
+          <li><b>Counting, in the iPhone app:</b> a random number made on this phone, and which steps were taken, such as opening Do. that day, finishing the tour or seeing the plans. It goes only to Do.&rsquo;s own server. Never what you write, your name or where you are.</li>
+          <li><b>Which ad brought you,</b> in the iPhone app: if you came from an ad, AppsFlyer tells the ad network that Do. was installed, that a few steps were taken (the tour finished, a first task, the plans seen) and whether a plan was bought. Your phone's advertising identifier goes with it only if you allow it when Apple asks. Never what you write, and never your lists.</li>
+          <li><b>Give &amp; get,</b> on an iPhone with a referral code: the code, a number made on the phone that stands behind it, and, if you allow notifications, the phone&rsquo;s push address, so a friend joining with your code can ring it. Friends show up as a date and how far they got, never a name. Switch off &ldquo;Tell me when a friend joins&rdquo; and the address is deleted.</li>
+          <li><b>Never:</b> no email address, no advertising inside Do., and no tracking across other apps or websites unless you allow it when Apple asks. A name is asked for only in a shared list, and it is whatever you choose to type.</li>
           <li><b>Your voice,</b> when you add a task by saying it on iPhone, is turned into words on the phone itself. It is not recorded and not sent anywhere.</li>
           <li><b>Your calendar</b> is read on this device and is not sent, unless you switch on <b>Show my meetings on my other devices</b> in the Calendar settings. Then your meetings for the next 8 weeks travel only inside the scrambled copy, which nobody else can read.</li>
           <li><b>A founding seat,</b> only if you take one: a random code and your seat number. No name and no email address.</li>
@@ -4669,6 +5059,12 @@
       <button class="modal-btn quiet" id="guide-replay">Show the quick tour again</button>
       <p class="modal-hint" id="secrets-line" style="display:none"></p>
       <p class="modal-hint version-line" id="version-line"></p>
+      <div class="nb-key" id="nb-key" hidden>
+        <label class="menu-group" for="nb-key-input">Owner key</label>
+        <input type="password" class="nb-key-input" id="nb-key-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="modal-btn" id="nb-key-btn" type="button">Unlock</button>
+        <p class="modal-hint" id="nb-key-msg" role="status"></p>
+      </div>
     </section>
     <div class="modal-actions">
       <button class="toolbar-btn" id="sync-modal-close">Close</button>
@@ -4730,6 +5126,7 @@
     </div>
     <div id="team-invite" style="display:none">
       <h3 class="member-h">Invite people</h3>
+      <div class="team-gift" id="team-gift" style="display:none"><b>Your gift goes with it &#x1F381;</b><span>If they are new to Do. and subscribe, you both get a free month.</span></div>
       <ol class="how-steps" id="team-invite-steps">
         <li class="how-step" data-step="send"><span class="how-n" aria-hidden="true"></span><div class="how-b">
           <button class="modal-btn primary" id="team-send-btn">Send the invitation link</button>
@@ -4902,12 +5299,29 @@
 <div class="tut" id="tut" role="dialog" aria-modal="true" aria-label="How to use Do.">
   <div class="tut-sheet">
     <div class="tut-top"><span class="tut-count" id="tut-count" aria-live="polite"></span><button class="guide-text-btn" id="tut-close">Close</button></div>
+    <button class="tut-film" id="tut-film" type="button">Watch the 2-minute film</button>
     <div class="tut-track" id="tut-track"></div>
     <div class="guide-nav">
       <button class="guide-text-btn" id="tut-back">Back</button>
       <span></span>
       <button class="guide-next" id="tut-next">Next</button>
     </div>
+  </div>
+</div>
+<!-- The 2-minute film (1.7): streamed from the website, with subtitles in the app's language and a chapter for each step -->
+<div class="film" id="film" role="dialog" aria-modal="true" aria-label="Watch the 2-minute film">
+  <div class="film-sheet">
+    <div class="film-top"><span class="film-title">How to use Do.</span><button class="guide-text-btn" id="film-close">Close</button></div>
+    <div class="film-stage">
+      <video class="film-video" id="film-video" playsinline webkit-playsinline controls preload="metadata" crossorigin="anonymous"></video>
+      <div class="film-msg" id="film-msg" role="status" hidden>
+        <h3 class="film-msg-title">The film did not load<span class="dot">.</span></h3>
+        <p class="guide-body">It plays from the internet. Check your connection and try again, or go through the steps with pictures.</p>
+        <button class="guide-next" id="film-steps" type="button">Show the steps</button>
+        <button class="guide-text-btn" id="film-retry" type="button">Try again</button>
+      </div>
+    </div>
+    <div class="film-chapters" id="film-chapters" role="group" aria-label="Chapters" hidden></div>
   </div>
 </div>
 <div class="ptr-indicator" id="ptr-indicator"><span class="ptr-arrow">↻</span></div>
@@ -5234,10 +5648,15 @@
   // confirmed it holds it. If the Keychain ever refuses a write the value
   // stays where it was: a token stored less well beats a sync that
   // silently stopped.
+  //
+  // 1.7: two more live here. The random number that tells this phone apart
+  // in the counts, because the Keychain outlasts a reinstall, so the same
+  // phone is not counted as a new one; and the owner's key for Do. numbers.
   var secrets = (function () {
     var KEYS = ["dia_todo_sync_v1", "dia_todo_cloud_session_v1",
                 "dia_todo_feed_token", "dia_todo_ms_v1", "dia_todo_vault_v1", "dia_todo_shared_v1",
-                "dia_todo_member_v1", "dia_todo_team_pending_v1"];
+                "dia_todo_member_v1", "dia_todo_team_pending_v1",
+                "dia_todo_install_v1", "dia_todo_owner_numbers_v1"];
     var store = plug("SecureStore");
     var vault = {};
     var ready = !store;
@@ -5364,6 +5783,268 @@
     errRecord("promise", (r && (r.message || r)) || "unhandled rejection",
       r && r.stack ? String(r.stack).split("\n")[1] || "" : "");
   });
+
+  // ── Counting (1.7) ───────────────────────────────────────
+  // To see where people stop between opening Do. and paying, the iPhone app
+  // counts a few steps: opened Do. today, reached a page of the tour, added
+  // a first task, saw the plans, subscribed, shared a referral code. Nothing
+  // goes to another company: the counts go to Do.'s own server, through one
+  // function that can only add rows (supabase-part-9-usage.sql). Nobody can
+  // read them back with the app's key; only the owner's numbers page can,
+  // with a key of its own.
+  //
+  // What is sent is a fixed word for the step and at most two numbers, for
+  // example "tour_step 4" or "task_added 3" (three tasks added that day).
+  // Never a word the person wrote: no task, list, note or calendar text, no
+  // name, no email address, no location. With each batch go the app's
+  // version, its language and the country part of the phone's language
+  // setting ("US" from "en-US"), which is a setting, not a place.
+  //
+  // Each phone is told apart by a random number made on it the first time,
+  // kept in localStorage and in the Keychain (through secrets), so the same
+  // phone after a reinstall is not counted as a new one. It is not linked to
+  // anything else: not to sync, not to a shared list, not to a purchase.
+  //
+  // Only the iPhone app counts. The web app counts nothing.
+  //
+  // Counts wait in a short queue and are sent at most every few minutes, and
+  // when the app goes to the background. Offline, or if the server does not
+  // answer, they are dropped: a lost count costs nothing, a retry loop costs
+  // battery.
+  var USAGE_ID_KEY = "dia_todo_install_v1";          // in secrets: the Keychain on iPhone
+  var USAGE_ID_COPY = "dia_todo_install_copy_v1";    // and a copy in localStorage
+  var USAGE_STATE_KEY = "dia_todo_usage_v1";
+  var USAGE_QUEUE_KEY = "dia_todo_usage_q_v1";
+  var USAGE_EVERY = 3 * 60 * 1000;
+  var USAGE_MAX_QUEUE = 100;
+  // the only words that are ever sent; the server keeps the same list and refuses any other
+  var USAGE_EVENTS = ["app_opened", "tour_step", "tour_finished", "tour_skipped",
+    "first_task_added", "task_added", "list_created", "plans_seen", "subscribed",
+    "referral_sent", "referral_code_used", "your_day_on", "calendar_connected",
+    "shared_list_created", "widget_step_done", "film_played", "film_finished"];
+  // numbers instead of words for the few things that have a "which":
+  // the tour's pages (owner-numbers has the same list, with their titles)
+  var USAGE_TOUR_PAGES = ["hello", "write", "date", "zone", "voice", "cards", "columns", "share", "team",
+    "today", "bell", "find", "newphone", "friend", "accounts", "cal", "widget", "three"];
+  // where the plans were opened from
+  var USAGE_PLANS_FROM = { list: 1, scheduled: 2, menu: 3, share: 4, refer: 5 };
+  // which plan was bought
+  var USAGE_PLAN_NO = { "io.github.doproductivity.do.monthly": 1, "io.github.doproductivity.do.yearly": 2,
+    "io.github.doproductivity.do.team.monthly": 3, "io.github.doproductivity.do.team.yearly": 4 };
+
+  var usageOn = false, usageInstall = null, usageVersion = "", usageLastSend = 0;
+
+  function usageDay(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  // whole days between two moments, by the phone's own calendar
+  function usageDaysBetween(a, b) {
+    var x = new Date(a), y = new Date(b);
+    x.setHours(12, 0, 0, 0); y.setHours(12, 0, 0, 0);
+    return Math.round((y - x) / 86400000);
+  }
+  function usageState() {
+    try { var s = JSON.parse(localStorage.getItem(USAGE_STATE_KEY) || "{}"); return (s && typeof s === "object") ? s : {}; }
+    catch (e) { return {}; }
+  }
+  function usageSaveState(s) { try { localStorage.setItem(USAGE_STATE_KEY, JSON.stringify(s)); } catch (e) {} }
+  function usageQueue() {
+    try { var q = JSON.parse(localStorage.getItem(USAGE_QUEUE_KEY) || "[]"); return Array.isArray(q) ? q : []; }
+    catch (e) { return []; }
+  }
+  function usageSaveQueue(q) { try { localStorage.setItem(USAGE_QUEUE_KEY, JSON.stringify(q.slice(-USAGE_MAX_QUEUE))); } catch (e) {} }
+  function usageNumber(x) { x = Math.round(+x || 0); return Math.max(-1000000, Math.min(1000000, x)); }
+
+  // The install record: the random id, when it was made, and whether it was
+  // made on a fresh install (somebody new) or by an update from 1.6 or before
+  // (somebody who already had Do.: not a new phone).
+  function usageReadInstall(raw) {
+    try { var r = JSON.parse(raw || "null"); return (r && /^[0-9a-f]{32}$/.test(r.id) && +r.at > 0) ? r : null; }
+    catch (e) { return null; }
+  }
+  function usageLoadInstall() {
+    var kept = usageReadInstall(secrets.getItem(USAGE_ID_KEY)), copy = null;
+    try { copy = usageReadInstall(localStorage.getItem(USAGE_ID_COPY)); } catch (e) {}
+    var rec = kept || copy;
+    if (!rec) {
+      var b = new Uint8Array(16), hex = "";
+      crypto.getRandomValues(b);
+      for (var i = 0; i < b.length; i++) hex += ("0" + b[i].toString(16)).slice(-2);
+      rec = { id: hex, at: Date.now(), fresh: typeof FIRST_VISIT !== "undefined" && !!FIRST_VISIT };
+    }
+    var text = JSON.stringify(rec);
+    if (!kept) { try { secrets.setItem(USAGE_ID_KEY, text); } catch (e) {} }
+    if (!copy) { try { localStorage.setItem(USAGE_ID_COPY, text); } catch (e) {} }
+    return rec;
+  }
+
+  // Count one step. n and m are small numbers whose meaning belongs to the
+  // event (see the list in supabase-part-9-usage.sql); nothing else is kept.
+  // The few steps the ad networks hear about (1.7, see analytics.js), told
+  // to AppsFlyer as they happen: fixed names and numbers, nothing typed.
+  // countStep is set further on, in analytics.js; until then nothing goes.
+  function usageToAds(event, n, m) {
+    if (typeof countStep !== "function") return;
+    if (event === "tour_finished") countStep("onboarding_finished", { pages: n || 0, completed: true });
+    else if (event === "tour_skipped") countStep("onboarding_finished", { page_reached: n || 0, pages: m || 0, completed: false });
+    else if (event === "first_task_added" || event === "list_created") countStep(event, {});
+    else if (event === "plans_seen") countStep("paywall_viewed", {});
+  }
+
+  function usageCount(event, n, m, at) {
+    try { usageToAds(event, n, m); } catch (e) {}
+    if (!usageOn || USAGE_EVENTS.indexOf(event) < 0) return;
+    var q = usageQueue();
+    q.push([event, usageNumber(n), usageNumber(m), Math.round(at || Date.now())]);
+    usageSaveQueue(q);
+  }
+
+  // Tasks added are counted as one number a day, sent once that day is over.
+  function usageTaskAdded() {
+    try { if (typeof countStep === "function") countStep("task_added", {}); } catch (e) {}
+    if (!usageOn) return;
+    var s = usageState(), today = usageDay(Date.now());
+    // the first task matters for somebody new; somebody who had Do. before 1.7 added theirs long ago
+    if (!s.first) {
+      s.first = 1;
+      if (usageInstall.fresh) usageCount("first_task_added", usageDaysBetween(usageInstall.at, Date.now()), 0);
+    }
+    if (s.td && s.td !== today && s.tn > 0) usageCount("task_added", s.tn, 0, new Date(s.td + "T12:00:00").getTime());
+    if (s.td !== today) { s.td = today; s.tn = 0; }
+    s.tn = (s.tn || 0) + 1;
+    usageSaveState(s);
+  }
+  function usagePlansSeen(from) { usageCount("plans_seen", USAGE_PLANS_FROM[from] || 0, 0); }
+  function usageTourPage(pg) {
+    if (!pg) return 0;
+    return USAGE_TOUR_PAGES.indexOf(pg.three ? "three" : pg.art) + 1;
+  }
+
+  // Once a day: the day's open, yesterday's task count, and the few things
+  // that are a setting rather than a tap (the calendar, Your day), each sent
+  // when it changes.
+  function usageDaily() {
+    if (!usageOn) return;
+    var s = usageState(), now = Date.now(), today = usageDay(now), changed = false;
+    if (s.d !== today) {
+      s.d = today; changed = true;
+      usageCount("app_opened", usageDaysBetween(usageInstall.at, now), usageInstall.fresh ? 1 : 0);
+    }
+    if (s.td && s.td !== today) {
+      if (s.tn > 0) usageCount("task_added", s.tn, 0, new Date(s.td + "T12:00:00").getTime());
+      delete s.td; delete s.tn; changed = true;
+    }
+    var cal = 0;
+    try { cal = typeof CAL_PERM_KEY !== "undefined" && localStorage.getItem(CAL_PERM_KEY) === "1" ? 1 : 0; } catch (e) {}
+    if (cal && !s.cal) { s.cal = 1; changed = true; usageCount("calendar_connected", 1, 0); }
+    if (typeof ydSettings === "function") {
+      var y = ydSettings(), yd = (y.morning ? 1 : 0) + (y.evening ? 2 : 0);
+      if (s.yd !== yd) { s.yd = yd; changed = true; usageCount("your_day_on", yd, 0); }
+    }
+    if (changed) usageSaveState(s);
+  }
+
+  // A purchase seen by the plans screen: counted once per plan on this phone
+  // (Apple also reports renewals through the same listener).
+  function usagePurchase(product) {
+    var no = USAGE_PLAN_NO[product];
+    if (!usageOn || !no) return;
+    var s = usageState();
+    s.subs = Array.isArray(s.subs) ? s.subs : [];
+    if (s.subs.indexOf(no) >= 0) return;
+    s.subs.push(no);
+    usageSaveState(s);
+    usageCount("subscribed", no, 0);
+  }
+
+  function usageCountry() {
+    var tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    var m = /[-_]([A-Z]{2})(?:$|[-_])/.exec(tag);
+    return m ? m[1] : "";
+  }
+
+  function usageFlush(leaving) {
+    if (!usageOn) return;
+    var q = usageQueue();
+    if (!q.length) return;
+    // taken off the queue before it is sent: a count that does not arrive is not sent again
+    usageSaveQueue([]);
+    usageLastSend = Date.now();
+    if (navigator.onLine === false || typeof CLOUD_URL !== "string" || !CLOUD_URL) return;
+    var batch = { i: usageInstall.id, v: usageVersion, l: typeof LANG === "string" ? LANG : "", c: usageCountry(), e: q.slice(-50) };
+    try { vaultRpc("usage_add", { batch: batch }, !!leaving).catch(function () {}); } catch (e) {}
+  }
+
+  (function () {
+    if (!NATIVE) return;
+    // the iPhone app runs from capacitor://; a copy of the page opened from a
+    // file (the tests) counts nothing, so it never writes to the real server
+    if (location.protocol === "file:") return;
+    secrets.whenReady(function () {
+      setTimeout(function () {
+        usageInstall = usageLoadInstall();
+        usageOn = true;
+        usageVersion = typeof NEWS_VERSION === "string" ? NEWS_VERSION : "";
+        var app = plug("App");
+        if (app && app.getInfo) app.getInfo().then(function (i) {
+          if (i && i.version) usageVersion = String(i.version + (i.build ? " (" + i.build + ")" : "")).slice(0, 24);
+        }, function () {});
+        var shop = plug("StoreBridge");
+        if (shop && shop.addListener) shop.addListener("purchase", function (p) { if (p && p.product) usagePurchase(p.product); });
+        usageDaily();
+        setInterval(function () {
+          if (!document.hidden && Date.now() - usageLastSend >= USAGE_EVERY) usageFlush(false);
+        }, 30000);
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) usageFlush(true); else usageDaily();
+        });
+        window.addEventListener("pagehide", function () { usageFlush(true); });
+      }, 0);
+    });
+  })();
+
+  // ── Steps worth telling the ad networks (1.7) ────────────
+  // A handful of moments in the funnel (the tour finished, the first task,
+  // the plans screen) are passed to AppsFlyer through AnalyticsBridge, so
+  // Meta, TikTok and Google can look for more people like the ones who
+  // stayed. Installs and purchases are reported from Swift itself.
+  //
+  // The rule this file exists to keep: NOTHING TYPED IN DO. EVER LEAVES
+  // THROUGH HERE. An event is a fixed name written in the code, with plain
+  // numbers and true/false beside it. No task text, no list or note, no
+  // name, no list title, no date someone set. countStep() refuses any value that
+  // is not a number, a true/false or one of the short fixed words below, and
+  // Swift has its own allow-list of names on top.
+  //
+  // countStep() is called at every step of the funnel (see the callers); only
+  // the names in TO_ADS go anywhere today. Only in the iPhone app, and only
+  // once a real AppsFlyer key is in Info.plist: until then Swift drops them.
+  var countStep = (function () {
+    // words a value may be, beside numbers and true/false
+    var WORDS = { personal: 1, team: 1, tour: 1, news: 1, custom: 1, builtin: 1, shared: 1,
+                  free: 1, subscribed: 1, lifetime: 1, monthly: 1, yearly: 1 };
+    // the steps the ad networks hear about; Swift has the same list
+    var TO_ADS = { onboarding_finished: 1, first_task_added: 1, task_added: 1,
+                   list_created: 1, paywall_viewed: 1 };
+
+    function clean(values) {
+      var out = {};
+      Object.keys(values || {}).forEach(function (k) {
+        var v = values[k];
+        if (typeof v === "number" && isFinite(v)) out[k] = v;
+        else if (typeof v === "boolean") out[k] = v;
+        else if (typeof v === "string" && WORDS[v]) out[k] = v;
+      });
+      return out;
+    }
+
+    return function countStep(name, values) {
+      if (!NATIVE || !TO_ADS[name]) return;
+      var bridge = plug("AnalyticsBridge");
+      if (bridge && bridge.log) bridge.log({ name: name, values: clean(values) }).catch(function () {});
+    };
+  })();
 
   // ── Links that open the iPhone app ───────────────────────
   // The app is opened by links of its own (doproductivity://...): a shared
@@ -5717,7 +6398,7 @@
   //    mark and no calendar entry of its owner's.
   var TEAM_DOC = "do-shared";
   var TEAM_MAX = 10;                 // people in one shared list, the owner included
-  var TEAM_TASK_FIELDS = ["id", "text", "done", "completedAt", "due", "tz", "deleted", "deletedAt", "mt", "rep", "tpl", "spawned", "to", "to2"];
+  var TEAM_TASK_FIELDS = ["id", "text", "done", "completedAt", "due", "tz", "deleted", "deletedAt", "mt", "rep", "tpl", "spawned", "to", "to2", "mins", "allDay"];
 
   // A key pair for one person in one list (ECDH on the P-256 curve). The
   // public half is shown to the others; the private half stays with them.
@@ -6462,6 +7143,7 @@
       mt: now
     };
     if (task.tz) next.tz = task.tz;      // the next one belongs to the same zone
+    setTaskLength(next, lengthOf(task));   // and lasts as long (1.7)
     return next;
   }
 
@@ -7058,6 +7740,7 @@
           delete existing.done;
           delete existing.completedAt;
           existing.due = next.due;
+          setTaskLength(existing, lengthOf(next));
           existing.mt = now;
         }
         task.spawned = next.id;
@@ -7077,6 +7760,8 @@
       if (typeof t.due === "number") task.due = t.due;
       // the zone a time was typed with, if one was named; see "Time zones"
       if (task.due && tzKnown(t.tz)) task.tz = t.tz;
+      // how long it lasts (1.7): minutes, or all day; see "How long a task lasts"
+      readLength(t, task);
       if (t.notified) task.notified = true;
       // who a task in a shared list is for (1.3): a member's id
       if (typeof t.to === "string" && /^[a-z0-9]{6,40}$/.test(t.to)) task.to = t.to;
@@ -7392,8 +8077,46 @@
       }
     ];
     var timeEnd = null;      // where the clock ended in the text; a zone may follow it
-    for (var t = 0; t < timeRules.length; t++) {
-      if (timeRules[t]()) { if (time) timeEnd = spans[spans.length - 1][1]; break; }
+    var mins = null;         // how long it lasts (1.7), when the text says
+    var allDay = false;
+
+    // ── a start and an end (1.7) ──
+    // "6-7pm", "6pm to 7:30pm", "10:00-11:30", "from 9 till 11am". Only with
+    // an am/pm, or minutes on both sides: "6-7" alone is the sixth of July,
+    // and "pages 2 to 5" is not a meeting. Read before the single clock,
+    // which would otherwise take the 7pm and leave a stray "6-" behind.
+    take(/\b(?:from\s+|at\s+|@\s*)?(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|\u2013|\u2014|to|till|til|until)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?(?![\d:.])/,
+      function (m) {
+        var sAp = m[3], eAp = m[6];
+        if (!sAp && !eAp && !(m[2] && m[5])) return false;
+        var sm = m[2] ? +m[2] : 0, em = m[5] ? +m[5] : 0;
+        if (sm > 59 || em > 59) return false;
+        var eh = +m[4];
+        if (eAp) { if (eh < 1 || eh > 12) return false; eh = eh % 12 + (/^p/.test(eAp) ? 12 : 0); }
+        else if (eh > 23) return false;
+        var sh = +m[1];
+        if (sAp || eAp) {
+          var ap = sAp || eAp;
+          if (sh < 1 || sh > 12) return false;
+          sh = sh % 12 + (/^p/.test(ap) ? 12 : 0);
+          // "11-1pm" starts in the morning: the end's half of the day is
+          // only borrowed when it leaves the start before the end
+          if (!sAp && sh * 60 + sm >= eh * 60 + em && sh >= 12) sh -= 12;
+          time = [sh, sm];
+        } else {
+          if (setClock(m[1], sm, null) === false) return false;
+          sh = time[0];
+          if (eh < 12 && sh >= 12 && eh + 12 > sh) eh += 12;
+        }
+        var len = (eh * 60 + em) - (sh * 60 + sm);
+        if (len <= 0) len += 1440;
+        mins = len;
+      });
+    if (time) timeEnd = spans[spans.length - 1][1];
+    else {
+      for (var t = 0; t < timeRules.length; t++) {
+        if (timeRules[t]()) { if (time) timeEnd = spans[spans.length - 1][1]; break; }
+      }
     }
 
     // A time named in words, if no clock was given.
@@ -7418,6 +8141,19 @@
 
     if (time) {
       take(/\b(?:in\s+the|at|during\s+the)\s+(?:morning|afternoon|evening|night)\b/, function () {});
+    }
+
+    // "for an hour", "for 30 min", "for 2.5 hours" (1.7). Only beside a time
+    // of day: "wait for 2 hours" with no time in it is the task's own words.
+    if (time && mins === null) {
+      take(/\bfor\s+(an?|one|half\s+an|\d{1,2}(?:\.\d+)?|\d{1,2}\s+and\s+a\s+half)\s*(hours?|hrs?|h|minutes?|mins?)\b/, function (m) {
+        var n = /^an?$|^one$/.test(m[1]) ? 1 : /^half/.test(m[1]) ? 0.5
+          : /and a half/.test(m[1]) ? parseInt(m[1], 10) + 0.5 : parseFloat(m[1]);
+        if (/^half/.test(m[1]) && !/^h/.test(m[2])) return false;
+        var len = Math.round(/^h/.test(m[2]) ? n * 60 : n);
+        if (!(len >= 1 && len <= 1440)) return false;
+        mins = len;
+      });
     }
 
     // ── the day ──
@@ -7549,6 +8285,12 @@
     ];
     for (var i = 0; i < dateRules.length; i++) if (dateRules[i]()) break;
 
+    // "all day" (1.7), only with a day to be all of: "sleep all day" on its
+    // own is what the task is called.
+    if (dayStart && exact === null && mins === null) {
+      take(/\ball[\s-]day\b/, function () { allDay = true; });
+    }
+
     // ── put it together ──
     if (exact !== null && dayStart) exact = null;   // a stated day beats "in 2 hours"
 
@@ -7639,6 +8381,8 @@
 
     var result = { due: due, text: out, phrase: phrase };
     if (zone) result.tz = zone;
+    if (allDay) result.allDay = true;
+    else if (mins && mins !== LEN_DEFAULT) result.mins = mins;
     if (repeat) {
       result.rep = { unit: repeat.unit };
       if (repeat.n) result.rep.n = repeat.n;
@@ -7650,6 +8394,198 @@
     }
   }
 
+  // ── How long a task lasts (1.7) ──────────────────────────
+  // A task with a time used to be a moment: a dot in the calendar here, and a
+  // fixed 15-minute entry in Apple Calendar. That is right for "call mum" and
+  // wrong for "dentist 3pm", which takes the afternoon's middle hour whatever
+  // Do. says. So a time can now have a length.
+  //
+  // It is kept on the task as one of two fields, never both:
+  //   mins    whole minutes, 1 to 1440: "1 hour" is 60
+  //   allDay  true: the whole of the due date's day
+  // Neither means what it always meant, a moment that Apple Calendar shows as
+  // 15 minutes, so the 15-minute choice is stored as nothing at all. The due
+  // time stays the start, and the reminder still rings then, all day or not.
+  //
+  // Older versions of Do. keep only the fields they know (normalizeTasks), so
+  // they drop these quietly and see the task as it was before 1.7.
+  var LEN_DEFAULT = 15;
+  var LEN_MAX = 1440;
+  var LEN_CHOICES = [[15, "15 min"], [30, "30 min"], [60, "1 hour"], [120, "2 hours"]];
+
+  // The fields as they are read back from storage or from another device:
+  // anything that is not a sensible length is left off rather than guessed at.
+  function readLength(t, task) {
+    if (!task.due || !t) return;
+    if (t.allDay === true) { task.allDay = true; return; }
+    var m = t.mins;
+    if (typeof m === "number" && isFinite(m)) {
+      m = Math.round(m);
+      if (m >= 1 && m <= LEN_MAX && m !== LEN_DEFAULT) task.mins = m;
+    }
+  }
+
+  // What a task's length is, as the picker holds it: { mins }, { allDay }, or
+  // null for the default.
+  function lengthOf(t) {
+    if (!t || !t.due) return null;
+    if (t.allDay) return { allDay: true };
+    if (t.mins) return { mins: t.mins };
+    return null;
+  }
+
+  // Gives a task a length, or takes it back to the default.
+  function setTaskLength(task, v) {
+    delete task.mins;
+    delete task.allDay;
+    if (!v || !task.due) return;
+    if (v.allDay) task.allDay = true;
+    else if (v.mins && v.mins !== LEN_DEFAULT) task.mins = Math.max(1, Math.min(LEN_MAX, Math.round(v.mins)));
+  }
+
+  function lenDayStart(ts) {
+    var d = new Date(ts);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+
+  // Where a task sits in time, for drawing it: a task with no length is still
+  // a moment (start and end the same), one with a length a block, and an all
+  // day one its whole day.
+  function taskSpan(t) {
+    if (!t || !t.due) return null;
+    if (t.allDay) {
+      var d0 = lenDayStart(t.due), d1 = new Date(d0);
+      d1.setDate(d1.getDate() + 1);
+      return { start: d0, end: d1.getTime(), allDay: true };
+    }
+    return { start: t.due, end: t.due + (t.mins || 0) * 60000, allDay: false };
+  }
+
+  // The short note a task carries after its due time: "until 7pm", or "all
+  // day". Nothing for a task without a length, which reads as it always did.
+  function lengthNote(t) {
+    if (!t || !t.due) return "";
+    if (t.allDay) return T("all day");
+    if (!t.mins) return "";
+    return TF("until {1}", { 1: lenClock(t.due + t.mins * 60000) });
+  }
+
+  // "7pm", "7:30pm", or the app language's own way of writing it.
+  function lenClock(ts) {
+    var d = new Date(ts);
+    var h = d.getHours(), m = d.getMinutes();
+    var local = l10nClock(h, m, true);
+    if (local) return local;
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + (m ? ":" + (m < 10 ? "0" + m : m) : "") + (h < 12 ? "am" : "pm");
+  }
+
+  function lenHHMM(ts) {
+    var d = new Date(ts);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  // The choice itself: a line of small buttons under a due time, "Lasts 15
+  // min · 30 min · 1 hour · 2 hours · All day · End time…". It never stops
+  // anything: whoever does not care types on and gets the 15 minutes they
+  // always had. End time opens a clock; choosing a length moves the clock,
+  // and setting the clock chooses the length, so the two never disagree.
+  //
+  //   startOf()   the start the length is counted from (ms), or null
+  //   value       the length to begin with ({ mins } / { allDay } / null)
+  //   onPick(v)   told each time the person changes it
+  //   keepFocus   the add row and the calendar's new task box: the buttons
+  //               leave the keyboard where it is
+  function lengthPicker(startOf, value, onPick, keepFocus) {
+    var cur = value || null;
+    var row = el("div", "len-row");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "How long it lasts");
+    row.appendChild(el("span", "len-label", "Lasts"));
+    var chips = el("div", "len-chips");
+    row.appendChild(chips);
+    var endBox = el("input", "len-end");
+    endBox.type = "time";
+    endBox.setAttribute("aria-label", "End time");
+    var endOpen = false;
+
+    function chip(label, key) {
+      var b = el("button", "len-chip", label);
+      b.type = "button";
+      b.setAttribute("data-len", key);
+      if (keepFocus && key !== "end") b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      chips.appendChild(b);
+      return b;
+    }
+    LEN_CHOICES.forEach(function (c) {
+      chip(c[1], String(c[0])).addEventListener("click", function () {
+        pick(c[0] === LEN_DEFAULT ? null : { mins: c[0] });
+      });
+    });
+    chip("All day", "day").addEventListener("click", function () {
+      endOpen = false;
+      pick({ allDay: true });
+    });
+    chip("End time…", "end").addEventListener("click", function () {
+      endOpen = true;
+      if (cur && cur.allDay) cur = null;
+      paint();
+      try { endBox.focus(); if (endBox.showPicker) endBox.showPicker(); } catch (e) {}
+    });
+    chips.appendChild(endBox);
+
+    function mins() { return cur && cur.mins ? cur.mins : LEN_DEFAULT; }
+
+    function paint() {
+      var key = cur && cur.allDay ? "day" : String(mins());
+      var preset = LEN_CHOICES.some(function (c) { return String(c[0]) === key; }) || key === "day";
+      // A length no button names (45 minutes, 3 hours) can only have come
+      // from an end time, so that is how it is shown.
+      if (!preset) endOpen = true;
+      [].forEach.call(chips.querySelectorAll(".len-chip"), function (b) {
+        var k = b.getAttribute("data-len");
+        var on = k === "end" ? (endOpen && !preset) : k === key;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      chips.querySelector('[data-len="end"]').classList.toggle("open", endOpen);
+      endBox.hidden = !endOpen;
+      var s = startOf();
+      if (endOpen && s) endBox.value = lenHHMM(s + mins() * 60000);
+    }
+
+    function pick(v) {
+      cur = v;
+      paint();
+      if (onPick) onPick(cur);
+    }
+
+    // The clock read back as a length: the first time it reads so after the
+    // start, which is the next day when it is earlier ("10pm until 1am").
+    endBox.addEventListener("change", function () {
+      var s = startOf();
+      var hm = /^(\d{1,2}):(\d{2})/.exec(endBox.value || "");
+      if (!s || !hm) return;
+      var end = new Date(s);
+      end.setHours(+hm[1], +hm[2], 0, 0);
+      if (end.getTime() <= s) end.setDate(end.getDate() + 1);
+      var m = Math.round((end.getTime() - s) / 60000);
+      m = Math.max(1, Math.min(LEN_MAX, m));
+      endOpen = true;
+      pick(m === LEN_DEFAULT ? null : { mins: m });
+    });
+
+    paint();
+    return {
+      node: row,
+      get: function () { return cur; },
+      // set from outside (a typed "for an hour"): not a pick, so not reported
+      set: function (v) { cur = v || null; if (!cur || cur.allDay) endOpen = false; paint(); },
+      // the start moved: the length stays, so the end moves with it
+      sync: paint
+    };
+  }
 
   // ── Tasks by voice: what the words mean (1.3) ────────────
   // Somebody says "add meeting with Sam tomorrow at 5 pm in Personal". The
@@ -7729,6 +8665,33 @@
   function icsUTC(ts) {
     return new Date(ts).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   }
+  // A calendar day, "20261212", for an all day event (1.7). The day is the
+  // one the task is due on by this device's clock, which is how it is shown.
+  function icsDay(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
+  // When a task's event starts and ends (1.7). A task with a length is a
+  // block that long; an all day one is its whole day, and its alert is given
+  // as the moment itself so it still rings at the due time rather than at
+  // midnight. A task with a length is time really taken, so it is busy
+  // (12 Dec 2026), as the Do. calendar on the iPhone marks it; an all day one
+  // stays free, so a whole-day note never blocks out anyone's day. One
+  // without a length is the point in time it always was.
+  function icsWhen(task) {
+    if (task.allDay) {
+      var next = new Date(task.due);
+      next.setDate(next.getDate() + 1);
+      return ["DTSTART;VALUE=DATE:" + icsDay(task.due), "DTEND;VALUE=DATE:" + icsDay(next.getTime()),
+              "TRANSP:TRANSPARENT"];
+    }
+    var out = ["DTSTART:" + icsUTC(task.due), "DTEND:" + icsUTC(task.due + (task.mins || 0) * 60000)];
+    if (task.mins) out.push("TRANSP:OPAQUE");
+    return out;
+  }
+  function icsTrigger(task) {
+    return task.allDay ? "TRIGGER;VALUE=DATE-TIME:" + icsUTC(task.due) : "TRIGGER:-PT0S";
+  }
   function textHash(s) {
     return Math.abs(s.split("").reduce(function (h, c) {
       return (h * 31 + c.charCodeAt(0)) | 0;
@@ -7790,15 +8753,17 @@
           // rewrites the feed and makes subscribers re-process events that
           // haven't actually changed.
           "DTSTAMP:" + icsUTC(modified),
-          "LAST-MODIFIED:" + icsUTC(modified),
-          // The instant, in UTC. These used to be written as bare local
-          // times, which a subscriber reads on its own clock: a task due at
-          // 2 pm in Hong Kong showed, and rang, at 2 pm in Cairo, six hours
-          // late. Two devices in different zones also wrote two different
-          // feeds for the same tasks.
-          "DTSTART:" + icsUTC(task.due),
-          // zero duration — shows as a point-in-time marker, not a 30-min block
-          "DTEND:" + icsUTC(task.due),
+          "LAST-MODIFIED:" + icsUTC(modified)
+        );
+        // The instant, in UTC. These used to be written as bare local
+        // times, which a subscriber reads on its own clock: a task due at
+        // 2 pm in Hong Kong showed, and rang, at 2 pm in Cairo, six hours
+        // late. Two devices in different zones also wrote two different
+        // feeds for the same tasks.
+        // With no length, zero duration: a point-in-time marker, not a
+        // 30-min block. With one (1.7), that long, or the whole day.
+        lines.push.apply(lines, icsWhen(task));
+        lines.push(
           "SUMMARY:" + icsEscape("To do: " + task.text),
           "DESCRIPTION:" + icsEscape("From My To Do List (" + list.name + ")"),
           "BEGIN:VALARM",
@@ -7806,8 +8771,9 @@
           "ACTION:DISPLAY",
           "DESCRIPTION:" + icsEscape(task.text),
           // Apple's own export format for "at time of event"; -PT0M is
-          // accepted unevenly and can be dropped silently.
-          "TRIGGER:-PT0S",
+          // accepted unevenly and can be dropped silently. An all day one
+          // names the moment, so it rings at the due time, not at midnight.
+          icsTrigger(task),
           "END:VALARM",
           "END:VEVENT"
         );
@@ -7831,19 +8797,18 @@
       "UID:" + uid,
       "DTSTAMP:" + icsUTC(Date.now()),
       // UTC, so the reminder keeps its instant if the phone changes zones
-      "DTSTART:" + icsUTC(task.due),
-      "DTEND:" + icsUTC(task.due),
+    ].concat(icsWhen(task), [
       "SUMMARY:" + icsEscape("To do: " + task.text),
       "DESCRIPTION:" + icsEscape("From My To Do List (" + listTitle + ")"),
       "BEGIN:VALARM",
       "UID:alarm-" + uid,
       "ACTION:DISPLAY",
       "DESCRIPTION:" + icsEscape(task.text),
-      "TRIGGER:-PT0S",
+      icsTrigger(task),
       "END:VALARM",
       "END:VEVENT",
       "END:VCALENDAR"
-    ];
+    ]);
     var blob = new Blob([lines.join("\r\n")], { type: "text/calendar" });
     var url = URL.createObjectURL(blob);
     // On iOS, opening a text/calendar blob can hand straight to the Calendar
@@ -8007,6 +8972,30 @@
     smartRow.appendChild(smartOff);
     panel.appendChild(smartRow);
 
+    // How long it lasts (1.7), asked under the time the task is about to
+    // get, whether it was picked or typed. Only there while there is a time,
+    // and never in the way: Add works as before, with the 15 minutes.
+    var addLen = null;          // the length the next task gets
+    var addLenPicked = false;   // chosen by hand, so a typed "for an hour" no longer moves it
+    var lenPick = lengthPicker(addStart, null, function (v) {
+      addLen = v;
+      addLenPicked = true;
+    }, true);
+    panel.appendChild(lenPick.node);
+    function addStart() {
+      if (dueInput.value) {
+        var ts = new Date(dueInput.value).getTime();
+        return isNaN(ts) ? null : ts;
+      }
+      return smart ? smart.due : null;
+    }
+    function syncLenRow() {
+      lenPick.node.classList.toggle("show", addStart() !== null);
+      if (addLenPicked) { lenPick.sync(); return; }
+      addLen = (smart && !dueInput.value) ? lengthOf(smart) : null;
+      lenPick.set(addLen);
+    }
+
     var smart = null;        // the current reading of the add box, if any
     var smartWaved = "";     // a phrase waved off, so it stays off while typing
 
@@ -8026,16 +9015,19 @@
       if (!smart) {
         smartRow.className = "smart-due";
         if (!raw.trim()) showSmartTip();
+        syncLenRow();
         return;
       }
       smartText.textContent = "";
       var smartZone = tzNote(smart.due, smart.tz);
       smartText.appendChild(el("span", null, "Due " + formatDateTime(smart.due) +
         (smartZone ? " (" + smartZone + ")" : "") +
+        (lengthNote(smart) ? ", " + lengthNote(smart) : "") +
         (smart.rep ? " \u21bb " + repLabel(smart.rep) : "") + " "));
       smartText.appendChild(el("span", "sd-from", "\u2014 from \u201c" + smart.phrase + "\u201d"));
       smartOff.textContent = "Not a date";
       smartRow.className = "smart-due show";
+      syncLenRow();
     }
 
     smartOff.addEventListener("click", function () {
@@ -8065,9 +9057,17 @@
       mineBar.appendChild(b);
     });
     panel.appendChild(mineBar);
-    // a shared list that takes nothing new for now says why (1.3)
-    var pausedLine = el("p", "team-paused");
+    // a shared list that takes nothing new for now says why (1.3), and
+    // (1.7) when a plan would open it, has the button to the plans
+    var pausedLine = el("div", "team-paused");
     pausedLine.style.display = "none";
+    var pausedText = el("p", "team-paused-text");
+    pausedLine.appendChild(pausedText);
+    var pausedPlan = "";
+    var pausedBtn = el("button", "plan-adds-btn", "See what a plan adds");
+    pausedBtn.type = "button";
+    pausedBtn.addEventListener("click", function () { showPlans(pausedPlan, "list"); });
+    pausedLine.appendChild(pausedBtn);
     panel.appendChild(pausedLine);
     var activeList = el("ul", "task-list");
     panel.appendChild(activeList);
@@ -8156,19 +9156,25 @@
         ensureNotifyPermission();
         markNlTipDone();
       }
+      if (task.due) setTaskLength(task, addLen);
       tasks.push(task);
+      usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
       dueInput.value = "";
       smartWaved = "";
       smart = null;
+      addLen = null;
+      addLenPicked = false;
       refreshSmart();
       syncDueRow();          // the date it was holding has been used up
       persist();
       render();
+      rateAdded();
       if (task.due) outlook(task);
       if (read) {
         flashStatus("Due " + formatDateTime(read.due) +
           (tzNote(read.due, read.tz) ? " (" + tzNote(read.due, read.tz) + ")" : "") +
+          (lengthNote(task) ? ", " + lengthNote(task) : "") +
           (read.rep ? ", " + repLabel(read.rep) : "") +
           " \u2014 read from \u201c" + read.phrase + "\u201d");
       }
@@ -8179,11 +9185,14 @@
     // the box stays there. Answers whether it went in.
     panelAdders[config.id] = function (text) {
       var kept = addInput.value, keptDue = dueInput.value, before = tasks.length;
+      var keptLen = addLen, keptPicked = addLenPicked;
       addInput.value = text; dueInput.value = ""; smartWaved = "";
+      addLen = null; addLenPicked = false;
       refreshSmart();
       addTask(true);
       var added = tasks.length > before;
       addInput.value = kept; dueInput.value = keptDue;
+      addLen = keptLen; addLenPicked = keptPicked;
       refreshSmart(); syncDueRow();
       return added;
     };
@@ -8248,6 +9257,16 @@
       });
       repSelect.value = (current === "other") ? "keep" : current;
 
+      // How long it lasts (1.7), counted from the date in the box above, so
+      // moving the date keeps the length and moves the end with it.
+      var editLen = lengthOf(task);
+      var lenPick = lengthPicker(function () {
+        var ts = input.value ? new Date(input.value).getTime() : NaN;
+        return isNaN(ts) ? (task.due || null) : ts;
+      }, editLen, function (v) { editLen = v; });
+      lenPick.node.classList.add("show");
+      input.addEventListener("input", lenPick.sync);
+
       // `clearing` is the Clear/Cancel button rather than Save, and the two
       // have to be told apart: an empty date box with a repeat still chosen
       // means "give this repeat a date to start from" when saving, and "I
@@ -8260,6 +9279,7 @@
           delete task.tz;
           delete task.notified;
           delete task.rep;
+          setTaskLength(task, null);
           task.mt = Date.now();
           persist();
           render();
@@ -8295,6 +9315,7 @@
           }
         }
         if (!task.due) delete task.rep;      // clearing the date ends the repeat
+        setTaskLength(task, task.due ? editLen : null);
         task.mt = Date.now();
         persist();
         render();
@@ -8302,6 +9323,7 @@
       }
 
       input.addEventListener("change", ensureNotifyPermission);
+      input.addEventListener("change", lenPick.sync);
       input.addEventListener("keydown", function (e) {
         if (e.key === "Enter") commit(false);
         else if (e.key === "Escape") render();
@@ -8316,6 +9338,7 @@
       editRow.appendChild(input);
       editRow.appendChild(saveBtn);
       editRow.appendChild(clearBtn);
+      editRow.appendChild(lenPick.node);
       editRow.appendChild(repSelect);
       body.appendChild(editRow);
       input.focus();
@@ -8336,7 +9359,7 @@
       circle.addEventListener("click", function () {
         var wasOpen = !task.done && !task.deleted;
         toggleTaskState(tasks, task);
-        if (wasOpen && task.done) rateTicked();
+        if (wasOpen && task.done) { rateTicked(); refTicked(task.due); }
         persist();
         render();
         outlook(task);
@@ -8361,15 +9384,19 @@
       if (!task.done && !task.deleted && task.due) {
         var now = Date.now();
         var dueClass = "task-meta task-due";
-        if (task.due < now) dueClass += " overdue";
+        // one with a length (1.7) is late once it is over, not once it starts
+        var lateAt = (task.mins || task.allDay) ? taskSpan(task).end : task.due;
+        if (lateAt < now) dueClass += " overdue";
         else if (isSameDay(task.due, now)) dueClass += " today";
         var dueMeta = el("div", dueClass);
         var dueText = el("span", null,
-          (task.due < now ? "Overdue — was due " : "Due ") + formatDateTime(task.due));
+          (lateAt < now ? "Overdue — was due " : "Due ") + formatDateTime(task.due));
         dueText.title = "Change date";
         // typed with a zone, and that clock reads differently from this one
         var zoneNote = tzNote(task.due, task.tz);
         if (zoneNote) dueText.appendChild(el("span", "task-tz", " \u00b7 " + zoneNote));
+        // how long it lasts (1.7): "until 7pm", "all day"; nothing when it has no length
+        if (lengthNote(task)) dueText.appendChild(el("span", "task-len", " \u00b7 " + lengthNote(task)));
         if (task.rep) {
           var repNote = el("span", "task-rep", " \u21bb " + repLabel(task.rep));
           repNote.title = "Repeats — ticking it off sets the next one";
@@ -8442,8 +9469,15 @@
       // a shared list that is paused, or (1.5) a list the free plan does not add to
       var paused = sharedNow ? teamAddBlock(config.id)
         : (typeof freeBlock === "function" ? freeBlock(config.id) : "");
-      pausedLine.textContent = paused;
+      pausedText.textContent = paused;
       pausedLine.style.display = paused ? "" : "none";
+      // Which plan opens it again: the personal one for a list the free plan
+      // does not add to, the team one when the owner's own team plan has
+      // ended. When somebody else's plan has ended there is nothing here to
+      // buy, so there is no button.
+      var lapsed = sharedNow && teamLapsed(sharedNow);
+      pausedPlan = !paused ? "" : lapsed ? (sharedNow.role === "owner" ? "team" : "") : "personal";
+      pausedBtn.style.display = pausedPlan && plug("StoreBridge") ? "" : "none";
       var anyFor = !!sharedNow && tasks.some(function (t) { return t.to && !t.deleted; });
       var forMe = function (t) { return t.to === sharedNow.me || t.to2 === sharedNow.me; };
       if (!anyFor) mineOnly = false;
@@ -8582,7 +9616,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-10-1936";
+  var BUILD = "2026-12-13-0115";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -8669,17 +9703,29 @@
 
   // ── Asking for a rating ──────────────────────────────────
   // Apple's own prompt and nothing around it: no "are you enjoying Do.?"
-  // first, no reward, no asking for stars. It is asked on the iPhone app
-  // only, once for each version, a moment after a task is ticked, and
-  // only of someone who has used Do. for three days and ticked three
-  // things (1.4; it was a week and five), with nothing else open on the
-  // screen. Never twice inside 60 days. Apple itself shows it at most
-  // three times a year. A card of our own asking for a rating is not
-  // allowed (App Review 5.6.1), so there is none.
+  // first, no reward, no asking for stars. A card of our own asking for a
+  // rating is not allowed (App Review 5.6.1), so there is none. It is asked
+  // on the iPhone app only, a moment after something good has happened, of
+  // someone who has used Do. for three days and ticked three things (1.4),
+  // with nothing else open on the screen. Apple itself shows it at most
+  // three times a year, and not at all if the person has switched it off.
+  //
+  // 1.7: more good moments, and a rest instead of once per version. The
+  // moments are a tick (and the tick that clears the last task due today),
+  // the 5th and the 10th task ever added, and the first time Do. is opened
+  // after a week of use. Between two asks there are at least 14 days; the
+  // old rule of once per version left most people asked once, at a
+  // moment chosen by when the update arrived. Once the person has tapped
+  // Menu › Rate Do. they have said what they wanted to say, so Do. stops
+  // asking for good.
   // The counts live on this device and go nowhere.
   var RATE_KEY = "dia_todo_rate_v1";
   var RATE_URL = "https://apps.apple.com/app/id6834582863?action=write-review";
-  var RATE_AGE = 3 * 24 * 3600 * 1000, RATE_TICKS = 3, RATE_REST = 60 * 24 * 3600 * 1000, RATE_WAIT = 1500;
+  var RATE_AGE = 3 * 24 * 3600 * 1000, RATE_TICKS = 3, RATE_REST = 14 * 24 * 3600 * 1000, RATE_WAIT = 1500;
+  var RATE_WEEK = 7 * 24 * 3600 * 1000, RATE_ADDED = { 5: 1, 10: 1 };
+  // A moment that finds the person still typing (the 5th task is added
+  // with the keyboard up) waits for them to finish, for half a minute.
+  var RATE_RETRY = 2000, RATE_TRIES = 15;
   var rateTimer = null;
   function rateRead() {
     try { var s = JSON.parse(localStorage.getItem(RATE_KEY) || "null"); return (s && typeof s === "object") ? s : {}; }
@@ -8690,15 +9736,18 @@
   // Someone who had lists before this version is not a newcomer: their
   // oldest trace (a task's id carries the moment it was typed; a tick or
   // an edit carries its own) stands in for the day they started, and the
-  // ticks already on their lists count.
+  // ticks already on their lists count. 1.7 counts tasks added as well;
+  // for someone who already has tasks, the ones on their lists are the
+  // count to go on from.
   function rateState() {
     var s = rateRead();
-    if (typeof s.first === "number") return s;
-    var now = Date.now(), first = now, ticks = 0;
+    if (typeof s.first === "number" && typeof s.added === "number") return s;
+    var now = Date.now(), first = now, ticks = 0, added = 0;
     if (!FIRST_VISIT) {
       try {
         taskLists().forEach(function (l) {
           loadTasks(l.storageKey).forEach(function (t) {
+            added++;
             if (t.done && !t.deleted) ticks++;
             var born = /^n[0-9a-z]{12}$/.test(t.id || "") ? parseInt(t.id.slice(1, 9), 36) : NaN;
             [born, t.completedAt, t.mt].forEach(function (at) {
@@ -8708,8 +9757,11 @@
         });
       } catch (e) { /* counted from today instead */ }
     }
-    s.first = first;
-    s.ticks = Math.max(s.ticks || 0, ticks);
+    if (typeof s.first !== "number") {
+      s.first = first;
+      s.ticks = Math.max(s.ticks || 0, ticks);
+    }
+    if (typeof s.added !== "number") s.added = added;
     rateWrite(s);
     return s;
   }
@@ -8719,38 +9771,98 @@
     var a = document.activeElement;
     return !!(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable));
   }
-  function rateDue(s, now, version) {
-    return now - s.first >= RATE_AGE && (s.ticks || 0) >= RATE_TICKS &&
-           s.version !== version && !(s.asked && now - s.asked < RATE_REST);
+  // May Do. ask now, whatever the moment is? Three days, three ticks, two
+  // weeks since the last time, and never after Menu › Rate Do.
+  function rateDue(s, now) {
+    return !s.rated && now - s.first >= RATE_AGE && (s.ticks || 0) >= RATE_TICKS &&
+           !(s.asked && now - s.asked < RATE_REST);
+  }
+  // Is the week of use still to be marked? Once a week has passed, the
+  // next opening is a moment, unless Do. has already asked since then.
+  function rateWeekDue(s, now) {
+    return now - s.first >= RATE_WEEK && !(s.asked && s.asked >= s.first + RATE_WEEK);
+  }
+  // Was that tick the last of today's? Something due today was done, and
+  // nothing due today is left open (Today's own count, scheduled repeats
+  // included). Asked a moment after the tick, when it has been saved.
+  function rateAllDoneToday(now) {
+    try {
+      if (todayGroups(now).today.length) return false;
+      var t0 = startOfDay(now), t1 = startOfDay(now, 1), done = 0;
+      taskLists().forEach(function (l) {
+        loadTasks(l.storageKey).forEach(function (t) {
+          if (t.done && !t.deleted && t.due >= t0 && t.due < t1) done++;
+        });
+      });
+      liveScheduled().forEach(function (w) {
+        if (!isRepeating(w)) return;
+        repRows(w, now).forEach(function (r) { if (r.done && r.at >= t0 && r.at < t1) done++; });
+      });
+      return done > 0;
+    } catch (e) { return false; }
+  }
+  // A good moment has come: ask a moment later, if all is still well then.
+  // `why` is written down with the ask: "tick", "today", "added" or "week".
+  function rateMoment(why, wait) {
+    var SB = NATIVE && plug("StoreBridge");
+    if (!SB || typeof SB.requestReview !== "function") return;     // the web never asks
+    if (rateTimer) clearTimeout(rateTimer);
+    var tries = 0;
+    function attempt() {
+      rateTimer = null;
+      var st = rateState(), now = Date.now();
+      if (!rateDue(st, now)) return;
+      if (why === "week" && !rateWeekDue(st, now)) return;
+      if (rateBusy()) {
+        // A tick is the moment itself and passes; the others wait for the
+        // person to finish what they are doing.
+        if (why !== "tick" && why !== "today" && ++tries < RATE_TRIES) rateTimer = setTimeout(attempt, RATE_RETRY);
+        return;
+      }
+      var kind = (why === "tick" && rateAllDoneToday(now)) ? "today" : why;
+      Promise.resolve(SB.requestReview()).then(function (r) {
+        if (r && r.asked === false) return;      // something native was in the way: another time
+        var s = rateState();
+        s.asked = now; s.why = kind;
+        rateWrite(s);
+      }).catch(function () { /* no prompt this time */ });
+    }
+    rateTimer = setTimeout(attempt, wait || RATE_WAIT);
   }
   // Called when a person ticks a task off.
   function rateTicked() {
     var s = rateState();
     s.ticks = (s.ticks || 0) + 1;
     rateWrite(s);
-    var SB = NATIVE && plug("StoreBridge");
-    if (!SB || typeof SB.requestReview !== "function") return;     // the web never asks
-    if (rateTimer) clearTimeout(rateTimer);
-    rateTimer = setTimeout(function () {
-      rateTimer = null;
-      var app = plug("App");
-      var info = (app && app.getInfo) ? app.getInfo() : Promise.resolve(null);
-      Promise.resolve(info).then(function (i) { return (i && i.version) || BUILD; }, function () { return BUILD; })
-      .then(function (version) {
-        var st = rateState(), now = Date.now();
-        if (!rateDue(st, now, version) || rateBusy()) return null;
-        return Promise.resolve(SB.requestReview()).then(function (r) {
-          if (r && r.asked === false) return;      // something native was in the way: another time
-          st.asked = now; st.version = version;
-          rateWrite(st);
-        });
-      }).catch(function () { /* no prompt this time */ });
-    }, RATE_WAIT);
+    rateMoment("tick");
   }
-  setTimeout(rateState, 0);     // once everything above and below has been set up
+  // Called when a person adds a task to a list (typed, said, or put on the
+  // calendar). The 5th and the 10th are moments.
+  function rateAdded() {
+    var s = rateState();
+    s.added = (s.added || 0) + 1;
+    rateWrite(s);
+    if (RATE_ADDED[s.added]) rateMoment("added");
+  }
+  // Do. was opened, or came back to the front.
+  function rateOpened() {
+    var s = rateState();
+    if (rateWeekDue(s, Date.now())) rateMoment("week", 4000);
+  }
+  setTimeout(function () { rateState(); rateOpened(); }, 0);     // once everything above and below has been set up
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) rateOpened(); });
   (function () {
     var row = document.getElementById("rate-row");
-    if (row) row.addEventListener("click", function (e) { e.preventDefault(); openExternal(RATE_URL); });
+    if (!row) return;
+    row.addEventListener("click", function (e) {
+      e.preventDefault();
+      // they have gone to rate Do. themselves: never ask again
+      var s = rateState();
+      s.rated = Date.now();
+      rateWrite(s);
+      if (rateTimer) { clearTimeout(rateTimer); rateTimer = null; }
+      openExternal(RATE_URL);
+    });
   })();
 
   checkForUpdate();
@@ -9457,6 +10569,21 @@
       if (e.key === "Enter") addScheduled();
     });
 
+    // 1.7: the free plan's one scheduled task is in use. Shown once adding a
+    // second has been asked for, under the box where it was typed (which
+    // keeps what was typed), and gone again once there is room.
+    var limitSpot = el("div", "limit-spot");
+    panel.appendChild(limitSpot);
+    function drawLimit(show) {
+      limitSpot.textContent = "";
+      if (!show || !freeBlock("runs")) return;
+      var used = loadScheduled().filter(function (w) { return !w.deleted && !w.closedAt; })[0];
+      limitSpot.appendChild(planLimitCard("Your free scheduled task is in use",
+        (used && used.name ? "\u201c" + used.name + "\u201d already uses it. " : "") +
+        "A plan adds as many as you need: meds, rent, bills, check-ups.", "personal", "scheduled"));
+    }
+    document.addEventListener("do-plan-limit", function (e) { if (e.detail === "runs") drawLimit(true); });
+
     var body = el("div", "run-list");
     panel.appendChild(body);
 
@@ -9682,6 +10809,9 @@
     }
 
     wsReloaders.push(render);
+    // room again (a plan, or the one scheduled task finished): the card goes
+    wsReloaders.push(function () { if (limitSpot.firstChild) drawLimit(true); });
+    panelReloaders.push(function () { if (limitSpot.firstChild) drawLimit(true); });
     render();
     return panel;
   }
@@ -10256,7 +11386,7 @@
     circle.addEventListener("click", function () {
       var on = !r.done;
       withScheduled(w.id, function (ws) { repTick(ws, r.key, on); });
-      if (on) { rateTicked(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+      if (on) { rateTicked(); refTicked(r.at); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
     });
     row.appendChild(circle);
 
@@ -11968,9 +13098,11 @@
         { weekday: "short", day: "numeric", month: "short" });
     }
 
-    // Everything with a time on it, for one day. A task is a moment; a
-    // scheduled task is a window, and is clipped to the day so a run that
-    // crosses midnight shows on both of its days rather than neither.
+    // Everything with a time on it, for one day. A task is a moment, or
+    // (1.7) a block as long as it was given, kept to its own day; an all day
+    // one is marked allDay and goes above the hours. A scheduled task is a
+    // window, and is clipped to the day so a run that crosses midnight shows
+    // on both of its days rather than neither.
     function itemsFor(dayStart) {
       var dayEnd = startOfDay(dayStart, 1);
       var out = [];
@@ -11978,7 +13110,10 @@
         loadTasks(l.storageKey).forEach(function (t) {
           if (t.done || t.deleted || !t.due) return;
           if (t.due < dayStart || t.due >= dayEnd) return;
-          out.push({ kind: "task", text: t.text, start: t.due, end: t.due,
+          var sp = taskSpan(t);
+          out.push({ kind: "task", text: t.text,
+                     start: sp.allDay ? dayStart : t.due, end: sp.allDay ? dayEnd : Math.min(sp.end, dayEnd),
+                     allDay: sp.allDay, due: t.due,
                      listId: l.id, listTitle: l.title, tint: l.tint || "amber",
                      zone: tzNote(t.due, t.tz) });
         });
@@ -12181,6 +13316,9 @@
       scroller.style.display = "";
       ensureExternalEvents(day, 1, render);
       var list = itemsFor(day);
+      // all day tasks (1.7) sit with the all day meetings, above the hours
+      var wholeTasks = list.filter(function (it) { return it.allDay; });
+      list = list.filter(function (it) { return !it.allDay; });
       lanes(list);                     // sets .slot, which the layout needs
       // before the day is measured, because the line takes room from it
       empty.style.display = list.length ? "none" : "";
@@ -12196,7 +13334,17 @@
         chip.addEventListener("click", function () { showEvent(ev); });
         allDay.appendChild(chip);
       });
-      allDay.style.display = whole.length ? "" : "none";
+      wholeTasks.forEach(function (it) {
+        var chip = el("button", "cal-allchip cal-alltask", it.text);
+        chip.style.setProperty("--item", tint(it.tint).solid);
+        chip.title = "All day \u00b7 " + it.text + "  \u00b7  " + it.listTitle;
+        chip.addEventListener("click", function () {
+          setMobileTab(it.listId);
+          flashStatus(it.text + " \u2014 " + it.listTitle);
+        });
+        allDay.appendChild(chip);
+      });
+      allDay.style.display = (whole.length || wholeTasks.length) ? "" : "none";
       var s = layoutFor(list);
       lastSpan = s;
       grid.style.height = s.height + "px";
@@ -12265,9 +13413,10 @@
       dayBtn.textContent = dayTitle(day);
       dayBtn.classList.toggle("away", !isSameDay(day, Date.now()));
       todayBtn.hidden = isSameDay(day, Date.now());
-      headCount.textContent = String(list.length);
-      countLabel.textContent = list.length
-        ? list.length + (list.length === 1 ? " thing" : " things")
+      var things = list.length + wholeTasks.length;
+      headCount.textContent = String(things);
+      countLabel.textContent = things
+        ? things + (things === 1 ? " thing" : " things")
         : "clear";
     }
 
@@ -12314,8 +13463,10 @@
           list.forEach(function (it) {
             var line = el("button", "cal-wline" + (it.kind === "event" ? " cal-event-line" : ""));
             line.style.setProperty("--item", tint(it.tint).solid);
-            if (it.start < Date.now()) line.classList.add("cal-past");
-            line.appendChild(el("span", "cal-wtime", clock(it.start)));
+            if ((it.allDay ? it.end : it.start) < Date.now()) line.classList.add("cal-past");
+            // a task with a length (1.7) says until when; an all day one says so
+            line.appendChild(el("span", "cal-wtime", it.allDay ? T("All day")
+              : clock(it.start) + (it.kind === "task" && it.end - it.start >= MIN_SLOT ? "\u2013" + clock(it.end) : "")));
             line.appendChild(el("span", "cal-wtext", it.text));
             if (it.zone) line.appendChild(el("span", "cal-tz", "\u00b7 " + it.zone));
             line.title = it.text + "  \u00b7  " + it.listTitle + (it.zone ? "  \u00b7  " + it.zone : "");
@@ -12430,6 +13581,7 @@
         timeLab.textContent = clock(ts);
         input.placeholder = "What happens at " + clock(ts) + "?";
         placeAt();
+        if (lenPick) lenPick.sync();
         keepTyping();
       }
       function stepper(label, mins, title) {
@@ -12474,6 +13626,13 @@
       input.setAttribute("enterkeyhint", "done");
       composer.appendChild(input);
 
+      // How long it lasts (1.7). Left alone it is the 15 minutes it always
+      // was; the buttons keep the keyboard up, like the ones above.
+      var len = null;
+      var lenPick = lengthPicker(function () { return ts; }, null, function (v) { len = v; }, true);
+      lenPick.node.classList.add("show", "cal-len");
+      composer.appendChild(lenPick.node);
+
       // Saying how it is saved, and a button that does it: Return was the
       // only way, and nothing on the screen said so.
       var foot = el("div", "cal-newfoot");
@@ -12499,15 +13658,18 @@
         closeComposer();
         var key = chosen.storageKey;
         var arr = loadTasks(key);
-        arr.push({
+        var made = {
           text: text,
           done: false,
           id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           mt: Date.now(),
           due: ts
-        });
+        };
+        setTaskLength(made, len);
+        arr.push(made);
         saveTasks(key, arr);          // this refreshes the calendar itself
         panelReloaders.forEach(function (r) { r(); });
+        rateAdded();
         ensureNotifyPermission();
         flashStatus(text + " \u2014 " + clock(ts) + ", " + chosen.title);
       }
@@ -13444,7 +14606,8 @@
           out.push({
             kind: "task", text: t.text, id: t.id, listId: l.id, listTitle: l.title,
             state: t.deleted ? "deleted" : (t.done ? "done" : "open"),
-            due: t.due || null, tz: t.tz || ""
+            due: t.due || null, tz: t.tz || "",
+            len: lengthNote(t)       // "until 7pm", "all day" (1.7)
           });
         });
       });
@@ -13516,7 +14679,7 @@
       if (r.state === "deleted") bits.push("deleted");
       if (r.due) {
         var zn = tzNote(r.due, r.tz);
-        bits.push("due " + formatDateTime(r.due) + (zn ? " \u00b7 " + zn : ""));
+        bits.push("due " + formatDateTime(r.due) + (zn ? " \u00b7 " + zn : "") + (r.len ? " \u00b7 " + r.len : ""));
       }
       return bits;
     }
@@ -13897,7 +15060,7 @@
     if (!t) return;
     var wasOpen = !t.done && !t.deleted;
     toggleTaskState(arr, t);
-    if (wasOpen && t.done) rateTicked();
+    if (wasOpen && t.done) { rateTicked(); refTicked(t.due); }
     saveTasks(key, arr);
     scheduleSyncPush();
     cascadeNotesToTask(t.id, !!t.done);
@@ -13920,6 +15083,7 @@
       circle.addEventListener("click", function () {
         withScheduled(item.sched.id, function (ws) { repTick(ws, item.repKey, true); });
         rateTicked();
+        refTicked(item.task.due);
       });
     } else if (item.sched) {
       // Ticking one here would mean ticking every step at once,
@@ -13937,13 +15101,21 @@
 
     var meta = el("div", "today-meta");
     var due = item.task.due;
+    // A task with a length (1.7) is under way between its start and its end,
+    // like a meeting, and only late once it is over.
+    var span = taskSpan(item.task);
+    var ends = (item.task.mins || item.task.allDay) ? span.end : due;
+    var running = !!item.task.mins && due <= now && ends > now;
     var cls = "today-when";
-    if (due < now) cls += " is-overdue";
+    if (running) cls += " is-now";
+    else if (ends < now) cls += " is-overdue";
     else if (due < startOfDay(now, 1)) cls += " is-soon";
-    meta.appendChild(el("span", cls, formatDateTime(due)));
+    meta.appendChild(el("span", cls, running ? "Now, until " + evClock(ends) : formatDateTime(due)));
     // typed with a zone, and that clock reads differently from this one
     var zoneNote = tzNote(due, item.task.tz);
     if (zoneNote) meta.appendChild(el("span", "today-tz", "\u00b7 " + zoneNote));
+    // how long it lasts (1.7): "until 7pm", "all day"
+    if (!running && lengthNote(item.task)) meta.appendChild(el("span", "today-len", "\u00b7 " + lengthNote(item.task)));
 
     var tag = el("span", "today-tag", item.listTitle);
     tag.title = "Open this list";
@@ -15326,7 +16498,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.6";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.7";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -15342,6 +16514,7 @@
     function phone() { return window.matchMedia("(max-width: 600px)").matches; }
     function calConnected() { try { return localStorage.getItem(CAL_PERM_KEY) === "1"; } catch (e) { return false; } }
     var calAnswer = null;   // "yes" or "no" once Apple's sheet has been answered here
+    var tourFurthest = -1, tourSkipped = false;   // for the counts (1.7): the furthest page reached, and whether Skip was used
     function calPage() { return !!(pages[page] && pages[page].calendar); }
     function calNote(text) {
       var sec = track.children[page], n = sec && sec.querySelector(".guide-note");
@@ -15384,6 +16557,8 @@
     // stay true when the app changes shade, and say one thing each.
     var S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round"';
     var ART = {
+      // 1.7: a task with a time, and how long it lasts
+      length: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="38" r="8" stroke="#3d6b8c" stroke-width="2.4"/><text x="58" y="43" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="15" fill="#2b2620" stroke="none">Dentist</text><text x="164" y="43" text-anchor="end" font-family="-apple-system, Helvetica, sans-serif" font-weight="600" font-size="11" fill="#3d6b8c" stroke="none">3pm</text><rect x="34" y="58" width="36" height="18" rx="9" stroke="#d9d2c2" stroke-width="1.6"/><rect x="76" y="58" width="44" height="18" rx="9" fill="#3d6b8c" stroke="#3d6b8c" stroke-width="1.6"/><text x="98" y="71" text-anchor="middle" font-family="-apple-system, Helvetica, sans-serif" font-weight="700" font-size="10" fill="#fffdf7" stroke="none">1 hour</text><rect x="126" y="58" width="40" height="18" rx="9" stroke="#d9d2c2" stroke-width="1.6"/><path d="M34 92h132" stroke="#e7e0d0" stroke-width="1.6"/><text x="34" y="108" font-family="-apple-system, Helvetica, sans-serif" font-size="9" fill="#a89f93" stroke="none">3 PM</text><text x="34" y="128" font-family="-apple-system, Helvetica, sans-serif" font-size="9" fill="#a89f93" stroke="none">4 PM</text><rect x="62" y="100" width="104" height="28" rx="6" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.6"/><text x="70" y="118" font-family="-apple-system, Helvetica, sans-serif" font-weight="600" font-size="10" fill="#2b2620" stroke="none">Dentist \u00b7 3\u20134pm</text></svg>',
       hello: '<svg ' + S + '><rect x="38" y="22" width="124" height="106" rx="16" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="100" y="92" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="46" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text></svg>',
       write: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="36" y="28" width="92" height="22" rx="6" stroke="#d9d2c2" stroke-width="2"/><rect x="134" y="28" width="30" height="22" rx="6" fill="#c8553d"/><circle cx="46" cy="76" r="8" stroke="#c8553d" stroke-width="2.4"/><path d="M62 76h74" stroke="#2b2620" stroke-width="3"/><circle cx="46" cy="108" r="8" fill="#c8553d" stroke="#c8553d" stroke-width="2.4"/><path d="M42 108l3 3 6-6" stroke="#fffdf7" stroke-width="2.4"/><path d="M62 108h58" stroke="#a89f93" stroke-width="3"/></svg>',
       date: '<svg ' + S + '><rect x="22" y="30" width="156" height="90" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="46" cy="62" r="8" stroke="#3d6b8c" stroke-width="2.4"/><path d="M62 62h66" stroke="#2b2620" stroke-width="3"/><path d="M62 88h50" stroke="#a89f93" stroke-width="2.4"/><rect x="140" y="48" width="26" height="26" rx="5" fill="#fff" stroke="#c8553d" stroke-width="2"/><path d="M140 56h26" stroke="#c8553d" stroke-width="5"/><text x="153" y="71" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2b2620" stroke="none">17</text><path d="M124 82c0-5 4-9 9-9s9 4 9 9v5l3 4h-24l3-4z" fill="#e6b93c" stroke="#b8902a" stroke-width="1.6"/></svg>',
@@ -15526,23 +16701,25 @@
     var threeText = ["", "", ""];
     function threeFilled() { return threeText.filter(function (t) { return t.trim(); }); }
 
-    // 1.6: what is shown to somebody updating. Your day first (it is on
-    // for them from now on, so they are told how to change it), then the
-    // new ways to repeat, the widget, and the rest together.
-    function yourDayNewsPage() {
-      return { art: "yourday", title: "A morning summary, an evening check",
-        body: "At <b>8 in the morning</b>, your iPhone tells you what today holds. At <b>8 in the evening</b>, what is left, with <b>Move to tomorrow</b>. To change the times or turn them off, open <b>Menu</b> \u203a <b>Your day</b>." };
+    // 1.7: what is shown to somebody updating. How long a task lasts first
+    // (it changes the calendar they already use), then Give & get, which
+    // has its own button now, then the rest together.
+    function lengthNewsPage() {
+      return { art: "length", title: "How long it takes",
+        body: "Give a task a time and Do. asks <b>how long</b>: 30 min, 1 hour, all day, or an <b>end time</b>. You can type it too, like <b translate=\"no\">dentist 3-4pm</b>. Your calendar keeps the whole block and shows you as busy." };
     }
-    function repeatMorePage() {
-      return { art: "repeat", title: "More ways to repeat",
-        body: "<b>Scheduled tasks</b> can now repeat <b>every 2 weeks</b>, <b>every 3 months</b> or <b>every 6 months</b>. And each one can end: on a date, or after a number of times. Ended ones wait under <b>Finished</b>." };
+    function giveNewsPage() {
+      return { art: "friend", title: "Give a month, get a month",
+        body: "Tap the <b>gift</b> at the top and send a friend your code. When they subscribe, you both get a <b>free month</b>. You see each friend join, as it happens." };
     }
     function moreNewsPage() {
       return { art: "ping", title: "And more",
-        body: "Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
+        body: "Wherever the free plan stops, Do. now shows <b>what a plan adds</b>. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
     }
     function newsPages() {
-      var out = (inApp() ? [yourDayNewsPage()] : []).concat([repeatMorePage()], inApp() ? [widgetPage()] : [], [moreNewsPage()]);
+      // Give & get works in the iPhone app only, and a founding member has nothing to give
+      var give = inApp() && !(typeof membership === "object" && membership && membership.state === "lifetime");
+      var out = [lengthNewsPage()].concat(give ? [giveNewsPage()] : [], [moreNewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 
@@ -15579,7 +16756,11 @@
       ];
       if (canSpeak()) pages.splice(3, 0, VOICE_PAGE);      // straight after writing a task and giving it a day
       if (canRefer()) pages.push({ art: "friend", title: "Give a month, get a month",
-        body: "Like Do.? Share your code from <b>Refer a friend</b> in the <b>Menu</b>. When a friend subscribes with it, you both get a free month." });
+        body: "Like Do.? Tap the <b>gift</b> at the top to send a friend your code. When they subscribe with it, you both get a free month." });
+      // 1.7: somebody who came with a friend's code can give it on the first page
+      if (plug("StoreBridge")) pages[0].code = true;
+      // 1.7: and anybody who would rather watch than read can see the film (tutorial-film.js)
+      pages[0].film = true;
       if (calBridge()) pages.push(ACCOUNTS_PAGE);
       // In the app, the last page asks for the phone's calendar: the day
       // is only whole with the meetings in it. The words come before
@@ -15620,6 +16801,20 @@
           sec.appendChild(ol);
         }
         if (pg.three) drawThree(sec);
+        // "Got a code from a friend?" (1.7): a place that refer-a-friend.js fills
+        if (pg.code) {
+          var slot = el("div", "guide-code-slot");
+          sec.appendChild(slot);
+          try { if (typeof refGuideFill === "function") refGuideFill(slot); } catch (e) { /* filled once that part has started */ }
+        }
+        // "Watch a 2-minute film instead" (1.7): the film opens over the tour,
+        // and the tour is still there, on this page, when the film is closed
+        if (pg.film) {
+          var fl = el("button", "guide-film-link", "Watch a 2-minute film instead");
+          fl.type = "button";
+          fl.addEventListener("click", function () { openFilm("tour"); });
+          sec.appendChild(fl);
+        }
         track.appendChild(sec);
         var d = el("button", "guide-dot"); d.appendChild(el("i"));
         d.setAttribute("aria-label", "Page " + (i + 1) + " of " + pages.length);
@@ -15692,6 +16887,8 @@
     function go(i) {
       var was = page;
       page = Math.max(0, Math.min(pages.length - 1, i));
+      // the counts (1.7): each page of the tour reached for the first time in this showing
+      if (mode === "tour" && page > tourFurthest) { tourFurthest = page; usageCount("tour_step", page + 1, usageTourPage(pages[page])); }
       paint(0);
       [].forEach.call(dotsEl.children, function (d, j) {
         if (j === page) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
@@ -15727,6 +16924,11 @@
       flashStatus(n === 1 ? T("1 task added. Do. will remind you when it is due.") : TF("{n} tasks added. Do. will remind you when they are due.", { n: n }));
     }
     function finish() {
+      // the counts (1.7): closed on the last page is finished, closed earlier is skipped
+      if (mode === "tour" && root.classList.contains("show")) {
+        if (page === pages.length - 1) usageCount("tour_finished", pages.length, tourSkipped ? 1 : 0);
+        else usageCount("tour_skipped", page + 1, pages.length);
+      }
       // either way they have now seen this version: the tour covers it
       try { localStorage.setItem(NEWS_KEY, NEWS_VERSION); if (mode !== "news") localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
       root.classList.remove("show");
@@ -15741,6 +16943,8 @@
     }
     function onKey(e) {
       if (!root.classList.contains("show")) return;
+      // the film, opened from the first page, has the keys while it is on top (1.7)
+      if (filmShown()) return;
       // typing in the three boxes: the arrows move the cursor, not the page
       // (the guide listens first, so Return moving to the next box is done here)
       if (e.target && e.target.tagName === "INPUT" && e.key !== "Escape" && e.key !== "Tab") {
@@ -15769,6 +16973,7 @@
     }
     nextBtn.addEventListener("click", function () {
       if (calPage() && !calConnected() && calAnswer !== "no") { connectCalendar(); return; }
+      if (pages[page] && pages[page].art === "widget") usageCount("widget_step_done", mode === "news" ? 2 : 1);
       if (pages[page] && pages[page].three) { finishThree(); return; }
       if (page === pages.length - 1) finish(); else go(page + 1);
     });
@@ -15784,6 +16989,7 @@
       return -1;
     }
     skipBtn.addEventListener("click", function () {
+      tourSkipped = true;
       if (calPage() && !calConnected() && calAnswer !== "no") {
         calAnswer = "no";
         var t3 = nextAsk(page);
@@ -15834,6 +17040,7 @@
       root.setAttribute("aria-label", mode === "news" ? "What is new in Do. " + NEWS_VERSION : "Welcome to Do.");
       lastFocus = document.activeElement;
       calAnswer = null;
+      tourFurthest = -1; tourSkipped = false;
       build();
       root.classList.add("show");
       document.body.classList.add("guide-open");
@@ -15977,6 +17184,8 @@
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
     }
     function onKey(e) {
+      // the film, opened from the top of the steps, has the keys while it is on top (1.7)
+      if (filmShown()) return;
       if (e.key === "Escape") { e.preventDefault(); close(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); go(page + (rtl() ? -1 : 1)); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); go(page + (rtl() ? 1 : -1)); }
@@ -15999,6 +17208,246 @@
       document.getElementById("sync-modal").classList.remove("show");
       openTutorial(0);
     });
+  })();
+  // ── The 2-minute film (1.7) ──────────────────────────────
+  // The walkthrough film, upright, played inside the app: from the top of
+  // How to use Do. (Menu) and from a quiet link on the first page of the
+  // tour. It is not part of the app. It streams from the website, the same
+  // site version.json comes from, so the app stays small and the film can be
+  // recorded again without a new build.
+  //
+  // The film is in English, with its captions drawn into the picture.
+  // Subtitles in each of the app's languages sit beside it on the website as
+  // WebVTT files, and the one in the app's language is switched on. English
+  // gets none by default: the words are already on screen.
+  //
+  // The chapters (one per step) come from chapters.vtt, written from the
+  // film's own timeline when it was recorded, so the times are never guessed
+  // here. Their names are the steps' names, translated like any other words.
+  //
+  // Offline, or when the site does not answer, the player says so calmly and
+  // offers the steps with pictures instead, which are part of the app.
+  //
+  // Counted (counts.js): the film playing, with where it was opened from
+  // (1 the tour, 2 How to use Do.), and the film played to its end.
+  var FILM_BASE = "https://do-productivity.github.io/tutorial/";
+  var FILM_SRC = FILM_BASE + "do-tutorial-tall.mp4";
+  var FILM_POSTER = FILM_BASE + "poster-tall.jpg";
+  var FILM_CHAPTERS = FILM_BASE + "chapters.vtt";
+  // the app's languages, each with a subtitles file named by its code
+  var FILM_SUBS = ["en", "ar", "es", "fr", "de", "pt", "it", "ja", "ko", "zh", "tr"];
+  var FILM_SRCLANG = { pt: "pt-BR", zh: "zh-Hans" };
+  // how long the film may take to start loading before it counts as not loading
+  var FILM_WAIT = 15000;
+
+  function filmShown() {
+    var f = document.getElementById("film");
+    return !!(f && f.classList.contains("show"));
+  }
+
+  // "00:01:02.500" or "01:02.500" as seconds
+  function filmSeconds(t) {
+    var p = String(t).split(":"), s = 0;
+    for (var i = 0; i < p.length; i++) s = s * 60 + parseFloat(p[i]);
+    return s;
+  }
+  // The cues of a WebVTT file: { id, start, end, text }. Only what the
+  // chapters need; anything it does not understand is passed over.
+  function filmCues(text) {
+    var out = [];
+    String(text || "").replace(/\r\n?/g, "\n").split(/\n{2,}/).forEach(function (block) {
+      var lines = block.split("\n"), at = -1;
+      for (var i = 0; i < lines.length; i++) if (lines[i].indexOf("-->") > 0) { at = i; break; }
+      if (at < 0) return;
+      var m = /^\s*([\d:.]+)\s+-->\s+([\d:.]+)/.exec(lines[at]);
+      if (!m) return;
+      out.push({ id: at > 0 ? lines[at - 1].trim() : "", start: filmSeconds(m[1]), end: filmSeconds(m[2]),
+                 text: lines.slice(at + 1).join(" ").trim() });
+    });
+    return out;
+  }
+
+  var openFilm = (function () {
+    var root = document.getElementById("film"), video = document.getElementById("film-video");
+    if (!root || !video) return function () {};
+    var msg = document.getElementById("film-msg"), list = document.getElementById("film-chapters");
+    var from = 0, played = false, finished = false, timer = null, lastFocus = null;
+    var chapters = [], current = -1, asked = false;
+    function tr(s) { return typeof T === "function" ? T(s) : s; }
+
+    function langName(code) {
+      for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === code) return LANGS[i][1];
+      return code;
+    }
+    // A subtitles track for each language. Only the one switched on is fetched.
+    function addTracks() {
+      [].slice.call(video.querySelectorAll("track")).forEach(function (t) { video.removeChild(t); });
+      FILM_SUBS.forEach(function (code) {
+        var t = document.createElement("track");
+        t.kind = "subtitles";
+        t.srclang = FILM_SRCLANG[code] || code;
+        t.label = langName(code);
+        t.src = FILM_BASE + "subs/" + code + ".vtt";
+        t.setAttribute("data-lang", code);
+        if (code === LANG && code !== "en") t.default = true;
+        video.appendChild(t);
+      });
+      pickTrack();
+    }
+    function pickTrack() {
+      [].forEach.call(video.querySelectorAll("track"), function (t) {
+        var on = LANG !== "en" && t.getAttribute("data-lang") === LANG;
+        try { if (t.track) t.track.mode = on ? "showing" : "disabled"; } catch (e) {}
+      });
+    }
+
+    function drawChapters() {
+      list.textContent = "";
+      list.hidden = !chapters.length;
+      chapters.forEach(function (c, i) {
+        var b = el("button", "film-ch");
+        b.type = "button";
+        var n = /^step-(\d+)$/.exec(c.id);
+        if (n) b.appendChild(el("b", "film-ch-n", n[1]));
+        b.appendChild(el("span", "", tr(c.text)));
+        b.addEventListener("click", function () {
+          if (!msg.hidden) return;
+          try { video.currentTime = c.start + 0.05; } catch (e) {}
+          var p = video.play();
+          if (p && p.catch) p.catch(function () {});
+          mark(i);
+        });
+        list.appendChild(b);
+      });
+      current = -1;
+      mark(0);
+    }
+    function mark(i) {
+      if (i === current || !list.children[i]) return;
+      current = i;
+      [].forEach.call(list.children, function (b, j) {
+        b.classList.toggle("on", j === i);
+        if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+      var b = list.children[i];
+      try { b.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
+    }
+    function askChapters() {
+      if (asked && chapters.length) return;
+      asked = true;
+      fetch(FILM_CHAPTERS, { cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("chapters " + r.status);
+        return r.text();
+      }).then(function (text) {
+        chapters = filmCues(text);
+        drawChapters();
+      }).catch(function () { asked = false; list.hidden = true; });
+    }
+
+    function fail() {
+      clearTimeout(timer); timer = null;
+      try { video.pause(); } catch (e) {}
+      video.hidden = true;
+      list.hidden = true;
+      msg.hidden = false;
+    }
+    function load() {
+      clearTimeout(timer); timer = null;
+      msg.hidden = true;
+      video.hidden = false;
+      if (navigator.onLine === false) { fail(); return; }
+      if (video.getAttribute("src") !== FILM_SRC) {
+        addTracks();
+        video.poster = FILM_POSTER;
+        video.src = FILM_SRC;
+      }
+      list.hidden = !chapters.length;
+      askChapters();
+      timer = setTimeout(function () { timer = null; if (video.readyState < 1) fail(); }, FILM_WAIT);
+      // opened by a tap, so it may start with its music
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    // Let go of the film altogether: a closed player keeps nothing loading.
+    function unload() {
+      clearTimeout(timer); timer = null;
+      try { video.pause(); } catch (e) {}
+      video.removeAttribute("src");
+      try { video.load(); } catch (e) {}
+    }
+
+    video.addEventListener("loadedmetadata", function () { clearTimeout(timer); timer = null; pickTrack(); });
+    video.addEventListener("error", function () { if (video.getAttribute("src")) fail(); });
+    video.addEventListener("playing", function () {
+      if (played) return;
+      played = true;
+      usageCount("film_played", from);
+    });
+    video.addEventListener("ended", function () {
+      if (finished) return;
+      finished = true;
+      usageCount("film_finished", from);
+    });
+    video.addEventListener("timeupdate", function () {
+      var t = video.currentTime, at = 0;
+      for (var i = 0; i < chapters.length; i++) if (chapters[i].start <= t + 0.2) at = i;
+      if (chapters.length) mark(at);
+    });
+
+    function close() {
+      unload();
+      root.classList.remove("show");
+      window.removeEventListener("keydown", onKey, true);
+      if (!document.querySelector(".guide.show, .tut.show")) document.body.classList.remove("guide-open");
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    }
+    // The player listens before the tour and the steps under it (the window
+    // hears a key before the document does), so Escape closes the film and
+    // not what it was opened from.
+    function onKey(e) {
+      if (!filmShown()) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === "Tab") {
+        var f = [].filter.call(root.querySelectorAll("button, video[controls]"), function (b) {
+          return b.offsetParent !== null && !b.hidden;
+        });
+        if (!f.length) return;
+        var i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+        e.stopPropagation();
+      }
+    }
+
+    document.getElementById("film-close").addEventListener("click", close);
+    document.getElementById("film-retry").addEventListener("click", function () {
+      unload();
+      load();
+    });
+    // the steps with pictures, which need no internet: under the player when
+    // it was opened from them, opened on top of the tour otherwise
+    document.getElementById("film-steps").addEventListener("click", function () {
+      var tut = document.getElementById("tut");
+      close();
+      if (!(tut && tut.classList.contains("show"))) openTutorial(0);
+    });
+
+    return function open(where) {
+      from = where === "tour" ? 1 : 2;
+      played = false; finished = false;
+      lastFocus = document.activeElement;
+      root.classList.add("show");
+      document.body.classList.add("guide-open");
+      window.addEventListener("keydown", onKey, true);
+      load();
+      if (!window.matchMedia("(pointer: coarse)").matches) setTimeout(function () { document.getElementById("film-close").focus(); }, 30);
+    };
+  })();
+
+  // Menu › How to use Do.: the film at the top of the steps
+  (function () {
+    var b = document.getElementById("tut-film");
+    if (b) b.addEventListener("click", function () { openFilm("menu"); });
   })();
   function fanCountText(id) {
     // The calendar card is the one place a count is the wrong answer.
@@ -16397,7 +17846,16 @@
 
     var add = el("button", "picker-tile add-tile", "\uFF0B  New list");
     add.addEventListener("click", function () {
-      if (!mayAdd("+list")) return;   // the free plan: asked before anything is typed
+      if (!mayAdd("+list")) {
+        // the free plan: asked before anything is typed. 1.7: the tile
+        // becomes the reason and the way to the plans, for when they close
+        if (!add.parentNode) return;
+        var card = planLimitCard("Your free list is in use",
+          "The free plan has one list. A plan adds as many as you need: work, shopping, family, a trip\u2026", "personal");
+        card.classList.add("picker-limit");
+        grid.replaceChild(card, add);
+        return;
+      }
       closeCardPicker();
       openNewListSheet();
     });
@@ -16482,8 +17940,8 @@
       // a colour from the longer range is kept beside the list, as a recolour is
       if (chosen.charAt(0) === "#") {
         var made = createList(name, document.getElementById("nl-sub").value.trim(), "amber");
-        if (made) { setTintFor(made, chosen); repaintTints(); }
-      } else createList(name, document.getElementById("nl-sub").value.trim(), chosen);
+        if (made) { setTintFor(made, chosen); repaintTints(); usageCount("list_created"); }
+      } else if (createList(name, document.getElementById("nl-sub").value.trim(), chosen)) usageCount("list_created");
     };
   }
 
@@ -16597,6 +18055,7 @@
           if (t.tz && tzKnown(t.tz)) o.tz = t.tz;
           var r = normalizeRep(t.rep);
           if (r) o.rep = r;
+          setTaskLength(o, lengthOf(t));     // how long it lasts (1.7)
         }
         var mine = notes.filter(function (n) { return n.taskId === t.id; }).map(function (n) { return n.text; });
         if (mine.length) o.notes = mine;
@@ -16780,6 +18239,9 @@
       if (t.due) o.d = t.due;
       if (t.tz) o.z = t.tz;
       if (t.rep) o.r = t.rep;
+      // how long it lasts (1.7); a phone older than that leaves both off
+      if (t.mins) o.m = t.mins;
+      if (t.allDay) o.a = 1;
       if (t.notes && t.notes.length) o.n = t.notes;
       return o;
     }) };
@@ -16844,6 +18306,14 @@
           var r = normalizeRep(t.r);
           if (!r) bad();
           if (o.due) o.rep = r;
+        }
+        if (t.m !== undefined) {
+          if (typeof t.m !== "number" || !isFinite(t.m) || t.m < 1 || t.m > LEN_MAX) bad();
+          if (o.due) setTaskLength(o, { mins: t.m });
+        }
+        if (t.a !== undefined) {
+          if (t.a !== 1) bad();
+          if (o.due) setTaskLength(o, { allDay: true });
         }
         if (t.n !== undefined) {
           if (!Array.isArray(t.n) || t.n.length > COPY_NOTES_MAX) bad();
@@ -16993,7 +18463,7 @@
       var stamp = now + i;
       var task = { text: t.text, done: !!t.done, id: "n" + stamp.toString(36) + salt(), mt: stamp };
       if (t.done) task.completedAt = now;
-      if (t.due) { task.due = t.due; if (t.tz) task.tz = t.tz; if (t.rep) task.rep = t.rep; }
+      if (t.due) { task.due = t.due; if (t.tz) task.tz = t.tz; if (t.rep) task.rep = t.rep; setTaskLength(task, lengthOf(t)); }
       (t.notes || []).forEach(function (text, j) {
         var at = stamp + j;
         extra.push({ text: text, id: "n" + at.toString(36) + salt(), created: at, mt: at, taskId: task.id });
@@ -19211,6 +20681,7 @@
         teamPaintButtons();
         closeShareSheet();
         openTeamSheet(id);
+        usageCount("shared_list_created");
         flashStatus("“" + (share && share.title || "The list") + "” is now a shared list.");
       }, function (err) {
         btn.disabled = false;
@@ -19294,9 +20765,12 @@
       return inv;
     });
   }
+  // The inviter's referral code rides along (1.7: from what this device
+  // keeps, so it is there without the Menu having been opened first).
+  // Somebody new to Do. who asks to join with it has entered it.
   function teamInviteLink(inv) {
     var ref = "";
-    try { if (refSeen && refSeen.mine && refSeen.mine.code) ref = "&ref=" + encodeURIComponent(showInviteCode(refSeen.mine.code)); } catch (e) {}
+    try { if (typeof refCode === "function" && refCode()) ref = "&ref=" + encodeURIComponent(showInviteCode(refCode())); } catch (e) {}
     return WEB_URL + "#join=" + showPairCode(inv.c) + "&o=" + inv.fp + ref;
   }
   // A new invitation: the old link and code stop working. People already
@@ -19381,7 +20855,7 @@
     if (!who) return Promise.reject(new Error("Type the name the others will see."));
     // somebody without a plan keeps one shared list; a second needs the personal plan
     var blocked = teamJoinBlock();
-    if (blocked) { showPlans(); return Promise.reject(new Error(blocked)); }
+    if (blocked) { showPlans("personal", "share"); return Promise.reject(new Error(blocked)); }
     if (teamPendings().some(function (p) { return p.c === code; })) return Promise.reject(new Error("You have already asked to join with this code. You are in as soon as the owner lets you in."));
     return teamNewPair().then(function (kp) {
       var p = { c: code, r: toHex(randomBytes(8)), name: who.slice(0, 40), kp: kp, at: Date.now(), fp: /^[0-9a-f]{12}$/.test(fp || "") ? fp : "" };
@@ -19626,7 +21100,7 @@
     });
 
     // ── the joiner's side, in the Menu ──
-    var joinFp = "";
+    var joinFp = "", joinRef = "";
     function paintPending() {
       var ul = el2("team-pending");
       if (!ul) return;
@@ -19667,6 +21141,9 @@
       teamAskJoin(el2("team-join-code").value, el2("team-join-name").value, joinFp).then(function () {
         joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
         el2("team-join-code").value = ""; joinFp = "";
+        // the inviter's code, for somebody new to Do. (1.7; refQuietUse decides)
+        if (joinRef && typeof refQuietUse === "function") refQuietUse(joinRef);
+        joinRef = "";
         el2("team-join-invited").style.display = "none";
         paintPending(); paintJoinSteps();
         say("team-join-msg", "Asked. You are in as soon as the owner lets you in. You can close Do. meanwhile.");
@@ -19690,6 +21167,7 @@
         showSyncModal("join");
         el2("team-join-code").value = showPairCode(code);
         joinFp = o ? o[1] : "";
+        joinRef = ref ? ref[1] : "";
         say("team-join-msg", "");
         // from a link the code is already in: it says so, and the name is next
         el2("team-join-invited").style.display = "";
@@ -19707,7 +21185,8 @@
         el2("team-join-box").classList.toggle("join-elsewhere", onIphone);
         el2("team-join-app-btn").setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (o ? "&o=" + o[1] : "") + (ref ? "&ref=" + ref[1] : ""));
 
-        // the inviter's referral code rides along: it is offered, never applied by itself
+        // the inviter's referral code rides along: offered in the box, and
+        // entered for somebody new to Do. once they ask to join (1.7)
         var box = el2("ref-input");
         if (ref && box && !box.value && plug("StoreBridge")) { try { if (!refState().used) box.value = ref[1].toUpperCase(); } catch (e) {} }
       });
@@ -20248,6 +21727,7 @@
     if (!teamPushBridge) return;
     // a tapped notification opens its list
     if (teamPushBridge.addListener) teamPushBridge.addListener("open", function (ev) {
+      if (ev && ev.r) return;   // about a referral code (1.7): refer-a-friend.js opens Give & get
       var v = ev && ev.v, share = teamShares().filter(function (s) { return s.s === v; })[0];
       whenClear(function () {
         if (share && typeof setMobileTab === "function") { try { setMobileTab(share.list); } catch (e) {} }
@@ -20625,7 +22105,7 @@
   })();
 
 
-  // ── Refer a friend (1.1) ─────────────────────────────────
+  // ── Refer a friend (1.1), Give & get (1.7) ───────────────
   // See REFERRALS-PLAN.md. This side only shows and asks: the server makes
   // the code, and a referral counts only when the server function has
   // checked Apple's signature on the friend's purchase. Every reward is an
@@ -20635,8 +22115,24 @@
   // synced copy): k, the key behind your code, so every device shows the
   // same code; t, the token behind a friend's code you entered; used, that
   // code; sent, whether your purchase has been passed on for it.
+  //
+  // 1.7 puts it in sight: a gift button with the number of friends who
+  // joined in the toolbar, a line on Today, and the Give & get page (the
+  // Menu's referral page, redrawn) with the count kept live while it is
+  // open. The last answer from the server is kept on this device (REF_LOCAL)
+  // so the button, the line and the shared-list invitation can use the code
+  // and the count without asking the server while the page is being drawn.
   var refSeen = { at: 0, mine: null, friend: null, missing: false };
+  var refAsking = false;     // a referral_mine call is on its way
   var REF_FN = CLOUD_URL + "/functions/v1/referral-convert";
+  var REF_PUSH_FN = CLOUD_URL + "/functions/v1/referral-push";
+  // On this device only: the code, the counts, when each friend joined and
+  // how far they got (dates and a status, no names: the server has none),
+  // which rewards' Redeem buttons were tapped, when the "All done today"
+  // card was last shown, and the push address given for the code. Never the
+  // Apple codes themselves: those stay with the server's answer in memory.
+  var REF_LOCAL = "dia_todo_ref17_v1";
+  var REF_DAY = 24 * 3600 * 1000;
 
   function refState() { var m = loadMember(); return m.ref || {}; }
   function refSave(patch) {
@@ -20646,14 +22142,49 @@
     if (vaultActive()) scheduleSyncPush();
     return m.ref;
   }
+  function refLocal() {
+    try { var s = JSON.parse(localStorage.getItem(REF_LOCAL) || "null"); return (s && typeof s === "object") ? s : {}; }
+    catch (e) { return {}; }
+  }
+  function refLocalSave(patch) {
+    var s = Object.assign(refLocal(), patch);
+    try { localStorage.setItem(REF_LOCAL, JSON.stringify(s)); } catch (e) {}
+    return s;
+  }
   // membership is set further down the file, after this first runs
   function refMember() { return (typeof membership !== "undefined" && membership) || {}; }
   function refPlan() { return refMember().plan === "yearly" ? "yearly" : "monthly"; }
   function refOn() { return !!plug("StoreBridge") && !refSeen.missing; }
+  // Founding members have Do. for good, so a free month is nothing to them.
+  // Their Menu page stays (a friend still gets a month), but the toolbar,
+  // Today and the "All done today" card do not keep offering it to them.
+  function refFounder() {
+    return refMember().state === "lifetime" || (typeof founderSeat === "function" && !!founderSeat());
+  }
+  function refPrompts() { return refOn() && !refFounder(); }
+  function refCode() { return (refSeen.mine && refSeen.mine.code) || ""; }
+  function refJoined() { return Math.max(0, +((refSeen.mine || {}).joined) || 0); }
+
+  // The last answer, kept for the next start. It belongs to one referral key:
+  // a key replaced through sync, or deleted, does not inherit its count.
+  function refKeep(r) {
+    refLocalSave({ kid: refState().id || "", code: r.code, joined: +r.joined || 0, week: +r.joined_week || 0,
+                   counted: +r.counted || 0, waiting: (r.waiting || []).length, friends: (r.friends || []).slice(0, 100),
+                   at: Date.now(), missing: false });
+  }
+  function refFromKept() {
+    var c = refLocal();
+    if (c.missing) refSeen.missing = true;
+    if (refSeen.mine || !c.code || !refState().k || c.kid !== (refState().id || "")) return;
+    var wait = []; for (var i = 0; i < (+c.waiting || 0); i++) wait.push(0);
+    refSeen.mine = { ok: true, kept: true, code: c.code, joined: +c.joined || 0, joined_week: +c.week || 0,
+                     counted: +c.counted || 0, waiting: wait, friends: c.friends || [], rewards: [], redeem: "" };
+  }
 
   function refRedeem(code, redeem) {
     return (code && redeem) ? appleRedeemLink(redeem + code) : "";
   }
+  function refOpened(id) { return id != null && (refLocal().opened || []).indexOf(id) >= 0; }
 
   function refRewardRow(r, redeem, who) {
     var row = el("div", "ref-reward" + (r.test ? " test" : ""));
@@ -20671,40 +22202,97 @@
     row.appendChild(el("span", null, who === "friend" ? "Welcome to Do. Your free month is ready."
       : r.kind === "year" ? "10 friends. Your free year is ready." : "Your free month is ready."));
     var b = el("button", "modal-btn primary", "Redeem in the App Store");
-    b.addEventListener("click", function () { openExternal(url); });
+    b.addEventListener("click", function () {
+      // the App Store does not say whether a code was used; a tap on Redeem
+      // is what this device can know, and the friend's line says so
+      if (r.id != null && !refOpened(r.id)) { refLocalSave({ opened: (refLocal().opened || []).concat([r.id]).slice(-60) }); drawReferral(); }
+      openExternal(url);
+    });
     row.appendChild(b);
     return row;
   }
 
-  function refDay(ms) {
+  var REF_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function refShortDay(ms) {
     var d = new Date(ms);
-    if (LANG_LOCALE) return d.toLocaleDateString(LANG_LOCALE, { day: "numeric", month: "long" });
-    return d.getDate() + " " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getMonth()];
+    if (LANG_LOCALE) return d.toLocaleDateString(LANG_LOCALE, { day: "numeric", month: "short" });
+    return d.getDate() + " " + REF_MONTHS[d.getMonth()].slice(0, 3);
+  }
+
+  // A friend's line: when they joined, and how far they got.
+  function refFriendRow(f) {
+    var li = el("li", "gg-friend");
+    li.appendChild(el("span", "gg-friend-when", TF("Joined {d}", { d: refShortDay(+f.at || 0) })));
+    var s = f.s, text, tone = "sub";
+    if (s === "waiting") text = TF("Subscribed · your month comes on {d}", { d: refShortDay(+f.on || 0) });
+    else if (s === "earned") text = "Subscribed · your month is on its way";
+    else if (s === "ready") text = refOpened(f.r) ? "Subscribed · month redeemed" : "Subscribed · your month is ready";
+    else { text = "On the free plan"; tone = "free"; }
+    li.appendChild(el("span", "gg-friend-what " + tone, text));
+    return li;
   }
 
   function drawReferral() {
+    drawGift();
     var box = document.getElementById("referral-box");
     if (!box) return;
     box.style.display = refOn() ? "" : "none";
     if (!refOn()) return;
     var st = refState(), mine = refSeen.mine, fr = refSeen.friend;
-    document.getElementById("ref-code").textContent = mine && mine.code ? showInviteCode(mine.code) : "…";
-    document.getElementById("ref-share-btn").disabled = !(mine && mine.code);
+    var code = mine && mine.code;
+    document.getElementById("ref-code").textContent = code ? showInviteCode(code) : "…";
+    document.getElementById("ref-share-btn").disabled = !code;
+
+    // the big number, live
+    var n = (mine && mine.ok) ? (+mine.joined || 0) : 0, week = (mine && mine.ok) ? (+mine.joined_week || 0) : 0;
+    var big = document.getElementById("ref-joined");
+    if (big.textContent !== String(n)) big.textContent = String(n);
+    document.getElementById("ref-joined-label").textContent = n === 1 ? "friend joined with your code" : "friends joined with your code";
+    document.getElementById("ref-live-text").textContent = week ? TF("Live · {n} this week", { n: week }) : "Live";
+    document.getElementById("ref-live").classList.toggle("off", !(mine && mine.ok && !mine.kept));
+
+    // towards a free year: friends who subscribed (counted, or in their 14 days)
+    var subs = mine && mine.ok ? (+mine.counted || 0) + ((mine.waiting || []).length) : 0;
+    var goal = (Math.floor(subs / 10) + 1) * 10;
+    document.getElementById("ref-progress-t").textContent = TF("{n} subscribed · a free year at {m}", { n: subs, m: goal });
+    var bar = document.getElementById("ref-bar");
+    bar.setAttribute("aria-valuenow", String(subs % 10));
+    bar.setAttribute("aria-label", TF("{n} subscribed · a free year at {m}", { n: subs, m: goal }));
+    document.getElementById("ref-bar-fill").style.width = ((subs % 10) * 10) + "%";
+
+    // A server still on Part 6 (1.7's SQL not yet run) has no count of who
+    // joined and no list of friends: the page says what it does know, as before.
+    var older = !!(mine && mine.ok && !Array.isArray(mine.friends));
+    document.querySelector("#ref-mine .gg-hero").style.display = older ? "none" : "";
     var tally = "";
-    if (mine && mine.ok) {
-      var n = +mine.counted || 0, wait = mine.waiting || [];
-      if (!n && !wait.length) tally = "No friends have subscribed with your code yet.";
+    if (older) {
+      var c = +mine.counted || 0, wait = mine.waiting || [];
+      if (!c && !wait.length) tally = "No friends have subscribed with your code yet.";
       else {
-        if (n) tally = n + (n === 1 ? " friend has" : " friends have") + " subscribed with your code. " +
-          (10 - (n % 10)) + " more to a free year.";
+        if (c) tally = c + (c === 1 ? " friend has" : " friends have") + " subscribed with your code. " +
+          (10 - (c % 10)) + " more to a free year.";
         if (wait.length) tally += (tally ? " " : "") + wait.length + (wait.length === 1 ? " friend is" : " friends are") +
-          " in their first 14 days. Your month arrives on " + refDay(wait[0]) + ".";
+          " in their first 14 days. Your month arrives on " + refShortDay(wait[0]) + ".";
       }
-    } else if (refSeen.at) tally = "Could not reach the server. Your code appears when it can.";
+    } else if (!(mine && mine.ok) && refSeen.at) tally = "Could not reach the server. Your code appears when it can.";
     memberSay("ref-tally", tally);
+
+    var list = document.getElementById("ref-friends"), friends = (mine && mine.friends) || [];
+    list.textContent = "";
+    friends.forEach(function (f) { if (f && f.at) list.appendChild(refFriendRow(f)); });
+    document.getElementById("ref-friends-box").style.display = list.children.length ? "" : "none";
+
     var rw = document.getElementById("ref-rewards");
     rw.textContent = "";
     ((mine && mine.rewards) || []).forEach(function (r) { rw.appendChild(refRewardRow(r, mine.redeem, "referrer")); });
+
+    // news about the code on this iPhone: a switch, once there is a code
+    var pushRow = document.getElementById("ref-push-row");
+    if (pushRow) {
+      pushRow.style.display = (NATIVE && plug("PushBridge") && code) ? "" : "none";
+      var psw = document.getElementById("ref-push-switch");
+      if (psw && psw.checked !== (refLocal().pushOff !== true)) psw.checked = refLocal().pushOff !== true;
+    }
 
     // the friend's side: a code entered here
     var paid = refMember().state === "subscribed" || refMember().state === "lifetime";
@@ -20730,20 +22318,42 @@
     document.getElementById("ref-enter").style.display = (paid || (st.used && st.sent)) ? "none" : "";
   }
 
+  // The gift in the toolbar, with the number of friends who joined; the
+  // shared-list invitation's note that the gift goes with it.
+  function drawGift() {
+    var on = refPrompts(), n = refJoined();
+    var b = document.getElementById("gift-btn");
+    if (b) {
+      if (b.hidden !== !on) b.hidden = !on;
+      var c = b.querySelector(".gift-count"), t = !on || !n ? "" : n > 99 ? "99+" : String(n);
+      if (c && c.textContent !== t) c.textContent = t;
+      var label = !n ? T("Give & get") : n === 1 ? T("Give & get, 1 friend joined") : TF("Give & get, {n} friends joined", { n: n });
+      if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
+    }
+    var gift = document.getElementById("team-gift");
+    if (gift) gift.style.display = on && refCode() ? "" : "none";
+  }
+
   function refreshReferral(force) {
     if (!plug("StoreBridge")) return;
     if (!force && Date.now() - refSeen.at < 60000) { drawReferral(); return; }
     refSeen.at = Date.now();
     var st = refState();
     if (!st.k) st = refSave({ k: randomHex(), at: Date.now(), id: "ref" + randomHex().slice(0, 13) });
+    refAsking = true;
     sha256Hex(st.k).then(function (h) { return memberRpc("referral_mine", { k: h, p: refPlan() }); }).then(function (r) {
+      refAsking = false;
       refSeen.missing = false;
       refSeen.mine = r && r.ok ? r : null;
+      if (r && r.ok) refKeep(r);
       drawReferral();
       if (typeof renderToday === "function") renderToday();
+      if (r && r.ok) refPushSync(false);
     }).catch(function (err) {
-      if (err && err.missing) refSeen.missing = true;   // not switched on on the server yet
+      refAsking = false;
+      if (err && err.missing) { refSeen.missing = true; refLocalSave({ missing: true }); }   // not switched on on the server yet
       drawReferral();
+      if (typeof renderToday === "function") renderToday();
     });
     if (st.used) {
       sha256Hex(st.t).then(function (h) { return memberRpc("referral_friend", { t: h }); }).then(function (r) {
@@ -20755,93 +22365,236 @@
     drawReferral();
   }
 
-  function useReferral() {
-    var box = document.getElementById("ref-input"), btn = document.getElementById("ref-use-btn");
-    var code = readPairCode(box.value);
-    if (code.length !== 8) { memberSay("ref-msg", "A referral code is 8 letters and numbers."); return; }
-    if (refSeen.mine && refSeen.mine.code === code) { memberSay("ref-msg", "That is your own code. Share it with a friend instead."); return; }
+  // The Give & get page is live while it is open: asked when it opens (from
+  // the Menu, the gift, the line on Today or a notification), after a push
+  // about the code arrives, and every minute while it stays open.
+  function referShown() {
+    if (!refAsking) refreshReferral(true); else drawReferral();
+  }
+  function referOpen() {
+    return typeof menuShown !== "undefined" && menuShown === "refer" &&
+           document.getElementById("sync-modal").classList.contains("show");
+  }
+  function openGive() {
+    if (!plug("StoreBridge")) return;
+    showSyncModal("refer");
+  }
+
+  // A friend's code, entered here, typed into the first-run guide, pasted,
+  // or carried by a shared-list invitation. Answers what to say.
+  function refApply(text) {
+    var code = readPairCode(text);
+    if (code.length !== 8) return Promise.resolve({ ok: false, say: "A referral code is 8 letters and numbers." });
+    if (refCode() === code) return Promise.resolve({ ok: false, say: "That is your own code. Share it with a friend instead." });
     var st = refState();
     if (!st.t) st = refSave({ t: randomHex() });
-    btn.disabled = true;
-    memberSay("ref-msg", "Checking…");
-    Promise.all([sha256Hex(st.t), st.k ? sha256Hex(st.k) : Promise.resolve(null)]).then(function (h) {
-      return memberRpc("referral_use", { c: code, t: h[0], k: h[1] });
-    }).then(function (r) {
-      btn.disabled = false;
-      if (r && r.ok) {
-        refSave({ used: code, sent: false });
-        box.value = "";
-        memberSay("ref-msg", "Code accepted. Subscribe and your free month appears straight after.");
-        drawReferral();
-        return;
-      }
-      var why = r && r.reason;
-      memberSay("ref-msg", why === "own" ? "That is your own code. Share it with a friend instead."
-        : why === "done" ? "Your subscription has already been counted for a code."
-        : "That code was not found. Check it and try again.");
+    return Promise.all([sha256Hex(st.t), st.k ? sha256Hex(st.k) : Promise.resolve(null)]).then(function (h) {
+      return memberRpc("referral_use", { c: code, t: h[0], k: h[1] }).then(function (r) {
+        if (r && r.ok) {
+          refSave({ used: code, sent: false });
+          usageCount("referral_code_used");
+          drawReferral();
+          // the server tells the person whose code it is ("A friend just joined"):
+          // only this device's token's hash goes, and the server tells each friend once
+          fetch(REF_PUSH_FN, {
+            method: "POST", cache: "no-store",
+            headers: { apikey: CLOUD_KEY, Authorization: "Bearer " + CLOUD_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ t: h[0] })
+          }).catch(function () { /* the server's own pass tells them a little later */ });
+          return { ok: true, code: code, say: "Code accepted. Subscribe and your free month appears straight after." };
+        }
+        var why = r && r.reason;
+        return { ok: false, say: why === "own" ? "That is your own code. Share it with a friend instead."
+          : why === "done" ? "Your subscription has already been counted for a code."
+          : "That code was not found. Check it and try again." };
+      });
     }).catch(function (err) {
-      btn.disabled = false;
-      memberSay("ref-msg", err && err.missing ? "Referrals are not switched on yet." : "Could not reach the server. Check the connection and try again.");
+      return { ok: false, say: err && err.missing ? "Referrals are not switched on yet." : "Could not reach the server. Check the connection and try again." };
     });
   }
 
-  function shareReferral() {
+  function useReferral() {
+    var box = document.getElementById("ref-input"), btn = document.getElementById("ref-use-btn");
+    if (readPairCode(box.value).length !== 8) { memberSay("ref-msg", "A referral code is 8 letters and numbers."); return; }
+    btn.disabled = true;
+    memberSay("ref-msg", "Checking…");
+    refApply(box.value).then(function (a) {
+      btn.disabled = false;
+      if (a.ok) box.value = "";
+      memberSay("ref-msg", a.say);
+    });
+  }
+
+  // 1.7: a shared-list invitation carries the inviter's code. Asking to join
+  // with it counts as entering the code, quietly, for somebody new to Do.:
+  // no code entered yet, no plan yet, and not their own. Nothing is said;
+  // the plans screen shows the free month when they look.
+  function refQuietUse(code) {
+    code = readPairCode(code);
+    if (!plug("StoreBridge") || code.length !== 8 || refSeen.missing) return;
+    var st = refState();
+    if (st.used || refCode() === code || refMember().state !== "free") return;
+    refApply(code).catch(function () {});
+  }
+
+  // The message a friend gets: what they are given, and the link. The link
+  // opens Do. where it is installed (a universal link, see
+  // landing/.well-known/apple-app-site-association) and otherwise the web
+  // page, which shows the code and points to the App Store.
+  // where (for the counts): 1 the Give & get page, 2 a prompt outside it (the All done card)
+  function shareReferral(where) {
     var mine = refSeen.mine;
     if (!mine || !mine.code) return;
+    usageCount("referral_sent", where === 2 ? 2 : 1);
     var code = showInviteCode(mine.code);
     var link = WEB_URL + "#ref=" + code;
-    var text = "I use Do. for my to-dos and calendar. Use my code " + code + " when you subscribe and we both get a free month.";
+    var text = T("I use Do. for my to-dos and calendar. Here's a free month of it, on me 🎁");
+    var after = function () { refPushSync(true); };
     if (navigator.share) {
-      navigator.share({ title: "Do.", text: text, url: link }).catch(function () {});
+      navigator.share({ title: "Do.", text: text, url: link }).then(after, function () {});
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text + "\n" + link).then(function () { flashStatus("Referral code copied."); },
+      navigator.clipboard.writeText(text + "\n" + link).then(function () { flashStatus("Referral link copied."); after(); },
         function () { flashStatus("Copy the code shown above."); });
     } else flashStatus("Copy the code shown above.");
   }
 
-  // 1.6: once, a card on Today about the code. Most people with a code
-  // never open the Menu page where it lives. It shows on one day only, not
-  // on the first launch, and goes for good when any of its buttons is tapped.
-  var REF_CARD_KEY = "dia_todo_refcard_v1";
-  function refCardDay(ms) { var d = new Date(ms); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
-  function refCardDone() { try { localStorage.setItem(REF_CARD_KEY, "done"); } catch (e) {} }
+  // 1.7: the line on Today, in place of 1.6's one-time card. Always there
+  // where referrals work, after the first launch. It is drawn from what this
+  // device already knows: drawing Today never asks the server itself. Doing
+  // so made a referral key and a sync push mid-render, and on a phone in a
+  // shared list that chain kept the list's newest changes from being taken
+  // in (t_team, 10 Dec). The count is fetched when the app starts with a
+  // code, when it comes back to the front, and when the Menu opens.
   function referralCard(now) {
-    if (!refOn() || FIRST_VISIT) return null;
-    var seen = "";
-    try { seen = localStorage.getItem(REF_CARD_KEY) || ""; } catch (e) { return null; }
-    if (seen === "done" || (seen && seen !== refCardDay(now))) return null;
-    var mine = refSeen.mine;
-    // Only once the code is known (it is fetched when the Menu opens). Drawing
-    // Today never asks the server itself: doing so made a referral key and a
-    // sync push mid-render, and on a phone in a shared list that chain kept the
-    // list's newest changes from being taken in (t_team, 10 Dec).
-    if (!mine || !mine.code) return null;
-    if (!seen) { try { localStorage.setItem(REF_CARD_KEY, refCardDay(now)); } catch (e) {} }
-    var card = el("section", "today-refer");
-    card.id = "today-refer";
-    card.setAttribute("aria-labelledby", "today-refer-h");
-    var h = el("h3", "today-refer-title", "Give a friend a free month");
-    h.id = "today-refer-h";
-    card.appendChild(h);
-    card.appendChild(el("p", "today-refer-body", "Share your code. When a friend subscribes with it, you both get a month of Do. free."));
-    var row = el("div", "today-refer-row");
-    var share = el("button", "today-refer-share", "Share my code");
-    share.type = "button";
-    share.addEventListener("click", function () { refCardDone(); shareReferral(); renderToday(); });
-    var later = el("button", "today-refer-later", "Not now");
-    later.type = "button";
-    later.addEventListener("click", function () { refCardDone(); renderToday(); });
-    row.appendChild(share); row.appendChild(later);
-    card.appendChild(row);
-    var x = el("button", "today-refer-x", "\u00d7");
-    x.type = "button";
-    x.setAttribute("aria-label", "Close");
-    x.addEventListener("click", function () { refCardDone(); renderToday(); });
-    card.appendChild(x);
-    return card;
+    if (!refPrompts() || FIRST_VISIT) return null;
+    var n = refJoined();
+    var line = el("button", "today-refer");
+    line.type = "button";
+    line.id = "today-refer";
+    var gift = el("span", "today-refer-gift", "🎁");
+    gift.setAttribute("aria-hidden", "true");
+    line.appendChild(gift);
+    line.appendChild(el("span", "today-refer-text", !n ? "Give a friend a free month, and get one yourself."
+      : n === 1 ? "1 friend joined with your code. Give a month, get a month."
+      : TF("{n} friends joined with your code. Give a month, get a month.", { n: n })));
+    var chev = el("span", "today-refer-chev", "›");
+    chev.setAttribute("aria-hidden", "true");
+    line.appendChild(chev);
+    line.addEventListener("click", openGive);
+    return line;
   }
+
+  // 1.7: a good moment to ask. The last task due today has just been ticked:
+  // a card at the foot of the screen, "All done today", with Send to a
+  // friend and Not now. At most once every 14 days, never in the first 3
+  // days of using Do., and only once the person has a code to send.
+  var REF_DONE_REST = 14 * REF_DAY, REF_DONE_NEW = 3 * REF_DAY;
+  function refFirstUse() {
+    var s = refLocal();
+    if (typeof s.first === "number") return s.first;
+    var first = Date.now();
+    // the rating's own note of the first day, if it has one: an updater is no newcomer
+    try { var r = JSON.parse(localStorage.getItem("dia_todo_rate_v1") || "null"); if (r && typeof r.first === "number" && r.first < first) first = r.first; } catch (e) {}
+    refLocalSave({ first: first });
+    return first;
+  }
+  // Called when a task is ticked, with when it was due.
+  function refTicked(due) {
+    if (!refPrompts() || !refCode() || typeof due !== "number") return;
+    var now = Date.now();
+    if (due < startOfDay(now) || due >= startOfDay(now, 1)) return;
+    setTimeout(refAllDone, 700);
+  }
+  function refAllDone() {
+    var now = Date.now(), s = refLocal();
+    if (!refPrompts() || !refCode()) return;
+    if (now - refFirstUse() < REF_DONE_NEW) return;
+    if (typeof s.doneAt === "number" && now - s.doneAt < REF_DONE_REST) return;
+    if (todayGroups(now).today.length) return;                // something still due today
+    if (document.getElementById("ref-done") || document.querySelector(".modal-overlay.show, .guide.show")) return;
+    refLocalSave({ doneAt: now });
+    var card = el("section", "ref-done");
+    card.id = "ref-done";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-labelledby", "ref-done-h");
+    var h = el("h3", "ref-done-title", "All done today ✓");
+    h.id = "ref-done-h";
+    card.appendChild(h);
+    card.appendChild(el("p", "ref-done-body", "Know someone who would like this? Give them a free month, and get one yourself."));
+    var row = el("div", "ref-done-row");
+    var send = el("button", "ref-done-send", "Send to a friend");
+    send.type = "button";
+    var later = el("button", "ref-done-later", "Not now");
+    later.type = "button";
+    function close() { card.classList.remove("show"); setTimeout(function () { card.remove(); }, 250); }
+    send.addEventListener("click", function () { close(); shareReferral(2); });
+    later.addEventListener("click", close);
+    row.appendChild(send); row.appendChild(later);
+    card.appendChild(row);
+    document.body.appendChild(card);
+    requestAnimationFrame(function () { card.classList.add("show"); });
+    try { send.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  // ── the friend's first open (1.7) ──
+  // The first-run guide's welcome page asks "Got a code from a friend?",
+  // with Paste (the clipboard is read only when it is tapped) and a box.
+  // The guide is drawn before this part of the script has run, so it leaves
+  // an empty place on the page and this fills it, then and on a later tour.
+  var refOffered = "";       // a code a link brought, for the guide's box
+  function refGuideFill(slot) {
+    if (!slot || typeof refSeen === "undefined" || slot.firstChild) return;
+    var st = refState();
+    if (!plug("StoreBridge") || refSeen.missing || refMember().state === "subscribed" || refMember().state === "lifetime") return;
+    if (st.used && st.sent) return;
+    var box = el("div", "guide-code");
+    if (st.used) { box.appendChild(refGuideChip(st.used)); slot.appendChild(box); return; }
+    box.appendChild(el("p", "guide-code-q", "Got a code from a friend?"));
+    var row = el("div", "guide-code-row");
+    var input = el("input", "guide-code-input");
+    input.type = "text"; input.maxLength = 12; input.placeholder = "XXXX-XXXX";
+    input.setAttribute("autocomplete", "off"); input.setAttribute("autocapitalize", "characters"); input.setAttribute("spellcheck", "false");
+    input.setAttribute("aria-label", T("Code from a friend"));
+    var paste = el("button", "guide-code-paste", "Paste");
+    paste.type = "button";
+    row.appendChild(input); row.appendChild(paste);
+    box.appendChild(row);
+    var msg = el("p", "guide-code-msg");
+    msg.setAttribute("role", "status");
+    box.appendChild(msg);
+    var busy = false;
+    function go(text) {
+      var code = readPairCode(text);
+      if (busy || code.length !== 8) return;
+      busy = true; msg.textContent = T("Checking…");
+      refApply(code).then(function (a) {
+        busy = false;
+        if (a.ok) { box.textContent = ""; box.appendChild(refGuideChip(code)); return; }
+        msg.textContent = T(a.say);
+      });
+    }
+    input.addEventListener("input", function () { msg.textContent = ""; if (readPairCode(input.value).length === 8) go(input.value); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(input.value); } });
+    paste.addEventListener("click", function () {
+      var cb = navigator.clipboard;
+      if (!cb || !cb.readText) { input.focus(); msg.textContent = T("Paste or type the code here."); return; }
+      cb.readText().then(function (t) {
+        // the whole message may be on the clipboard: the code is the part after #ref=,
+        // or written XXXX-XXXX, or the clipboard holds the 8 letters and digits alone
+        t = String(t || "");
+        var m = /#ref=([A-Za-z0-9-]{8,12})/.exec(t) || /\b([A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})\b/.exec(t) || /^\s*([A-HJ-NP-Z2-9]{8})\s*$/i.exec(t);
+        if (!m) { input.focus(); msg.textContent = T("No code on the clipboard. Type it here instead."); return; }
+        input.value = showInviteCode(readPairCode(m[1]));
+        go(input.value);
+      }, function () { input.focus(); msg.textContent = T("Paste or type the code here."); });
+    });
+    slot.appendChild(box);
+    if (refOffered) { input.value = refOffered; go(refOffered); }
+  }
+  function refGuideChip(code) { return el("p", "guide-code-ok", TF("✓ Code {c}", { c: showInviteCode(code) })); }
+  function refGuideSlots() { [].forEach.call(document.querySelectorAll(".guide-code-slot"), refGuideFill); }
 
   // A friend who entered a code has just subscribed: pass Apple's signed
   // purchase to the server, which checks the signature itself.
@@ -20862,7 +22615,7 @@
           refSave({ sent: true });
           refSeen.at = 0;
           refreshReferral(true);
-          if (res.ok) flashStatus("Your free month is on its way — see Sync.");
+          if (res.ok) flashStatus("Your free month is on its way — see Give & get.");
           return true;
         }
         return false;
@@ -20879,11 +22632,45 @@
       .then(function () { refRetrying = false; }, function () { refRetrying = false; });
   }
 
+  // ── news about the code, on this iPhone (1.7) ──
+  // The phone's push address goes to the server with the code's key, so the
+  // server can say "A friend just joined with your code" and "Your free
+  // month is ready" (the referral-push function). It is the address shared
+  // lists use, through the same bridge. iOS's question about notifications
+  // is never put at launch: the address is taken quietly where they are
+  // already allowed, and asked for only when the person sends their code,
+  // the moment friends joining becomes news to them. The switch on the
+  // page takes the address back off the server.
+  var refPushBusy = false, refPushTried = false;
+  function refPushSync(ask) {
+    var bridge = NATIVE ? plug("PushBridge") : null, st = refState(), loc = refLocal();
+    if (!bridge || !bridge.register || !st.k || refPushBusy || refSeen.missing) return Promise.resolve();
+    if (!ask && refPushTried && loc.pushOff !== true) return Promise.resolve();
+    refPushBusy = true; refPushTried = true;
+    var done = function () { refPushBusy = false; };
+    if (loc.pushOff === true) {
+      if (!loc.pushToken) { done(); return Promise.resolve(); }
+      return sha256Hex(st.k).then(function (h) {
+        return memberRpc("referral_push_set", { k: h, token: loc.pushToken, sandbox: !!loc.pushSandbox, keep: false });
+      }).then(function (r) { if (r && r.ok) refLocalSave({ pushToken: "", pushKid: "" }); }).then(done, done);
+    }
+    return Promise.resolve(bridge.register({ ask: !!ask })).then(function (r) {
+      if (!r || !r.token) return;
+      if (r.token === loc.pushToken && loc.pushKid === (st.id || "")) return;    // already with the server, for this code
+      return sha256Hex(st.k).then(function (h) {
+        return memberRpc("referral_push_set", { k: h, token: r.token, sandbox: !!r.sandbox, keep: true });
+      }).then(function (res) {
+        if (res && res.ok) refLocalSave({ pushToken: r.token, pushSandbox: !!r.sandbox, pushKid: st.id || "" });
+      });
+    }).then(done, done);
+  }
+
   (function () {
     function on(id, fn) { var e = document.getElementById(id); if (e) e.addEventListener("click", fn); }
     on("ref-use-btn", useReferral);
-    on("ref-share-btn", shareReferral);
-    on("ref-friend-plans", function () { showPlans(); });
+    on("ref-share-btn", function () { shareReferral(1); });
+    on("gift-btn", openGive);
+    on("ref-friend-plans", function () { showPlans("personal", "refer"); });
     on("ref-forget-btn", function () {
       var st = refState(), btn = this;
       if (!st.k) return;
@@ -20903,15 +22690,23 @@
         saveMember(m);
         if (vaultActive()) scheduleSyncPush();
         refSeen.mine = null; refSeen.at = 0;
+        // the push addresses went with the code on the server
+        refLocalSave({ code: "", joined: 0, week: 0, counted: 0, waiting: 0, friends: [], kid: "", pushToken: "", pushKid: "" });
         memberSay("ref-forget-msg", "Your referral code was deleted from the server.");
         document.getElementById("ref-how").open = false;
         drawReferral();
+        if (typeof renderToday === "function") renderToday();
       }).catch(function () {
         btn.disabled = false;
         memberSay("ref-forget-msg", "Could not reach the server. Nothing was changed.");
       });
     });
     on("sync-btn", function () { refreshReferral(true); });
+    var psw = document.getElementById("ref-push-switch");
+    if (psw) psw.addEventListener("change", function () {
+      refLocalSave({ pushOff: !psw.checked });
+      refPushSync(psw.checked);
+    });
     var input = document.getElementById("ref-input");
     if (input) input.addEventListener("keydown", function (e) { if (e.key === "Enter") useReferral(); });
     var shop = plug("StoreBridge");
@@ -20928,36 +22723,88 @@
         }, 420);
       });
     }
-    // #ref=CODE, from a friend's message. In the app the code is filled in;
-    // on the web, where there is nothing to subscribe to, it says where to
-    // take it.
-    function fromLink() {
+    // a push about the code: tapped, it opens Give & get; arriving with the
+    // app on screen, the page (and the gift's number) catch up at once
+    var push = NATIVE ? plug("PushBridge") : null;
+    if (push && push.addListener) {
+      push.addListener("open", function (ev) {
+        if (!ev || !ev.r) return;
+        whenClear(function () { openGive(); refreshReferral(true); });
+      });
+      push.addListener("arrived", function (ev) { if (ev && ev.r) refreshReferral(true); });
+    }
+    // live while the page is open
+    setInterval(function () { if (referOpen() && !document.hidden) refreshReferral(true); }, 60000);
+    // back in front: the count may have moved while the app was away
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && refState().k && plug("StoreBridge")) refreshReferral(false);
+    });
+
+    // #ref=CODE, from a friend's message. In the app the code is offered:
+    // on the first open in the guide's box, otherwise on the Give & get
+    // page. On the web, where there is nothing to subscribe to, it says
+    // what the friend gave and where to take it.
+    function offer(raw) {
+      var code = showInviteCode(readPairCode(raw));
+      if (readPairCode(code).length !== 8) return;
+      if (plug("StoreBridge")) {
+        if (refState().used) { openGive(); return; }
+        if (document.body.classList.contains("guide-open")) {
+          refOffered = code;
+          var slot = document.querySelector(".guide-code-slot");
+          var box = slot && slot.querySelector(".guide-code-input");
+          if (box && !box.value) { box.value = code; box.dispatchEvent(new Event("input")); }
+          return;
+        }
+        openGive();
+        if (input) input.value = code;
+        return;
+      }
+      webBanner(code);
+    }
+    function webBanner(code) {
+      var b = el("div", "ref-banner");
+      b.setAttribute("role", "status");
+      var p = el("p", null, T("A friend gave you a free month of Do."));
+      var c = el("p", "ref-banner-code");
+      c.textContent = TF("Code {c}", { c: code });
+      var tip = el("p", "ref-banner-tip", "Get Do. for iPhone, and paste the code when it asks.");
+      var get = el("a", "modal-btn primary ref-banner-get", "Copy the code and get Do.");
+      get.href = "https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&ct=referral&mt=8";
+      get.target = "_blank"; get.rel = "noopener noreferrer";
+      get.addEventListener("click", function () {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(function () {}); } catch (e) {}
+      });
+      var x = el("button", "ref-banner-x", "×");
+      x.setAttribute("aria-label", "Close");
+      x.addEventListener("click", function () { b.remove(); });
+      b.appendChild(p); b.appendChild(c); b.appendChild(tip); b.appendChild(get); b.appendChild(x);
+      document.body.appendChild(b);
+    }
+    function fromHash() {
       var mt = /^#ref=([A-Za-z0-9-]{8,12})$/.exec(location.hash || "");
       if (!mt) return;
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-      var code = showInviteCode(readPairCode(mt[1]));
-      if (plug("StoreBridge")) {
-        openMemberBox("referral-box");
-        if (input && !refState().used) input.value = code;
-        return;
-      }
-      var b = el("div", "ref-banner");
-      b.setAttribute("role", "status");
-      b.innerHTML = "A friend shared Do. with you. On iPhone, enter <b></b> in the Menu before you subscribe and you both get a free month.";
-      b.querySelector("b").textContent = code;
-      var x = el("button", null, "×");
-      x.setAttribute("aria-label", "Close");
-      x.addEventListener("click", function () { b.remove(); });
-      b.appendChild(x);
-      document.body.appendChild(b);
+      offer(mt[1]);
     }
+    // the same link, opening the installed app (a shared-list invitation has its own handler)
+    onAppLink(function (url) {
+      url = String(url || "");
+      if (/[#&]join[=#]/.test(url)) return;
+      var mt = /#ref=([A-Za-z0-9-]{8,12})$/.exec(url);
+      if (mt) setTimeout(function () { offer(mt[1]); }, 650);
+    });
     secrets.whenReady(function () {
+      refFromKept();
       drawReferral();
+      refGuideSlots();
       if (refState().used && !refState().sent) refreshReferral(true);
-      setTimeout(fromLink, 650);
+      // with a code already made: the count, and the push address where allowed,
+      // a moment after the start and never while anything is being drawn
+      else if (refState().k && plug("StoreBridge")) setTimeout(function () { refreshReferral(false); }, 4000);
+      setTimeout(fromHash, 650);
     });
   })();
-
   // ── Backend dispatch ─────────────────────────────────────
 
   function syncPushNow() {
@@ -21571,9 +23418,11 @@
   }
 
   // "team" opens the screen on the team plans; anything else, the personal ones.
-  function showPlans(kind) {
+  // from says where it was opened (list, scheduled, menu, share, refer), for the counts (1.7).
+  function showPlans(kind, from) {
     var shop = plug("StoreBridge");
     if (!shop) return;
+    usagePlansSeen(from || (kind === "team" ? "share" : ""));
     var st = (typeof refState === "function") ? refState() : {};
     var ref = st.used && !st.sent ? showInviteCode(st.used) : "";
     shop.showPlans({ ref: ref, kind: kind === "team" ? "team" : "personal" }).then(freshOnly(), function () {});
@@ -21593,15 +23442,39 @@
       var block = teamAddBlock(listId);
       if (!block) return true;
       flashStatus(block);
-      if (teamLapsed(share)) { if (share.role === "owner") showPlans("team"); }
-      else showPlans();
+      if (teamLapsed(share)) { if (share.role === "owner") showPlans("team", "list"); }
+      else showPlans("personal", "list");
       return false;
     }
     var why = freeBlock(listId);
     if (!why) return true;
     flashStatus(why);
-    showPlans();
+    showPlans("personal", listId === "runs" ? "scheduled" : "list");
+    // 1.7: the place that was asked shows why, with a way to the plans,
+    // for when the plans are closed again (see planLimitCard)
+    try { document.dispatchEvent(new CustomEvent("do-plan-limit", { detail: listId })); } catch (e) {}
     return false;
+  }
+
+  // 1.7: no dead ends. Wherever the free plan holds something back, the
+  // reason stands next to a button that opens the plans, so nobody is told
+  // "no" without being shown what would make it "yes". The button only
+  // opens the native screen; nothing can be bought from here.
+  function planButton(kind, from) {
+    var b = el("button", "plan-adds-btn", "See what a plan adds");
+    b.type = "button";
+    b.addEventListener("click", function (e) { e.stopPropagation(); showPlans(kind, from || "list"); });
+    return b;
+  }
+  // The card for a limit that has been reached: what it is, one line on
+  // what is using it, and the button. Without a store (a browser) there is
+  // nothing to open, and nothing is ever held back there anyway.
+  function planLimitCard(title, line, kind, from) {
+    var card = el("div", "limit-card");
+    if (title) card.appendChild(el("h3", "limit-title", title));
+    card.appendChild(el("p", "limit-line", line));
+    if (plug("StoreBridge")) card.appendChild(planButton(kind, from));
+    return card;
   }
 
   // What the free plan holds back from here; "" when it holds nothing back.
@@ -21624,7 +23497,7 @@
     var shop = plug("StoreBridge");
     if (!shop) return;
     if (shop.addListener) shop.addListener("entitlement", applyMembership);
-    document.getElementById("member-plans-btn").addEventListener("click", showPlans);
+    document.getElementById("member-plans-btn").addEventListener("click", function () { showPlans("personal", "menu"); });
     document.getElementById("member-manage-btn").addEventListener("click", function () {
       shop.manage().catch(function () {});
     });
@@ -21832,6 +23705,7 @@
     sheet.scrollTop = 0;
     menuPaint();
     if (page === "inbox" && typeof inboxShown === "function") inboxShown();
+    if (page === "refer" && typeof referShown === "function") referShown();   // Give & get is live while open (1.7)
     // the page's title is where a screen reader starts
     var h = sheet.querySelector('.menu-page[data-page="' + page + '"] h2');
     if (h && page !== "root") { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) {} }
@@ -21868,6 +23742,8 @@
     on("menu-go-member", menuShownOn("membership"));
     on("menu-go-founders", menuShownOn("member-box"));
     on("menu-go-refer", menuShownOn("referral-box"));
+    var rsub = document.getElementById("menu-refer-sub"), joined = typeof refJoined === "function" ? refJoined() : 0;
+    put(rsub, joined === 1 ? "1 friend joined with your code" : joined ? joined + " friends joined with your code" : "A free month for a friend, and one for you");
     var msub = document.getElementById("menu-member-sub");
     if (msub && typeof membership === "object") {
       put(msub, { lifetime: "Founding member", subscribed: /^team/.test(membership.plan || "") ? "Team plan" : "Subscribed",
@@ -23051,8 +24927,13 @@
             loadTasks(l.storageKey).forEach(function (t) {
               if (t.done || t.deleted || !t.due) return;
               if (t.due < d0 || t.due >= d1) return;
-              dayItems.push({ text: t.text, start: t.due, end: t.due,
-                              kind: "task", tint: l.tint || "amber" });
+              // A task with a length (1.7) has an end, which the widgets
+              // write as "6–7pm"; an all day one goes with the all day
+              // meetings. One without stays a moment, as before.
+              var sp = taskSpan(t);
+              dayItems.push(sp.allDay
+                ? { text: t.text, start: sp.start, end: sp.end, kind: "allday", tint: l.tint || "amber" }
+                : { text: t.text, start: t.due, end: sp.end, kind: "task", tint: l.tint || "amber" });
             });
           });
           // repeating ones still to do that day (1.5)
@@ -23127,8 +25008,14 @@
         taskLists().forEach(function (l) {
           loadTasks(l.storageKey).forEach(function (t) {
             if (t.done || t.deleted || !t.due) return;
-            out.push({ id: "t:" + (t.id || t.text), title: "To do: " + t.text, due: t.due,
-                       notes: "From Do. \u00b7 " + (l.title || "") });
+            var item = { id: "t:" + (t.id || t.text), title: "To do: " + t.text, due: t.due,
+                         notes: "From Do. \u00b7 " + (l.title || "") };
+            // How long it lasts (1.7): minutes, or the whole day. Left out
+            // when it has none, so the phone gives it the 15 minutes it
+            // always did, and the plan below reads as it did before.
+            if (t.allDay) item.allDay = true;
+            else if (t.mins) item.mins = t.mins;
+            out.push(item);
           });
         });
         loadScheduled().forEach(function (w) {
@@ -23803,6 +25690,247 @@
       }, 600);
     });
     paint();
+  })();
+  // ── Do. numbers (1.7) ────────────────────────────────────
+  // The owner's page: how many new phones, how many come back, where people
+  // stop between opening Do. and paying, referrals and the latest sales. The
+  // numbers come from the owner-numbers function, which answers only to the
+  // owner's key, and are totals only: no install id, no person.
+  //
+  // The page exists only on a phone that holds that key. Nobody else sees a
+  // row, a button or a hint of it. The owner unlocks it once: press and hold
+  // the version line at the foot of Menu › Privacy, tour, what's new, and a
+  // box for the key appears. The key is checked with the server before it is
+  // kept, and kept with the other secrets (the Keychain on iPhone). It is
+  // never in the app's code, which is public. "Forget this key" takes the
+  // page away again.
+  var OWNER_KEY = "dia_todo_owner_numbers_v1";
+  var numbersDays = 30;
+
+  function ownerKey() { var k = secrets.getItem(OWNER_KEY); return typeof k === "string" && k ? k : ""; }
+
+  // Answers the numbers, or fails with .bad (the key was refused) or a
+  // plain error (the server could not be reached).
+  function numbersFetch(key, days) {
+    return fetch(CLOUD_URL + "/functions/v1/owner-numbers?days=" + days, {
+      method: "GET", cache: "no-store",
+      headers: { apikey: CLOUD_KEY, Authorization: "Bearer " + CLOUD_KEY, "x-owner-key": key }
+    }).then(function (res) {
+      if (res.status === 401 || res.status === 403) { var e = new Error("refused"); e.bad = true; throw e; }
+      if (!res.ok) throw new Error("the server answered " + res.status);
+      return res.json();
+    });
+  }
+
+  function numbersPct(r) { return r === null || r === undefined ? "–" : Math.round(r * 100) + "%"; }
+  function numbersMoney(v, cur) {
+    if (v === null || v === undefined) return "";
+    try { return new Intl.NumberFormat(LANG, { style: "currency", currency: cur || "USD" }).format(v); }
+    catch (e) { return (+v).toFixed(2) + (cur ? " " + cur : ""); }
+  }
+  function numbersDate(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleDateString(LANG, { month: "short", day: "numeric" });
+  }
+
+  // label | bar | number; the bar's length is its share of the biggest in the group
+  function numbersBars(rows, max) {
+    var box = el("div", "nb-bars");
+    rows.forEach(function (r) {
+      var row = el("div", "nb-bar-row");
+      row.appendChild(el("span", "nb-bar-label", T(r.label)));
+      var track = el("span", "nb-bar-track"), bar = el("span", "nb-bar");
+      bar.style.width = (max > 0 ? Math.max(r.n > 0 ? 1.5 : 0, r.n / max * 100) : 0) + "%";
+      track.appendChild(bar);
+      row.appendChild(track);
+      row.appendChild(el("span", "nb-bar-n", String(r.n)));
+      box.appendChild(row);
+      if (r.note) box.appendChild(el("p", "nb-stop", r.note));
+    });
+    return box;
+  }
+
+  function numbersDraw(d) {
+    var body = document.getElementById("nb-body");
+    body.textContent = "";
+    document.getElementById("nb-sub").textContent = TF("Last {n} days · only for you", { n: d.days || numbersDays });
+
+    var kpis = el("div", "nb-kpis");
+    [[String(d.newPhones || 0), "new phones"], [numbersPct(d.day1 && d.day1.rate), "back next day"],
+     [numbersPct(d.day7 && d.day7.rate), "back after 7 days"]].forEach(function (k) {
+      var t = el("div", "nb-kpi");
+      t.appendChild(el("b", null, k[0]));
+      t.appendChild(el("span", null, T(k[1])));
+      kpis.appendChild(t);
+    });
+    body.appendChild(kpis);
+    body.appendChild(el("p", "nb-note", TF("{n} phones opened Do. in these days.", { n: d.active || 0 })));
+
+    // new phones, a day at a time
+    var per = d.newPerDay || [];
+    if (per.length) {
+      body.appendChild(el("div", "menu-group", T("New phones a day")));
+      var cols = el("div", "nb-cols"), top = Math.max.apply(null, per.map(function (p) { return +p.n || 0; }).concat(1));
+      per.forEach(function (p) {
+        var c = el("span", "nb-col");
+        c.style.height = Math.max(4, (+p.n || 0) / top * 100) + "%";
+        c.title = numbersDate(p.d + "T12:00:00") + ": " + p.n;
+        cols.appendChild(c);
+      });
+      body.appendChild(cols);
+      var ends = el("div", "nb-cols-ends");
+      ends.appendChild(el("span", null, numbersDate(per[0].d + "T12:00:00")));
+      ends.appendChild(el("span", null, numbersDate(per[per.length - 1].d + "T12:00:00")));
+      body.appendChild(ends);
+    }
+
+    // first open to paying, and where the most people stop
+    var f = d.funnel || {}, steps = f.steps || [];
+    if (steps.length) {
+      body.appendChild(el("div", "menu-group", T("From first open to paying")));
+      var at = -1;
+      steps.forEach(function (s, i) { if (f.stop && s.key === f.stop.after) at = i + 1; });
+      var rows = steps.map(function (s, i) {
+        var r = { label: s.label, n: s.n };
+        if (i === at && f.stop) {
+          var ts = f.tourStop;
+          r.note = s.key === "tour_finished" && ts && ts.page
+            ? TF("{n} stop at step {s} of {t}, “{p}”", { n: ts.lost, s: ts.step, t: ts.of, p: ts.page })
+            : TF("{n} stop before this step", { n: f.stop.lost });
+        }
+        return r;
+      });
+      body.appendChild(numbersBars(rows, steps[0].n || Math.max.apply(null, steps.map(function (s) { return s.n; }))));
+    }
+
+    // referrals
+    var rf = d.referrals || {};
+    body.appendChild(el("div", "menu-group", T("Give & get")));
+    var rrows = [{ label: "Sent a link", n: +rf.sent || 0 }, { label: "Friend got Do.", n: +rf.used || 0 },
+                 { label: "Friend subscribed", n: +rf.subscribed || 0 }];
+    body.appendChild(numbersBars(rrows, Math.max(rrows[0].n, rrows[1].n, rrows[2].n)));
+
+    // sales
+    body.appendChild(el("div", "menu-group", T("Sales")));
+    var kinds = d.salesByKind || [];
+    if (kinds.length) {
+      var tot = el("ul", "nb-kinds");
+      kinds.forEach(function (k) {
+        var li = el("li");
+        li.appendChild(el("span", null, k.kind));
+        li.appendChild(el("b", null, k.count + (k.total ? " · " + numbersMoney(k.total, k.currency) : "")));
+        tot.appendChild(li);
+      });
+      body.appendChild(tot);
+    }
+    var sales = d.sales || [];
+    if (!sales.length) body.appendChild(el("p", "modal-hint", T("No sales in these days.")));
+    else {
+      var ul = el("ul", "nb-sales");
+      sales.forEach(function (s) {
+        var li = el("li");
+        li.appendChild(el("span", "nb-sale-date", numbersDate(s.at)));
+        var what = el("span", "nb-sale-what");
+        what.appendChild(el("b", null, s.kind || ""));
+        what.appendChild(el("small", null, [s.plan, s.country].filter(Boolean).join(" · ")));
+        li.appendChild(what);
+        li.appendChild(el("span", "nb-sale-price", s.price === 0 ? T("Free") : numbersMoney(s.price, s.currency)));
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    }
+  }
+
+  function numbersPaintRow() {
+    var row = document.getElementById("menu-go-numbers");
+    if (row) row.style.display = NATIVE && ownerKey() ? "" : "none";
+  }
+
+  function numbersLoad() {
+    var key = ownerKey(), msg = document.getElementById("nb-msg");
+    if (!key) return;
+    msg.textContent = T("Loading…");
+    [].forEach.call(document.querySelectorAll("[data-nb-days]"), function (b) {
+      b.setAttribute("aria-checked", +b.getAttribute("data-nb-days") === numbersDays ? "true" : "false");
+    });
+    numbersFetch(key, numbersDays).then(function (d) {
+      msg.textContent = "";
+      numbersDraw(d || {});
+    }, function (err) {
+      msg.textContent = err && err.bad ? T("The server no longer accepts this key. Forget it, then enter the new one.")
+                                       : T("Could not reach the server. Check the connection and try Refresh.");
+    });
+  }
+
+  function numbersForget() {
+    if (!confirm(T("Forget the numbers key on this iPhone?\n\nDo. numbers goes away until the key is entered again."))) return;
+    secrets.removeItem(OWNER_KEY);
+    document.getElementById("nb-body").textContent = "";
+    numbersPaintRow();
+    menuGo("root");
+    flashStatus(T("The numbers key was forgotten on this iPhone."));
+  }
+
+  (function () {
+    if (!NATIVE) return;
+    var line = document.getElementById("version-line"), box = document.getElementById("nb-key");
+    var input = document.getElementById("nb-key-input"), btn = document.getElementById("nb-key-btn"), say = document.getElementById("nb-key-msg");
+    var row = document.getElementById("menu-go-numbers");
+    if (!line || !box || !row) return;
+
+    // the hidden way in: press and hold the version line for a second and a half
+    var held = null;
+    function stop() { if (held) { clearTimeout(held); held = null; } }
+    line.addEventListener("pointerdown", function () {
+      stop();
+      held = setTimeout(function () {
+        held = null;
+        if (ownerKey()) { menuGo("numbers"); numbersLoad(); return; }
+        box.hidden = false;
+        say.textContent = "";
+        input.focus();
+      }, 1500);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (t) { line.addEventListener(t, stop); });
+    line.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+    function unlock() {
+      var key = input.value.trim();
+      if (!key) { input.focus(); return; }
+      btn.disabled = true;
+      say.textContent = T("Checking…");
+      numbersFetch(key, numbersDays).then(function (d) {
+        btn.disabled = false;
+        secrets.setItem(OWNER_KEY, key);
+        input.value = ""; say.textContent = ""; box.hidden = true;
+        numbersPaintRow();
+        menuGo("numbers");
+        document.getElementById("nb-msg").textContent = "";
+        numbersDraw(d || {});
+      }, function (err) {
+        btn.disabled = false;
+        say.textContent = err && err.bad ? T("That key was not accepted. Nothing was saved.")
+                                         : T("Could not reach the server. Nothing was saved.");
+      });
+    }
+    btn.addEventListener("click", unlock);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); unlock(); } });
+
+    row.addEventListener("click", numbersLoad);
+    document.getElementById("nb-refresh").addEventListener("click", numbersLoad);
+    document.getElementById("nb-forget").addEventListener("click", numbersForget);
+    document.getElementById("nb-range").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-nb-days]");
+      if (!b) return;
+      numbersDays = +b.getAttribute("data-nb-days") || 30;
+      numbersLoad();
+    });
+    // the page is the owner's only: reached any other way without the key, it goes back
+    new MutationObserver(function () {
+      var sheet = document.querySelector("#sync-modal .menu-sheet");
+      if (sheet && sheet.getAttribute("data-page") === "numbers" && !ownerKey()) menuGo("root");
+    }).observe(document.querySelector("#sync-modal .menu-sheet"), { attributes: true, attributeFilter: ["data-page"] });
+    secrets.whenReady(numbersPaintRow);
   })();
 })();
 </script>

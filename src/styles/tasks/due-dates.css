@@ -68,6 +68,89 @@
   .smart-due.tip { color: var(--ink-faint); background: none; padding: 2px 0 6px; }
   body.nl-tip-done .smart-due.tip { display: none !important; }
 
+  /* How long it lasts (1.7): one quiet line of small buttons under a due
+     time. It is never a question that has to be answered, so it is drawn
+     smaller and fainter than the date above it. Where one line is not
+     enough the buttons wrap: scrolling sideways hid End time off the edge,
+     where nobody would find it. */
+  .len-row {
+    display: none;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0 0 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .len-row.show { display: flex; }
+  .len-label {
+    flex: none;
+    padding-top: 6px;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+  .len-chips {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .len-chip {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: rgba(var(--ink-rgb), .06);
+    border: 1px solid transparent;
+    border-radius: 20px;
+    padding: 4px 9px;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .len-chip.on {
+    color: var(--ink);
+    font-weight: 700;
+    background: var(--card);
+    border-color: var(--ink-faint);
+  }
+  .len-chip[data-len="end"].open:not(.on) { border-color: var(--rule); }
+  .len-end {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 3px 6px;
+    outline: none;
+  }
+  .len-end[hidden] { display: none; }
+  /* in a task's own date row it takes a line of its own, like the repeat menu */
+  .due-edit-row .len-row { flex: 1 1 100%; margin: 0; }
+  /* and in the calendar's new task box, under what is being typed */
+  .cal-new .len-row { margin: 6px 0 2px; }
+  /* docked above the keyboard, the chips keep to one line that scrolls
+     sideways: wrapped onto two, the sheet grew tall enough on a short screen
+     (the closed iPhone Duo) to cover the line at the time that was tapped */
+  .cal-new.docked .len-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .cal-new.docked .len-chips::-webkit-scrollbar { display: none; }
+  /* how long, after the due time on a task row and on the Today screen */
+  .task-len, .today-len { color: var(--ink-faint); }
+  /* an all day task above the hours, in its list's colour rather than a meeting's */
+  .cal-allchip.cal-alltask {
+    background: color-mix(in srgb, var(--item, #b3701f) 14%, transparent);
+    border-left-color: var(--item, #b3701f);
+  }
+
   .task-due { cursor: pointer; }
   /* display: the Today screen's own ".today { display: none }" above also
      matched this line, so a task due today lost its date in the lists. */

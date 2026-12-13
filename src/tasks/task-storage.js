@@ -40,6 +40,7 @@
           delete existing.done;
           delete existing.completedAt;
           existing.due = next.due;
+          setTaskLength(existing, lengthOf(next));
           existing.mt = now;
         }
         task.spawned = next.id;
@@ -59,6 +60,8 @@
       if (typeof t.due === "number") task.due = t.due;
       // the zone a time was typed with, if one was named; see "Time zones"
       if (task.due && tzKnown(t.tz)) task.tz = t.tz;
+      // how long it lasts (1.7): minutes, or all day; see "How long a task lasts"
+      readLength(t, task);
       if (t.notified) task.notified = true;
       // who a task in a shared list is for (1.3): a member's id
       if (typeof t.to === "string" && /^[a-z0-9]{6,40}$/.test(t.to)) task.to = t.to;

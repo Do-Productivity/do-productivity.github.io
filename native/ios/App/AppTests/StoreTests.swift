@@ -70,6 +70,29 @@ final class StoreTests: XCTestCase {
         XCTAssertNil(Intended.worth(yearly: 40, monthly: 2.99), "never claimed when it is not cheaper")
     }
 
+    /// 1.7: the yearly card's saving, its price a month and the struck-through
+    /// twelve months, from the two prices. Rounded down, never claimed when
+    /// there is no saving.
+    func testTheYearlySavingIsWorkedOutFromThePrices() throws {
+        let personal = try XCTUnwrap(Saving.intended(yearly: 9.99, monthly: 2.99))
+        XCTAssertEqual(personal, Saving(percent: 72, perMonth: "$0.83", twelveMonths: "$35.88"))
+        let team = try XCTUnwrap(Saving.intended(yearly: 19.99, monthly: 5.99))
+        XCTAssertEqual(team, Saving(percent: 72, perMonth: "$1.67", twelveMonths: "$71.88"))
+        // a saving of exactly three quarters is 75, and 74.9 is 74, never 75
+        XCTAssertEqual(Saving.of(yearly: 3, monthly: 1, format: { "\($0)" })?.percent, 75)
+        XCTAssertEqual(Saving.of(yearly: Decimal(string: "3.012")!, monthly: 1, format: { "\($0)" })?.percent, 74)
+        XCTAssertNil(Saving.intended(yearly: 40, monthly: 2.99), "never claimed when it is not cheaper")
+        XCTAssertNil(Saving.intended(yearly: 2.99, monthly: 2.99))
+        XCTAssertNil(Saving.intended(yearly: 9.99, monthly: 0))
+    }
+
+    func testTheSavingFromTheStoresProducts() throws {
+        let saving = try XCTUnwrap(Saving.of(yearly: try product(Plan.yearly), monthly: try product(Plan.monthly)))
+        XCTAssertEqual(saving.percent, 72)
+        XCTAssertNil(Saving.of(yearly: try product(Plan.monthly), monthly: try product(Plan.yearly)),
+                     "a month is not a year: nothing is said")
+    }
+
     func testBeforeBuyingNothingIsOwned() {
         XCTAssertTrue(Store.shared.owned.isEmpty)
         XCTAssertNotEqual(state, "subscribed")

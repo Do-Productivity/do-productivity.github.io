@@ -462,6 +462,7 @@
       mt: now
     };
     if (task.tz) next.tz = task.tz;      // the next one belongs to the same zone
+    setTaskLength(next, lengthOf(task));   // and lasts as long (1.7)
     return next;
   }
 

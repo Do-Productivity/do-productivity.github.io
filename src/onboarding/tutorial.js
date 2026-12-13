@@ -88,6 +88,8 @@
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
     }
     function onKey(e) {
+      // the film, opened from the top of the steps, has the keys while it is on top (1.7)
+      if (filmShown()) return;
       if (e.key === "Escape") { e.preventDefault(); close(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); go(page + (rtl() ? -1 : 1)); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); go(page + (rtl() ? 1 : -1)); }

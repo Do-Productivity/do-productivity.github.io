@@ -214,8 +214,46 @@
       }
     ];
     var timeEnd = null;      // where the clock ended in the text; a zone may follow it
-    for (var t = 0; t < timeRules.length; t++) {
-      if (timeRules[t]()) { if (time) timeEnd = spans[spans.length - 1][1]; break; }
+    var mins = null;         // how long it lasts (1.7), when the text says
+    var allDay = false;
+
+    // ── a start and an end (1.7) ──
+    // "6-7pm", "6pm to 7:30pm", "10:00-11:30", "from 9 till 11am". Only with
+    // an am/pm, or minutes on both sides: "6-7" alone is the sixth of July,
+    // and "pages 2 to 5" is not a meeting. Read before the single clock,
+    // which would otherwise take the 7pm and leave a stray "6-" behind.
+    take(/\b(?:from\s+|at\s+|@\s*)?(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*(?:-|\u2013|\u2014|to|till|til|until)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?(?![\d:.])/,
+      function (m) {
+        var sAp = m[3], eAp = m[6];
+        if (!sAp && !eAp && !(m[2] && m[5])) return false;
+        var sm = m[2] ? +m[2] : 0, em = m[5] ? +m[5] : 0;
+        if (sm > 59 || em > 59) return false;
+        var eh = +m[4];
+        if (eAp) { if (eh < 1 || eh > 12) return false; eh = eh % 12 + (/^p/.test(eAp) ? 12 : 0); }
+        else if (eh > 23) return false;
+        var sh = +m[1];
+        if (sAp || eAp) {
+          var ap = sAp || eAp;
+          if (sh < 1 || sh > 12) return false;
+          sh = sh % 12 + (/^p/.test(ap) ? 12 : 0);
+          // "11-1pm" starts in the morning: the end's half of the day is
+          // only borrowed when it leaves the start before the end
+          if (!sAp && sh * 60 + sm >= eh * 60 + em && sh >= 12) sh -= 12;
+          time = [sh, sm];
+        } else {
+          if (setClock(m[1], sm, null) === false) return false;
+          sh = time[0];
+          if (eh < 12 && sh >= 12 && eh + 12 > sh) eh += 12;
+        }
+        var len = (eh * 60 + em) - (sh * 60 + sm);
+        if (len <= 0) len += 1440;
+        mins = len;
+      });
+    if (time) timeEnd = spans[spans.length - 1][1];
+    else {
+      for (var t = 0; t < timeRules.length; t++) {
+        if (timeRules[t]()) { if (time) timeEnd = spans[spans.length - 1][1]; break; }
+      }
     }
 
     // A time named in words, if no clock was given.
@@ -240,6 +278,19 @@
 
     if (time) {
       take(/\b(?:in\s+the|at|during\s+the)\s+(?:morning|afternoon|evening|night)\b/, function () {});
+    }
+
+    // "for an hour", "for 30 min", "for 2.5 hours" (1.7). Only beside a time
+    // of day: "wait for 2 hours" with no time in it is the task's own words.
+    if (time && mins === null) {
+      take(/\bfor\s+(an?|one|half\s+an|\d{1,2}(?:\.\d+)?|\d{1,2}\s+and\s+a\s+half)\s*(hours?|hrs?|h|minutes?|mins?)\b/, function (m) {
+        var n = /^an?$|^one$/.test(m[1]) ? 1 : /^half/.test(m[1]) ? 0.5
+          : /and a half/.test(m[1]) ? parseInt(m[1], 10) + 0.5 : parseFloat(m[1]);
+        if (/^half/.test(m[1]) && !/^h/.test(m[2])) return false;
+        var len = Math.round(/^h/.test(m[2]) ? n * 60 : n);
+        if (!(len >= 1 && len <= 1440)) return false;
+        mins = len;
+      });
     }
 
     // ── the day ──
@@ -371,6 +422,12 @@
     ];
     for (var i = 0; i < dateRules.length; i++) if (dateRules[i]()) break;
 
+    // "all day" (1.7), only with a day to be all of: "sleep all day" on its
+    // own is what the task is called.
+    if (dayStart && exact === null && mins === null) {
+      take(/\ball[\s-]day\b/, function () { allDay = true; });
+    }
+
     // ── put it together ──
     if (exact !== null && dayStart) exact = null;   // a stated day beats "in 2 hours"
 
@@ -461,6 +518,8 @@
 
     var result = { due: due, text: out, phrase: phrase };
     if (zone) result.tz = zone;
+    if (allDay) result.allDay = true;
+    else if (mins && mins !== LEN_DEFAULT) result.mins = mins;
     if (repeat) {
       result.rep = { unit: repeat.unit };
       if (repeat.n) result.rep.n = repeat.n;

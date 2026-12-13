@@ -28,7 +28,9 @@ styles/account/membership-referrals-sync.css       # founding members, refer a f
 styles/devices/phones.css                          # everything that changes on a phone, with the card deck and the second card style
 styles/devices/screen-sizes.css                    # other screen sizes: narrow windows, desktop, tablets, the optional columns
 styles/onboarding/first-run-guide.css              # the first-run guide
+styles/onboarding/tutorial-film.css                # the 2-minute film (1.7): the player, its chapters, the button and the tour's link to it
 styles/devices/small-screens-duo-print.css         # a phone on its side, short phones, the iPhone Duo, printing
+styles/account/numbers.css                         # Do. numbers (1.7): the owner's page: figures, bars, the sales list
 styles/languages/languages.css                     # other languages (1.5): the Language row, and Arabic read right to left
 
 page/body.html                                     # closes the style block, then the page's markup. Ends by opening the script
@@ -39,6 +41,8 @@ app/language/translate.js                          # the app in other languages 
 app/device.js                                      # web or iPhone: where the app is running
 app/secrets.js                                     # where secrets are kept (the Keychain on an iPhone)
 app/error-log.js                                   # the error trap and log
+app/counts.js                                      # counting (1.7): a random number for this phone and a few steps, never content, sent to Do.'s own server
+app/analytics.js                                   # steps for the ad networks (1.7): a few fixed event names to AppsFlyer, never anything typed; iPhone app only, and only with a real key
 iphone/app-links.js                                # links that open the iPhone app (1.3): one listener, and each part of the app says which links are its own
 tasks/lists/names.js                               # names you gave the lists
 tasks/lists/registry.js                            # the list of lists
@@ -53,6 +57,7 @@ tasks/scheduled/data.js                            # scheduled tasks: how they a
 tasks/task-storage.js                              # ticking a task off, loading and saving tasks
 tasks/date-helpers.js                              # date formatting helpers
 tasks/due-dates/typed-dates.js                     # reading a date typed in words ("fri 3pm every week")
+tasks/due-dates/event-length.js                    # how long a task lasts (1.7): 15 min to all day, or an end time, and the choice under a due time
 tasks/voice/understanding.js                       # tasks by voice (1.3): the task and the list, worked out from what was said
 tasks/reminders/reminder-files-and-status.js       # the reminders calendar feed, .ics reminder files, status messages, the offline notice
 tasks/lists/list-panel.js                          # a list on screen: its tasks, the add row, due dates, the Completed drawer
@@ -77,6 +82,7 @@ layout/card-deck.js                                # the card deck on phones (on
 layout/deck-shrink-and-first-hint.js               # the deck shrinking as a list scrolls, the first-run hint that cards turn
 onboarding/first-run-guide.js                      # the first-run guide and What is new
 onboarding/tutorial.js                             # How to use Do. (1.5): the 14 steps with pictures, from the Menu
+onboarding/tutorial-film.js                        # the 2-minute film (1.7): streamed from the website, subtitles in the app's language, chapters, offline
 layout/card-labels.js                              # what each card says: its count or the next meeting
 tasks/lists/manage-lists.js                        # recolouring, renaming, adding and removing lists, the card picker, card style
 sharing/copies/share-a-copy.js                     # share a copy: as words, a page, a link, and a copy arriving
@@ -106,6 +112,7 @@ tasks/voice/microphone.js                          # tasks by voice (1.3): the m
 iphone/reminders-switch.js                         # the Reminders switch in the Menu (1.4): permission, Settings, off means nothing rings
 iphone/your-day.js                                 # Your day (1.6): the morning summary and the evening check, Move to tomorrow, Menu › Your day
 app/menu/tell-us.js                                # Tell us what would help (1.6): quick picks and a line, sent from the person's own email app
+app/menu/numbers-page.js                           # Do. numbers (1.7): the owner's page of counts and sales, there only when the owner's key is on this iPhone
 app/end.js                                         # closes the big function opened in app/start.js
 
 page/tail.html                                     # closes the script and the page

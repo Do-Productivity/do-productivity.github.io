@@ -1,4 +1,4 @@
-  // ── Refer a friend (1.1) ─────────────────────────────────
+  // ── Refer a friend (1.1), Give & get (1.7) ───────────────
   // See REFERRALS-PLAN.md. This side only shows and asks: the server makes
   // the code, and a referral counts only when the server function has
   // checked Apple's signature on the friend's purchase. Every reward is an
@@ -8,8 +8,24 @@
   // synced copy): k, the key behind your code, so every device shows the
   // same code; t, the token behind a friend's code you entered; used, that
   // code; sent, whether your purchase has been passed on for it.
+  //
+  // 1.7 puts it in sight: a gift button with the number of friends who
+  // joined in the toolbar, a line on Today, and the Give & get page (the
+  // Menu's referral page, redrawn) with the count kept live while it is
+  // open. The last answer from the server is kept on this device (REF_LOCAL)
+  // so the button, the line and the shared-list invitation can use the code
+  // and the count without asking the server while the page is being drawn.
   var refSeen = { at: 0, mine: null, friend: null, missing: false };
+  var refAsking = false;     // a referral_mine call is on its way
   var REF_FN = CLOUD_URL + "/functions/v1/referral-convert";
+  var REF_PUSH_FN = CLOUD_URL + "/functions/v1/referral-push";
+  // On this device only: the code, the counts, when each friend joined and
+  // how far they got (dates and a status, no names: the server has none),
+  // which rewards' Redeem buttons were tapped, when the "All done today"
+  // card was last shown, and the push address given for the code. Never the
+  // Apple codes themselves: those stay with the server's answer in memory.
+  var REF_LOCAL = "dia_todo_ref17_v1";
+  var REF_DAY = 24 * 3600 * 1000;
 
   function refState() { var m = loadMember(); return m.ref || {}; }
   function refSave(patch) {
@@ -19,14 +35,49 @@
     if (vaultActive()) scheduleSyncPush();
     return m.ref;
   }
+  function refLocal() {
+    try { var s = JSON.parse(localStorage.getItem(REF_LOCAL) || "null"); return (s && typeof s === "object") ? s : {}; }
+    catch (e) { return {}; }
+  }
+  function refLocalSave(patch) {
+    var s = Object.assign(refLocal(), patch);
+    try { localStorage.setItem(REF_LOCAL, JSON.stringify(s)); } catch (e) {}
+    return s;
+  }
   // membership is set further down the file, after this first runs
   function refMember() { return (typeof membership !== "undefined" && membership) || {}; }
   function refPlan() { return refMember().plan === "yearly" ? "yearly" : "monthly"; }
   function refOn() { return !!plug("StoreBridge") && !refSeen.missing; }
+  // Founding members have Do. for good, so a free month is nothing to them.
+  // Their Menu page stays (a friend still gets a month), but the toolbar,
+  // Today and the "All done today" card do not keep offering it to them.
+  function refFounder() {
+    return refMember().state === "lifetime" || (typeof founderSeat === "function" && !!founderSeat());
+  }
+  function refPrompts() { return refOn() && !refFounder(); }
+  function refCode() { return (refSeen.mine && refSeen.mine.code) || ""; }
+  function refJoined() { return Math.max(0, +((refSeen.mine || {}).joined) || 0); }
+
+  // The last answer, kept for the next start. It belongs to one referral key:
+  // a key replaced through sync, or deleted, does not inherit its count.
+  function refKeep(r) {
+    refLocalSave({ kid: refState().id || "", code: r.code, joined: +r.joined || 0, week: +r.joined_week || 0,
+                   counted: +r.counted || 0, waiting: (r.waiting || []).length, friends: (r.friends || []).slice(0, 100),
+                   at: Date.now(), missing: false });
+  }
+  function refFromKept() {
+    var c = refLocal();
+    if (c.missing) refSeen.missing = true;
+    if (refSeen.mine || !c.code || !refState().k || c.kid !== (refState().id || "")) return;
+    var wait = []; for (var i = 0; i < (+c.waiting || 0); i++) wait.push(0);
+    refSeen.mine = { ok: true, kept: true, code: c.code, joined: +c.joined || 0, joined_week: +c.week || 0,
+                     counted: +c.counted || 0, waiting: wait, friends: c.friends || [], rewards: [], redeem: "" };
+  }
 
   function refRedeem(code, redeem) {
     return (code && redeem) ? appleRedeemLink(redeem + code) : "";
   }
+  function refOpened(id) { return id != null && (refLocal().opened || []).indexOf(id) >= 0; }
 
   function refRewardRow(r, redeem, who) {
     var row = el("div", "ref-reward" + (r.test ? " test" : ""));
@@ -44,40 +95,97 @@
     row.appendChild(el("span", null, who === "friend" ? "Welcome to Do. Your free month is ready."
       : r.kind === "year" ? "10 friends. Your free year is ready." : "Your free month is ready."));
     var b = el("button", "modal-btn primary", "Redeem in the App Store");
-    b.addEventListener("click", function () { openExternal(url); });
+    b.addEventListener("click", function () {
+      // the App Store does not say whether a code was used; a tap on Redeem
+      // is what this device can know, and the friend's line says so
+      if (r.id != null && !refOpened(r.id)) { refLocalSave({ opened: (refLocal().opened || []).concat([r.id]).slice(-60) }); drawReferral(); }
+      openExternal(url);
+    });
     row.appendChild(b);
     return row;
   }
 
-  function refDay(ms) {
+  var REF_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function refShortDay(ms) {
     var d = new Date(ms);
-    if (LANG_LOCALE) return d.toLocaleDateString(LANG_LOCALE, { day: "numeric", month: "long" });
-    return d.getDate() + " " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getMonth()];
+    if (LANG_LOCALE) return d.toLocaleDateString(LANG_LOCALE, { day: "numeric", month: "short" });
+    return d.getDate() + " " + REF_MONTHS[d.getMonth()].slice(0, 3);
+  }
+
+  // A friend's line: when they joined, and how far they got.
+  function refFriendRow(f) {
+    var li = el("li", "gg-friend");
+    li.appendChild(el("span", "gg-friend-when", TF("Joined {d}", { d: refShortDay(+f.at || 0) })));
+    var s = f.s, text, tone = "sub";
+    if (s === "waiting") text = TF("Subscribed · your month comes on {d}", { d: refShortDay(+f.on || 0) });
+    else if (s === "earned") text = "Subscribed · your month is on its way";
+    else if (s === "ready") text = refOpened(f.r) ? "Subscribed · month redeemed" : "Subscribed · your month is ready";
+    else { text = "On the free plan"; tone = "free"; }
+    li.appendChild(el("span", "gg-friend-what " + tone, text));
+    return li;
   }
 
   function drawReferral() {
+    drawGift();
     var box = document.getElementById("referral-box");
     if (!box) return;
     box.style.display = refOn() ? "" : "none";
     if (!refOn()) return;
     var st = refState(), mine = refSeen.mine, fr = refSeen.friend;
-    document.getElementById("ref-code").textContent = mine && mine.code ? showInviteCode(mine.code) : "…";
-    document.getElementById("ref-share-btn").disabled = !(mine && mine.code);
+    var code = mine && mine.code;
+    document.getElementById("ref-code").textContent = code ? showInviteCode(code) : "…";
+    document.getElementById("ref-share-btn").disabled = !code;
+
+    // the big number, live
+    var n = (mine && mine.ok) ? (+mine.joined || 0) : 0, week = (mine && mine.ok) ? (+mine.joined_week || 0) : 0;
+    var big = document.getElementById("ref-joined");
+    if (big.textContent !== String(n)) big.textContent = String(n);
+    document.getElementById("ref-joined-label").textContent = n === 1 ? "friend joined with your code" : "friends joined with your code";
+    document.getElementById("ref-live-text").textContent = week ? TF("Live · {n} this week", { n: week }) : "Live";
+    document.getElementById("ref-live").classList.toggle("off", !(mine && mine.ok && !mine.kept));
+
+    // towards a free year: friends who subscribed (counted, or in their 14 days)
+    var subs = mine && mine.ok ? (+mine.counted || 0) + ((mine.waiting || []).length) : 0;
+    var goal = (Math.floor(subs / 10) + 1) * 10;
+    document.getElementById("ref-progress-t").textContent = TF("{n} subscribed · a free year at {m}", { n: subs, m: goal });
+    var bar = document.getElementById("ref-bar");
+    bar.setAttribute("aria-valuenow", String(subs % 10));
+    bar.setAttribute("aria-label", TF("{n} subscribed · a free year at {m}", { n: subs, m: goal }));
+    document.getElementById("ref-bar-fill").style.width = ((subs % 10) * 10) + "%";
+
+    // A server still on Part 6 (1.7's SQL not yet run) has no count of who
+    // joined and no list of friends: the page says what it does know, as before.
+    var older = !!(mine && mine.ok && !Array.isArray(mine.friends));
+    document.querySelector("#ref-mine .gg-hero").style.display = older ? "none" : "";
     var tally = "";
-    if (mine && mine.ok) {
-      var n = +mine.counted || 0, wait = mine.waiting || [];
-      if (!n && !wait.length) tally = "No friends have subscribed with your code yet.";
+    if (older) {
+      var c = +mine.counted || 0, wait = mine.waiting || [];
+      if (!c && !wait.length) tally = "No friends have subscribed with your code yet.";
       else {
-        if (n) tally = n + (n === 1 ? " friend has" : " friends have") + " subscribed with your code. " +
-          (10 - (n % 10)) + " more to a free year.";
+        if (c) tally = c + (c === 1 ? " friend has" : " friends have") + " subscribed with your code. " +
+          (10 - (c % 10)) + " more to a free year.";
         if (wait.length) tally += (tally ? " " : "") + wait.length + (wait.length === 1 ? " friend is" : " friends are") +
-          " in their first 14 days. Your month arrives on " + refDay(wait[0]) + ".";
+          " in their first 14 days. Your month arrives on " + refShortDay(wait[0]) + ".";
       }
-    } else if (refSeen.at) tally = "Could not reach the server. Your code appears when it can.";
+    } else if (!(mine && mine.ok) && refSeen.at) tally = "Could not reach the server. Your code appears when it can.";
     memberSay("ref-tally", tally);
+
+    var list = document.getElementById("ref-friends"), friends = (mine && mine.friends) || [];
+    list.textContent = "";
+    friends.forEach(function (f) { if (f && f.at) list.appendChild(refFriendRow(f)); });
+    document.getElementById("ref-friends-box").style.display = list.children.length ? "" : "none";
+
     var rw = document.getElementById("ref-rewards");
     rw.textContent = "";
     ((mine && mine.rewards) || []).forEach(function (r) { rw.appendChild(refRewardRow(r, mine.redeem, "referrer")); });
+
+    // news about the code on this iPhone: a switch, once there is a code
+    var pushRow = document.getElementById("ref-push-row");
+    if (pushRow) {
+      pushRow.style.display = (NATIVE && plug("PushBridge") && code) ? "" : "none";
+      var psw = document.getElementById("ref-push-switch");
+      if (psw && psw.checked !== (refLocal().pushOff !== true)) psw.checked = refLocal().pushOff !== true;
+    }
 
     // the friend's side: a code entered here
     var paid = refMember().state === "subscribed" || refMember().state === "lifetime";
@@ -103,20 +211,42 @@
     document.getElementById("ref-enter").style.display = (paid || (st.used && st.sent)) ? "none" : "";
   }
 
+  // The gift in the toolbar, with the number of friends who joined; the
+  // shared-list invitation's note that the gift goes with it.
+  function drawGift() {
+    var on = refPrompts(), n = refJoined();
+    var b = document.getElementById("gift-btn");
+    if (b) {
+      if (b.hidden !== !on) b.hidden = !on;
+      var c = b.querySelector(".gift-count"), t = !on || !n ? "" : n > 99 ? "99+" : String(n);
+      if (c && c.textContent !== t) c.textContent = t;
+      var label = !n ? T("Give & get") : n === 1 ? T("Give & get, 1 friend joined") : TF("Give & get, {n} friends joined", { n: n });
+      if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
+    }
+    var gift = document.getElementById("team-gift");
+    if (gift) gift.style.display = on && refCode() ? "" : "none";
+  }
+
   function refreshReferral(force) {
     if (!plug("StoreBridge")) return;
     if (!force && Date.now() - refSeen.at < 60000) { drawReferral(); return; }
     refSeen.at = Date.now();
     var st = refState();
     if (!st.k) st = refSave({ k: randomHex(), at: Date.now(), id: "ref" + randomHex().slice(0, 13) });
+    refAsking = true;
     sha256Hex(st.k).then(function (h) { return memberRpc("referral_mine", { k: h, p: refPlan() }); }).then(function (r) {
+      refAsking = false;
       refSeen.missing = false;
       refSeen.mine = r && r.ok ? r : null;
+      if (r && r.ok) refKeep(r);
       drawReferral();
       if (typeof renderToday === "function") renderToday();
+      if (r && r.ok) refPushSync(false);
     }).catch(function (err) {
-      if (err && err.missing) refSeen.missing = true;   // not switched on on the server yet
+      refAsking = false;
+      if (err && err.missing) { refSeen.missing = true; refLocalSave({ missing: true }); }   // not switched on on the server yet
       drawReferral();
+      if (typeof renderToday === "function") renderToday();
     });
     if (st.used) {
       sha256Hex(st.t).then(function (h) { return memberRpc("referral_friend", { t: h }); }).then(function (r) {
@@ -128,93 +258,236 @@
     drawReferral();
   }
 
-  function useReferral() {
-    var box = document.getElementById("ref-input"), btn = document.getElementById("ref-use-btn");
-    var code = readPairCode(box.value);
-    if (code.length !== 8) { memberSay("ref-msg", "A referral code is 8 letters and numbers."); return; }
-    if (refSeen.mine && refSeen.mine.code === code) { memberSay("ref-msg", "That is your own code. Share it with a friend instead."); return; }
+  // The Give & get page is live while it is open: asked when it opens (from
+  // the Menu, the gift, the line on Today or a notification), after a push
+  // about the code arrives, and every minute while it stays open.
+  function referShown() {
+    if (!refAsking) refreshReferral(true); else drawReferral();
+  }
+  function referOpen() {
+    return typeof menuShown !== "undefined" && menuShown === "refer" &&
+           document.getElementById("sync-modal").classList.contains("show");
+  }
+  function openGive() {
+    if (!plug("StoreBridge")) return;
+    showSyncModal("refer");
+  }
+
+  // A friend's code, entered here, typed into the first-run guide, pasted,
+  // or carried by a shared-list invitation. Answers what to say.
+  function refApply(text) {
+    var code = readPairCode(text);
+    if (code.length !== 8) return Promise.resolve({ ok: false, say: "A referral code is 8 letters and numbers." });
+    if (refCode() === code) return Promise.resolve({ ok: false, say: "That is your own code. Share it with a friend instead." });
     var st = refState();
     if (!st.t) st = refSave({ t: randomHex() });
-    btn.disabled = true;
-    memberSay("ref-msg", "Checking…");
-    Promise.all([sha256Hex(st.t), st.k ? sha256Hex(st.k) : Promise.resolve(null)]).then(function (h) {
-      return memberRpc("referral_use", { c: code, t: h[0], k: h[1] });
-    }).then(function (r) {
-      btn.disabled = false;
-      if (r && r.ok) {
-        refSave({ used: code, sent: false });
-        box.value = "";
-        memberSay("ref-msg", "Code accepted. Subscribe and your free month appears straight after.");
-        drawReferral();
-        return;
-      }
-      var why = r && r.reason;
-      memberSay("ref-msg", why === "own" ? "That is your own code. Share it with a friend instead."
-        : why === "done" ? "Your subscription has already been counted for a code."
-        : "That code was not found. Check it and try again.");
+    return Promise.all([sha256Hex(st.t), st.k ? sha256Hex(st.k) : Promise.resolve(null)]).then(function (h) {
+      return memberRpc("referral_use", { c: code, t: h[0], k: h[1] }).then(function (r) {
+        if (r && r.ok) {
+          refSave({ used: code, sent: false });
+          usageCount("referral_code_used");
+          drawReferral();
+          // the server tells the person whose code it is ("A friend just joined"):
+          // only this device's token's hash goes, and the server tells each friend once
+          fetch(REF_PUSH_FN, {
+            method: "POST", cache: "no-store",
+            headers: { apikey: CLOUD_KEY, Authorization: "Bearer " + CLOUD_KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ t: h[0] })
+          }).catch(function () { /* the server's own pass tells them a little later */ });
+          return { ok: true, code: code, say: "Code accepted. Subscribe and your free month appears straight after." };
+        }
+        var why = r && r.reason;
+        return { ok: false, say: why === "own" ? "That is your own code. Share it with a friend instead."
+          : why === "done" ? "Your subscription has already been counted for a code."
+          : "That code was not found. Check it and try again." };
+      });
     }).catch(function (err) {
-      btn.disabled = false;
-      memberSay("ref-msg", err && err.missing ? "Referrals are not switched on yet." : "Could not reach the server. Check the connection and try again.");
+      return { ok: false, say: err && err.missing ? "Referrals are not switched on yet." : "Could not reach the server. Check the connection and try again." };
     });
   }
 
-  function shareReferral() {
+  function useReferral() {
+    var box = document.getElementById("ref-input"), btn = document.getElementById("ref-use-btn");
+    if (readPairCode(box.value).length !== 8) { memberSay("ref-msg", "A referral code is 8 letters and numbers."); return; }
+    btn.disabled = true;
+    memberSay("ref-msg", "Checking…");
+    refApply(box.value).then(function (a) {
+      btn.disabled = false;
+      if (a.ok) box.value = "";
+      memberSay("ref-msg", a.say);
+    });
+  }
+
+  // 1.7: a shared-list invitation carries the inviter's code. Asking to join
+  // with it counts as entering the code, quietly, for somebody new to Do.:
+  // no code entered yet, no plan yet, and not their own. Nothing is said;
+  // the plans screen shows the free month when they look.
+  function refQuietUse(code) {
+    code = readPairCode(code);
+    if (!plug("StoreBridge") || code.length !== 8 || refSeen.missing) return;
+    var st = refState();
+    if (st.used || refCode() === code || refMember().state !== "free") return;
+    refApply(code).catch(function () {});
+  }
+
+  // The message a friend gets: what they are given, and the link. The link
+  // opens Do. where it is installed (a universal link, see
+  // landing/.well-known/apple-app-site-association) and otherwise the web
+  // page, which shows the code and points to the App Store.
+  // where (for the counts): 1 the Give & get page, 2 a prompt outside it (the All done card)
+  function shareReferral(where) {
     var mine = refSeen.mine;
     if (!mine || !mine.code) return;
+    usageCount("referral_sent", where === 2 ? 2 : 1);
     var code = showInviteCode(mine.code);
     var link = WEB_URL + "#ref=" + code;
-    var text = "I use Do. for my to-dos and calendar. Use my code " + code + " when you subscribe and we both get a free month.";
+    var text = T("I use Do. for my to-dos and calendar. Here's a free month of it, on me 🎁");
+    var after = function () { refPushSync(true); };
     if (navigator.share) {
-      navigator.share({ title: "Do.", text: text, url: link }).catch(function () {});
+      navigator.share({ title: "Do.", text: text, url: link }).then(after, function () {});
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text + "\n" + link).then(function () { flashStatus("Referral code copied."); },
+      navigator.clipboard.writeText(text + "\n" + link).then(function () { flashStatus("Referral link copied."); after(); },
         function () { flashStatus("Copy the code shown above."); });
     } else flashStatus("Copy the code shown above.");
   }
 
-  // 1.6: once, a card on Today about the code. Most people with a code
-  // never open the Menu page where it lives. It shows on one day only, not
-  // on the first launch, and goes for good when any of its buttons is tapped.
-  var REF_CARD_KEY = "dia_todo_refcard_v1";
-  function refCardDay(ms) { var d = new Date(ms); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
-  function refCardDone() { try { localStorage.setItem(REF_CARD_KEY, "done"); } catch (e) {} }
+  // 1.7: the line on Today, in place of 1.6's one-time card. Always there
+  // where referrals work, after the first launch. It is drawn from what this
+  // device already knows: drawing Today never asks the server itself. Doing
+  // so made a referral key and a sync push mid-render, and on a phone in a
+  // shared list that chain kept the list's newest changes from being taken
+  // in (t_team, 10 Dec). The count is fetched when the app starts with a
+  // code, when it comes back to the front, and when the Menu opens.
   function referralCard(now) {
-    if (!refOn() || FIRST_VISIT) return null;
-    var seen = "";
-    try { seen = localStorage.getItem(REF_CARD_KEY) || ""; } catch (e) { return null; }
-    if (seen === "done" || (seen && seen !== refCardDay(now))) return null;
-    var mine = refSeen.mine;
-    // Only once the code is known (it is fetched when the Menu opens). Drawing
-    // Today never asks the server itself: doing so made a referral key and a
-    // sync push mid-render, and on a phone in a shared list that chain kept the
-    // list's newest changes from being taken in (t_team, 10 Dec).
-    if (!mine || !mine.code) return null;
-    if (!seen) { try { localStorage.setItem(REF_CARD_KEY, refCardDay(now)); } catch (e) {} }
-    var card = el("section", "today-refer");
-    card.id = "today-refer";
-    card.setAttribute("aria-labelledby", "today-refer-h");
-    var h = el("h3", "today-refer-title", "Give a friend a free month");
-    h.id = "today-refer-h";
-    card.appendChild(h);
-    card.appendChild(el("p", "today-refer-body", "Share your code. When a friend subscribes with it, you both get a month of Do. free."));
-    var row = el("div", "today-refer-row");
-    var share = el("button", "today-refer-share", "Share my code");
-    share.type = "button";
-    share.addEventListener("click", function () { refCardDone(); shareReferral(); renderToday(); });
-    var later = el("button", "today-refer-later", "Not now");
-    later.type = "button";
-    later.addEventListener("click", function () { refCardDone(); renderToday(); });
-    row.appendChild(share); row.appendChild(later);
-    card.appendChild(row);
-    var x = el("button", "today-refer-x", "\u00d7");
-    x.type = "button";
-    x.setAttribute("aria-label", "Close");
-    x.addEventListener("click", function () { refCardDone(); renderToday(); });
-    card.appendChild(x);
-    return card;
+    if (!refPrompts() || FIRST_VISIT) return null;
+    var n = refJoined();
+    var line = el("button", "today-refer");
+    line.type = "button";
+    line.id = "today-refer";
+    var gift = el("span", "today-refer-gift", "🎁");
+    gift.setAttribute("aria-hidden", "true");
+    line.appendChild(gift);
+    line.appendChild(el("span", "today-refer-text", !n ? "Give a friend a free month, and get one yourself."
+      : n === 1 ? "1 friend joined with your code. Give a month, get a month."
+      : TF("{n} friends joined with your code. Give a month, get a month.", { n: n })));
+    var chev = el("span", "today-refer-chev", "›");
+    chev.setAttribute("aria-hidden", "true");
+    line.appendChild(chev);
+    line.addEventListener("click", openGive);
+    return line;
   }
+
+  // 1.7: a good moment to ask. The last task due today has just been ticked:
+  // a card at the foot of the screen, "All done today", with Send to a
+  // friend and Not now. At most once every 14 days, never in the first 3
+  // days of using Do., and only once the person has a code to send.
+  var REF_DONE_REST = 14 * REF_DAY, REF_DONE_NEW = 3 * REF_DAY;
+  function refFirstUse() {
+    var s = refLocal();
+    if (typeof s.first === "number") return s.first;
+    var first = Date.now();
+    // the rating's own note of the first day, if it has one: an updater is no newcomer
+    try { var r = JSON.parse(localStorage.getItem("dia_todo_rate_v1") || "null"); if (r && typeof r.first === "number" && r.first < first) first = r.first; } catch (e) {}
+    refLocalSave({ first: first });
+    return first;
+  }
+  // Called when a task is ticked, with when it was due.
+  function refTicked(due) {
+    if (!refPrompts() || !refCode() || typeof due !== "number") return;
+    var now = Date.now();
+    if (due < startOfDay(now) || due >= startOfDay(now, 1)) return;
+    setTimeout(refAllDone, 700);
+  }
+  function refAllDone() {
+    var now = Date.now(), s = refLocal();
+    if (!refPrompts() || !refCode()) return;
+    if (now - refFirstUse() < REF_DONE_NEW) return;
+    if (typeof s.doneAt === "number" && now - s.doneAt < REF_DONE_REST) return;
+    if (todayGroups(now).today.length) return;                // something still due today
+    if (document.getElementById("ref-done") || document.querySelector(".modal-overlay.show, .guide.show")) return;
+    refLocalSave({ doneAt: now });
+    var card = el("section", "ref-done");
+    card.id = "ref-done";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-labelledby", "ref-done-h");
+    var h = el("h3", "ref-done-title", "All done today ✓");
+    h.id = "ref-done-h";
+    card.appendChild(h);
+    card.appendChild(el("p", "ref-done-body", "Know someone who would like this? Give them a free month, and get one yourself."));
+    var row = el("div", "ref-done-row");
+    var send = el("button", "ref-done-send", "Send to a friend");
+    send.type = "button";
+    var later = el("button", "ref-done-later", "Not now");
+    later.type = "button";
+    function close() { card.classList.remove("show"); setTimeout(function () { card.remove(); }, 250); }
+    send.addEventListener("click", function () { close(); shareReferral(2); });
+    later.addEventListener("click", close);
+    row.appendChild(send); row.appendChild(later);
+    card.appendChild(row);
+    document.body.appendChild(card);
+    requestAnimationFrame(function () { card.classList.add("show"); });
+    try { send.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  // ── the friend's first open (1.7) ──
+  // The first-run guide's welcome page asks "Got a code from a friend?",
+  // with Paste (the clipboard is read only when it is tapped) and a box.
+  // The guide is drawn before this part of the script has run, so it leaves
+  // an empty place on the page and this fills it, then and on a later tour.
+  var refOffered = "";       // a code a link brought, for the guide's box
+  function refGuideFill(slot) {
+    if (!slot || typeof refSeen === "undefined" || slot.firstChild) return;
+    var st = refState();
+    if (!plug("StoreBridge") || refSeen.missing || refMember().state === "subscribed" || refMember().state === "lifetime") return;
+    if (st.used && st.sent) return;
+    var box = el("div", "guide-code");
+    if (st.used) { box.appendChild(refGuideChip(st.used)); slot.appendChild(box); return; }
+    box.appendChild(el("p", "guide-code-q", "Got a code from a friend?"));
+    var row = el("div", "guide-code-row");
+    var input = el("input", "guide-code-input");
+    input.type = "text"; input.maxLength = 12; input.placeholder = "XXXX-XXXX";
+    input.setAttribute("autocomplete", "off"); input.setAttribute("autocapitalize", "characters"); input.setAttribute("spellcheck", "false");
+    input.setAttribute("aria-label", T("Code from a friend"));
+    var paste = el("button", "guide-code-paste", "Paste");
+    paste.type = "button";
+    row.appendChild(input); row.appendChild(paste);
+    box.appendChild(row);
+    var msg = el("p", "guide-code-msg");
+    msg.setAttribute("role", "status");
+    box.appendChild(msg);
+    var busy = false;
+    function go(text) {
+      var code = readPairCode(text);
+      if (busy || code.length !== 8) return;
+      busy = true; msg.textContent = T("Checking…");
+      refApply(code).then(function (a) {
+        busy = false;
+        if (a.ok) { box.textContent = ""; box.appendChild(refGuideChip(code)); return; }
+        msg.textContent = T(a.say);
+      });
+    }
+    input.addEventListener("input", function () { msg.textContent = ""; if (readPairCode(input.value).length === 8) go(input.value); });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(input.value); } });
+    paste.addEventListener("click", function () {
+      var cb = navigator.clipboard;
+      if (!cb || !cb.readText) { input.focus(); msg.textContent = T("Paste or type the code here."); return; }
+      cb.readText().then(function (t) {
+        // the whole message may be on the clipboard: the code is the part after #ref=,
+        // or written XXXX-XXXX, or the clipboard holds the 8 letters and digits alone
+        t = String(t || "");
+        var m = /#ref=([A-Za-z0-9-]{8,12})/.exec(t) || /\b([A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})\b/.exec(t) || /^\s*([A-HJ-NP-Z2-9]{8})\s*$/i.exec(t);
+        if (!m) { input.focus(); msg.textContent = T("No code on the clipboard. Type it here instead."); return; }
+        input.value = showInviteCode(readPairCode(m[1]));
+        go(input.value);
+      }, function () { input.focus(); msg.textContent = T("Paste or type the code here."); });
+    });
+    slot.appendChild(box);
+    if (refOffered) { input.value = refOffered; go(refOffered); }
+  }
+  function refGuideChip(code) { return el("p", "guide-code-ok", TF("✓ Code {c}", { c: showInviteCode(code) })); }
+  function refGuideSlots() { [].forEach.call(document.querySelectorAll(".guide-code-slot"), refGuideFill); }
 
   // A friend who entered a code has just subscribed: pass Apple's signed
   // purchase to the server, which checks the signature itself.
@@ -235,7 +508,7 @@
           refSave({ sent: true });
           refSeen.at = 0;
           refreshReferral(true);
-          if (res.ok) flashStatus("Your free month is on its way — see Sync.");
+          if (res.ok) flashStatus("Your free month is on its way — see Give & get.");
           return true;
         }
         return false;
@@ -252,11 +525,45 @@
       .then(function () { refRetrying = false; }, function () { refRetrying = false; });
   }
 
+  // ── news about the code, on this iPhone (1.7) ──
+  // The phone's push address goes to the server with the code's key, so the
+  // server can say "A friend just joined with your code" and "Your free
+  // month is ready" (the referral-push function). It is the address shared
+  // lists use, through the same bridge. iOS's question about notifications
+  // is never put at launch: the address is taken quietly where they are
+  // already allowed, and asked for only when the person sends their code,
+  // the moment friends joining becomes news to them. The switch on the
+  // page takes the address back off the server.
+  var refPushBusy = false, refPushTried = false;
+  function refPushSync(ask) {
+    var bridge = NATIVE ? plug("PushBridge") : null, st = refState(), loc = refLocal();
+    if (!bridge || !bridge.register || !st.k || refPushBusy || refSeen.missing) return Promise.resolve();
+    if (!ask && refPushTried && loc.pushOff !== true) return Promise.resolve();
+    refPushBusy = true; refPushTried = true;
+    var done = function () { refPushBusy = false; };
+    if (loc.pushOff === true) {
+      if (!loc.pushToken) { done(); return Promise.resolve(); }
+      return sha256Hex(st.k).then(function (h) {
+        return memberRpc("referral_push_set", { k: h, token: loc.pushToken, sandbox: !!loc.pushSandbox, keep: false });
+      }).then(function (r) { if (r && r.ok) refLocalSave({ pushToken: "", pushKid: "" }); }).then(done, done);
+    }
+    return Promise.resolve(bridge.register({ ask: !!ask })).then(function (r) {
+      if (!r || !r.token) return;
+      if (r.token === loc.pushToken && loc.pushKid === (st.id || "")) return;    // already with the server, for this code
+      return sha256Hex(st.k).then(function (h) {
+        return memberRpc("referral_push_set", { k: h, token: r.token, sandbox: !!r.sandbox, keep: true });
+      }).then(function (res) {
+        if (res && res.ok) refLocalSave({ pushToken: r.token, pushSandbox: !!r.sandbox, pushKid: st.id || "" });
+      });
+    }).then(done, done);
+  }
+
   (function () {
     function on(id, fn) { var e = document.getElementById(id); if (e) e.addEventListener("click", fn); }
     on("ref-use-btn", useReferral);
-    on("ref-share-btn", shareReferral);
-    on("ref-friend-plans", function () { showPlans(); });
+    on("ref-share-btn", function () { shareReferral(1); });
+    on("gift-btn", openGive);
+    on("ref-friend-plans", function () { showPlans("personal", "refer"); });
     on("ref-forget-btn", function () {
       var st = refState(), btn = this;
       if (!st.k) return;
@@ -276,15 +583,23 @@
         saveMember(m);
         if (vaultActive()) scheduleSyncPush();
         refSeen.mine = null; refSeen.at = 0;
+        // the push addresses went with the code on the server
+        refLocalSave({ code: "", joined: 0, week: 0, counted: 0, waiting: 0, friends: [], kid: "", pushToken: "", pushKid: "" });
         memberSay("ref-forget-msg", "Your referral code was deleted from the server.");
         document.getElementById("ref-how").open = false;
         drawReferral();
+        if (typeof renderToday === "function") renderToday();
       }).catch(function () {
         btn.disabled = false;
         memberSay("ref-forget-msg", "Could not reach the server. Nothing was changed.");
       });
     });
     on("sync-btn", function () { refreshReferral(true); });
+    var psw = document.getElementById("ref-push-switch");
+    if (psw) psw.addEventListener("change", function () {
+      refLocalSave({ pushOff: !psw.checked });
+      refPushSync(psw.checked);
+    });
     var input = document.getElementById("ref-input");
     if (input) input.addEventListener("keydown", function (e) { if (e.key === "Enter") useReferral(); });
     var shop = plug("StoreBridge");
@@ -301,33 +616,85 @@
         }, 420);
       });
     }
-    // #ref=CODE, from a friend's message. In the app the code is filled in;
-    // on the web, where there is nothing to subscribe to, it says where to
-    // take it.
-    function fromLink() {
+    // a push about the code: tapped, it opens Give & get; arriving with the
+    // app on screen, the page (and the gift's number) catch up at once
+    var push = NATIVE ? plug("PushBridge") : null;
+    if (push && push.addListener) {
+      push.addListener("open", function (ev) {
+        if (!ev || !ev.r) return;
+        whenClear(function () { openGive(); refreshReferral(true); });
+      });
+      push.addListener("arrived", function (ev) { if (ev && ev.r) refreshReferral(true); });
+    }
+    // live while the page is open
+    setInterval(function () { if (referOpen() && !document.hidden) refreshReferral(true); }, 60000);
+    // back in front: the count may have moved while the app was away
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && refState().k && plug("StoreBridge")) refreshReferral(false);
+    });
+
+    // #ref=CODE, from a friend's message. In the app the code is offered:
+    // on the first open in the guide's box, otherwise on the Give & get
+    // page. On the web, where there is nothing to subscribe to, it says
+    // what the friend gave and where to take it.
+    function offer(raw) {
+      var code = showInviteCode(readPairCode(raw));
+      if (readPairCode(code).length !== 8) return;
+      if (plug("StoreBridge")) {
+        if (refState().used) { openGive(); return; }
+        if (document.body.classList.contains("guide-open")) {
+          refOffered = code;
+          var slot = document.querySelector(".guide-code-slot");
+          var box = slot && slot.querySelector(".guide-code-input");
+          if (box && !box.value) { box.value = code; box.dispatchEvent(new Event("input")); }
+          return;
+        }
+        openGive();
+        if (input) input.value = code;
+        return;
+      }
+      webBanner(code);
+    }
+    function webBanner(code) {
+      var b = el("div", "ref-banner");
+      b.setAttribute("role", "status");
+      var p = el("p", null, T("A friend gave you a free month of Do."));
+      var c = el("p", "ref-banner-code");
+      c.textContent = TF("Code {c}", { c: code });
+      var tip = el("p", "ref-banner-tip", "Get Do. for iPhone, and paste the code when it asks.");
+      var get = el("a", "modal-btn primary ref-banner-get", "Copy the code and get Do.");
+      get.href = "https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&ct=referral&mt=8";
+      get.target = "_blank"; get.rel = "noopener noreferrer";
+      get.addEventListener("click", function () {
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(function () {}); } catch (e) {}
+      });
+      var x = el("button", "ref-banner-x", "×");
+      x.setAttribute("aria-label", "Close");
+      x.addEventListener("click", function () { b.remove(); });
+      b.appendChild(p); b.appendChild(c); b.appendChild(tip); b.appendChild(get); b.appendChild(x);
+      document.body.appendChild(b);
+    }
+    function fromHash() {
       var mt = /^#ref=([A-Za-z0-9-]{8,12})$/.exec(location.hash || "");
       if (!mt) return;
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-      var code = showInviteCode(readPairCode(mt[1]));
-      if (plug("StoreBridge")) {
-        openMemberBox("referral-box");
-        if (input && !refState().used) input.value = code;
-        return;
-      }
-      var b = el("div", "ref-banner");
-      b.setAttribute("role", "status");
-      b.innerHTML = "A friend shared Do. with you. On iPhone, enter <b></b> in the Menu before you subscribe and you both get a free month.";
-      b.querySelector("b").textContent = code;
-      var x = el("button", null, "×");
-      x.setAttribute("aria-label", "Close");
-      x.addEventListener("click", function () { b.remove(); });
-      b.appendChild(x);
-      document.body.appendChild(b);
+      offer(mt[1]);
     }
+    // the same link, opening the installed app (a shared-list invitation has its own handler)
+    onAppLink(function (url) {
+      url = String(url || "");
+      if (/[#&]join[=#]/.test(url)) return;
+      var mt = /#ref=([A-Za-z0-9-]{8,12})$/.exec(url);
+      if (mt) setTimeout(function () { offer(mt[1]); }, 650);
+    });
     secrets.whenReady(function () {
+      refFromKept();
       drawReferral();
+      refGuideSlots();
       if (refState().used && !refState().sent) refreshReferral(true);
-      setTimeout(fromLink, 650);
+      // with a code already made: the count, and the push address where allowed,
+      // a moment after the start and never while anything is being drawn
+      else if (refState().k && plug("StoreBridge")) setTimeout(function () { refreshReferral(false); }, 4000);
+      setTimeout(fromHash, 650);
     });
   })();
-

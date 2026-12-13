@@ -70,9 +70,12 @@
       return inv;
     });
   }
+  // The inviter's referral code rides along (1.7: from what this device
+  // keeps, so it is there without the Menu having been opened first).
+  // Somebody new to Do. who asks to join with it has entered it.
   function teamInviteLink(inv) {
     var ref = "";
-    try { if (refSeen && refSeen.mine && refSeen.mine.code) ref = "&ref=" + encodeURIComponent(showInviteCode(refSeen.mine.code)); } catch (e) {}
+    try { if (typeof refCode === "function" && refCode()) ref = "&ref=" + encodeURIComponent(showInviteCode(refCode())); } catch (e) {}
     return WEB_URL + "#join=" + showPairCode(inv.c) + "&o=" + inv.fp + ref;
   }
   // A new invitation: the old link and code stop working. People already
@@ -157,7 +160,7 @@
     if (!who) return Promise.reject(new Error("Type the name the others will see."));
     // somebody without a plan keeps one shared list; a second needs the personal plan
     var blocked = teamJoinBlock();
-    if (blocked) { showPlans(); return Promise.reject(new Error(blocked)); }
+    if (blocked) { showPlans("personal", "share"); return Promise.reject(new Error(blocked)); }
     if (teamPendings().some(function (p) { return p.c === code; })) return Promise.reject(new Error("You have already asked to join with this code. You are in as soon as the owner lets you in."));
     return teamNewPair().then(function (kp) {
       var p = { c: code, r: toHex(randomBytes(8)), name: who.slice(0, 40), kp: kp, at: Date.now(), fp: /^[0-9a-f]{12}$/.test(fp || "") ? fp : "" };
@@ -402,7 +405,7 @@
     });
 
     // ── the joiner's side, in the Menu ──
-    var joinFp = "";
+    var joinFp = "", joinRef = "";
     function paintPending() {
       var ul = el2("team-pending");
       if (!ul) return;
@@ -443,6 +446,9 @@
       teamAskJoin(el2("team-join-code").value, el2("team-join-name").value, joinFp).then(function () {
         joinBtn.disabled = false; joinBtn.textContent = "Ask to join";
         el2("team-join-code").value = ""; joinFp = "";
+        // the inviter's code, for somebody new to Do. (1.7; refQuietUse decides)
+        if (joinRef && typeof refQuietUse === "function") refQuietUse(joinRef);
+        joinRef = "";
         el2("team-join-invited").style.display = "none";
         paintPending(); paintJoinSteps();
         say("team-join-msg", "Asked. You are in as soon as the owner lets you in. You can close Do. meanwhile.");
@@ -466,6 +472,7 @@
         showSyncModal("join");
         el2("team-join-code").value = showPairCode(code);
         joinFp = o ? o[1] : "";
+        joinRef = ref ? ref[1] : "";
         say("team-join-msg", "");
         // from a link the code is already in: it says so, and the name is next
         el2("team-join-invited").style.display = "";
@@ -483,7 +490,8 @@
         el2("team-join-box").classList.toggle("join-elsewhere", onIphone);
         el2("team-join-app-btn").setAttribute("data-link", "doproductivity://join#" + showPairCode(code) + (o ? "&o=" + o[1] : "") + (ref ? "&ref=" + ref[1] : ""));
 
-        // the inviter's referral code rides along: it is offered, never applied by itself
+        // the inviter's referral code rides along: offered in the box, and
+        // entered for somebody new to Do. once they ask to join (1.7)
         var box = el2("ref-input");
         if (ref && box && !box.value && plug("StoreBridge")) { try { if (!refState().used) box.value = ref[1].toUpperCase(); } catch (e) {} }
       });

@@ -131,6 +131,21 @@
       if (e.key === "Enter") addScheduled();
     });
 
+    // 1.7: the free plan's one scheduled task is in use. Shown once adding a
+    // second has been asked for, under the box where it was typed (which
+    // keeps what was typed), and gone again once there is room.
+    var limitSpot = el("div", "limit-spot");
+    panel.appendChild(limitSpot);
+    function drawLimit(show) {
+      limitSpot.textContent = "";
+      if (!show || !freeBlock("runs")) return;
+      var used = loadScheduled().filter(function (w) { return !w.deleted && !w.closedAt; })[0];
+      limitSpot.appendChild(planLimitCard("Your free scheduled task is in use",
+        (used && used.name ? "\u201c" + used.name + "\u201d already uses it. " : "") +
+        "A plan adds as many as you need: meds, rent, bills, check-ups.", "personal", "scheduled"));
+    }
+    document.addEventListener("do-plan-limit", function (e) { if (e.detail === "runs") drawLimit(true); });
+
     var body = el("div", "run-list");
     panel.appendChild(body);
 
@@ -356,6 +371,9 @@
     }
 
     wsReloaders.push(render);
+    // room again (a plan, or the one scheduled task finished): the card goes
+    wsReloaders.push(function () { if (limitSpot.firstChild) drawLimit(true); });
+    panelReloaders.push(function () { if (limitSpot.firstChild) drawLimit(true); });
     render();
     return panel;
   }

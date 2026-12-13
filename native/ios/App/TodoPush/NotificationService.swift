@@ -23,6 +23,21 @@ class NotificationService: UNNotificationServiceExtension {
         handler = contentHandler
         let content = (request.content.mutableCopy() as? UNMutableNotificationContent) ?? UNMutableNotificationContent()
         best = content
+        // 1.7: news about the person's referral code, not a shared list. The
+        // server writes it in English; here it is put in the app's language.
+        if let extra = request.content.userInfo["do"] as? [String: Any], let r = extra["r"] as? String {
+            let words = RefWords.now()
+            let n = (extra["n"] as? Int) ?? Int((extra["n"] as? String) ?? "") ?? 0
+            if r == "joined" {
+                content.title = words.joinedTitle
+                content.body = n > 1 ? words.joinedMany.replacingOccurrences(of: "{n}", with: String(n)) : words.joinedOne
+            } else if r == "ready" {
+                content.title = words.readyTitle
+                content.body = words.readyBody
+            }
+            contentHandler(content)
+            return
+        }
         let words = Words.now()
         content.body = words.fallback
         if let extra = request.content.userInfo["do"] as? [String: Any],
@@ -107,6 +122,83 @@ struct Words {
     ]
 
     static func now() -> Words {
+        var codes: [String] = []
+        if let picked = UserDefaults(suiteName: "group.io.github.do-productivity.do.shared")?.string(forKey: "do.lang"), !picked.isEmpty {
+            codes.append(picked)
+        }
+        codes += Locale.preferredLanguages
+        for c in codes {
+            let base = String(c.lowercased().prefix(2))
+            if let w = all[base] { return w }
+        }
+        return all["en"]!
+    }
+}
+
+/// The words of the referral notifications (1.7), in each language Do.
+/// speaks; chosen the same way as Words.
+struct RefWords {
+    let joinedTitle: String, joinedOne: String, joinedMany: String, readyTitle: String, readyBody: String
+
+    static let all: [String: RefWords] = [
+        "en": RefWords(joinedTitle: "🎁 A friend just joined with your code",
+                       joinedOne: "When they subscribe, you both get a free month.",
+                       joinedMany: "That makes {n}. When they subscribe, you both get a free month.",
+                       readyTitle: "🎁 Your free month is ready",
+                       readyBody: "A friend you invited subscribed. Tap to redeem it in the App Store."),
+        "ar": RefWords(joinedTitle: "🎁 انضم صديق للتو برمزك",
+                       joinedOne: "عندما يشترك، تحصلان معًا على شهر مجاني.",
+                       joinedMany: "أصبح عددهم {n}. عندما يشترك، تحصلان معًا على شهر مجاني.",
+                       readyTitle: "🎁 شهرك المجاني جاهز",
+                       readyBody: "اشترك صديق دعوته. اضغط لاستبداله في App Store."),
+        "es": RefWords(joinedTitle: "🎁 Un amigo acaba de unirse con tu código",
+                       joinedOne: "Cuando se suscriba, los dos recibiréis un mes gratis.",
+                       joinedMany: "Ya son {n}. Cuando se suscriba, los dos recibiréis un mes gratis.",
+                       readyTitle: "🎁 Tu mes gratis está listo",
+                       readyBody: "Un amigo al que invitaste se ha suscrito. Toca para canjearlo en el App Store."),
+        "fr": RefWords(joinedTitle: "🎁 Un ami vient de s’inscrire avec votre code",
+                       joinedOne: "Quand il s’abonnera, vous aurez tous les deux un mois offert.",
+                       joinedMany: "Cela fait {n}. Quand il s’abonnera, vous aurez tous les deux un mois offert.",
+                       readyTitle: "🎁 Votre mois offert est prêt",
+                       readyBody: "Un ami que vous avez invité s’est abonné. Touchez pour l’utiliser dans l’App Store."),
+        "de": RefWords(joinedTitle: "🎁 Gerade ist jemand mit deinem Code dazugekommen",
+                       joinedOne: "Wenn er ein Abo abschließt, bekommt ihr beide einen Gratismonat.",
+                       joinedMany: "Damit sind es {n}. Wenn er ein Abo abschließt, bekommt ihr beide einen Gratismonat.",
+                       readyTitle: "🎁 Dein Gratismonat ist bereit",
+                       readyBody: "Jemand, den du eingeladen hast, hat ein Abo abgeschlossen. Tippe, um ihn im App Store einzulösen."),
+        "pt": RefWords(joinedTitle: "🎁 Um amigo acabou de entrar com seu código",
+                       joinedOne: "Quando ele assinar, vocês dois ganham um mês grátis.",
+                       joinedMany: "Já são {n}. Quando ele assinar, vocês dois ganham um mês grátis.",
+                       readyTitle: "🎁 Seu mês grátis está pronto",
+                       readyBody: "Um amigo que você convidou assinou. Toque para resgatar na App Store."),
+        "it": RefWords(joinedTitle: "🎁 Un amico si è appena unito con il tuo codice",
+                       joinedOne: "Quando si abbonerà, avrete entrambi un mese gratis.",
+                       joinedMany: "Ora sono {n}. Quando si abbonerà, avrete entrambi un mese gratis.",
+                       readyTitle: "🎁 Il tuo mese gratis è pronto",
+                       readyBody: "Un amico che hai invitato si è abbonato. Tocca per riscattarlo nell’App Store."),
+        "ja": RefWords(joinedTitle: "🎁 友達があなたのコードで参加しました",
+                       joinedOne: "友達が登録すると、2人とも1か月無料になります。",
+                       joinedMany: "これで{n}人です。友達が登録すると、2人とも1か月無料になります。",
+                       readyTitle: "🎁 無料の1か月分が届きました",
+                       readyBody: "招待した友達が登録しました。タップしてApp Storeで引き換えましょう。"),
+        "ko": RefWords(joinedTitle: "🎁 친구가 방금 내 코드로 참여했어요",
+                       joinedOne: "친구가 구독하면 둘 다 한 달 무료예요.",
+                       joinedMany: "이제 {n}명이에요. 친구가 구독하면 둘 다 한 달 무료예요.",
+                       readyTitle: "🎁 무료 한 달이 준비됐어요",
+                       readyBody: "초대한 친구가 구독했어요. 탭해서 App Store에서 사용하세요."),
+        "zh": RefWords(joinedTitle: "🎁 一位朋友刚刚用你的代码加入了",
+                       joinedOne: "对方订阅后，你们都会获得一个月免费。",
+                       joinedMany: "现在已有 {n} 位朋友加入。对方订阅后，你们都会获得一个月免费。",
+                       readyTitle: "🎁 你的免费一个月已就绪",
+                       readyBody: "你邀请的朋友已订阅。轻点即可在 App Store 兑换。"),
+        "tr": RefWords(joinedTitle: "🎁 Bir arkadaşın kodunla katıldı",
+                       joinedOne: "Abone olduğunda ikiniz de bir ay ücretsiz alırsınız.",
+                       joinedMany: "Böylece {n} kişi oldu. Abone olduğunda ikiniz de bir ay ücretsiz alırsınız.",
+                       readyTitle: "🎁 Ücretsiz ayın hazır",
+                       readyBody: "Davet ettiğin bir arkadaşın abone oldu. App Store’da kullanmak için dokun.")
+    ]
+
+    static func now() -> RefWords {
         var codes: [String] = []
         if let picked = UserDefaults(suiteName: "group.io.github.do-productivity.do.shared")?.string(forKey: "do.lang"), !picked.isEmpty {
             codes.append(picked)

@@ -8,17 +8,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Apple's own install attribution (SKAdNetwork). When someone installs
-        // Do. after tapping an ad, Apple tells that ad network an install
-        // happened, never who installed. No identifier leaves the phone, the
-        // app asks for no tracking permission and carries no advertiser's code.
-        if #available(iOS 16.1, *) {
-            SKAdNetwork.updatePostbackConversionValue(0, coarseValue: .low, lockWindow: false) { _ in }
-        } else if #available(iOS 15.4, *) {
-            SKAdNetwork.updatePostbackConversionValue(0) { _ in }
-        } else {
-            SKAdNetwork.registerAppForAdNetworkAttribution()
-        }
+        // Install attribution (1.7): AppsFlyer, see Analytics.swift. It also
+        // looks after Apple's own install reports (SKAdNetwork), so the app no
+        // longer calls SKAdNetwork itself; two callers would fight over the
+        // conversion value. Until a real key is in Info.plist, nothing starts.
+        Analytics.configure()
         return true
     }
 
@@ -37,7 +31,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        Analytics.becameActive()
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

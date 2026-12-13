@@ -9,7 +9,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.6";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.7";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -25,6 +25,7 @@
     function phone() { return window.matchMedia("(max-width: 600px)").matches; }
     function calConnected() { try { return localStorage.getItem(CAL_PERM_KEY) === "1"; } catch (e) { return false; } }
     var calAnswer = null;   // "yes" or "no" once Apple's sheet has been answered here
+    var tourFurthest = -1, tourSkipped = false;   // for the counts (1.7): the furthest page reached, and whether Skip was used
     function calPage() { return !!(pages[page] && pages[page].calendar); }
     function calNote(text) {
       var sec = track.children[page], n = sec && sec.querySelector(".guide-note");
@@ -67,6 +68,8 @@
     // stay true when the app changes shade, and say one thing each.
     var S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round"';
     var ART = {
+      // 1.7: a task with a time, and how long it lasts
+      length: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="38" r="8" stroke="#3d6b8c" stroke-width="2.4"/><text x="58" y="43" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="15" fill="#2b2620" stroke="none">Dentist</text><text x="164" y="43" text-anchor="end" font-family="-apple-system, Helvetica, sans-serif" font-weight="600" font-size="11" fill="#3d6b8c" stroke="none">3pm</text><rect x="34" y="58" width="36" height="18" rx="9" stroke="#d9d2c2" stroke-width="1.6"/><rect x="76" y="58" width="44" height="18" rx="9" fill="#3d6b8c" stroke="#3d6b8c" stroke-width="1.6"/><text x="98" y="71" text-anchor="middle" font-family="-apple-system, Helvetica, sans-serif" font-weight="700" font-size="10" fill="#fffdf7" stroke="none">1 hour</text><rect x="126" y="58" width="40" height="18" rx="9" stroke="#d9d2c2" stroke-width="1.6"/><path d="M34 92h132" stroke="#e7e0d0" stroke-width="1.6"/><text x="34" y="108" font-family="-apple-system, Helvetica, sans-serif" font-size="9" fill="#a89f93" stroke="none">3 PM</text><text x="34" y="128" font-family="-apple-system, Helvetica, sans-serif" font-size="9" fill="#a89f93" stroke="none">4 PM</text><rect x="62" y="100" width="104" height="28" rx="6" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.6"/><text x="70" y="118" font-family="-apple-system, Helvetica, sans-serif" font-weight="600" font-size="10" fill="#2b2620" stroke="none">Dentist \u00b7 3\u20134pm</text></svg>',
       hello: '<svg ' + S + '><rect x="38" y="22" width="124" height="106" rx="16" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="100" y="92" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="46" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text></svg>',
       write: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="36" y="28" width="92" height="22" rx="6" stroke="#d9d2c2" stroke-width="2"/><rect x="134" y="28" width="30" height="22" rx="6" fill="#c8553d"/><circle cx="46" cy="76" r="8" stroke="#c8553d" stroke-width="2.4"/><path d="M62 76h74" stroke="#2b2620" stroke-width="3"/><circle cx="46" cy="108" r="8" fill="#c8553d" stroke="#c8553d" stroke-width="2.4"/><path d="M42 108l3 3 6-6" stroke="#fffdf7" stroke-width="2.4"/><path d="M62 108h58" stroke="#a89f93" stroke-width="3"/></svg>',
       date: '<svg ' + S + '><rect x="22" y="30" width="156" height="90" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="46" cy="62" r="8" stroke="#3d6b8c" stroke-width="2.4"/><path d="M62 62h66" stroke="#2b2620" stroke-width="3"/><path d="M62 88h50" stroke="#a89f93" stroke-width="2.4"/><rect x="140" y="48" width="26" height="26" rx="5" fill="#fff" stroke="#c8553d" stroke-width="2"/><path d="M140 56h26" stroke="#c8553d" stroke-width="5"/><text x="153" y="71" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2b2620" stroke="none">17</text><path d="M124 82c0-5 4-9 9-9s9 4 9 9v5l3 4h-24l3-4z" fill="#e6b93c" stroke="#b8902a" stroke-width="1.6"/></svg>',
@@ -209,23 +212,25 @@
     var threeText = ["", "", ""];
     function threeFilled() { return threeText.filter(function (t) { return t.trim(); }); }
 
-    // 1.6: what is shown to somebody updating. Your day first (it is on
-    // for them from now on, so they are told how to change it), then the
-    // new ways to repeat, the widget, and the rest together.
-    function yourDayNewsPage() {
-      return { art: "yourday", title: "A morning summary, an evening check",
-        body: "At <b>8 in the morning</b>, your iPhone tells you what today holds. At <b>8 in the evening</b>, what is left, with <b>Move to tomorrow</b>. To change the times or turn them off, open <b>Menu</b> \u203a <b>Your day</b>." };
+    // 1.7: what is shown to somebody updating. How long a task lasts first
+    // (it changes the calendar they already use), then Give & get, which
+    // has its own button now, then the rest together.
+    function lengthNewsPage() {
+      return { art: "length", title: "How long it takes",
+        body: "Give a task a time and Do. asks <b>how long</b>: 30 min, 1 hour, all day, or an <b>end time</b>. You can type it too, like <b translate=\"no\">dentist 3-4pm</b>. Your calendar keeps the whole block and shows you as busy." };
     }
-    function repeatMorePage() {
-      return { art: "repeat", title: "More ways to repeat",
-        body: "<b>Scheduled tasks</b> can now repeat <b>every 2 weeks</b>, <b>every 3 months</b> or <b>every 6 months</b>. And each one can end: on a date, or after a number of times. Ended ones wait under <b>Finished</b>." };
+    function giveNewsPage() {
+      return { art: "friend", title: "Give a month, get a month",
+        body: "Tap the <b>gift</b> at the top and send a friend your code. When they subscribe, you both get a <b>free month</b>. You see each friend join, as it happens." };
     }
     function moreNewsPage() {
       return { art: "ping", title: "And more",
-        body: "Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
+        body: "Wherever the free plan stops, Do. now shows <b>what a plan adds</b>. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
     }
     function newsPages() {
-      var out = (inApp() ? [yourDayNewsPage()] : []).concat([repeatMorePage()], inApp() ? [widgetPage()] : [], [moreNewsPage()]);
+      // Give & get works in the iPhone app only, and a founding member has nothing to give
+      var give = inApp() && !(typeof membership === "object" && membership && membership.state === "lifetime");
+      var out = [lengthNewsPage()].concat(give ? [giveNewsPage()] : [], [moreNewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 
@@ -262,7 +267,11 @@
       ];
       if (canSpeak()) pages.splice(3, 0, VOICE_PAGE);      // straight after writing a task and giving it a day
       if (canRefer()) pages.push({ art: "friend", title: "Give a month, get a month",
-        body: "Like Do.? Share your code from <b>Refer a friend</b> in the <b>Menu</b>. When a friend subscribes with it, you both get a free month." });
+        body: "Like Do.? Tap the <b>gift</b> at the top to send a friend your code. When they subscribe with it, you both get a free month." });
+      // 1.7: somebody who came with a friend's code can give it on the first page
+      if (plug("StoreBridge")) pages[0].code = true;
+      // 1.7: and anybody who would rather watch than read can see the film (tutorial-film.js)
+      pages[0].film = true;
       if (calBridge()) pages.push(ACCOUNTS_PAGE);
       // In the app, the last page asks for the phone's calendar: the day
       // is only whole with the meetings in it. The words come before
@@ -303,6 +312,20 @@
           sec.appendChild(ol);
         }
         if (pg.three) drawThree(sec);
+        // "Got a code from a friend?" (1.7): a place that refer-a-friend.js fills
+        if (pg.code) {
+          var slot = el("div", "guide-code-slot");
+          sec.appendChild(slot);
+          try { if (typeof refGuideFill === "function") refGuideFill(slot); } catch (e) { /* filled once that part has started */ }
+        }
+        // "Watch a 2-minute film instead" (1.7): the film opens over the tour,
+        // and the tour is still there, on this page, when the film is closed
+        if (pg.film) {
+          var fl = el("button", "guide-film-link", "Watch a 2-minute film instead");
+          fl.type = "button";
+          fl.addEventListener("click", function () { openFilm("tour"); });
+          sec.appendChild(fl);
+        }
         track.appendChild(sec);
         var d = el("button", "guide-dot"); d.appendChild(el("i"));
         d.setAttribute("aria-label", "Page " + (i + 1) + " of " + pages.length);
@@ -375,6 +398,8 @@
     function go(i) {
       var was = page;
       page = Math.max(0, Math.min(pages.length - 1, i));
+      // the counts (1.7): each page of the tour reached for the first time in this showing
+      if (mode === "tour" && page > tourFurthest) { tourFurthest = page; usageCount("tour_step", page + 1, usageTourPage(pages[page])); }
       paint(0);
       [].forEach.call(dotsEl.children, function (d, j) {
         if (j === page) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
@@ -410,6 +435,11 @@
       flashStatus(n === 1 ? T("1 task added. Do. will remind you when it is due.") : TF("{n} tasks added. Do. will remind you when they are due.", { n: n }));
     }
     function finish() {
+      // the counts (1.7): closed on the last page is finished, closed earlier is skipped
+      if (mode === "tour" && root.classList.contains("show")) {
+        if (page === pages.length - 1) usageCount("tour_finished", pages.length, tourSkipped ? 1 : 0);
+        else usageCount("tour_skipped", page + 1, pages.length);
+      }
       // either way they have now seen this version: the tour covers it
       try { localStorage.setItem(NEWS_KEY, NEWS_VERSION); if (mode !== "news") localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {}
       root.classList.remove("show");
@@ -424,6 +454,8 @@
     }
     function onKey(e) {
       if (!root.classList.contains("show")) return;
+      // the film, opened from the first page, has the keys while it is on top (1.7)
+      if (filmShown()) return;
       // typing in the three boxes: the arrows move the cursor, not the page
       // (the guide listens first, so Return moving to the next box is done here)
       if (e.target && e.target.tagName === "INPUT" && e.key !== "Escape" && e.key !== "Tab") {
@@ -452,6 +484,7 @@
     }
     nextBtn.addEventListener("click", function () {
       if (calPage() && !calConnected() && calAnswer !== "no") { connectCalendar(); return; }
+      if (pages[page] && pages[page].art === "widget") usageCount("widget_step_done", mode === "news" ? 2 : 1);
       if (pages[page] && pages[page].three) { finishThree(); return; }
       if (page === pages.length - 1) finish(); else go(page + 1);
     });
@@ -467,6 +500,7 @@
       return -1;
     }
     skipBtn.addEventListener("click", function () {
+      tourSkipped = true;
       if (calPage() && !calConnected() && calAnswer !== "no") {
         calAnswer = "no";
         var t3 = nextAsk(page);
@@ -517,6 +551,7 @@
       root.setAttribute("aria-label", mode === "news" ? "What is new in Do. " + NEWS_VERSION : "Welcome to Do.");
       lastFocus = document.activeElement;
       calAnswer = null;
+      tourFurthest = -1; tourSkipped = false;
       build();
       root.classList.add("show");
       document.body.classList.add("guide-open");

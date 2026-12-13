@@ -188,7 +188,12 @@ public class CalendarBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     private static let ahead: TimeInterval = 1_000 * 86_400
     /// A task is a moment, not a meeting: a short entry, marked free, so
     /// it never makes the person look busy to anyone checking their time.
+    /// That is still what a task with no length gets. Since 1.7 a task can
+    /// say how long it lasts ("mins", or "allDay"), and then it gets that,
+    /// still marked free.
     private static let length: TimeInterval = 15 * 60
+    /// The longest a task can be, as Do. itself allows: a day.
+    private static let longest: TimeInterval = 24 * 3600
 
     private var ownId: String? {
         get { UserDefaults.standard.string(forKey: Self.ownKey) }
@@ -248,7 +253,18 @@ public class CalendarBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         return URL(string: tag + safe)
     }
 
-    private struct Wanted { let title: String; let start: Date; let notes: String }
+    /// `start` is the task's due time, which is also when its alert rings.
+    /// `length` is how long the entry lasts; `allDay` makes it an all-day
+    /// entry on the due time's day instead.
+    private struct Wanted {
+        let title: String; let start: Date; let notes: String
+        let length: TimeInterval; let allDay: Bool
+        /// A task given a length of its own ("dentist, 1 hour") is time
+        /// really taken, so it shows as busy (Ahmed, 12 Dec 2026). The plain
+        /// 15-minute entry and an all-day one stay free: a reminder or a
+        /// whole-day note never makes anyone look busy to people checking.
+        var busy: Bool = false
+    }
 
     /// Makes the event say what the task says. Reports whether anything
     /// changed, so an unchanged task is not saved (and re-synced to every
@@ -256,22 +272,46 @@ public class CalendarBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     private static func apply(_ w: Wanted, to ev: EKEvent, alarm: Bool) -> Bool {
         var changed = false
         if ev.title != w.title { ev.title = w.title; changed = true }
-        if ev.startDate != w.start { ev.startDate = w.start; changed = true }
-        let end = w.start.addingTimeInterval(length)
-        if ev.endDate != end { ev.endDate = end; changed = true }
-        if ev.isAllDay { ev.isAllDay = false; changed = true }
+        // The alert's place relative to the start of the entry: at the start
+        // for a timed one, and for an all-day one at the due time within its
+        // day, so it rings when the task is due and not at midnight.
+        var offset: TimeInterval = 0
+        if w.allDay {
+            let cal = Calendar.current
+            let day = cal.startOfDay(for: w.start)
+            let last = (cal.date(byAdding: .day, value: 1, to: day) ?? day.addingTimeInterval(86_400)).addingTimeInterval(-1)
+            offset = w.start.timeIntervalSince(day)
+            if !ev.isAllDay { ev.isAllDay = true; changed = true }
+            // EventKit keeps an all-day entry's own times (midnight to
+            // 23:59:59), so it is compared by its day: comparing the exact
+            // instants would rewrite it on every pass.
+            if ev.startDate == nil || cal.startOfDay(for: ev.startDate) != day { ev.startDate = day; changed = true }
+            if ev.endDate == nil || cal.startOfDay(for: ev.endDate) != day { ev.endDate = last; changed = true }
+        } else {
+            if ev.isAllDay { ev.isAllDay = false; changed = true }
+            if ev.startDate != w.start { ev.startDate = w.start; changed = true }
+            // The length the task says, every time: the end follows the task,
+            // whether it has a length of its own or the 15 minutes.
+            let end = w.start.addingTimeInterval(w.length)
+            if ev.endDate != end { ev.endDate = end; changed = true }
+        }
         if (ev.notes ?? "") != w.notes { ev.notes = w.notes; changed = true }
-        if ev.availability != .free { ev.availability = .free; changed = true }
+        let availability: EKEventAvailability = w.busy ? .busy : .free
+        if ev.availability != availability { ev.availability = availability; changed = true }
         // One alert, never two: the phone's own reminder rings unless the
         // person chose Apple Calendar's instead, and then only this does.
-        let hasAlarm = !(ev.alarms ?? []).isEmpty
-        if alarm && !hasAlarm { ev.alarms = [EKAlarm(relativeOffset: 0)]; changed = true }
-        if !alarm && hasAlarm { ev.alarms = nil; changed = true }
+        let alarms = ev.alarms ?? []
+        if alarm && (alarms.count != 1 || alarms[0].relativeOffset != offset || alarms[0].absoluteDate != nil) {
+            ev.alarms = [EKAlarm(relativeOffset: offset)]; changed = true
+        }
+        if !alarm && !alarms.isEmpty { ev.alarms = nil; changed = true }
         return changed
     }
 
     /// Brings Do.'s calendar into line with the dated tasks the web layer
-    /// sends: { items: [{ id, title, due (ms), notes }], alarm: Bool }.
+    /// sends: { items: [{ id, title, due (ms), notes, mins?, allDay? }],
+    /// alarm: Bool }. mins and allDay are new in 1.7; an item without them
+    /// is the 15-minute entry it always was.
     /// New tasks are added, changed ones moved, finished or deleted ones
     /// removed, and a task written twice (two devices on one iCloud, both
     /// quick) is left with one entry.
@@ -288,7 +328,11 @@ public class CalendarBridgePlugin: CAPPlugin, CAPBridgedPlugin {
                   let due = (item["due"] as? Double) ?? (item["due"] as? Int).map(Double.init) else { continue }
             let start = Date(timeIntervalSince1970: due / 1000)
             guard start >= from, start < to else { continue }
-            wanted[id] = Wanted(title: title, start: start, notes: (item["notes"] as? String) ?? "")
+            let mins = (item["mins"] as? Double) ?? (item["mins"] as? Int).map(Double.init) ?? 0
+            let length = mins >= 1 ? min(mins * 60, Self.longest) : Self.length
+            let allDay = (item["allDay"] as? Bool) ?? false
+            wanted[id] = Wanted(title: title, start: start, notes: (item["notes"] as? String) ?? "",
+                                length: length, allDay: allDay, busy: mins >= 1 && !allDay)
         }
 
         do {

@@ -14,6 +14,7 @@
     sheet.scrollTop = 0;
     menuPaint();
     if (page === "inbox" && typeof inboxShown === "function") inboxShown();
+    if (page === "refer" && typeof referShown === "function") referShown();   // Give & get is live while open (1.7)
     // the page's title is where a screen reader starts
     var h = sheet.querySelector('.menu-page[data-page="' + page + '"] h2');
     if (h && page !== "root") { h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch (e) {} }
@@ -50,6 +51,8 @@
     on("menu-go-member", menuShownOn("membership"));
     on("menu-go-founders", menuShownOn("member-box"));
     on("menu-go-refer", menuShownOn("referral-box"));
+    var rsub = document.getElementById("menu-refer-sub"), joined = typeof refJoined === "function" ? refJoined() : 0;
+    put(rsub, joined === 1 ? "1 friend joined with your code" : joined ? joined + " friends joined with your code" : "A free month for a friend, and one for you");
     var msub = document.getElementById("menu-member-sub");
     if (msub && typeof membership === "object") {
       put(msub, { lifetime: "Founding member", subscribed: /^team/.test(membership.plan || "") ? "Team plan" : "Subscribed",

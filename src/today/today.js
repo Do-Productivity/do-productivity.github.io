@@ -73,7 +73,7 @@
     if (!t) return;
     var wasOpen = !t.done && !t.deleted;
     toggleTaskState(arr, t);
-    if (wasOpen && t.done) rateTicked();
+    if (wasOpen && t.done) { rateTicked(); refTicked(t.due); }
     saveTasks(key, arr);
     scheduleSyncPush();
     cascadeNotesToTask(t.id, !!t.done);
@@ -96,6 +96,7 @@
       circle.addEventListener("click", function () {
         withScheduled(item.sched.id, function (ws) { repTick(ws, item.repKey, true); });
         rateTicked();
+        refTicked(item.task.due);
       });
     } else if (item.sched) {
       // Ticking one here would mean ticking every step at once,
@@ -113,13 +114,21 @@
 
     var meta = el("div", "today-meta");
     var due = item.task.due;
+    // A task with a length (1.7) is under way between its start and its end,
+    // like a meeting, and only late once it is over.
+    var span = taskSpan(item.task);
+    var ends = (item.task.mins || item.task.allDay) ? span.end : due;
+    var running = !!item.task.mins && due <= now && ends > now;
     var cls = "today-when";
-    if (due < now) cls += " is-overdue";
+    if (running) cls += " is-now";
+    else if (ends < now) cls += " is-overdue";
     else if (due < startOfDay(now, 1)) cls += " is-soon";
-    meta.appendChild(el("span", cls, formatDateTime(due)));
+    meta.appendChild(el("span", cls, running ? "Now, until " + evClock(ends) : formatDateTime(due)));
     // typed with a zone, and that clock reads differently from this one
     var zoneNote = tzNote(due, item.task.tz);
     if (zoneNote) meta.appendChild(el("span", "today-tz", "\u00b7 " + zoneNote));
+    // how long it lasts (1.7): "until 7pm", "all day"
+    if (!running && lengthNote(item.task)) meta.appendChild(el("span", "today-len", "\u00b7 " + lengthNote(item.task)));
 
     var tag = el("span", "today-tag", item.listTitle);
     tag.title = "Open this list";

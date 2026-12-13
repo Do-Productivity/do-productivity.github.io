@@ -86,9 +86,11 @@
   }
 
   // "team" opens the screen on the team plans; anything else, the personal ones.
-  function showPlans(kind) {
+  // from says where it was opened (list, scheduled, menu, share, refer), for the counts (1.7).
+  function showPlans(kind, from) {
     var shop = plug("StoreBridge");
     if (!shop) return;
+    usagePlansSeen(from || (kind === "team" ? "share" : ""));
     var st = (typeof refState === "function") ? refState() : {};
     var ref = st.used && !st.sent ? showInviteCode(st.used) : "";
     shop.showPlans({ ref: ref, kind: kind === "team" ? "team" : "personal" }).then(freshOnly(), function () {});
@@ -108,15 +110,39 @@
       var block = teamAddBlock(listId);
       if (!block) return true;
       flashStatus(block);
-      if (teamLapsed(share)) { if (share.role === "owner") showPlans("team"); }
-      else showPlans();
+      if (teamLapsed(share)) { if (share.role === "owner") showPlans("team", "list"); }
+      else showPlans("personal", "list");
       return false;
     }
     var why = freeBlock(listId);
     if (!why) return true;
     flashStatus(why);
-    showPlans();
+    showPlans("personal", listId === "runs" ? "scheduled" : "list");
+    // 1.7: the place that was asked shows why, with a way to the plans,
+    // for when the plans are closed again (see planLimitCard)
+    try { document.dispatchEvent(new CustomEvent("do-plan-limit", { detail: listId })); } catch (e) {}
     return false;
+  }
+
+  // 1.7: no dead ends. Wherever the free plan holds something back, the
+  // reason stands next to a button that opens the plans, so nobody is told
+  // "no" without being shown what would make it "yes". The button only
+  // opens the native screen; nothing can be bought from here.
+  function planButton(kind, from) {
+    var b = el("button", "plan-adds-btn", "See what a plan adds");
+    b.type = "button";
+    b.addEventListener("click", function (e) { e.stopPropagation(); showPlans(kind, from || "list"); });
+    return b;
+  }
+  // The card for a limit that has been reached: what it is, one line on
+  // what is using it, and the button. Without a store (a browser) there is
+  // nothing to open, and nothing is ever held back there anyway.
+  function planLimitCard(title, line, kind, from) {
+    var card = el("div", "limit-card");
+    if (title) card.appendChild(el("h3", "limit-title", title));
+    card.appendChild(el("p", "limit-line", line));
+    if (plug("StoreBridge")) card.appendChild(planButton(kind, from));
+    return card;
   }
 
   // What the free plan holds back from here; "" when it holds nothing back.
@@ -139,7 +165,7 @@
     var shop = plug("StoreBridge");
     if (!shop) return;
     if (shop.addListener) shop.addListener("entitlement", applyMembership);
-    document.getElementById("member-plans-btn").addEventListener("click", showPlans);
+    document.getElementById("member-plans-btn").addEventListener("click", function () { showPlans("personal", "menu"); });
     document.getElementById("member-manage-btn").addEventListener("click", function () {
       shop.manage().catch(function () {});
     });

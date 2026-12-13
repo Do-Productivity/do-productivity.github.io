@@ -27,7 +27,8 @@
           out.push({
             kind: "task", text: t.text, id: t.id, listId: l.id, listTitle: l.title,
             state: t.deleted ? "deleted" : (t.done ? "done" : "open"),
-            due: t.due || null, tz: t.tz || ""
+            due: t.due || null, tz: t.tz || "",
+            len: lengthNote(t)       // "until 7pm", "all day" (1.7)
           });
         });
       });
@@ -99,7 +100,7 @@
       if (r.state === "deleted") bits.push("deleted");
       if (r.due) {
         var zn = tzNote(r.due, r.tz);
-        bits.push("due " + formatDateTime(r.due) + (zn ? " \u00b7 " + zn : ""));
+        bits.push("due " + formatDateTime(r.due) + (zn ? " \u00b7 " + zn : "") + (r.len ? " \u00b7 " + r.len : ""));
       }
       return bits;
     }

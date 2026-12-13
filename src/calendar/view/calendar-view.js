@@ -644,9 +644,11 @@
         { weekday: "short", day: "numeric", month: "short" });
     }
 
-    // Everything with a time on it, for one day. A task is a moment; a
-    // scheduled task is a window, and is clipped to the day so a run that
-    // crosses midnight shows on both of its days rather than neither.
+    // Everything with a time on it, for one day. A task is a moment, or
+    // (1.7) a block as long as it was given, kept to its own day; an all day
+    // one is marked allDay and goes above the hours. A scheduled task is a
+    // window, and is clipped to the day so a run that crosses midnight shows
+    // on both of its days rather than neither.
     function itemsFor(dayStart) {
       var dayEnd = startOfDay(dayStart, 1);
       var out = [];
@@ -654,7 +656,10 @@
         loadTasks(l.storageKey).forEach(function (t) {
           if (t.done || t.deleted || !t.due) return;
           if (t.due < dayStart || t.due >= dayEnd) return;
-          out.push({ kind: "task", text: t.text, start: t.due, end: t.due,
+          var sp = taskSpan(t);
+          out.push({ kind: "task", text: t.text,
+                     start: sp.allDay ? dayStart : t.due, end: sp.allDay ? dayEnd : Math.min(sp.end, dayEnd),
+                     allDay: sp.allDay, due: t.due,
                      listId: l.id, listTitle: l.title, tint: l.tint || "amber",
                      zone: tzNote(t.due, t.tz) });
         });
@@ -857,6 +862,9 @@
       scroller.style.display = "";
       ensureExternalEvents(day, 1, render);
       var list = itemsFor(day);
+      // all day tasks (1.7) sit with the all day meetings, above the hours
+      var wholeTasks = list.filter(function (it) { return it.allDay; });
+      list = list.filter(function (it) { return !it.allDay; });
       lanes(list);                     // sets .slot, which the layout needs
       // before the day is measured, because the line takes room from it
       empty.style.display = list.length ? "none" : "";
@@ -872,7 +880,17 @@
         chip.addEventListener("click", function () { showEvent(ev); });
         allDay.appendChild(chip);
       });
-      allDay.style.display = whole.length ? "" : "none";
+      wholeTasks.forEach(function (it) {
+        var chip = el("button", "cal-allchip cal-alltask", it.text);
+        chip.style.setProperty("--item", tint(it.tint).solid);
+        chip.title = "All day \u00b7 " + it.text + "  \u00b7  " + it.listTitle;
+        chip.addEventListener("click", function () {
+          setMobileTab(it.listId);
+          flashStatus(it.text + " \u2014 " + it.listTitle);
+        });
+        allDay.appendChild(chip);
+      });
+      allDay.style.display = (whole.length || wholeTasks.length) ? "" : "none";
       var s = layoutFor(list);
       lastSpan = s;
       grid.style.height = s.height + "px";
@@ -941,9 +959,10 @@
       dayBtn.textContent = dayTitle(day);
       dayBtn.classList.toggle("away", !isSameDay(day, Date.now()));
       todayBtn.hidden = isSameDay(day, Date.now());
-      headCount.textContent = String(list.length);
-      countLabel.textContent = list.length
-        ? list.length + (list.length === 1 ? " thing" : " things")
+      var things = list.length + wholeTasks.length;
+      headCount.textContent = String(things);
+      countLabel.textContent = things
+        ? things + (things === 1 ? " thing" : " things")
         : "clear";
     }
 
@@ -990,8 +1009,10 @@
           list.forEach(function (it) {
             var line = el("button", "cal-wline" + (it.kind === "event" ? " cal-event-line" : ""));
             line.style.setProperty("--item", tint(it.tint).solid);
-            if (it.start < Date.now()) line.classList.add("cal-past");
-            line.appendChild(el("span", "cal-wtime", clock(it.start)));
+            if ((it.allDay ? it.end : it.start) < Date.now()) line.classList.add("cal-past");
+            // a task with a length (1.7) says until when; an all day one says so
+            line.appendChild(el("span", "cal-wtime", it.allDay ? T("All day")
+              : clock(it.start) + (it.kind === "task" && it.end - it.start >= MIN_SLOT ? "\u2013" + clock(it.end) : "")));
             line.appendChild(el("span", "cal-wtext", it.text));
             if (it.zone) line.appendChild(el("span", "cal-tz", "\u00b7 " + it.zone));
             line.title = it.text + "  \u00b7  " + it.listTitle + (it.zone ? "  \u00b7  " + it.zone : "");
@@ -1106,6 +1127,7 @@
         timeLab.textContent = clock(ts);
         input.placeholder = "What happens at " + clock(ts) + "?";
         placeAt();
+        if (lenPick) lenPick.sync();
         keepTyping();
       }
       function stepper(label, mins, title) {
@@ -1150,6 +1172,13 @@
       input.setAttribute("enterkeyhint", "done");
       composer.appendChild(input);
 
+      // How long it lasts (1.7). Left alone it is the 15 minutes it always
+      // was; the buttons keep the keyboard up, like the ones above.
+      var len = null;
+      var lenPick = lengthPicker(function () { return ts; }, null, function (v) { len = v; }, true);
+      lenPick.node.classList.add("show", "cal-len");
+      composer.appendChild(lenPick.node);
+
       // Saying how it is saved, and a button that does it: Return was the
       // only way, and nothing on the screen said so.
       var foot = el("div", "cal-newfoot");
@@ -1175,15 +1204,18 @@
         closeComposer();
         var key = chosen.storageKey;
         var arr = loadTasks(key);
-        arr.push({
+        var made = {
           text: text,
           done: false,
           id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           mt: Date.now(),
           due: ts
-        });
+        };
+        setTaskLength(made, len);
+        arr.push(made);
         saveTasks(key, arr);          // this refreshes the calendar itself
         panelReloaders.forEach(function (r) { r(); });
+        rateAdded();
         ensureNotifyPermission();
         flashStatus(text + " \u2014 " + clock(ts) + ", " + chosen.title);
       }

@@ -130,6 +130,7 @@
     if (!teamPushBridge) return;
     // a tapped notification opens its list
     if (teamPushBridge.addListener) teamPushBridge.addListener("open", function (ev) {
+      if (ev && ev.r) return;   // about a referral code (1.7): refer-a-friend.js opens Give & get
       var v = ev && ev.v, share = teamShares().filter(function (s) { return s.s === v; })[0];
       whenClear(function () {
         if (share && typeof setMobileTab === "function") { try { setMobileTab(share.list); } catch (e) {} }

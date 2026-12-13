@@ -10,6 +10,8 @@ What goes where:
     /widget/  /size/  /brand/friends-family/   pages that already had an address
     /sw.js                  retires the helper the app used to run at the top address  <- landing/sw.js
     /version.json           so a tab still open on the old address notices there is a new build
+    /tutorial/              the walkthrough film, wide (the home page) and tall (streamed by the app, 1.7), its posters,
+                            its chapters and its subtitles in every language of the app  <- landing/tutorial/
 
 The app's own files stay where the tools expect them, at the top of the
 repository; only the published copy lives under /app/.
@@ -39,8 +41,13 @@ for folder in FOLDERS:
                     ignore=shutil.ignore_patterns(".DS_Store", "*.py", "*.mjs"))
 open(os.path.join(OUT, ".nojekyll"), "w").close()
 
+# The film inside the app (1.7) streams from /tutorial/: a site without these files is a player with nothing to play.
+FILM = ["tutorial/do-tutorial.mp4", "tutorial/do-tutorial-tall.mp4", "tutorial/poster.jpg", "tutorial/poster-tall.jpg",
+        "tutorial/chapters.vtt", "tutorial/chapters-long.vtt"] + \
+       ["tutorial/subs/%s.vtt" % c for c in ["en", "ar", "es", "fr", "de", "pt", "it", "ja", "ko", "zh", "tr"]] + \
+       ["tutorial/subs/long/%s.vtt" % c for c in ["en", "ar", "es", "fr", "de", "pt", "it", "ja", "ko", "zh", "tr"]]
 for must in ["index.html", "sw.js", "app/index.html", "app/sw.js", "support/index.html", "privacy/index.html",
-             "app/tour/14.jpg", "app/lang/pick.js", "media/duo-fold-wide.mp4", "media/duo-fold-tall.mp4"]:
+             "app/tour/14.jpg", "app/lang/pick.js", "media/duo-fold-wide.mp4", "media/duo-fold-tall.mp4"] + FILM:
     if not os.path.exists(os.path.join(OUT, must)):
         raise SystemExit("missing from the site: " + must)
 if "id=\"today-btn\"" in open(os.path.join(OUT, "index.html"), encoding="utf-8").read():

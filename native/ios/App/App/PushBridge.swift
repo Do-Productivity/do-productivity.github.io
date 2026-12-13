@@ -22,6 +22,14 @@ import Security
 /// A tapped notification is handed to the page as "open" with the list's
 /// copy id, so the page can open that list. With the app already on screen
 /// the banner still shows (Ahmed, 6 Dec 2026), like a message app's.
+///
+/// 1.7: the same address also tells a referrer that a friend joined with
+/// their code, or that their free month is ready (the server's
+/// referral-push). Those carry "r" instead of a list: tapped, the page gets
+/// "open" with it and opens Give & get; arriving with the app on screen,
+/// the page gets "arrived", so the count there goes up at once.
+/// `register({ask: false})` gives the address only if notifications are
+/// already allowed, and never puts up iOS's question.
 @objc(PushBridgePlugin)
 public class PushBridgePlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerProtocol {
     public let identifier = "PushBridgePlugin"
@@ -47,6 +55,7 @@ public class PushBridgePlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerP
     // MARK: the push address
 
     @objc func register(_ call: CAPPluginCall) {
+        let ask = call.getBool("ask") ?? true
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             let go = {
                 DispatchQueue.main.async {
@@ -57,6 +66,8 @@ public class PushBridgePlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerP
             switch settings.authorizationStatus {
             case .authorized, .provisional, .ephemeral:
                 go()
+            case .notDetermined where !ask:
+                call.resolve(["granted": false, "asked": false])
             case .notDetermined:
                 UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { yes, _ in
                     if yes { go() } else { call.resolve(["granted": false]) }
@@ -126,12 +137,16 @@ public class PushBridgePlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerP
     // MARK: notifications arriving and tapped
 
     public func willPresent(notification: UNNotification) -> UNNotificationPresentationOptions {
+        let r = ((notification.request.content.userInfo["do"] as? [String: Any])?["r"] as? String) ?? ""
+        if !r.isEmpty { notifyListeners("arrived", data: ["r": r]) }
         return [.banner, .list, .sound]
     }
 
     public func didReceive(response: UNNotificationResponse) {
         let info = response.notification.request.content.userInfo
-        let v = ((info["do"] as? [String: Any])?["v"] as? String) ?? ""
-        notifyListeners("open", data: ["v": v], retainUntilConsumed: true)
+        let extra = info["do"] as? [String: Any]
+        let v = (extra?["v"] as? String) ?? ""
+        let r = (extra?["r"] as? String) ?? ""
+        notifyListeners("open", data: ["v": v, "r": r], retainUntilConsumed: true)
     }
 }

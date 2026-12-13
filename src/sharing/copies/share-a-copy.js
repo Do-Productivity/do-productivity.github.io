@@ -32,6 +32,7 @@
           if (t.tz && tzKnown(t.tz)) o.tz = t.tz;
           var r = normalizeRep(t.rep);
           if (r) o.rep = r;
+          setTaskLength(o, lengthOf(t));     // how long it lasts (1.7)
         }
         var mine = notes.filter(function (n) { return n.taskId === t.id; }).map(function (n) { return n.text; });
         if (mine.length) o.notes = mine;
@@ -215,6 +216,9 @@
       if (t.due) o.d = t.due;
       if (t.tz) o.z = t.tz;
       if (t.rep) o.r = t.rep;
+      // how long it lasts (1.7); a phone older than that leaves both off
+      if (t.mins) o.m = t.mins;
+      if (t.allDay) o.a = 1;
       if (t.notes && t.notes.length) o.n = t.notes;
       return o;
     }) };
@@ -279,6 +283,14 @@
           var r = normalizeRep(t.r);
           if (!r) bad();
           if (o.due) o.rep = r;
+        }
+        if (t.m !== undefined) {
+          if (typeof t.m !== "number" || !isFinite(t.m) || t.m < 1 || t.m > LEN_MAX) bad();
+          if (o.due) setTaskLength(o, { mins: t.m });
+        }
+        if (t.a !== undefined) {
+          if (t.a !== 1) bad();
+          if (o.due) setTaskLength(o, { allDay: true });
         }
         if (t.n !== undefined) {
           if (!Array.isArray(t.n) || t.n.length > COPY_NOTES_MAX) bad();
@@ -428,7 +440,7 @@
       var stamp = now + i;
       var task = { text: t.text, done: !!t.done, id: "n" + stamp.toString(36) + salt(), mt: stamp };
       if (t.done) task.completedAt = now;
-      if (t.due) { task.due = t.due; if (t.tz) task.tz = t.tz; if (t.rep) task.rep = t.rep; }
+      if (t.due) { task.due = t.due; if (t.tz) task.tz = t.tz; if (t.rep) task.rep = t.rep; setTaskLength(task, lengthOf(t)); }
       (t.notes || []).forEach(function (text, j) {
         var at = stamp + j;
         extra.push({ text: text, id: "n" + at.toString(36) + salt(), created: at, mt: at, taskId: task.id });

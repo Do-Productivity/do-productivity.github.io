@@ -87,6 +87,30 @@
     smartRow.appendChild(smartOff);
     panel.appendChild(smartRow);
 
+    // How long it lasts (1.7), asked under the time the task is about to
+    // get, whether it was picked or typed. Only there while there is a time,
+    // and never in the way: Add works as before, with the 15 minutes.
+    var addLen = null;          // the length the next task gets
+    var addLenPicked = false;   // chosen by hand, so a typed "for an hour" no longer moves it
+    var lenPick = lengthPicker(addStart, null, function (v) {
+      addLen = v;
+      addLenPicked = true;
+    }, true);
+    panel.appendChild(lenPick.node);
+    function addStart() {
+      if (dueInput.value) {
+        var ts = new Date(dueInput.value).getTime();
+        return isNaN(ts) ? null : ts;
+      }
+      return smart ? smart.due : null;
+    }
+    function syncLenRow() {
+      lenPick.node.classList.toggle("show", addStart() !== null);
+      if (addLenPicked) { lenPick.sync(); return; }
+      addLen = (smart && !dueInput.value) ? lengthOf(smart) : null;
+      lenPick.set(addLen);
+    }
+
     var smart = null;        // the current reading of the add box, if any
     var smartWaved = "";     // a phrase waved off, so it stays off while typing
 
@@ -106,16 +130,19 @@
       if (!smart) {
         smartRow.className = "smart-due";
         if (!raw.trim()) showSmartTip();
+        syncLenRow();
         return;
       }
       smartText.textContent = "";
       var smartZone = tzNote(smart.due, smart.tz);
       smartText.appendChild(el("span", null, "Due " + formatDateTime(smart.due) +
         (smartZone ? " (" + smartZone + ")" : "") +
+        (lengthNote(smart) ? ", " + lengthNote(smart) : "") +
         (smart.rep ? " \u21bb " + repLabel(smart.rep) : "") + " "));
       smartText.appendChild(el("span", "sd-from", "\u2014 from \u201c" + smart.phrase + "\u201d"));
       smartOff.textContent = "Not a date";
       smartRow.className = "smart-due show";
+      syncLenRow();
     }
 
     smartOff.addEventListener("click", function () {
@@ -145,9 +172,17 @@
       mineBar.appendChild(b);
     });
     panel.appendChild(mineBar);
-    // a shared list that takes nothing new for now says why (1.3)
-    var pausedLine = el("p", "team-paused");
+    // a shared list that takes nothing new for now says why (1.3), and
+    // (1.7) when a plan would open it, has the button to the plans
+    var pausedLine = el("div", "team-paused");
     pausedLine.style.display = "none";
+    var pausedText = el("p", "team-paused-text");
+    pausedLine.appendChild(pausedText);
+    var pausedPlan = "";
+    var pausedBtn = el("button", "plan-adds-btn", "See what a plan adds");
+    pausedBtn.type = "button";
+    pausedBtn.addEventListener("click", function () { showPlans(pausedPlan, "list"); });
+    pausedLine.appendChild(pausedBtn);
     panel.appendChild(pausedLine);
     var activeList = el("ul", "task-list");
     panel.appendChild(activeList);
@@ -236,19 +271,25 @@
         ensureNotifyPermission();
         markNlTipDone();
       }
+      if (task.due) setTaskLength(task, addLen);
       tasks.push(task);
+      usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
       dueInput.value = "";
       smartWaved = "";
       smart = null;
+      addLen = null;
+      addLenPicked = false;
       refreshSmart();
       syncDueRow();          // the date it was holding has been used up
       persist();
       render();
+      rateAdded();
       if (task.due) outlook(task);
       if (read) {
         flashStatus("Due " + formatDateTime(read.due) +
           (tzNote(read.due, read.tz) ? " (" + tzNote(read.due, read.tz) + ")" : "") +
+          (lengthNote(task) ? ", " + lengthNote(task) : "") +
           (read.rep ? ", " + repLabel(read.rep) : "") +
           " \u2014 read from \u201c" + read.phrase + "\u201d");
       }
@@ -259,11 +300,14 @@
     // the box stays there. Answers whether it went in.
     panelAdders[config.id] = function (text) {
       var kept = addInput.value, keptDue = dueInput.value, before = tasks.length;
+      var keptLen = addLen, keptPicked = addLenPicked;
       addInput.value = text; dueInput.value = ""; smartWaved = "";
+      addLen = null; addLenPicked = false;
       refreshSmart();
       addTask(true);
       var added = tasks.length > before;
       addInput.value = kept; dueInput.value = keptDue;
+      addLen = keptLen; addLenPicked = keptPicked;
       refreshSmart(); syncDueRow();
       return added;
     };
@@ -328,6 +372,16 @@
       });
       repSelect.value = (current === "other") ? "keep" : current;
 
+      // How long it lasts (1.7), counted from the date in the box above, so
+      // moving the date keeps the length and moves the end with it.
+      var editLen = lengthOf(task);
+      var lenPick = lengthPicker(function () {
+        var ts = input.value ? new Date(input.value).getTime() : NaN;
+        return isNaN(ts) ? (task.due || null) : ts;
+      }, editLen, function (v) { editLen = v; });
+      lenPick.node.classList.add("show");
+      input.addEventListener("input", lenPick.sync);
+
       // `clearing` is the Clear/Cancel button rather than Save, and the two
       // have to be told apart: an empty date box with a repeat still chosen
       // means "give this repeat a date to start from" when saving, and "I
@@ -340,6 +394,7 @@
           delete task.tz;
           delete task.notified;
           delete task.rep;
+          setTaskLength(task, null);
           task.mt = Date.now();
           persist();
           render();
@@ -375,6 +430,7 @@
           }
         }
         if (!task.due) delete task.rep;      // clearing the date ends the repeat
+        setTaskLength(task, task.due ? editLen : null);
         task.mt = Date.now();
         persist();
         render();
@@ -382,6 +438,7 @@
       }
 
       input.addEventListener("change", ensureNotifyPermission);
+      input.addEventListener("change", lenPick.sync);
       input.addEventListener("keydown", function (e) {
         if (e.key === "Enter") commit(false);
         else if (e.key === "Escape") render();
@@ -396,6 +453,7 @@
       editRow.appendChild(input);
       editRow.appendChild(saveBtn);
       editRow.appendChild(clearBtn);
+      editRow.appendChild(lenPick.node);
       editRow.appendChild(repSelect);
       body.appendChild(editRow);
       input.focus();
@@ -416,7 +474,7 @@
       circle.addEventListener("click", function () {
         var wasOpen = !task.done && !task.deleted;
         toggleTaskState(tasks, task);
-        if (wasOpen && task.done) rateTicked();
+        if (wasOpen && task.done) { rateTicked(); refTicked(task.due); }
         persist();
         render();
         outlook(task);
@@ -441,15 +499,19 @@
       if (!task.done && !task.deleted && task.due) {
         var now = Date.now();
         var dueClass = "task-meta task-due";
-        if (task.due < now) dueClass += " overdue";
+        // one with a length (1.7) is late once it is over, not once it starts
+        var lateAt = (task.mins || task.allDay) ? taskSpan(task).end : task.due;
+        if (lateAt < now) dueClass += " overdue";
         else if (isSameDay(task.due, now)) dueClass += " today";
         var dueMeta = el("div", dueClass);
         var dueText = el("span", null,
-          (task.due < now ? "Overdue — was due " : "Due ") + formatDateTime(task.due));
+          (lateAt < now ? "Overdue — was due " : "Due ") + formatDateTime(task.due));
         dueText.title = "Change date";
         // typed with a zone, and that clock reads differently from this one
         var zoneNote = tzNote(task.due, task.tz);
         if (zoneNote) dueText.appendChild(el("span", "task-tz", " \u00b7 " + zoneNote));
+        // how long it lasts (1.7): "until 7pm", "all day"; nothing when it has no length
+        if (lengthNote(task)) dueText.appendChild(el("span", "task-len", " \u00b7 " + lengthNote(task)));
         if (task.rep) {
           var repNote = el("span", "task-rep", " \u21bb " + repLabel(task.rep));
           repNote.title = "Repeats — ticking it off sets the next one";
@@ -522,8 +584,15 @@
       // a shared list that is paused, or (1.5) a list the free plan does not add to
       var paused = sharedNow ? teamAddBlock(config.id)
         : (typeof freeBlock === "function" ? freeBlock(config.id) : "");
-      pausedLine.textContent = paused;
+      pausedText.textContent = paused;
       pausedLine.style.display = paused ? "" : "none";
+      // Which plan opens it again: the personal one for a list the free plan
+      // does not add to, the team one when the owner's own team plan has
+      // ended. When somebody else's plan has ended there is nothing here to
+      // buy, so there is no button.
+      var lapsed = sharedNow && teamLapsed(sharedNow);
+      pausedPlan = !paused ? "" : lapsed ? (sharedNow.role === "owner" ? "team" : "") : "personal";
+      pausedBtn.style.display = pausedPlan && plug("StoreBridge") ? "" : "none";
       var anyFor = !!sharedNow && tasks.some(function (t) { return t.to && !t.deleted; });
       var forMe = function (t) { return t.to === sharedNow.me || t.to2 === sharedNow.me; };
       if (!anyFor) mineOnly = false;

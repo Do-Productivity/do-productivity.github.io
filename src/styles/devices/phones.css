@@ -128,6 +128,7 @@
     .panel.collapsed .add-row,
     .panel.collapsed .due-row,
     .panel.collapsed .smart-due,
+    .panel.collapsed .len-row,
     .panel.collapsed .task-list,
     .panel.collapsed .note-compose,
     .panel.collapsed .note-filter,
@@ -206,6 +207,11 @@
     .due-label { font-size: 9px; letter-spacing: 0.5px; }
     .due-input { font-size: 16px; padding: 5px 8px; border-radius: 7px; }
     .smart-due { font-size: 11px; gap: 6px; margin-bottom: 6px; }
+    .len-row { gap: 6px; margin-bottom: 6px; }
+    .len-label { font-size: 9px; letter-spacing: 0.5px; padding-top: 8px; }
+    .len-chip { font-size: 11.5px; padding: 5px 8px; }
+    /* 16px, or iOS zooms the page in when the clock is tapped */
+    .len-end { font-size: 16px; padding: 3px 6px; border-radius: 7px; }
     .task-row { gap: 11px; padding: 13px 0; }
     .task-circle { width: 22px; height: 22px; border-width: 2px; margin-top: 0; }
     .task-text { font-family: var(--sans); font-size: 15px; line-height: 1.5; }

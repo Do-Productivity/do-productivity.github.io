@@ -17,10 +17,15 @@
   // confirmed it holds it. If the Keychain ever refuses a write the value
   // stays where it was: a token stored less well beats a sync that
   // silently stopped.
+  //
+  // 1.7: two more live here. The random number that tells this phone apart
+  // in the counts, because the Keychain outlasts a reinstall, so the same
+  // phone is not counted as a new one; and the owner's key for Do. numbers.
   var secrets = (function () {
     var KEYS = ["dia_todo_sync_v1", "dia_todo_cloud_session_v1",
                 "dia_todo_feed_token", "dia_todo_ms_v1", "dia_todo_vault_v1", "dia_todo_shared_v1",
-                "dia_todo_member_v1", "dia_todo_team_pending_v1"];
+                "dia_todo_member_v1", "dia_todo_team_pending_v1",
+                "dia_todo_install_v1", "dia_todo_owner_numbers_v1"];
     var store = plug("SecureStore");
     var vault = {};
     var ready = !store;

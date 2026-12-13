@@ -568,7 +568,7 @@
     circle.addEventListener("click", function () {
       var on = !r.done;
       withScheduled(w.id, function (ws) { repTick(ws, r.key, on); });
-      if (on) { rateTicked(); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+      if (on) { rateTicked(); refTicked(r.at); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
     });
     row.appendChild(circle);
 
