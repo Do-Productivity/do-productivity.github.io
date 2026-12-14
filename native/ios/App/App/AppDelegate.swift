@@ -31,7 +31,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        Analytics.becameActive()
+        // Not called: Do. runs with a scene. AppsFlyer is started from
+        // Analytics.configure(), which listens for the app coming to the front.
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

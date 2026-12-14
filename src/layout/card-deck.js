@@ -76,6 +76,73 @@
     }
     var closedAt = 0;
 
+    // ── Many lists: the wave ──────────────────────────────
+    // When the cards no longer fit down the screen at a readable spacing
+    // they are not scrolled, they are all shown as slim strips, and the one
+    // under the finger opens up. `lens` is which card that is, in cards,
+    // and it is allowed to be between two. `hot` is the one a let-go picks.
+    var many = false, lens = 0, hot = -1, WAVE = 0, waveShift = 0, fingerY = null;
+    var WIDE = 70, SLIM = 29;
+    function bump(d) { return Math.exp(-d * d / 0.9); }
+    function waveAt(F) {
+      var n = cards.length, sum = 0, i, gaps = [], at = [], y = 0;
+      for (i = 0; i < n; i++) { gaps.push(bump(i - F)); sum += gaps[i]; }
+      var lo = clamp((WAVE - WIDE * sum) / n, SLIM, 64);
+      for (i = 0; i < n; i++) { gaps[i] = lo + WIDE * gaps[i]; at.push(y); y += gaps[i]; }
+      var h = clamp(F + 0.5, 0, n - 0.001), m = Math.floor(h);
+      return { at: at, total: y, mid: at[m] + (h - m) * gaps[m] };
+    }
+    function waveTarget(i) {
+      var w = waveNow || (waveNow = waveAt(lens));
+      return { x: OL + CW * (OS - 1) / 2, y: TOP + w.at[i] - waveShift, s: OS * (0.93 + 0.07 * bump(i - lens)) };
+    }
+    var waveNow = null;
+    function setLens(F) {
+      lens = F; waveNow = waveAt(F);
+      var over = waveNow.total - WAVE;
+      waveShift = over > 1 ? clamp(waveNow.mid - (fingerY === null ? WAVE / 2 : fingerY - TOP), 0, over) : 0;
+    }
+    // which card a finger at this height means
+    function lensFor(y) {
+      var n = cards.length, want = clamp(y - TOP, 0, WAVE), F;
+      if (waveAt(n / 2).total - WAVE > 1) F = want / WAVE * n - 0.5;
+      else {
+        var a = -0.5, b = n - 0.5;
+        for (var k = 0; k < 16; k++) { var m = (a + b) / 2; if (waveAt(m).mid < want) a = m; else b = m; }
+        F = (a + b) / 2;
+      }
+      F = clamp(F, 0, n - 1);
+      // it lingers on a card and hurries between two, so one is always open
+      var near = Math.round(F), d = F - near;
+      return near + (d < 0 ? -1 : 1) * 0.5 * Math.pow(2 * Math.abs(d), 1.45);
+    }
+    function setHot(i) {
+      if (i === hot) return;
+      hot = i;
+      if (cards[i]) cards[i].el.querySelector(".fc-next").textContent = firstIn(cards[i].id);
+      cards.forEach(function (c, k) { c.el.classList.toggle("hot", k === hot); });
+    }
+    // The finger is at x, y: open up the card it is on.
+    function glide(x, y) {
+      var was = hot;
+      fingerY = y;
+      if (y < TOP - 18) { setHot(-1); retarget(); kick(); return; }   // up on the heading: none of them
+      if (car) {
+        var rows = Math.ceil((cards.length + GSKIP) / COLS);
+        if (scrollMax > 0) scroll = scrollMax * clamp((y - TOP) / (WAVE || 1), 0, 1);
+        var col = clamp(Math.floor((x - GM + GGAP / 2) / (CELL + GGAP)), 0, COLS - 1);
+        var row = clamp(Math.floor((y - TOP + scroll + GGAP / 2) / SPREAD), 0, rows - 1);
+        var best = cards.length - 1;
+        for (var i = 0; i < cards.length; i++) if (gridSlot(i) === row * COLS + col) best = i;
+        setHot(best);
+      } else {
+        setLens(lensFor(y));
+        setHot(Math.round(lens));
+      }
+      if (hot !== was) haptic("LIGHT");
+      retarget(); kick();
+    }
+
     var cond = 0;                 // 0 = all of it showing, 1 = put away
     var hgt = { v: 0, vel: 0, t: 0 };
     var swipe = null;             // { dx } while the front card is pushed aside
@@ -88,16 +155,26 @@
     // middle, its neighbours looking out from behind it on either side, and
     // a grid of every card when tapped. Same cards, same springs — only
     // where a card is told to go differs.
-    var THEME_KEY = "dia_todo_decktheme_v1";
-    var theme = "legacy";
-    try { if (localStorage.getItem(THEME_KEY) === "ios27") theme = "ios27"; } catch (e) {}
-    var car = theme === "ios27";
-    fanRoot.classList.toggle("theme-ios27", car);
+    var THEME_KEY = "dia_todo_decktheme_v2";
+    // Two more since: "fan" holds the cards like a hand of playing cards, and
+    // "row" lays them small, side by side, to give the list the room. Both are
+    // the carousel's engine with a different answer to where a card goes, so
+    // they carry its class as well as their own.
+    var THEMES = ["legacy", "ios27", "fan", "row"];
+    var theme = "ios27";
+    try { var kept = localStorage.getItem(THEME_KEY) || localStorage.getItem("dia_todo_decktheme_v1"); if (THEMES.indexOf(kept) >= 0) theme = kept; } catch (e) {}
+    var car = theme !== "legacy", RS = 1;
+    function dress() {
+      fanRoot.classList.toggle("theme-ios27", car);
+      fanRoot.classList.toggle("theme-fan", theme === "fan");
+      fanRoot.classList.toggle("theme-row", theme === "row");
+    }
+    dress();
     // The carousel is one number: which card is at the front, in cards,
     // and it is allowed to be between two. Everything else follows from it.
     var pos = 0, pv = 0, pt = 0, drawn = NaN;
     var OFF = 0, BULGE = 0, STEP = 1;
-    var PK = 200, PD = 2 * 0.76 * Math.sqrt(200);
+    var PK = 165, PD = 2 * 0.84 * Math.sqrt(165);
     var ticking = false, tickAt = 0;
     var squeezeNote = 0;
     var COLS = 2, CELL = 0, GSCALE = 1, GM = 18, GGAP = 12;
@@ -111,6 +188,40 @@
       return slot;
     }
 
+    // ── The finish ────────────────────────────────────────
+    // A card is one colour with a fine shimmer in it, the way a coated metal
+    // card is: flecks too small to see one by one, and a soft light that
+    // wakes the ones it falls on. Both are drawn here once, as two small
+    // pictures. After that nothing on a card is ever painted again while it
+    // moves: the card and its light are only slid and turned, which is the
+    // part of the work a phone can do without dropping a frame.
+    (function () {
+      try {
+        var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        var pic = function (w, h, put) {
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          var x = c.getContext("2d"), im = x.createImageData(w, h), p = im.data;
+          for (var i = 0; i < w * h; i++) put(p, i * 4, i % w, Math.floor(i / w));
+          x.putImageData(im, 0, 0);
+          return c.toDataURL("image/png");
+        };
+        var flecks = pic(300, 300, function (p, o) {
+          var n = rnd(), hi = n > 0.5;
+          p[o] = p[o + 1] = p[o + 2] = hi ? 255 : 0;
+          // most are barely there; one in forty is a spark
+          p[o + 3] = n > 0.975 ? 72 : Math.round(Math.abs(n - 0.5) * 3) * 12;
+        });
+        var glow = pic(700, 280, function (p, o, x, y) {
+          var dx = (x - 350) / 350, dy = (y - 140) / 140, q = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
+          p[o] = p[o + 1] = p[o + 2] = 255;
+          p[o + 3] = Math.round(q * q * (3 - 2 * q) * (52 + 62 * rnd() * rnd()) / 6) * 6;
+        });
+        var sheet = document.styleSheets[0];
+        sheet.insertRule(".fan-card::after, .style-pic i::after { background-image: url(" + flecks + "); }", sheet.cssRules.length);
+        sheet.insertRule(".fc-light { background-image: url(" + glow + "); }", sheet.cssRules.length);
+      } catch (e) { /* plain colour, then */ }
+    })();
+
     var GAP = 10;                 // between the front card and the pile
     var K = 250, ZETA = 0.8;      // stiffness, and how quickly it stops ringing
     var calm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
@@ -122,13 +233,15 @@
     function rubber(d) { return 190 * (1 - 1 / (d * 0.55 / 190 + 1)); }
 
     // ── Geometry ──────────────────────────────────────────
-    function peek() {
-      var n = cards.length;
-      return n > 1 ? clamp(40 / (n - 1), 3, 9) : 0;
-    }
+    // However many lists there are, the pile is never more than four edges
+    // deep: past that they stop being cards and become stripes.
+    function edges() { return Math.min(4, cards.length - 1); }
+    function peek() { return cards.length > 1 ? 9 : 0; }
     function fullHeight() {
+      if (theme === "row") return CH * RS + 20 + tuck;
+      if (theme === "fan") return CH + 22 + tuck;
       if (car) return CH + 14 + tuck;          // no pile underneath to make room for
-      return CH + GAP + (cards.length - 1) * peek() + tuck;
+      return CH + GAP + edges() * peek() + tuck;
     }
     function awayHeight() { return strip + tuck; }
 
@@ -141,7 +254,7 @@
       var w = fanRoot.clientWidth;
       if (!w) { W = 0; return false; }
       W = w;
-      CW = car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
+      CW = theme === "fan" ? Math.min(Math.round(W * 0.6), 270) : car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
       X0 = (W - CW) / 2;
       fanRoot.style.setProperty("--deck-w", CW + "px");
       CH = cards[0].el.offsetHeight;
@@ -153,8 +266,23 @@
         BULGE = Math.max(0, 0.46 * CW - 4 - 0.707 * OFF);
         // the front card leaves at very nearly the speed of the finger
         STEP = (OFF * Math.PI / 2 + BULGE * Math.PI) / 1.08;
+        RS = 1;
+        if (theme === "ios27") {
+          // the next card waits at the edge of the page with this much showing
+          OFF = W / 2 + CW / 2 - clamp(W * 0.09, 30, 44);
+          STEP = OFF;
+        } else if (theme === "fan") {
+          OFF = CW * 0.2;
+          BULGE = Math.max(0, 0.46 * CW - 0.707 * OFF);
+          STEP = CW * 0.62;
+        } else if (theme === "row") {
+          // the open one is more than half the width, with a good piece of the next on both sides
+          RS = clamp(W * 0.58, 196, 262) / CW;
+          STEP = CW * RS + 9;
+          fanRoot.style.setProperty("--gs", RS.toFixed(4));
+        }
       }
-      strip = clamp(Math.round(CH * 0.38), 48, 62);
+      strip = theme === "row" ? 44 : clamp(Math.round(CH * 0.38), 48, 62);
       // how much of the box the page below lies over
       if (!fixed) {
         var b = fanRoot.getBoundingClientRect();
@@ -182,16 +310,27 @@
     // apart as they pass.
     function carTarget(i) {
       var d = dist(i), a = Math.abs(d), out, s;
-      if (a <= 1) {
-        out = Math.sin(a * Math.PI / 2) * OFF + Math.sin(a * Math.PI) * BULGE;
-        s = 1 - 0.16 * (1 - Math.cos(a * Math.PI)) / 2;
-      } else {
-        var far = ring() ? Math.min(2, cards.length / 2) : 2;
-        var u = clamp((a - 1) / (far - 1), 0, 1);
-        out = Math.cos(u * Math.PI / 2) * OFF;
-        s = lerp(0.84, 0.7, u);
+      if (theme === "row") {
+        // cards side by side; the one that is open a touch larger
+        s = RS * (1 - 0.08 * Math.min(1, a));
+        return { x: X0 + d * STEP, y: 6 + CH * (RS - s) / 2, s: s };
       }
-      return { x: X0 + (d < 0 ? -out : out), y: CH * (1 - s) / 2, s: s };
+      if (theme === "fan") {
+        // A hand of cards, turned about a point below them. Two can be seen
+        // on either side; past those a card folds back in behind the front
+        // one, which is where the ring joins.
+        var end = ring() ? Math.min(3.5, cards.length / 2) : 3, top = end > 2.2 ? 2 : 1, deg;
+        if (a <= 1) deg = 9 * Math.sin(a * Math.PI / 2);
+        else if (a <= top) deg = 9 + 7 * (a - 1);
+        else deg = (top === 2 ? 16 : 9) * (1 - clamp((a - top) / Math.max(0.01, end - top), 0, 1));
+        var rad = deg * Math.PI / 180, R = CH + W * 0.78;
+        out = Math.sin(rad) * R * 0.62 + (a < 1 ? Math.sin(a * Math.PI) * BULGE : 0);
+        return { x: X0 + (d < 0 ? -out : out), y: 8 + (1 - Math.cos(rad)) * R * 0.7 + Math.sin(rad) * CW * 0.42 + 5 * Math.min(2, a), s: 1 - 0.03 * Math.min(2, a), r: d < 0 ? -deg : deg };
+      }
+      // The spin. A card crosses the page turning once about its own upright
+      // middle: face on in the centre, edge on half way, and showing its back
+      // by the time it waits at the side. No two ever overlap.
+      return { x: X0 + d * OFF, y: 0, s: 1, w: -180 * clamp(d, -1, 1) };
     }
     // Front to back is nearest to furthest, and how dim a card is says how
     // far back it is. Spread into the grid nothing is behind anything.
@@ -199,12 +338,13 @@
       var n = cards.length, order = [];
       for (var i = 0; i < n; i++) {
         var a = Math.abs(dist(i));
-        cards[i].tsh = mode === "open" ? 0 : 0.26 * Math.min(1, a);
+        cards[i].tsh = mode === "open" ? 0 : theme === "fan" ? 0.14 * Math.min(2, a) : theme === "row" ? 0.16 * Math.min(1, a)
+          : 0.34 * Math.sin(Math.min(1, a) * Math.PI) + 0.12 * Math.min(1, a);
         order.push({ i: i, a: a });
       }
       order.sort(function (p, q) { return p.a - q.a || p.i - q.i; });
       for (var r = 0; r < n; r++) {
-        var c = cards[order[r].i], z = 70 - r;      // under the heading, always
+        var c = cards[order[r].i], z = mode === "open" && order[r].i === hot ? 78 : 70 - r;      // under the heading, always
         if (z !== c.z) { c.z = z; c.el.style.zIndex = String(z); }
       }
       drawn = pos;
@@ -227,11 +367,18 @@
     function gridTarget(i) {
       var over = scroll < 0 ? -scroll : 0;
       var slot = gridSlot(i), col = slot % COLS, row = Math.floor(slot / COLS);
-      return {
-        x: GM + col * (CELL + GGAP) - CW * (1 - GSCALE) / 2,
-        y: TOP + row * (CH * GSCALE + GGAP + over * 0.12) + over * 0.5 - (scroll > 0 ? scroll : 0),
-        s: GSCALE
-      };
+      var gx = GM + col * (CELL + GGAP) - CW * (1 - GSCALE) / 2;
+      var gy = TOP + row * (CH * GSCALE + GGAP + over * 0.12) + over * 0.5 - (scroll > 0 ? scroll : 0);
+      if (many && hot >= 0) {
+        var hs = gridSlot(hot), hc = hs % COLS, hr = Math.floor(hs / COLS), big = 1.32;
+        var cw = CELL * (big - 1) / 2, ch2 = CH * GSCALE * (big - 1) / 2;
+        // a card at the edge grows inwards, not off the screen
+        var lean = hc === 0 ? cw - 6 : hc === COLS - 1 ? 6 - cw : 0;
+        if (i === hot) return { x: gx + lean, y: gy - ch2, s: GSCALE * big };
+        var dc = col - hc, dr = row - hr, f = Math.exp(-(dc * dc + dr * dr) / 2.2);
+        return { x: gx + (dc < 0 ? -1 : dc > 0 ? 1 : 0) * 12 * f, y: gy + (dr < 0 ? -1 : dr > 0 ? 1 : 0) * ch2 * 1.5 * f, s: GSCALE * (1 - 0.1 * f) };
+      }
+      return { x: gx, y: gy, s: GSCALE };
     }
 
     // Where card i rests when the deck is put away. The pile keeps the
@@ -242,10 +389,11 @@
       if (car) return carTarget(i);
       if (i === active) return { x: X0, y: 0, s: 1 };
       var n = cards.length, j = i < active ? i : i - 1;
+      var e = edges(), slot = Math.floor(j * e / Math.max(1, n - 1));
       return {
         x: X0,
-        y: CH + GAP + j * peek(),
-        s: 0.9 + 0.06 * (j + 1) / Math.max(1, n - 1)
+        y: CH + GAP + slot * peek(),
+        s: 0.9 + 0.06 * (slot + 1) / e
       };
     }
 
@@ -269,13 +417,15 @@
       var n = cards.length;
       for (var i = 0; i < n; i++) {
         var c = cards[i], t;
-        if (mode === "open") t = car ? gridTarget(i) : openTarget(i);
+        if (mode === "open") t = car ? gridTarget(i) : many ? waveTarget(i) : openTarget(i);
         else { t = dockTarget(i); t.x += bx; t.y += by; }
-        c.tx = t.x; c.ty = t.y; c.ts = t.s; c.tr = 0;
+        c.tx = t.x; c.ty = t.y; c.ts = t.s; c.tr = t.r || 0; c.tw = t.w || 0;
         // the further a card is from the chosen one, the softer its spring,
         // so a deck in motion ripples instead of moving as one sheet
         c.k = K * (1 - 0.055 * Math.min(4, Math.abs(i - active)));
-        c.d = 2 * ZETA * Math.sqrt(c.k);
+        // the wave has to keep up with a finger, and still lag a little
+        if (many && mode === "open" && g && g.glide) c.k = 620;
+        c.d = 2 * (many && mode === "open" ? 1 : ZETA) * Math.sqrt(c.k);
         if (c.id === press && !car) c.ts *= 0.972;
       }
       if (car) restack();
@@ -299,17 +449,33 @@
 
     // ── Motion ────────────────────────────────────────────
     function paint(c) {
-      c.el.style.transform =
-        "translate3d(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px,0)" +
+      // a card well off the page is left alone until it comes back near it
+      if (car && mode !== "open") {
+        var far = Math.abs(c.x - (fixed ? ox : 0) - X0) > W * 1.4;
+        if (far && c.far) return;
+        c.far = far;
+      } else c.far = false;
+      var turn = Math.abs(c.w) > 0.05, half = turn ? (CH / 2).toFixed(1) : 0;
+      var tf = "translate3d(" + c.x.toFixed(2) + "px," + c.y.toFixed(2) + "px,0)" +
+        (turn ? " translateY(" + half + "px) perspective(820px) rotateY(" + c.w.toFixed(2) + "deg) translateY(-" + half + "px)" : "") +
         (Math.abs(c.r) > 0.01 ? " rotate(" + c.r.toFixed(3) + "deg)" : "") +
         " scale(" + (car ? c.s * c.pf : c.s).toFixed(4) + ")";
-      // the light stays where it is while the card moves under it
-      var sh = Math.round(16 + clamp((c.x - (fixed ? ox : 0) - X0) / (W || 1), -1, 1) * 46);
-      if (sh !== c.sheen) { c.sheen = sh; c.el.style.setProperty("--sheen", sh + "%"); }
-      if (car) {
-        var q = Math.round(c.sh * 100);
-        if (q !== c.shq) { c.shq = q; c.el.style.setProperty("--shade", (q / 100).toFixed(2)); }
+      if (tf !== c.tf) { c.tf = tf; c.el.style.transform = tf; }
+      // past edge on, it is the back that faces you
+      var back = Math.abs(c.w) > 90;
+      if (back !== c.back) { c.back = back; c.el.classList.toggle("back", back); }
+      // The light stays where it is while the card moves under it. Only the
+      // few cards that can be seen moving carry one.
+      var off = c.x - (fixed ? ox : 0) - X0, i = cards.indexOf(c);
+      var lit = mode === "open" ? (hot >= 0 ? i === hot : i === active)
+              : car ? Math.abs(dist(i)) < 1.6 : Math.abs(off) > 1 || i === active;
+      if (lit !== c.lit) { c.lit = lit; c.el.classList.toggle("lit", lit); }
+      if (lit) {
+        var lx = Math.round(-clamp(off / (W || 1), -1, 1) * 46 + clamp(c.w / 90, -2, 2) * 40);
+        if (lx !== c.lx) { c.lx = lx; c.light.style.transform = "translate3d(" + lx + "%,0,0)"; }
       }
+      var q = car ? Math.round(c.sh * 50) / 50 : 0;
+      if (q !== c.shq) { c.shq = q; c.shade.style.opacity = String(q); }
     }
 
     function axis(c, p, v, t, h, k, d) {
@@ -378,23 +544,25 @@
           // held by a finger: it is exactly where it was put, and the speed
           // it is remembered at is the speed the finger gave it
           c.vx = (c.tx - c.x) / dt; c.vy = (c.ty - c.y) / dt;
-          c.vs = 0; c.vr = (c.tr - c.r) / dt;
-          c.x = c.tx; c.y = c.ty; c.s = c.ts; c.r = c.tr;
+          c.vs = 0; c.vr = (c.tr - c.r) / dt; c.vw = 0;
+          c.x = c.tx; c.y = c.ty; c.s = c.ts; c.r = c.tr; c.w = c.tw;
         } else {
           for (var j = 0; j < sub; j++) {
             axis(c, "x", "vx", "tx", h, c.k, c.d);
             axis(c, "y", "vy", "ty", h, c.k, c.d);
             axis(c, "s", "vs", "ts", h, c.k, c.d);
             axis(c, "r", "vr", "tr", h, c.k, c.d);
+            axis(c, "w", "vw", "tw", h, c.k, 2 * Math.sqrt(c.k));
           }
           var still =
             Math.abs(c.x - c.tx) < 0.25 && Math.abs(c.vx) < 6 &&
             Math.abs(c.y - c.ty) < 0.25 && Math.abs(c.vy) < 6 &&
             Math.abs(c.s - c.ts) < 0.0015 && Math.abs(c.vs) < 0.02 &&
-            Math.abs(c.r - c.tr) < 0.05 && Math.abs(c.vr) < 0.6;
+            Math.abs(c.r - c.tr) < 0.05 && Math.abs(c.vr) < 0.6 &&
+            Math.abs(c.w - c.tw) < 0.2 && Math.abs(c.vw) < 3;
           if (still) {
-            c.x = c.tx; c.y = c.ty; c.s = c.ts; c.r = c.tr;
-            c.vx = c.vy = c.vs = c.vr = 0;
+            c.x = c.tx; c.y = c.ty; c.s = c.ts; c.r = c.tr; c.w = c.tw;
+            c.vx = c.vy = c.vs = c.vr = c.vw = 0;
             c.loose = false;
           } else busy = true;
         }
@@ -434,8 +602,8 @@
       last = 0;
       if (car) { pos = pt; pv = 0; tickAt = Math.round(pos); ticking = false; retarget(); }
       cards.forEach(function (c) {
-        c.x = c.tx; c.y = c.ty; c.s = c.ts; c.r = c.tr;
-        c.vx = c.vy = c.vs = c.vr = 0;
+        c.x = c.tx; c.y = c.ty; c.s = c.ts; c.r = c.tr; c.w = c.tw;
+        c.vx = c.vy = c.vs = c.vr = c.vw = 0;
         c.loose = false; c.sh = c.tsh; c.pf = car && c.id === press ? 0.972 : 1;
         paint(c);
       });
@@ -472,8 +640,19 @@
       cards.forEach(function (c) { c.x -= ox; c.y -= oy; c.tx -= ox; c.ty -= oy; paint(c); });
     }
 
+    var referBtn = null;
+    function showReferBtn() {
+      if (!referBtn) return;
+      // the deck is built before the referral code (further down) has
+      // started, so this is asked again each time the deck opens
+      var on = false;
+      try { on = typeof refOn === "function" && refOn(); } catch (e) {}
+      referBtn.hidden = !on;
+      if (foot) foot.classList.toggle("four", on);
+    }
     function open() {
       if (mode === "open" || !W || cards.length < 2) return;
+      showReferBtn();
       cancelFanHint();
       if (cond > 0) condenseTo(0);
       fix();
@@ -503,15 +682,24 @@
       var floor = foot.getBoundingClientRect().top - 20;
       var n = cards.length;
       if (car) {
-        COLS = VW >= 600 ? 3 : 2;
-        CELL = (VW - 2 * GM - (COLS - 1) * GGAP) / COLS;
-        GSCALE = Math.min(1, CELL / CW);
-        var ch = CH * GSCALE;
+        // two across while they fit on the screen, three when they do not
+        var two = Math.min(1, (VW - 2 * GM - GGAP) / 2 / CW) * CH + GGAP;
         var gridRoot = getComputedStyle(document.documentElement);
         var pillDepth = (parseFloat(gridRoot.getPropertyValue("--occl-w")) || 0) > 0
           ? (parseFloat(gridRoot.getPropertyValue("--occl-b")) || 0) + 6 : 0;
+        // beside the clock on a closed Duo the last place in a row stays empty
+        var beside = 0;
+        while (beside < 3 && TOP + beside * two < pillDepth) beside++;
+        many = VW < 600 && TOP + Math.ceil((n + beside) / 2) * two - GGAP > floor;
+        fanRoot.classList.toggle("tight", many);
+        WAVE = floor - TOP;
+        COLS = VW >= 600 || many ? 3 : 2;
+        CELL = (VW - 2 * GM - (COLS - 1) * GGAP) / COLS;
+        GSCALE = Math.min(1, CELL / CW);
+        fanRoot.style.setProperty("--gs", GSCALE.toFixed(4));
+        var ch = CH * GSCALE;
         GSKIP = 0;
-        if (COLS === 2) while (GSKIP < 3 && TOP + GSKIP * (ch + GGAP) < pillDepth) GSKIP++;
+        if (VW < 600) while (GSKIP < 3 && TOP + GSKIP * (ch + GGAP) < pillDepth) GSKIP++;
         var rows = Math.ceil((n + GSKIP) / COLS);
         SPREAD = ch + GGAP;
         scrollMax = Math.max(0, TOP + rows * ch + (rows - 1) * GGAP - floor);
@@ -538,6 +726,15 @@
       }
       // The widest spacing that still ends above the buttons. Card sizes
       // depend on where each one lands, so it is searched for, not solved.
+      many = n > 5 && openBottom(58) > floor;
+      fanRoot.classList.toggle("wave", many);
+      if (many) {
+        WAVE = floor + 8 - TOP;
+        scroll = scrollMax = 0; SPREAD = 58;
+        if (fresh) { fingerY = null; hot = -1; setHot(active); }
+        if (!(g && g.glide)) setLens(hot < 0 ? active : hot);
+        return;
+      }
       var lo = 58, hi = Math.round(CH * (pill > 0 ? 1.04 : 0.74));
       if (openBottom(hi) <= floor) SPREAD = hi;
       else if (openBottom(lo) >= floor) SPREAD = lo;
@@ -555,9 +752,9 @@
     }
     function remeasure() {
       if (mode !== "open" || g) return;
-      var was = TOP, gap = SPREAD;
+      var was = TOP, gap = SPREAD, deep = WAVE;
       measureSpread(false);
-      if (Math.abs(TOP - was) > 0.5 || Math.abs(SPREAD - gap) > 0.5) { retarget(); kick(); }
+      if (Math.abs(TOP - was) > 0.5 || Math.abs(SPREAD - gap) > 0.5 || Math.abs(WAVE - deep) > 0.5) { retarget(); kick(); }
     }
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", remeasure);
@@ -567,8 +764,11 @@
     function close() {
       if (mode !== "open") return;
       mode = "closing";
+      if (theme === "row") fanRoot.style.setProperty("--gs", RS.toFixed(4));
       closedAt = performance.now();
+      setHot(-1); fingerY = null;
       fanRoot.classList.remove("open");
+      fanRoot.classList.remove("wave"); fanRoot.classList.remove("tight");
       document.body.classList.remove("deck-open");
       document.body.classList.add("deck-closing");
       cards.forEach(function (c) { c.pin = false; c.loose = true; });
@@ -583,6 +783,8 @@
     function reset() {
       g = null; swipe = null; press = null;
       cards.forEach(function (c) { c.pin = false; });
+      setHot(-1); fingerY = null;
+      fanRoot.classList.remove("wave"); fanRoot.classList.remove("tight");
       fanRoot.classList.remove("open");
       document.body.classList.remove("deck-open");
       document.body.classList.remove("deck-closing");
@@ -621,9 +823,20 @@
         card.appendChild(hd);
         card.appendChild(el("span", "fc-count", ""));
         card.appendChild(el("span", "fc-peek", ""));
+        card.appendChild(el("span", "fc-next", ""));
         card.appendChild(el("span", "fan-grip"));
+        // the back: the name up both edges, so the one waiting at the side
+        // of the page says which list it is
+        var bk = el("span", "fc-back");
+        bk.setAttribute("aria-hidden", "true");
+        bk.appendChild(el("b", "", meta.title)); bk.appendChild(el("b", "", meta.title));
+        card.appendChild(bk);
+        var light = el("span", "fc-light"), dim = el("span", "fc-shade");
+        light.setAttribute("aria-hidden", "true"); dim.setAttribute("aria-hidden", "true");
+        card.appendChild(light); card.appendChild(dim);
 
         card._id = id;
+        cardPhotos.put(card, cardPhotos.of(id));
         // Fingers are read as gestures, further down, because a tap, a push
         // and a pull all start the same way. This is for everything that is
         // not a finger: a keyboard, a switch, a screen reader.
@@ -634,7 +847,7 @@
           else setMobileTab(id);
         });
         stage.appendChild(card);
-        return { el: card, id: id, pin: false, sheen: null, k: K, d: 2 * ZETA * Math.sqrt(K),
+        return { el: card, id: id, light: light, shade: dim, tf: "", back: false, lit: null, lx: null, w: 0, vw: 0, tw: 0, pin: false, k: K, d: 2 * ZETA * Math.sqrt(K),
                  z: i + 1, loose: false, sh: 0, tsh: 0, shq: null, pf: 1,
                  x: 0, y: 0, s: 1, r: 0, vx: 0, vy: 0, vs: 0, vr: 0,
                  tx: 0, ty: 0, ts: 1, tr: 0 };
@@ -655,6 +868,22 @@
       edit.addEventListener("click", function () { openCardPicker(); });
       foot.appendChild(add);
       foot.appendChild(edit);
+      var look = el("button", "deck-act deck-style", "Cards style");
+      var mark = el("span", "deck-style-icon");
+      mark.setAttribute("aria-hidden", "true");
+      for (var q = 0; q < 3; q++) mark.appendChild(el("i"));
+      look.insertBefore(mark, look.firstChild);
+      look.addEventListener("click", function () { openCardStyles(); });
+      foot.appendChild(look);
+      foot.classList.add("three");
+      // 1.7: the third way out of the spread deck, beside the list buttons
+      // (Ahmed, 13 Dec 2026). Only in the iPhone app, where referrals work.
+      referBtn = el("button", "deck-act deck-gift", "Refer a friend");
+      referBtn.insertBefore(el("span", "deck-gift-icon", "\uD83C\uDF81"), referBtn.firstChild);
+      referBtn.firstChild.setAttribute("aria-hidden", "true");
+      referBtn.addEventListener("click", function () { close(); if (typeof openGive === "function") openGive(); });
+      foot.appendChild(referBtn);
+      showReferBtn();
 
       stage.appendChild(head);
       stage.appendChild(foot);
@@ -687,7 +916,7 @@
           // dealt, once: each card starts a little low and small, and the
           // springs bring them up one after the other
           cards.forEach(function (c, i) {
-            c.x = c.tx; c.y = c.ty + 26 + i * 9; c.s = c.ts * 0.94; c.r = 0;
+            c.x = c.tx; c.y = c.ty + 26 + i * 9; c.s = c.ts * 0.94; c.r = 0; c.w = c.tw;
             c.vx = c.vy = c.vs = c.vr = 0;
             c.loose = true; c.sh = c.tsh;
             paint(c);
@@ -805,6 +1034,13 @@
       }
       if (g.spent) return;
 
+      if (g.open && many) {
+        // pulled open and still held: nothing is chosen until it moves on
+        if (g.pulled && !g.glide && Math.abs(e.clientY - g.yOpen) < 26) return;
+        if (!g.glide) { g.glide = true; cards.forEach(function (c) { c.pin = false; }); }
+        glide(e.clientX, e.clientY);
+        return;
+      }
       if (g.open) {
         if (g.axis !== "y") return;
         var raw = g.scroll0 - (dy - g.sy);
@@ -857,8 +1093,11 @@
       if (g.cond0 > 0.01 || travel < 0) {
         condenseTo(clamp(g.cond0 - travel / 130, 0, 1));
       } else if (travel > 22) {
-        g.spent = true;
         open();
+        // one movement for any list: pull the cards down, carry on to the
+        // one you want, let go
+        if (many && mode === "open") { g.open = true; g.pulled = true; g.yOpen = e.clientY; }
+        else g.spent = true;
       }
     });
 
@@ -875,6 +1114,12 @@
       if (was.open) {
         if (mode !== "open") return;        // closed under the finger
         cards.forEach(function (c) { c.pin = false; });
+        if (many && was.axis) {
+          if (!was.glide || cancelled) { retarget(); kick(); }
+          else if (hot < 0) close();
+          else choose(PANEL_IDS[hot]);
+          return;
+        }
         if (was.axis === "y") {
           if (scroll < -62) { haptic("LIGHT"); close(); return; }
           scroll = clamp(scroll - was.vy * 0.2, 0, scrollMax);
@@ -898,7 +1143,8 @@
         var v = cancelled ? 0 : clamp(-was.vx / STEP, -14, 14);    // cards a second
         // let go, it carries on by what it was doing and stops on a card;
         // thrown hard enough, that is more than one card along
-        var to = cancelled ? from : Math.round(from + moved + v * 0.17);
+        var row = theme === "row", far = row ? 5 : 3;
+        var to = cancelled ? from : Math.round(from + moved + v * (row ? 0.26 : 0.17));
         if (!cancelled && to === from && Math.abs(was.vx) > 380 &&
             Math.abs(moved) * STEP > 12 && (v > 0) === (moved > 0)) {
           to = from + (v > 0 ? 1 : -1);       // a quick flick counts even when it is short
@@ -908,7 +1154,7 @@
         if (!cancelled && to === from && Math.abs(moved) >= 0.33) {
           to = from + (moved > 0 ? 1 : -1);
         }
-        to = clamp(to, from - 3, from + 3);
+        to = clamp(to, from - far, from + far);
         if (!ring()) to = clamp(to, 0, n - 1);
         pt = to; pv = v;
         var landing = PANEL_IDS[mod(to, n)];
@@ -961,12 +1207,12 @@
     // Change the layout under the cards without rebuilding them. They are
     // where they are; they are told somewhere new to go, and they go.
     function setTheme(name) {
-      name = name === "ios27" ? "ios27" : "legacy";
+      if (THEMES.indexOf(name) < 0) name = "legacy";
       if (name === theme) return;
       theme = name;
-      car = name === "ios27";
+      car = name !== "legacy";
       try { localStorage.setItem(THEME_KEY, name); } catch (e) {}
-      fanRoot.classList.toggle("theme-ios27", car);
+      dress();
       if (!cards.length) return;
       g = null; swipe = null; press = null;
       pos = pt = active; pv = 0; tickAt = active; ticking = false;
@@ -975,7 +1221,7 @@
         if (!car) {
           // back to the order the stack is built in
           c.z = i + 1; c.el.style.zIndex = String(i + 1);
-          c.sh = c.tsh = 0; c.shq = null; c.el.style.removeProperty("--shade");
+          c.sh = c.tsh = 0; c.shq = null;
         }
       });
       if (!measure()) return;
@@ -986,6 +1232,6 @@
 
     return { build: build, show: show, condense: condense, nudge: nudge, open: open, close: close,
              isOpen: function () { return mode === "open"; },
-             theme: function () { return theme; }, setTheme: setTheme };
+             theme: function () { return theme; }, themes: THEMES, setTheme: setTheme };
   })();
 

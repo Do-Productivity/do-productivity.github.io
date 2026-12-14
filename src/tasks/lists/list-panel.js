@@ -312,6 +312,44 @@
       return added;
     };
 
+    // Moving a task to another list (1.7, see move-task.js). It is looked up
+    // again when the list is picked: a sync may have redrawn this one while
+    // the picker was open.
+    function sendTo(id, toId) {
+      var task = tasks.filter(function (t) { return t.id === id && !t.done && !t.deleted; })[0];
+      var to = taskLists().filter(function (l) { return l.id === toId; })[0];
+      if (!task || !to || !moveTask(task, toId)) { render(); return; }
+      persist();
+      render();
+      flashStatus(TF("Moved to \u201c{list}\u201d.", { list: to.title }));
+    }
+    panelMoves[config.id] = {
+      take: function (task) {
+        var before = tasks, at = -1;
+        tasks.forEach(function (t, i) { if (t.id === task.id) at = i; });
+        // it was here before: it takes its old place, as the newer word on it
+        if (at >= 0) task.mt = Math.max(task.mt, (tasks[at].mt || 0) + 1);
+        tasks = tasks.filter(function (t, i) { return i !== at; }).concat([task]);
+        try { saveTasks(config.storageKey, tasks); } catch (e) { tasks = before; return false; }
+        render();
+        return true;
+      },
+      // a task made somewhere else, whole already (shared from another app, 1.7)
+      add: function (task) {
+        if (!panelMoves[config.id].take(task)) return false;
+        persist();
+        usageTaskAdded();
+        if (task.due) outlook(task);
+        return true;
+      },
+      forget: function (id) {
+        if (teamIsShared(config.id) || !tasks.some(function (t) { return t.id === id && t.deleted; })) return;
+        tasks = tasks.filter(function (t) { return !(t.id === id && t.deleted); });
+        persist();
+        render();
+      }
+    };
+
     function startEdit(task, textNode) {
       var input = el("input", "task-edit");
       input.type = "text";
@@ -547,6 +585,8 @@
         dateBtn.title = task.due ? "Change due date" : "Set due date & reminder";
         dateBtn.addEventListener("click", function () { startDueEdit(task, body); });
         actions.appendChild(dateBtn);
+        var moveBtn = moveButton(config.id, function (toId) { sendTo(task.id, toId); });
+        if (moveBtn) actions.appendChild(moveBtn);
       }
 
       var del = el("button", "task-delete", "×");
@@ -559,6 +599,8 @@
           if (!confirm("Delete forever? This cannot be undone.")) return;
           outlook({ msEventId: task.msEventId, deleted: true });
           tasks.splice(tasks.indexOf(task), 1);
+          // and what it left behind in a list it was moved from, or it would turn up there (1.7)
+          Object.keys(panelMoves).forEach(function (id) { if (id !== config.id) panelMoves[id].forget(task.id); });
         } else {
           task.deleted = true;
           task.deletedAt = Date.now();
@@ -577,7 +619,8 @@
     function render() {
       var active = tasks.filter(function (t) { return !t.done && !t.deleted; });
       var completed = tasks.filter(function (t) { return t.done && !t.deleted; });
-      var deleted = tasks.filter(function (t) { return t.deleted; });
+      var movedOn = movedAway(config.id, tasks);      // moved to another list, not deleted (1.7)
+      var deleted = tasks.filter(function (t) { return t.deleted && !movedOn[t.id]; });
       // shared list: the Everyone / Mine choice appears once a task is for somebody
       var sharedNow = teamShareOfList(config.id);
       if (!sharedNow || sharedNow.over) { sharedNow = null; mineOnly = false; }

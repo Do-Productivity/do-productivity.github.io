@@ -188,7 +188,7 @@
     var meta = PANEL_META[id];
     if (!meta) return;
     var current = tintFor(id, meta.tint);
-    document.getElementById("tint-head").textContent = meta.title + " \u2014 colour";
+    document.getElementById("tint-head").textContent = TF("{_1} \u2014 colour", { _1: meta.title });
 
     var box = document.getElementById("tint-swatches");
     box.textContent = "";
@@ -209,7 +209,61 @@
     input.onchange = function () { applyTint(id, input.value, false); };
 
     document.getElementById("tint-reset").onclick = function () { applyTint(id, null, true); };
+    drawCardPhoto(id);
     document.getElementById("tint-modal").classList.add("show");
+    // the picture in use, or the first ones
+    var set = document.getElementById("photo-set"), at = set.querySelector('[aria-pressed="true"]');
+    if (at) at.scrollIntoView({ block: "nearest", inline: "center" }); else set.scrollLeft = 0;
+    var hue = document.querySelector("#tint-swatches .on");
+    if (hue) hue.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+
+  // the photo, at the top of the same sheet: as the card will show it, and
+  // dragged about to choose the part that shows
+  function drawCardPhoto(id) {
+    var p = cardPhotos.of(id), see = document.getElementById("photo-see");
+    var pick = document.getElementById("photo-pick"), off = document.getElementById("photo-off");
+    var note = document.getElementById("photo-note");
+    see.hidden = off.hidden = !p;
+    pick.textContent = p ? "Change photo" : "Use a photo";
+    note.textContent = p ? "Drag the photo to choose the part that shows." : "The photo stays on this device.";
+    if (p) {
+      cardPhotos.lay(document.getElementById("photo-face"), p);
+      document.getElementById("photo-name").textContent = PANEL_META[id].title;
+      var from = null, im = new Image();
+      im.src = p.url;
+      see.onpointerdown = function (e) { from = { x: e.clientX, y: e.clientY, px: p.x, py: p.y }; try { see.setPointerCapture(e.pointerId); } catch (x) {} };
+      see.onpointermove = function (e) {
+        if (!from || !im.naturalWidth) return;
+        var w = see.clientWidth, h = see.clientHeight, k = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+        var sx = im.naturalWidth * k - w, sy = im.naturalHeight * k - h;
+        var at = function (v) { return Math.round(Math.max(0, Math.min(100, v)) * 10) / 10; };
+        cardPhotos.move(id, sx > 1 ? at(from.px - (e.clientX - from.x) / sx * 100) : 50, sy > 1 ? at(from.py - (e.clientY - from.y) / sy * 100) : 50);
+        cardPhotos.lay(document.getElementById("photo-face"), p);
+      };
+      see.onpointerup = see.onpointercancel = function () { if (from) { from = null; cardPhotos.keep(id); } };
+    }
+    pick.onclick = function () {
+      cardPhotos.choose(id, function (ok) {
+        drawCardPhoto(id);
+        if (ok) haptic("MEDIUM"); else note.textContent = "That photo could not be used. Please try another.";
+      });
+    };
+    off.onclick = function () { cardPhotos.remove(id); drawCardPhoto(id); };
+    // Do.'s own pictures, in a row that slides sideways
+    var set = document.getElementById("photo-set");
+    if (!set.firstChild) CARD_PICS.forEach(function (c, n) {
+      var b = el("button", "photo-own");
+      b.type = "button";
+      b.setAttribute("aria-label", c[0]);
+      b.style.backgroundImage = 'url("' + cardPic(n, true) + '")';
+      set.appendChild(b);
+    });
+    [].forEach.call(set.children, function (b, n) {
+      var on = !!p && p.url === cardPic(n);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.onclick = function () { if (!on) { cardPhotos.take(id, n); haptic("MEDIUM"); drawCardPhoto(id); } };
+    });
   }
 
   document.getElementById("tint-cancel").addEventListener("click", function () {
@@ -343,6 +397,7 @@
     });
     saveCustomLists(lists);
     localStorage.removeItem(listKey(id));
+    cardPhotos.remove(id);
     if (localStorage.getItem(MTAB_KEY) === id) localStorage.setItem(MTAB_KEY, "personal");
     scheduleSyncPush();
     setTimeout(function () { location.reload(); }, 250);
@@ -392,36 +447,53 @@
 
   document.getElementById("picker-close").addEventListener("click", closeCardPicker);
 
-  // ── Card style ───────────────────────────────────────────
+  // ── Cards style ───────────────────────────────────────────
   // Legacy is the stack; iOS 27 is the carousel and the grid. It is a
   // choice about this device's screen, so it stays on this device and is
   // not part of what is synced.
-  var markCardStyle = (function () {
-    var seg = document.getElementById("style-seg");
-    if (!seg) return function () {};
-    var opts = Array.prototype.slice.call(seg.querySelectorAll(".style-opt"));
-    function mark() {
-      var now = deck.theme();
-      opts.forEach(function (b) {
-        var on = b.getAttribute("data-style") === now;
-        b.setAttribute("aria-checked", on ? "true" : "false");
-        b.tabIndex = on ? 0 : -1;
-      });
-    }
-    opts.forEach(function (b) {
+  // Each is drawn in the colours of the person's own first lists.
+  var CARD_STYLES = [["ios27", "Spin"], ["legacy", "Stack"], ["fan", "Fan"], ["row", "Row"]];
+  function drawCardStyles(root, done) {
+    root.textContent = "";
+    var now = deck.theme();
+    CARD_STYLES.forEach(function (st) {
+      var on = st[0] === now;
+      var b = el("button", "style-tile");
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", on ? "true" : "false");
+      b.setAttribute("data-style", st[0]);
+      var pic = el("span", "style-pic " + st[0]);
+      pic.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < 5; i++) {
+        var t = tint(PANEL_META[PANEL_IDS[i % PANEL_IDS.length]].tint), c = el("i");
+        c.style.setProperty("--ca", t.a); c.style.setProperty("--cb", t.b);
+        pic.appendChild(c);
+      }
+      b.appendChild(pic);
+      b.appendChild(el("span", "style-name", st[1]));
       b.addEventListener("click", function () {
-        var name = b.getAttribute("data-style");
-        if (name === deck.theme()) return;
-        deck.setTheme(name);
+        [].forEach.call(root.children, function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); });
         haptic("MEDIUM");
-        mark();
+        deck.setTheme(st[0]);
         // out of the way, so the cards can be seen rearranging themselves
-        setTimeout(closeCardPicker, 240);
+        setTimeout(done, 260);
       });
+      root.appendChild(b);
     });
-    mark();
-    return mark;
-  })();
+  }
+  function markCardStyle() { drawCardStyles(document.getElementById("style-seg"), closeCardPicker); }
+  function closeCardStyles() { document.getElementById("style-modal").classList.remove("show"); }
+  function openCardStyles() {
+    drawCardStyles(document.getElementById("style-grid"), function () { closeCardStyles(); deck.close(); });
+    document.getElementById("style-modal").classList.add("show");
+  }
+  // the same photo, from the place people look for how a card looks
+  document.getElementById("style-photo").addEventListener("click", function () {
+    closeCardStyles();
+    openTintSheet(localStorage.getItem(MTAB_KEY) || PANEL_IDS[0]);
+  });
+  document.getElementById("style-cancel").addEventListener("click", closeCardStyles);
+  document.getElementById("style-modal").addEventListener("click", function (e) { if (e.target === this) closeCardStyles(); });
   document.getElementById("card-picker").addEventListener("click", function (e) {
     if (e.target === this) closeCardPicker();   // tap the dimmed area to dismiss
   });

@@ -37,11 +37,20 @@ struct CalItem: Codable, Hashable {
     let start: Double
     let end: Double
     let kind: String?        // "task" | "event" | "allday"
-    let tint: String?
+    var tint: String?
+    /// Where it came from (1.7): a task's list and its id, an event's
+    /// calendar and that calendar's colour. The configurable widgets pick
+    /// by these; an older payload has none of them.
+    var list: String? = nil
+    var id: String? = nil
+    var cal: String? = nil
+    var col: String? = nil
 
-    init(text: String, start: Double, end: Double, kind: String?, tint: String?) {
+    init(text: String, start: Double, end: Double, kind: String?, tint: String?,
+         list: String? = nil, id: String? = nil, cal: String? = nil, col: String? = nil) {
         self.text = text; self.start = start; self.end = end
         self.kind = kind; self.tint = tint
+        self.list = list; self.id = id; self.cal = cal; self.col = col
     }
 
     /// Forgiving on purpose. One event with no title or no end must cost
@@ -53,6 +62,10 @@ struct CalItem: Codable, Hashable {
         end = (try? c.decode(Double.self, forKey: .end)) ?? start
         kind = try? c.decode(String.self, forKey: .kind)
         tint = try? c.decode(String.self, forKey: .tint)
+        list = try? c.decode(String.self, forKey: .list)
+        id = try? c.decode(String.self, forKey: .id)
+        cal = try? c.decode(String.self, forKey: .cal)
+        col = try? c.decode(String.self, forKey: .col)
     }
 
     var startsAt: Date { Date(timeIntervalSince1970: start / 1000) }
@@ -317,6 +330,9 @@ enum CalStore {
     }
 
     static func tint(_ name: String?) -> Color {
+        // A colour picked by hand (a list's, 1.4) or a calendar's own (1.7)
+        // comes as "#rrggbb"; before, these all fell through to violet.
+        if let n = name, n.hasPrefix("#"), let c = TodoLook.hex(n) { return c }
         switch name {
         case "red": return listTint(0.78, 0.33, 0.24)
         case "blue": return listTint(0.24, 0.42, 0.55)
@@ -461,8 +477,11 @@ private struct CalLine: View {
 // ── today ─────────────────────────────────────────────────────────────────
 
 struct CalTodayView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
     let entry: CalEntry
+    /// Set by the Calendar widget (1.7) and the picture-making tests.
+    var familyOverride: WidgetFamily? = nil
+    var family: WidgetFamily { familyOverride ?? envFamily }
 
     var body: some View {
         // Every widget family must adopt a container background on iOS 17
@@ -476,6 +495,7 @@ struct CalTodayView: View {
         // the content in one tint, so there the correct background is none
         // at all — a paper rectangle would be a grey smear over the wallpaper.
         inner.containerBackground(for: .widget) { backdrop }
+            .environment(\.layoutDirection, WL.layoutDirection)
     }
 
     @ViewBuilder private var backdrop: some View {
@@ -691,13 +711,16 @@ struct CalTodayView: View {
 // ── the week, as a shape ──────────────────────────────────────────────────
 
 struct CalWeekView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
     let entry: CalEntry
+    var familyOverride: WidgetFamily? = nil
+    var family: WidgetFamily { familyOverride ?? envFamily }
 
     var body: some View {
         // See CalTodayView.body: every family adopts a container
         // background, and on the lock screen the right one is none.
         inner.containerBackground(for: .widget) { backdrop }
+            .environment(\.layoutDirection, WL.layoutDirection)
     }
 
     @ViewBuilder private var backdrop: some View {
@@ -806,6 +829,7 @@ struct CalAgendaView: View {
 
     var body: some View {
         content.containerBackground(for: .widget) { paper }
+            .environment(\.layoutDirection, WL.layoutDirection)
     }
 
     private var now: Date { entry.date }

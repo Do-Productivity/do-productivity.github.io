@@ -23,7 +23,9 @@
     function gather() {
       var out = [];
       taskLists().forEach(function (l) {
-        loadTasks(l.storageKey).forEach(function (t) {
+        var mine = loadTasks(l.storageKey), movedOn = movedAway(l.id, mine);
+        mine.forEach(function (t) {
+          if (movedOn[t.id]) return;       // found in the list it was moved to (1.7)
           out.push({
             kind: "task", text: t.text, id: t.id, listId: l.id, listTitle: l.title,
             state: t.deleted ? "deleted" : (t.done ? "done" : "open"),

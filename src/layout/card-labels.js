@@ -45,6 +45,15 @@
     return when + " \u00b7 " + soonest.text;
   }
 
+  // The first thing waiting in a list, for the card that is open under the
+  // finger. The calendar already says what is next in its count.
+  function firstIn(id) {
+    var l = taskLists().filter(function (x) { return x.id === id; })[0];
+    if (!l) return "";
+    var t = loadTasks(l.storageKey).filter(function (x) { return !x.done && !x.deleted; })[0];
+    return t ? t.text : "";
+  }
+
   // What each card says. The count line is for the card that is face up;
   // the small number in the corner is for when the deck is spread and only
   // the top of each card can be seen.

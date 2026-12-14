@@ -4,8 +4,8 @@
   // a first task, saw the plans, subscribed, shared a referral code. Nothing
   // goes to another company: the counts go to Do.'s own server, through one
   // function that can only add rows (supabase-part-9-usage.sql). Nobody can
-  // read them back with the app's key; only the owner's numbers page can,
-  // with a key of its own.
+  // read them back with the app's key; the owner reads them with SQL in
+  // Supabase (13 Dec: the in-app numbers page was taken out).
   //
   // What is sent is a fixed word for the step and at most two numbers, for
   // example "tour_step 4" or "task_added 3" (three tasks added that day).
@@ -39,7 +39,9 @@
   // numbers instead of words for the few things that have a "which":
   // the tour's pages (owner-numbers has the same list, with their titles)
   var USAGE_TOUR_PAGES = ["hello", "write", "date", "zone", "voice", "cards", "columns", "share", "team",
-    "today", "bell", "find", "newphone", "friend", "accounts", "cal", "widget", "three"];
+    "today", "bell", "find", "newphone", "friend", "accounts", "cal", "widget", "three",
+    // the tour over the real app (1.7, interactive-tour.js)
+    "coach_hello", "coach_write", "coach_add", "coach_tick", "coach_cards", "coach_today", "coach_cal", "coach_give", "coach_menu"];
   // where the plans were opened from
   var USAGE_PLANS_FROM = { list: 1, scheduled: 2, menu: 3, share: 4, refer: 5 };
   // which plan was bought

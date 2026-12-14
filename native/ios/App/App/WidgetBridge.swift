@@ -32,8 +32,76 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reload", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "badge", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "badge", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ticks", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearTicks", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shared", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearShared", returnType: CAPPluginReturnPromise)
     ]
+
+    // MARK: Tasks shared from other apps (1.7)
+
+    /// The share card (TodoShare) leaves finished tasks in the App Group and
+    /// says so with a notice any process may hear, in case Do. is on screen
+    /// beside the app the person is sharing from. See src/iphone/from-other-apps.js.
+    override public func load() {
+        let me = Unmanaged.passUnretained(self).toOpaque()
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), me, { _, me, _, _, _ in
+            guard let me = me else { return }
+            let bridge = Unmanaged<WidgetBridgePlugin>.fromOpaque(me).takeUnretainedValue()
+            DispatchQueue.main.async {
+                // in the background the page waits until it is back
+                guard UIApplication.shared.applicationState == .active else { return }
+                bridge.notifyListeners("sharedIn", data: [:])
+            }
+        }, SharedIn.notice as CFString, nil, .deliverImmediately)
+    }
+
+    deinit {
+        CFNotificationCenterRemoveEveryObserver(CFNotificationCenterGetDarwinNotifyCenter(),
+                                                Unmanaged.passUnretained(self).toOpaque())
+    }
+
+    @objc func shared(_ call: CAPPluginCall) {
+        call.resolve(["value": SharedIn.text()])
+    }
+
+    /// Takes away the ones that are safely in a list, and only those.
+    @objc func clearShared(_ call: CAPPluginCall) {
+        SharedIn.remove(Set((call.getArray("ids") as? [String]) ?? []))
+        call.resolve()
+    }
+
+    /// Ticks made on a widget (1.7), waiting for the app. The widget only
+    /// notes them here (TickQueue in the widget extension); the web layer
+    /// reads them, applies each one the way a tick in the app is applied,
+    /// and then clears the ones it read. See src/iphone/widget-links.js.
+    static let ticksKey = "widgetTicks"
+
+    @objc func ticks(_ call: CAPPluginCall) {
+        let raw = UserDefaults(suiteName: WidgetBridgePlugin.group)?.string(forKey: WidgetBridgePlugin.ticksKey) ?? "[]"
+        call.resolve(["value": raw])
+    }
+
+    /// Takes away the ticks the app has read ("list|task|at"), and only
+    /// those: one made on the widget in the meantime stays for next time.
+    /// No redraw here — the app writes the widget again once the lists are
+    /// saved, and a redraw in between would show the task open for a moment.
+    @objc func clearTicks(_ call: CAPPluginCall) {
+        let keys = Set((call.getArray("keys") as? [String]) ?? [])
+        guard let defaults = UserDefaults(suiteName: WidgetBridgePlugin.group) else { call.resolve(); return }
+        let raw = defaults.string(forKey: WidgetBridgePlugin.ticksKey) ?? "[]"
+        let list = (try? JSONSerialization.jsonObject(with: Data(raw.utf8))) as? [[String: Any]] ?? []
+        let left = list.filter { t in
+            let at = (t["at"] as? NSNumber).map { String(format: "%.0f", $0.doubleValue) } ?? "undefined"
+            return !keys.contains("\(t["l"] as? String ?? "")|\(t["t"] as? String ?? "")|\(at)")
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: left),
+           let text = String(data: data, encoding: .utf8) {
+            defaults.set(text, forKey: WidgetBridgePlugin.ticksKey)
+        }
+        call.resolve()
+    }
 
     /// Writes the payload into the shared group and redraws the widgets.
     /// Rejects rather than pretending when the group is not there: a write

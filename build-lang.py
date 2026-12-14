@@ -110,6 +110,14 @@ def build_native():
         for k, v in sorted(plist.items()):
             lines.append('"%s" = %s;' % (k, swift_str(v.strip())))
         (d / "InfoPlist.strings").write_text("\n".join(lines) + "\n", "utf-8")
+        # The same words for what iOS draws itself (1.7): Edit Widget on the
+        # configurable widgets reads its labels from the extension's own
+        # Localizable.strings, in the iPhone's language.
+        w = NATIVE / "TodoWidget" / (APPLE[code] + ".lproj")
+        w.mkdir(exist_ok=True)
+        (w / "Localizable.strings").write_text(
+            "/* made by build-lang.py from lang/native.json */\n" +
+            "".join("%s = %s;\n" % (swift_str(k), swift_str(v)) for k, v in words.items()), "utf-8")
     locs = ", ".join("%s: %s" % (swift_str(c), swift_str(SWIFT_LOCALE[c])) for c in sorted(data))
     swift = """import Foundation
 

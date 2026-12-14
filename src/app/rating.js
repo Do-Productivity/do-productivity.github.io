@@ -64,7 +64,7 @@
   }
   function rateBusy() {
     if (document.hidden) return true;
-    if (document.querySelector(".modal-overlay.show, .guide.show, .cal-new")) return true;
+    if (document.querySelector(".modal-overlay.show, .guide.show, .coach.show, .cal-new")) return true;
     var a = document.activeElement;
     return !!(a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.isContentEditable));
   }

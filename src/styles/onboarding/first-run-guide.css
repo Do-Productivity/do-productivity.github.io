@@ -36,7 +36,7 @@
   .guide-art { width: 200px; height: 150px; margin-bottom: 26px; flex: none; }
   .guide-art svg { width: 100%; height: 100%; display: block; }
   .guide-tag { font: 700 11px/1 var(--sans); letter-spacing: 1.6px; text-transform: uppercase; color: var(--red); margin: 0 0 10px; }
-  .guide-title { font: 700 27px/1.15 var(--serif); margin: 0 0 12px; }
+  .guide-title { font: 700 27px/1.15 var(--serif); margin: 0 0 12px; text-wrap: balance; }
   .guide-title .dot { color: var(--red); }
   .guide-body { font-size: 16px; line-height: 1.5; color: var(--ink-soft); margin: 0; max-width: 340px; }
   .guide-body b { color: var(--ink); font-weight: 600; }
@@ -168,6 +168,15 @@
   .tut-pic.wall img { border-color: #24384c; }
   @media (max-width: 520px) {
     .tut-sheet { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+  }
+  /* the Duo: clear of the camera and the clock, as the tour is (1.7). Folded,
+     Skip was under the camera, and a tap on it opened Control Center. The
+     strip beside the sheet is paper too, so the page does not look cut. */
+  html.has-pill .tut { padding-right: var(--side); }
+  html.pill-top .tut { padding-top: calc(var(--occl-b, 0px) + 8px); }
+  @media (max-width: 520px) {
+    html.has-pill .tut { background: var(--paper); }
+    html.has-pill .tut-sheet { box-shadow: none; }
   }
 
   /* 1.6: the widget steps, and the three boxes at the end of the tour */

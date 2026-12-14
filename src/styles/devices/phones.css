@@ -219,6 +219,8 @@
     .task-meta { font-size: 11px; margin-top: 3px; }
     .due-bell { font-size: 14px; padding: 2px 6px; }
     .task-datebtn { font-size: 15px; padding: 4px 5px; }
+    .task-movebtn { padding: 5px 6px; }
+    .task-movebtn svg { width: 17px; height: 17px; }
     .task-delete { font-size: 17px; padding: 4px 6px; }
     .due-clear { font-size: 11px; padding: 6px 9px; }
     .empty-state { font-size: 14px; padding: 20px 0; }
@@ -319,36 +321,54 @@
       will-change: transform;
       -webkit-tap-highlight-color: transparent;
       --ca: #d59a3f; --cb: #935f10; --sheen: 16%;
-      /* Three layers over the colour: light catching the top edge, the
-         corner furthest from it falling away, and the colour itself. The
-         light moves with the card when it is pushed, which is most of what
-         makes it look like an object and not a filled rectangle. */
-      background:
-        radial-gradient(95% 130% at var(--sheen) -22%, rgba(255, 255, 255, .36), rgba(255, 255, 255, 0) 60%),
-        radial-gradient(75% 95% at 108% 120%, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 64%),
-        linear-gradient(138deg, var(--ca), var(--cb));
+      /* One quiet colour, lit a little from above. The shimmer lies over it
+         and the light that moves is a layer of its own (both in card-deck.js),
+         so nothing here has to be drawn twice. */
+      background: linear-gradient(165deg, var(--ca) -45%, var(--cb) 135%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, .38),
-        inset 0 0 0 .5px rgba(255, 255, 255, .16),
-        inset 0 -1px 0 rgba(0, 0, 0, .16),
-        0 -3px 10px -4px rgba(var(--shade-rgb), .30),
-        0 2px 4px rgba(var(--shade-rgb), .12),
-        0 12px 26px -8px rgba(var(--shade-rgb), .36);
+        inset 0 .75px 0 rgba(255, 255, 255, .42),
+        inset 0 -.75px 0 rgba(0, 0, 0, .20),
+        0 -2px 8px -4px rgba(var(--shade-rgb), .26),
+        0 10px 20px -8px rgba(var(--shade-rgb), .38);
     }
-    /* A fine grain, so the gradient is a surface. Drawn by the browser from
-       a few bytes rather than shipped as a picture. */
     .fan-card::after {
       content: ""; position: absolute; inset: 0; border-radius: inherit;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      opacity: .13; mix-blend-mode: overlay; pointer-events: none;
+      background-size: 150px 150px; pointer-events: none;
     }
+    /* the light: twice the card's width, slid under the writing */
+    .fc-light {
+      position: absolute; z-index: 0; left: -50%; top: -45%; width: 200%; height: 190%;
+      background-size: 100% 100%; pointer-events: none; display: none;
+    }
+    /* a photo instead of the colour: the shimmer goes, and only as much shade
+       as the writing needs is laid over it */
+    .fan-card.has-photo::after { display: none; }
+    .fan-card.has-photo .fc-light { opacity: .45; }
+    .fan-card.has-photo .fc-title, .fan-card.has-photo .fc-sub, .fan-card.has-photo .fc-count,
+    .fan-card.has-photo .fc-peek, .fan-card.has-photo .fc-next, .fan-card.has-photo .fc-pos { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+    .fan-card.lit .fc-light { display: block; will-change: transform; }
+    .fc-shade {
+      position: absolute; inset: 0; z-index: 3; border-radius: inherit;
+      background: #14110e; opacity: 0; pointer-events: none;
+    }
+    .fc-back { position: absolute; inset: 0; z-index: 1; visibility: hidden; transform: scaleX(-1); }
+    .fc-back b {
+      position: absolute; top: 10px; bottom: 10px; left: 9px; writing-mode: vertical-rl; text-align: center;
+      font-family: var(--serif); font-size: 16px; line-height: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, .28);
+    }
+    .fc-back b + b { left: auto; right: 9px; }
+    .fan-card.back > * { visibility: hidden; }
+    .fan-card.back > .fc-back, .fan-card.back > .fc-light, .fan-card.back > .fc-shade { visibility: visible; }
     .fan-card.personal { --ca: #d4694f; --cb: #ab3a26; }
     .fan-card.business { --ca: #4d82a8; --cb: #2b5472; }
     .fan-card.notes    { --ca: #5fa675; --cb: #376d46; }
     .fc-head { display: block; position: relative; z-index: 1; }
     .fc-title {
       font-family: var(--serif); font-size: clamp(24px, 7vw, 31px); font-weight: 700;
-      letter-spacing: -.2px; text-shadow: 0 1px 1px rgba(0, 0, 0, .16);
+      letter-spacing: -.2px;
+      /* raised: silver on the coat, with a hair of shadow under it */
+      color: #fbfaf7; text-shadow: 0 .75px 0 rgba(0, 0, 0, .34);
     }
     .fc-dot { opacity: .6; }
     .fc-sub {
@@ -361,7 +381,9 @@
       font-weight: 700; opacity: .95;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .fc-sub, .fc-count, .fc-pos, .fc-next { text-shadow: 0 .75px 0 rgba(0, 0, 0, .24); }
     .fc-sub, .fc-count { transition: opacity .18s ease; }
+    .fc-count { flex: none; }
     .card-fan.squeezed .fc-sub,
     .card-fan.squeezed .fc-count { opacity: 0; }
     /* Spread out, a card shows only its top strip — the next one covers the
@@ -495,6 +517,38 @@
       -webkit-tap-highlight-color: transparent;
     }
     .deck-act.quiet { color: var(--ink-soft); background: rgba(var(--shade-rgb), .07); box-shadow: none; }
+    /* Refer a friend, the third button (1.7): the gift's red, like the Give button */
+    /* solid colours (Ahmed, 14 Dec), the same by day and by night: white words on them read at 4.8 to 1 or better */
+    .deck-foot .deck-act.deck-gift { color: #fff; background: #bf4e37; box-shadow: 0 6px 16px -8px rgba(191,78,55,.75); }
+    .deck-act.deck-gift[hidden] { display: none; }
+    .deck-gift-icon { display: inline-block; margin-inline-end: 5px; }
+    /* three in a row on a phone: a little tighter, and onto two lines rather than off the screen */
+    /* every button the same size (Ahmed, 14 Dec): equal columns, one height, in every style and language */
+    .deck-foot.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 7px; padding: 0 8px; }
+    .deck-foot.three .deck-act { min-height: 42px; padding: 5px 8px; letter-spacing: .1px; line-height: 15px; }
+    .deck-foot.four .deck-act { height: 40px; padding: 0 8px; white-space: nowrap; }
+    .deck-foot.four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 18px; }
+    .deck-foot .deck-act.deck-style { color: #fff; background: #3d6b8c; box-shadow: 0 6px 16px -8px rgba(61,107,140,.75); }
+    html.has-pill .card-fan:not(.theme-ios27) .deck-foot { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 62px; align-items: stretch; gap: 8px; padding: 0; }
+    html.has-pill .card-fan:not(.theme-ios27) .deck-foot .deck-act {
+      width: 100%; height: 100%; min-height: 0; white-space: normal; text-align: center;
+      font-size: 10.5px; line-height: 1.25; letter-spacing: 0; padding: 8px 2px; border-radius: 16px;
+    }
+    html.has-pill .card-fan:not(.theme-ios27) .deck-style-icon,
+    html.has-pill .card-fan:not(.theme-ios27) .deck-gift-icon { display: block; margin: 0 auto 4px; }
+    /* the closed Duo's cards are lower than other phones': name on one line,
+       no subtitle, so the count under it is never cut */
+    html.has-pill .card-fan.theme-ios27.open:not(.tight) .fc-title { font-size: calc(19px / var(--gs, .7)); line-height: 1.2; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    html.has-pill .card-fan.theme-ios27.open .fc-sub { display: none; }
+    html.has-pill .card-fan.theme-ios27.open:not(.tight) .fc-count { font-size: calc(13px / var(--gs, .7)); }
+    html.has-pill .card-fan.tight .fc-title { -webkit-line-clamp: 1 !important; }
+    /* the cards keep to the width of the list under them: the next one used to
+       run on beneath the clock and the battery */
+    html.has-pill .card-fan:not(.fixed) .deck-stage { clip-path: inset(-40px 0 0 0); }
+    .deck-style-icon { display: inline-block; position: relative; width: 19px; height: 12px; margin-inline-end: 6px; vertical-align: -1.5px; }
+    .deck-style-icon i { position: absolute; left: 4px; top: 0; width: 11px; height: 12px; border-radius: 2.5px; background: #fffdf7; box-shadow: 0 0 0 1px #3d6b8c; transform-origin: 50% 130%; }
+    .deck-style-icon i:nth-child(1) { transform: rotate(-24deg); background: #f0b44c; }
+    .deck-style-icon i:nth-child(2) { transform: rotate(24deg); background: #8fce9f; }
     .deck-done:active, .deck-act:active { transform: scale(.96); }
 
     /* ── The second card style: "iOS 27" ──────────────────
@@ -509,10 +563,6 @@
       height: clamp(132px, 42vw, 176px);
       border-radius: 22px;
     }
-    .card-fan.theme-ios27 .fan-card::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 3;
-      background: #1c1611; opacity: var(--shade, 0); pointer-events: none;
-    }
     .card-fan.theme-ios27 .fc-title { font-size: clamp(22px, 6.4vw, 28px); }
     .card-fan.theme-ios27 .fc-title,
     .card-fan.theme-ios27 .fc-count { transition: font-size .26s ease, opacity .18s ease; }
@@ -526,6 +576,58 @@
     /* the list you are on, marked */
     .card-fan.theme-ios27 .fan-card { outline: 4px solid rgba(var(--ink-rgb), 0); outline-offset: 4px; transition: outline-color .2s ease; }
     .card-fan.theme-ios27.open .fan-card.pos-active { outline-color: rgba(var(--ink-rgb), .78); }
+
+    /* ── Many lists ───────────────────────────────────────
+       The wave: slim strips, each with its name and count, and the one
+       under the finger opened up to show what is waiting in it. */
+    .fc-pos {
+      position: absolute; z-index: 1; right: clamp(15px, 4.6vw, 20px); bottom: clamp(14px, 4.2vw, 19px);
+      font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .4px;
+      font-variant-numeric: tabular-nums; opacity: .7; transition: opacity .18s ease;
+    }
+    .card-fan.squeezed .fc-pos, .card-fan.open .fc-pos { opacity: 0; }
+    .card-fan.wave .fan-card { padding-top: 6px; }
+    .card-fan.wave .fc-title { font-size: 28px; line-height: 38px; transform: scale(.7); transform-origin: 0 0; transition: transform .22s cubic-bezier(.2,.8,.3,1); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 54px; }
+    .card-fan.wave .fc-sub { opacity: 0; }
+    .card-fan.wave .fc-peek { top: 6px; padding: 3px 9px; }
+    .card-fan.wave .fc-count { position: absolute; top: 48px; left: clamp(16px, 4.8vw, 22px); right: 20px; opacity: 0; }
+    .fc-next { display: none; }
+    .card-fan.wave .fc-next {
+      display: block; position: absolute; z-index: 1; top: 70px; left: clamp(16px, 4.8vw, 22px); right: 20px;
+      font-family: var(--serif); font-size: 15px; opacity: 0; transition: opacity .18s ease;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-fan.wave .fan-card.hot .fc-next { opacity: .85; }
+    .card-fan.wave .fan-card.hot .fc-title { transform: none; }
+    .card-fan.wave .fan-card.hot .fc-count { opacity: .95; }
+    /* Cards drawn small (three across, and the row) have their writing set
+       by the size it should come out: --gs is how small the card is drawn. */
+    .card-fan.theme-ios27.tight .fan-card,
+    .card-fan.theme-row .fan-card { padding: calc(8px / var(--gs, .4)) calc(9px / var(--gs, .4)); border-radius: calc(11px / var(--gs, .4)); }
+    .card-fan.theme-ios27.tight .fc-title,
+    .card-fan.theme-row .fc-title { font-size: calc(16px / var(--gs, .4)); line-height: 1.14; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+    .card-fan.theme-ios27.tight .fc-count,
+    .card-fan.theme-row .fc-count { font-size: calc(11px / var(--gs, .4)); max-width: 100%; }
+    .card-fan.theme-ios27.tight .fc-sub,
+    .card-fan.theme-row .fc-sub,
+    .card-fan.theme-row .fc-pos,
+    .card-fan.theme-row .fan-grip { display: none; }
+    /* the row itself, bigger since 14 Dec (Ahmed: "very small"): names and counts as large as on the other styles */
+    .card-fan.theme-row:not(.open) .fan-card { padding: calc(13px / var(--gs, .7)) calc(16px / var(--gs, .7)); border-radius: calc(18px / var(--gs, .7)); }
+    .card-fan.theme-row:not(.open) .fc-title { -webkit-line-clamp: 1; font-size: calc(24px / var(--gs, .7)); }
+    .card-fan.theme-row:not(.open) .fc-count { font-size: calc(14px / var(--gs, .7)); }
+    /* the closed Duo's cards are low: in a row they may be taller */
+    @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-row .fan-card { height: 136px; } }
+    .card-fan.theme-fan .fan-card { height: clamp(118px, 35vw, 146px); }
+    .card-fan.theme-fan:not(.open) .fc-title { font-size: 25px; }
+    .card-fan.theme-ios27 .fc-count { max-width: 100%; }
+    .card-fan.theme-fan.open:not(.tight) .fc-title,
+    .card-fan.theme-row.open:not(.tight) .fc-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-fan.theme-fan.open:not(.tight) .fc-title { line-height: 1.2; }
+    .card-fan.theme-fan.open:not(.tight) .fc-title { font-size: calc(18px / var(--gs, .7)); }
+    .card-fan.theme-fan.open:not(.tight) .fc-count { font-size: calc(13px / var(--gs, .7)); }
+    .card-fan.theme-row.open:not(.tight) .fc-title { font-size: calc(18px / var(--gs, .6)); }
+    .card-fan.theme-row.open:not(.tight) .fc-count { font-size: calc(13px / var(--gs, .6)); }
 
     /* the deck carries the identity now, so the card below drops its own
        heading and the spines it used to stack underneath */

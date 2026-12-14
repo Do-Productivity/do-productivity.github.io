@@ -1,0 +1,88 @@
+  /* ── The tour over the real app (1.7) ─────────────────────
+     The app dimmed, a hole round the one thing to use, the red marker loop
+     and arrow from the films with a few handwritten words, and a small card
+     that says what to do. Above the app and its sheets, under the film. */
+  .coach { position: fixed; inset: 0; z-index: 69; display: none; pointer-events: none; font-family: var(--sans); color: var(--ink); }
+  .coach.show { display: block; }
+  .coach-hole {
+    position: fixed; border-radius: 14px; pointer-events: none;
+    box-shadow: 0 0 0 200vmax rgba(var(--shade-rgb), .55);
+    transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease;
+  }
+  .coach.free .coach-hole { display: none; }
+  .coach-block { position: fixed; pointer-events: auto; background: transparent; }
+  .coach-ink { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; opacity: 0; }
+  .coach.inked .coach-ink { opacity: 1; }
+  .coach-ink .ink { fill: none; stroke: #c8553d; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--L); stroke-dashoffset: 0; }
+  .coach-ink .ink.u { stroke: #fffdf7; stroke-width: 7; opacity: .85; }
+  .coach.drawing .coach-ink .ink { stroke-dashoffset: var(--L); }
+  .coach.drawing .coach-ink .c { animation: coach-draw .55s cubic-bezier(.55, 0, .35, 1) forwards; }
+  .coach.drawing .coach-ink .a { animation: coach-draw .4s ease-out .5s forwards; }
+  .coach.drawing .coach-ink .h { animation: coach-draw .16s ease-out .88s forwards; }
+  @keyframes coach-draw { to { stroke-dashoffset: 0; } }
+  .coach-note {
+    position: fixed; left: -999px; top: 0; pointer-events: none;
+    font: 700 24px/1.05 "Bradley Hand", "Chalkboard SE", "Marker Felt", cursive; color: #c8553d;
+    white-space: nowrap; transform: rotate(-6deg); opacity: 0;
+    text-shadow: 0 1px 0 #fffdf7, 0 0 8px rgba(255, 253, 247, .95), 0 0 2px rgba(255, 253, 247, .95);
+  }
+  .coach.inked .coach-note { opacity: 1; }
+  .coach.drawing .coach-note { opacity: 0; animation: coach-note .3s ease-out .8s forwards; }
+  @keyframes coach-note { from { opacity: 0; transform: rotate(-6deg) translateY(6px); } to { opacity: 1; transform: rotate(-6deg) translateY(0); } }
+
+  .coach-card {
+    position: fixed; left: 10px; top: 10px; width: 360px; box-sizing: border-box; pointer-events: auto;
+    padding: 12px 16px 12px; border-radius: 18px; background: var(--paper); color: var(--ink);
+    box-shadow: 0 18px 48px rgba(var(--shade-rgb), .32), 0 2px 6px rgba(var(--shade-rgb), .14);
+    transition: top .28s ease, left .28s ease;
+  }
+  .coach-card.hello { padding: 16px 20px 14px; }
+  .coach-card.nudge { animation: coach-nudge .4s ease; }
+  @keyframes coach-nudge { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+  .coach-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px -8px 2px 0; }
+  .coach-count { font: 700 11px/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+  .coach-x {
+    flex: none; width: 36px; height: 36px; margin: -4px 0; border: 0; border-radius: 18px; background: transparent;
+    font: 400 24px/1 var(--sans); color: var(--ink-soft); cursor: pointer;
+  }
+  .coach-title { margin: 2px 0 4px; font: 700 21px/1.18 var(--serif); letter-spacing: -.01em; outline: none; }
+  .coach-card.hello .coach-title { font-size: 27px; margin-top: 4px; }
+  .coach-title .dot { color: var(--red); }
+  .coach-body { margin: 0; font: 400 15px/1.42 var(--sans); color: var(--ink-soft); }
+  .coach-body b { color: var(--ink); font-weight: 600; }
+  .coach-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 4px; }
+  .coach-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+  .coach-text {
+    min-height: 44px; padding: 0 8px; margin-inline-start: -8px; border: 0; background: none; cursor: pointer;
+    font: 600 15px/1.2 var(--sans); color: var(--ink-soft);
+  }
+  .coach-text.strong { color: var(--red); }
+  .coach-nav .coach-text:last-child { margin-inline-start: 0; margin-inline-end: -8px; }
+  .coach-next {
+    min-height: 44px; min-width: 96px; padding: 0 20px; border: 0; border-radius: 22px; cursor: pointer;
+    background: var(--red); color: #fff; font: 700 15px/1.2 var(--sans);
+  }
+  .coach-film {
+    min-height: 44px; padding: 0 8px; margin-inline-start: -8px; border: 0; background: none; cursor: pointer;
+    font: 600 14px/1.3 var(--sans); color: var(--ink-soft);
+    text-decoration: underline; text-decoration-color: rgba(var(--ink-rgb), .3); text-underline-offset: 4px;
+  }
+  .coach-card .guide-code { margin-top: 10px; }
+  .coach-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .coach button:focus:not(:focus-visible) { outline: none; }
+  .coach button:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 2px; }
+  /* small phones: the card a little tighter */
+  @media (max-height: 700px) {
+    .coach-card { padding: 10px 14px 10px; }
+    .coach-title { font-size: 19px; }
+    .coach-body { font-size: 14px; line-height: 1.38; }
+    .coach-nav { margin-top: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .coach.drawing .coach-ink .ink, .coach.drawing .coach-note { animation: none; stroke-dashoffset: 0; opacity: 1; }
+    .coach-hole, .coach-card { transition: none; }
+  }
+  /* Menu › How to use Do.: the two ways in, side by side */
+  .tut-ways { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 16px 2px; }
+  .tut-ways .tut-film { margin: 0; }
+  .tut-coach::before { display: none; }

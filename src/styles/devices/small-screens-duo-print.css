@@ -82,7 +82,7 @@
 
   /* Touch screens: no hover, so keep row buttons visible */
   @media (hover: none) {
-    .task-delete, .task-datebtn { opacity: 1; }
+    .task-delete, .task-datebtn, .task-movebtn { opacity: 1; }
   }
 
   /* ── iPhone Duo ── */
@@ -239,7 +239,7 @@
   /* ── Print ───────────────────────────────── */
   @media print {
     html, body { background: #fff; }
-    .toolbar-btn, .add-row, .due-row, .smart-due, .len-row, .task-delete, .task-datebtn, .due-bell, .clear-completed, .status-msg, .modal-overlay, .ptr-indicator, .mobile-tabs, .completed-section.trash { display: none !important; }
+    .toolbar-btn, .add-row, .due-row, .smart-due, .len-row, .task-delete, .task-datebtn, .task-movebtn, .due-bell, .clear-completed, .status-msg, .modal-overlay, .ptr-indicator, .mobile-tabs, .completed-section.trash { display: none !important; }
     .panels .panel { display: block !important; } /* print both lists even from the tab view */
     .panel { box-shadow: none; border: 1px solid var(--rule); break-inside: avoid; }
     .panels { gap: 16px; }

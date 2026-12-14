@@ -3,7 +3,9 @@ import UIKit
 import Capacitor
 import AppTrackingTransparency
 import StoreKit
+import UserNotifications
 import AppsFlyerLib
+import AdServices // lets AppsFlyer read Apple Ads installs (also without tracking permission)
 
 /// Where installs come from, and the few steps that follow (1.7).
 ///
@@ -22,11 +24,19 @@ enum Analytics {
     static let appleAppID = "6834582863"
 
     /// The SDK key from AppsFlyer (Settings → App settings → Dev key).
-    static var devKey: String? {
-        guard let key = Bundle.main.object(forInfoDictionaryKey: "AppsFlyerDevKey") as? String,
-              !key.isEmpty, !key.hasPrefix("REPLACE") else { return nil }
-        return key
-    }
+    /// Kept out of the public repository: native/appsflyer-key.txt on the
+    /// Mac that builds, bundled by build-native.py as public/appsflyer-key.txt.
+    /// A real value in Info.plist would also do.
+    static var devKey: String? = {
+        if let key = Bundle.main.object(forInfoDictionaryKey: "AppsFlyerDevKey") as? String,
+           !key.isEmpty, !key.hasPrefix("REPLACE") { return key }
+        if let url = Bundle.main.url(forResource: "appsflyer-key", withExtension: "txt", subdirectory: "public"),
+           let text = try? String(contentsOf: url, encoding: .utf8) {
+            let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if key.count >= 10, key.count <= 64, key.allSatisfy({ $0.isLetter || $0.isNumber }) { return key }
+        }
+        return nil
+    }()
 
     static var enabled: Bool { devKey != nil }
 
@@ -43,7 +53,13 @@ enum Analytics {
         af.waitForATTUserAuthorization(timeoutInterval: 60)
         #if DEBUG
         af.isDebug = true
+        af.delegate = AttributionReadout.shared
         #endif
+        // Do. runs with a scene, so iOS never calls the app delegate's
+        // applicationDidBecomeActive: listen for the app coming to the front
+        // here instead (13 Dec: without this AppsFlyer never started).
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification,
+                                               object: nil, queue: .main) { _ in becameActive() }
     }
 
     /// Each time the app comes to the front.
@@ -53,14 +69,33 @@ enum Analytics {
         askTrackingOnce()
     }
 
-    /// Apple's tracking question, asked a moment after the app first opens.
-    /// iOS shows it only once; asking again later does nothing.
+    /// Apple's tracking question. iOS shows it only once; asking again later
+    /// does nothing.
+    ///
+    /// Never before the reminders question is answered (14 Dec). The page asks
+    /// for reminders as soon as it has loaded. When that came while this
+    /// question was already on the screen, iOS did not show it at all and
+    /// recorded a no, so a new person would never have been reminded of
+    /// anything. While a question is up the app is not active, so the wait
+    /// stops there, and becameActive() starts it again after the answer.
+    private static var asking = 0
     private static func askTrackingOnce() {
         guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
+        asking += 1
+        askTracking(asking, tries: 0)
+    }
+
+    private static func askTracking(_ turn: Int, tries: Int) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            // the prompt is ignored unless the app is in front
-            guard UIApplication.shared.applicationState == .active else { return }
-            ATTrackingManager.requestTrackingAuthorization { _ in }
+            UNUserNotificationCenter.current().getNotificationSettings { settings in
+                let answered = settings.authorizationStatus != .notDetermined
+                DispatchQueue.main.async {
+                    // the prompt is ignored unless the app is in front
+                    guard turn == asking, UIApplication.shared.applicationState == .active else { return }
+                    if answered { ATTrackingManager.requestTrackingAuthorization { _ in } }
+                    else if tries < 120 { askTracking(turn, tries: tries + 1) }
+                }
+            }
         }
     }
 
@@ -83,6 +118,22 @@ enum Analytics {
         AppsFlyerLib.shared().logEvent(AFEventSubscribe, withValues: values)
     }
 }
+
+#if DEBUG
+/// Test builds only: writes to the log which link or ad AppsFlyer matched
+/// this install to, so it can be checked without waiting for the dashboard.
+final class AttributionReadout: NSObject, AppsFlyerLibDelegate {
+    static let shared = AttributionReadout()
+    func onConversionDataSuccess(_ data: [AnyHashable: Any]) {
+        let kept = ["af_status", "media_source", "campaign", "is_first_launch", "match_type", "af_message"]
+            .map { "\($0)=\(data[$0] ?? "-")" }.joined(separator: " ")
+        NSLog("%@", "DO-ATTRIBUTION " + kept)
+    }
+    func onConversionDataFail(_ error: Error) {
+        NSLog("%@", "DO-ATTRIBUTION failed \(error.localizedDescription)")
+    }
+}
+#endif
 
 /// The web layer's way in. analytics.js calls `log` for the few steps worth
 /// telling the ad networks about; the allow-list below is the last word on

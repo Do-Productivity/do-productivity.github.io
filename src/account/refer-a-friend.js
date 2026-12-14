@@ -406,7 +406,7 @@
     if (now - refFirstUse() < REF_DONE_NEW) return;
     if (typeof s.doneAt === "number" && now - s.doneAt < REF_DONE_REST) return;
     if (todayGroups(now).today.length) return;                // something still due today
-    if (document.getElementById("ref-done") || document.querySelector(".modal-overlay.show, .guide.show")) return;
+    if (document.getElementById("ref-done") || document.querySelector(".modal-overlay.show, .guide.show, .coach.show")) return;
     refLocalSave({ doneAt: now });
     var card = el("section", "ref-done");
     card.id = "ref-done";
@@ -649,8 +649,17 @@
           if (box && !box.value) { box.value = code; box.dispatchEvent(new Event("input")); }
           return;
         }
+        // opened from a friend's link: the code is used straight away, nothing
+        // to type or press (Ahmed, 13 Dec 2026); the page says how it went
         openGive();
-        if (input) input.value = code;
+        if (input) {
+          input.value = code;
+          setTimeout(function () {
+            var b = document.getElementById("ref-enter");
+            if (b && b.scrollIntoView) b.scrollIntoView({ block: "center" });
+            useReferral();
+          }, 450);
+        }
         return;
       }
       webBanner(code);
@@ -666,7 +675,8 @@
       get.href = "https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&ct=referral&mt=8";
       get.target = "_blank"; get.rel = "noopener noreferrer";
       get.addEventListener("click", function () {
-        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).catch(function () {}); } catch (e) {}
+        // the whole link, so the app finds it on its first open (StoreBridge.pastedReferral)
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(WEB_URL + "#ref=" + readPairCode(code)).catch(function () {}); } catch (e) {}
       });
       var x = el("button", "ref-banner-x", "×");
       x.setAttribute("aria-label", "Close");
@@ -696,5 +706,22 @@
       // a moment after the start and never while anything is being drawn
       else if (refState().k && plug("StoreBridge")) setTimeout(function () { refreshReferral(false); }, 4000);
       setTimeout(fromHash, 650);
+      setTimeout(fromClipboard, 1200);
     });
+    // The very first open after installing from a friend's link: the web
+    // page left the link on the clipboard, and the code is used without
+    // anything to type (Ahmed, 13 Dec 2026). Once only, and only for
+    // somebody new who has not used a code.
+    function fromClipboard() {
+      var shop = plug("StoreBridge");
+      if (!FIRST_VISIT || !shop || !shop.pastedReferral || refState().used || refSeen.missing) return;
+      try { if (localStorage.getItem("dia_todo_ref_clip_v1")) return; localStorage.setItem("dia_todo_ref_clip_v1", "1"); } catch (e) { return; }
+      shop.pastedReferral().then(function (r) {
+        var code = readPairCode(r && r.code || "");
+        if (code.length !== 8 || refState().used) return;
+        refApply(code).then(function (a) {
+          if (a.ok) flashStatus(T("Your friend's code is in: your first month is free when you subscribe."));
+        });
+      }).catch(function () {});
+    }
   })();

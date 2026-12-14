@@ -59,7 +59,7 @@
 --   shared_list_created a list shared with people
 --   widget_step_done    Next tapped on the widget page. n: 1 in the tour,
 --                       2 in What is new
---   film_played         the 2-minute film started playing (1.7), once each
+--   film_played         the tutorial film started playing (1.7; 1 minute since tour2), once each
 --                       time it is opened. n: from where (1 the tour's first
 --                       page, 2 Menu › How to use Do.)
 --   film_finished       the film played to its end. n: as for film_played

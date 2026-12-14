@@ -200,7 +200,7 @@
       // A sheet over the app (Sync, Search, the list pickers, the guide, a
       // new calendar entry) is its own page: pulling it down means scrolling
       // it or nothing, never reloading the app underneath and losing it.
-      if (document.querySelector(".modal-overlay.show, .guide.show")) return;
+      if (document.querySelector(".modal-overlay.show, .guide.show, .coach.show")) return;
       if (e.target && e.target.closest && e.target.closest(".modal-overlay, .guide, .cal-new")) return;
       startY = e.touches[0].clientY;
       pulling = true;

@@ -190,8 +190,30 @@
         // that is the phone's own calendar, whatever else is connected.
         var mayRead = icsFeeds().length > 0 ||
           (calBridge() ? localStorage.getItem(CAL_PERM_KEY) === "1" : msConnected());
-        if (mayRead) ensureExternalEvents(startOfDay(Date.now(), 0), 7);
+        // Five weeks rather than one (1.7): the month on the Calendar widget
+        // puts a dot on every day that has something in it.
+        if (mayRead) ensureExternalEvents(startOfDay(Date.now(), 0), WIDGET_AHEAD_DAYS);
       } catch (e) { /* the widget still gets the tasks */ }
+    }
+
+    // The phone's calendars by name and colour, for the Calendar widget's
+    // "which calendars" (1.7). Asked once a session, only where reading
+    // them needs no new permission; the widget is written again when they
+    // arrive. Hidden ones (the Calendar's own tick-list) are left out.
+    var WIDGET_AHEAD_DAYS = 35;
+    var widgetCals = null, widgetCalsAsked = false;
+    function widgetCalendars() {
+      if (!widgetCalsAsked && CB && CB.calendars && localStorage.getItem(CAL_PERM_KEY) === "1") {
+        widgetCalsAsked = true;
+        Promise.resolve(CB.calendars()).then(function (res) {
+          if (!res || !res.granted) return;
+          widgetCals = (res.calendars || []).filter(function (c) {
+            return c && c.title && calendarAllowed(c.title, c.account);
+          }).map(function (c) { return { n: String(c.title), c: c.colour || "" }; });
+          sync();
+        }, function () { widgetCalsAsked = false; });
+      }
+      return widgetCals || [];
     }
 
     function writeWidget() {
@@ -200,7 +222,9 @@
       var now = Date.now();
       var end = new Date(); end.setHours(23, 59, 59, 999);
       var payload = { build: BUILD, at: now, lists: [], today: 0, overdue: 0,
-                      events: [], days: [] };
+                      events: [], days: [],
+                      // for the card that takes tasks from other apps (1.7)
+                      remind: !remindersMuted() };
 
       // The calendar goes to the widget too, so a lock screen can answer
       // "what is next" without the app being opened. Seven days of it, so
@@ -220,20 +244,24 @@
               // write as "6–7pm"; an all day one goes with the all day
               // meetings. One without stays a moment, as before.
               var sp = taskSpan(t);
+              // which list and which task (1.7): the Calendar widget picks
+              // lists, and a tap on the task opens it
               dayItems.push(sp.allDay
-                ? { text: t.text, start: sp.start, end: sp.end, kind: "allday", tint: l.tint || "amber" }
-                : { text: t.text, start: t.due, end: sp.end, kind: "task", tint: l.tint || "amber" });
+                ? { text: t.text, start: sp.start, end: sp.end, kind: "allday", tint: l.tint || "amber", list: l.id, id: t.id }
+                : { text: t.text, start: t.due, end: sp.end, kind: "task", tint: l.tint || "amber", list: l.id, id: t.id });
             });
           });
           // repeating ones still to do that day (1.5)
           repDueBetween(Math.max(d0, di === 0 ? 0 : d0), d1).forEach(function (r) {
             dayItems.push({ text: r.w.name, start: r.at, end: r.at,
-                            kind: "task", tint: tintFor("runs", "amber") || "amber" });
+                            kind: "task", tint: tintFor("runs", "amber") || "amber", list: "runs" });
           });
           msEventsFor(d0).forEach(function (ev) {
             if (ev.end <= d0 || ev.start >= d1) return;
+            // its calendar's name and colour (1.7), for the Calendar widget
             dayItems.push({ text: ev.subject, start: ev.start, end: ev.end,
-                            kind: ev.allDay ? "allday" : "event", tint: "violet" });
+                            kind: ev.allDay ? "allday" : "event", tint: "violet",
+                            cal: ev.calendar || ev.link || "", col: ev.colour || "" });
           });
           dayItems.sort(function (a, b) { return a.start - b.start; });
           // Enough of each day for a widget that lists the week, not just
@@ -262,20 +290,60 @@
             if (!!a.due !== !!b.due) return a.due ? -1 : 1;
             return (a.due || 0) - (b.due || 0);
           });
-          payload.lists.push({
+          // what was ticked off today, newest first, for "Show completed" (1.7)
+          var sod = startOfDay(now, 0);
+          var doneToday = loadTasks(l.storageKey).filter(function (t) {
+            return t.done && !t.deleted && (t.completedAt || 0) >= sod;
+          }).sort(function (a, b) { return (b.completedAt || 0) - (a.completedAt || 0); });
+          var entry = {
             id: l.id, title: l.title, tint: l.tint || null,
             count: open.length,
-            items: open.slice(0, 14).map(function (t) {
-              return { text: t.text, due: t.due || null };
-            })
-          });
+            // the id lets the widget open a task, and tick it (1.7)
+            items: open.slice(0, 24).map(widgetTask),
+            done: doneToday.slice(0, 8).map(widgetTask)
+          };
+          if (typeof teamIsShared === "function" && teamIsShared(l.id)) entry.shared = true;
+          // takes nothing new without a plan (1.7): the share card says so before Add
+          var team = teamShareOfList(l.id);
+          if (team && !team.over ? teamAddBlock(l.id) : freeBlock(l.id)) entry.locked = true;
+          payload.lists.push(entry);
         });
+        // Scheduled tasks (1.7) as a list of their own, which the new
+        // widgets can pick; marked, so the older list widgets leave it out
+        // as they always have. Shown, not ticked: their steps live in the app.
+        var runs = [];
+        liveScheduled().forEach(function (w) {
+          if (wsFinished(w)) return;
+          if (isRepeating(w)) {
+            var nx = repNext(w, now - 864e5);
+            if (nx && !repDoneAt(w, nx.key)) runs.push({ text: w.name, due: nx.at, id: "r:" + w.id + "@" + nx.key });
+          } else {
+            runs.push({ text: w.name, due: w.dueAt || null, id: "w:" + w.id });
+          }
+        });
+        runs.sort(function (a, b) {
+          if (!!a.due !== !!b.due) return a.due ? -1 : 1;
+          return (a.due || 0) - (b.due || 0);
+        });
+        payload.lists.push({ id: "runs", title: builtinName("runs").title, tint: tintFor("runs", "amber") || "amber",
+                             count: runs.length, items: runs.slice(0, 24), sched: true });
         repDueBetween(startOfDay(now, 0), end.getTime() + 1).forEach(function (r) {
           if (r.at < now) payload.overdue++; else payload.today++;
         });
       } catch (e) {
         errRecord("native", "could not build the widget payload: " + e.message, "writeWidget");
         return Promise.resolve();
+      }
+      // Five weeks ahead in brief (1.7): for each day, where its things come
+      // from (a list or a calendar) and their colour, no titles. The month
+      // on the Calendar widget draws its dots from this, and filters them
+      // by the lists and calendars the person picked.
+      try {
+        payload.ahead = widgetAhead(now);
+        payload.calendars = widgetCalendarList(payload);
+      } catch (e) {
+        payload.ahead = [];
+        payload.calendars = [];
       }
       // Through our own bridge, into the App Group the widgets read. Not
       // through the Preferences plugin: its "group" option is only a key
@@ -284,6 +352,60 @@
         .catch(function (e) {
           errRecord("native", "widget payload not written: " + (e && e.message), "writeWidget");
         });
+    }
+
+    // One task as the widgets read it (1.7): its id, so a tap opens it and
+    // a tick finds it; all day ones say so, so no "12am" is shown.
+    function widgetTask(t) {
+      var o = { text: t.text, due: t.due || null, id: t.id };
+      if (t.allDay) o.allDay = true;
+      return o;
+    }
+
+    function widgetAhead(now) {
+      var from = startOfDay(now, 0), to = startOfDay(now, WIDGET_AHEAD_DAYS);
+      var byDay = {};
+      function put(at, src) {
+        var k = dayKey(at);
+        var d = byDay[k] || (byDay[k] = { n: 0, s: [] });
+        d.n++;
+        if (d.s.length < 10) d.s.push(src);
+      }
+      taskLists().forEach(function (l) {
+        loadTasks(l.storageKey).forEach(function (t) {
+          if (t.done || t.deleted || !t.due || t.due < from || t.due >= to) return;
+          put(t.due, { l: l.id, t: l.tint || "amber" });
+        });
+      });
+      repDueBetween(now, to).forEach(function (r) {
+        put(r.at, { l: "runs", t: tintFor("runs", "amber") || "amber" });
+      });
+      for (var i = 0; i < WIDGET_AHEAD_DAYS; i++) {
+        var d0 = startOfDay(from, i), d1 = startOfDay(from, i + 1);
+        msEventsFor(d0).forEach(function (ev) {
+          if (ev.end <= d0 || ev.start >= d1) return;
+          put(ev.allDay ? d0 : Math.max(ev.start, d0), { c: ev.calendar || ev.link || "", t: ev.colour || "violet" });
+        });
+      }
+      var out = [];
+      for (var j = 0; j < WIDGET_AHEAD_DAYS; j++) {
+        var day = startOfDay(from, j), e = byDay[dayKey(day)];
+        out.push({ at: day, n: e ? e.n : 0, s: e ? e.s : [] });
+      }
+      return out;
+    }
+
+    // Every calendar the widget may offer: the phone's own (by name), and
+    // any other name an event in the coming weeks came under (a link).
+    function widgetCalendarList(payload) {
+      var seen = {}, out = [];
+      widgetCalendars().forEach(function (c) { if (!seen[c.n]) { seen[c.n] = 1; out.push(c); } });
+      (payload.ahead || []).forEach(function (d) {
+        d.s.forEach(function (x) {
+          if (x.c && !seen[x.c]) { seen[x.c] = 1; out.push({ n: x.c, c: /^#/.test(x.t) ? x.t : "" }); }
+        });
+      });
+      return out;
     }
 
     // Every dated task that is not finished, past ones included: an
@@ -422,7 +544,7 @@
     }
     meetShareState.changed = function () { shareMeetings(true); };
 
-    remindersApply = function () { lastPlan = ""; return reschedule(); };
+    remindersApply = function () { lastPlan = ""; writeWidget(); return reschedule(); };
 
     // A reminder that has rung goes into Notifications too, and counts on
     // the bell and the icon until it has been seen (1.4). Looked for when

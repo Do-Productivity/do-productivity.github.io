@@ -39,31 +39,42 @@
   }
   /* The two card styles. Only a phone has cards, so only a phone is asked. */
   .style-block { display: none; margin-bottom: 18px; }
-  .style-seg {
-    display: flex; gap: 3px; padding: 3px;
-    background: rgba(var(--ink-rgb), .07); border-radius: 13px;
+  .style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .style-tile {
+    border: 1.5px solid var(--rule); background: var(--paper); border-radius: 16px; padding: 10px 8px 11px;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; color: var(--ink-soft);
+    transition: border-color .18s ease, background .18s ease;
   }
-  .style-opt {
-    flex: 1; border: none; background: transparent; border-radius: 10px;
-    padding: 11px 8px 9px; cursor: pointer;
-    font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .4px;
-    color: var(--ink-faint); --seg: var(--hover);
-    -webkit-tap-highlight-color: transparent;
-    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  .style-tile[aria-checked="true"] { border-color: var(--red); background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--red); }
+  .style-name { display: block; font-family: var(--sans); font-size: 13px; font-weight: 700; letter-spacing: .2px; }
+  .style-pic { position: relative; display: block; height: 84px; margin-bottom: 8px; overflow: hidden; }
+  .style-pic i {
+    position: absolute; left: 50%; top: 50%; width: 84px; height: 50px; margin: -25px 0 0 -42px; border-radius: 7px;
+    background: radial-gradient(80% 90% at 34% 30%, rgba(255,255,255,.24), rgba(255,255,255,0)), linear-gradient(165deg, var(--ca) -40%, var(--cb) 135%);
+    box-shadow: inset 0 .5px 0 rgba(255,255,255,.4), 0 3px 7px -2px rgba(var(--shade-rgb), .4); overflow: hidden;
   }
-  .style-opt[aria-checked="true"] {
-    background: var(--card); color: var(--ink); --seg: var(--card);
-    box-shadow: 0 1px 5px rgba(var(--shade-rgb), .2);
-  }
-  /* each option draws what it does: a card on a pile, a card between two */
-  .style-glyph { position: relative; display: block; width: 38px; height: 24px; margin: 0 auto 7px; }
-  .style-glyph i { position: absolute; background: currentColor; border-radius: 3.5px; }
-  .style-glyph.legacy i:nth-child(1) { left: 4px; right: 4px; top: 0; height: 14px; }
-  .style-glyph.legacy i:nth-child(2) { left: 6px; right: 6px; top: 16px; height: 3px; opacity: .55; border-radius: 2px; }
-  .style-glyph.legacy i:nth-child(3) { left: 5px; right: 5px; top: 21px; height: 3px; opacity: .32; border-radius: 2px; }
-  .style-glyph.ios27 i:nth-child(1) { left: 0; width: 14px; top: 5px; height: 14px; opacity: .4; }
-  .style-glyph.ios27 i:nth-child(2) { right: 0; width: 14px; top: 5px; height: 14px; opacity: .4; }
-  .style-glyph.ios27 i:nth-child(3) { left: 6px; right: 6px; top: 2px; height: 20px; box-shadow: 0 0 0 1.5px var(--seg); }
+  .style-pic i::after { content: ""; position: absolute; inset: 0; background-size: 100px 100px; }
+  .style-pic.legacy i { width: 100px; margin-left: -50px; }
+  .style-pic.legacy i:nth-child(1) { transform: translateY(-13px); z-index: 1; }
+  .style-pic.legacy i:nth-child(2) { transform: translateY(40px) scaleX(.86); }
+  .style-pic.legacy i:nth-child(3) { transform: translateY(46px) scaleX(.91); }
+  .style-pic.legacy i:nth-child(4) { transform: translateY(52px) scaleX(.96); }
+  .style-pic.legacy i:nth-child(5) { display: none; }
+  .style-pic.ios27 i:nth-child(1) { z-index: 2; }
+  .style-pic.ios27 i:nth-child(2) { transform: translateX(64px) perspective(160px) rotateY(-58deg); }
+  .style-pic.ios27 i:nth-child(3) { transform: translateX(-64px) perspective(160px) rotateY(58deg); }
+  .style-pic.ios27 i:nth-child(n+4) { display: none; }
+  .style-pic.fan i { width: 66px; margin-left: -33px; transform-origin: 50% 190%; }
+  .style-pic.fan i:nth-child(1) { z-index: 3; }
+  .style-pic.fan i:nth-child(2) { z-index: 2; transform: rotate(15deg); }
+  .style-pic.fan i:nth-child(3) { z-index: 2; transform: rotate(-15deg); }
+  .style-pic.fan i:nth-child(4) { z-index: 1; transform: rotate(28deg); }
+  .style-pic.fan i:nth-child(5) { z-index: 1; transform: rotate(-28deg); }
+  .style-pic.row i { width: 42px; height: 26px; margin: -13px 0 0 -21px; border-radius: 5px; }
+  .style-pic.row i:nth-child(1) { transform: scale(1.12); }
+  .style-pic.row i:nth-child(2) { transform: translateX(50px); opacity: .85; }
+  .style-pic.row i:nth-child(3) { transform: translateX(-50px); opacity: .85; }
+  .style-pic.row i:nth-child(n+4) { display: none; }
   .picker-tile.add-tile {
     border: 1px dashed var(--rule);
     border-top: 3px dashed var(--rule);
@@ -174,3 +185,32 @@
     cursor: pointer;
   }
 
+
+  /* ── A photo on a card ── */
+  .fc-photo { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
+  .fc-photo::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: var(--dim, 1);
+    background: linear-gradient(90deg, rgba(12,10,8,.34), rgba(12,10,8,0) 68%), linear-gradient(180deg, rgba(12,10,8,.5), rgba(12,10,8,.2) 48%, rgba(12,10,8,.6));
+  }
+  .card-photo { margin: 0 0 16px; }
+  .photo-see { position: relative; width: min(100%, 300px); aspect-ratio: 1.76; margin: 0 auto 10px; border-radius: 18px; overflow: hidden; touch-action: none; cursor: grab; }
+  .photo-see[hidden], .photo-acts [hidden] { display: none; }
+  .photo-see b { position: absolute; left: 18px; top: 14px; right: 18px; color: #fbfaf7; font-family: var(--serif); font-size: 26px; text-shadow: 0 1px 3px rgba(0,0,0,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .photo-acts { display: flex; gap: 8px; }
+  .photo-acts .picker-close { margin-top: 0; min-height: 44px; }
+  /* the pictures that come with the app: to the edges of the sheet, so a cut one says there are more */
+  .photo-or { font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--ink); text-align: center; margin-top: 12px; }
+  .photo-set { display: flex; gap: 9px; overflow-x: auto; margin: 4px -18px 0; padding: 5px 18px 7px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .photo-set::-webkit-scrollbar { display: none; }
+  .photo-own { flex: none; width: 92px; height: 54px; border: 0; padding: 0; border-radius: 11px; background: var(--paper-2, #ddd) center/cover no-repeat; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .photo-own:active { transform: scale(.96); }
+  .photo-own[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--red); }
+  .photo-own:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .photo-note { font-family: var(--sans); font-size: 12px; line-height: 1.4; color: var(--ink-soft); text-align: center; margin-top: 8px; }
+  @media (max-height: 720px) { .photo-see { width: min(100%, 224px); } .photo-see b { font-size: 22px; } .card-photo { margin-bottom: 8px; }
+    /* a short screen: the colours slide sideways in one row too, so Done stays in sight */
+    #tint-swatches { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -18px 8px; padding: 6px 18px; scrollbar-width: none; overscroll-behavior-x: contain; }
+    #tint-swatches::-webkit-scrollbar { display: none; }
+    #tint-swatches > * { flex: none; } }
+  /* only a phone has cards to put it on */
+  @media (min-width: 601px) { .card-photo, #style-photo { display: none; } }

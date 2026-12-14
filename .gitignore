@@ -12,3 +12,9 @@ _site/
 native/ios/DerivedData-duo/
 native/ios/build/
 native/ios/DerivedData-test/
+# the AppsFlyer dev key stays on this Mac (1.7)
+native/appsflyer-key.txt
+native/ios/DerivedData17/
+native/ios/DerivedDataSim17/
+native/node_modules
+supabase/.temp/

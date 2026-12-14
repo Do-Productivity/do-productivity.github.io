@@ -254,20 +254,30 @@ else {
    start alone. Nobody saw it until a busy morning on the phone. So a
    time drawn in a widget goes through span(); label() is allowed only in
    span() itself and in the one-line widget above the clock, whose few
-   characters are the meeting's name. A new label() call fails here. */
+   characters are the meeting's name. A new label() call fails here.
+   1.7: the configurable widgets (Flex*.swift) are held to the same rule,
+   with no exception at all, not even on the one-line lock screen. */
 (function () {
-  var f = path.join(here, "native", "ios", "App", "TodoWidget", "CalendarWidget.swift");
-  if (!fs.existsSync(f)) return;
-  var lines = fs.readFileSync(f, "utf8").split("\n"), bad = [];
-  lines.forEach(function (ln, i) {
-    if (!/\blabel\(\s*\w+\s*,\s*at:/.test(ln)) return;
-    if (/static func label/.test(ln)) return;
-    if (/isAllDay \|\| it\.isTask/.test(ln)) return;          // inside span()
-    if (/allow-start-only/.test(ln)) return;                       // the inline widget
-    bad.push("CalendarWidget.swift:" + (i + 1) + "  " + ln.trim());
+  var dir = path.join(here, "native", "ios", "App", "TodoWidget");
+  var files = ["CalendarWidget.swift"];
+  if (fs.existsSync(dir)) files = files.concat(fs.readdirSync(dir).filter(function (n) { return /^Flex.*\.swift$/.test(n); }).sort());
+  var bad = [], seen = 0;
+  files.forEach(function (name) {
+    var f = path.join(dir, name);
+    if (!fs.existsSync(f)) return;
+    seen++;
+    var cal = name === "CalendarWidget.swift";
+    fs.readFileSync(f, "utf8").split("\n").forEach(function (ln, i) {
+      if (!/\blabel\(\s*\w+\s*,\s*at:/.test(ln)) return;
+      if (cal && /static func label/.test(ln)) return;
+      if (cal && /isAllDay \|\| it\.isTask/.test(ln)) return;   // inside span()
+      if (cal && /allow-start-only/.test(ln)) return;                // the inline widget
+      bad.push(name + ":" + (i + 1) + "  " + ln.trim());
+    });
   });
+  if (!seen) return;
   if (bad.length) fail("a calendar widget draws a meeting's start without its end (use CalStore.span)", bad.join("\n      "));
-  else note("calendar widgets", "every time is drawn with its end");
+  else note("calendar widgets", "every time is drawn with its end (" + seen + " files)");
 })();
 
 /* ── 10. index.html is what the source files build ────────────────────── */

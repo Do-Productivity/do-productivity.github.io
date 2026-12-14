@@ -7,12 +7,35 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D4E0C0DE5A170000000000B1 /* TodoShare/SharedIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A170000000000A1 /* TodoShare/SharedIn.swift */; };
+		D4E0C0DE5A170000000000B2 /* TodoShare/SharedIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A170000000000A1 /* TodoShare/SharedIn.swift */; };
+		D4E0C0DE5A170000000000B3 /* TodoShare/reading.js in Resources */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A170000000000A2 /* TodoShare/reading.js */; };
+		D4E0C0DE5A170000000000B4 /* TodoWidget/WidgetWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D0C0DE5A15000000000001 /* TodoWidget/WidgetWords.swift */; };
+		D4E0C0DE5A170000000000B5 /* PasteBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A170000000000A3 /* PasteBridge.swift */; };
+		D4E0C0DE5A170000000000C5 /* PhotoBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A170000000000C3 /* PhotoBridge.swift */; };
+		F1E0C0DE5A17000000000002 /* TodoWidget/FlexData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000001 /* TodoWidget/FlexData.swift */; };
+		F1E0C0DE5A17000000000004 /* TodoWidget/FlexIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000003 /* TodoWidget/FlexIntents.swift */; };
+		F1E0C0DE5A17000000000006 /* TodoWidget/FlexWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000005 /* TodoWidget/FlexWidgets.swift */; };
+		F1E0C0DE5A17000000000008 /* TodoWidget/FlexSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000007 /* TodoWidget/FlexSample.swift */; };
+		F1E0C0DE5A1700000000000A /* TodoWidget/WidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000009 /* TodoWidget/WidgetBundle.swift */; };
+		F1E0C0DE5A1700000000000B /* TodoWidget/TodoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA6F462595032EF3219DBC63 /* TodoWidget/TodoWidget.swift */; };
+		F1E0C0DE5A1700000000000C /* TodoWidget/CalendarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1040D18EC5C85358874D05 /* TodoWidget/CalendarWidget.swift */; };
+		F1E0C0DE5A1700000000000D /* TodoWidget/WidgetWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D0C0DE5A15000000000001 /* TodoWidget/WidgetWords.swift */; };
+		F1E0C0DE5A1700000000000E /* TodoWidget/FlexData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000001 /* TodoWidget/FlexData.swift */; };
+		F1E0C0DE5A1700000000000F /* TodoWidget/FlexIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000003 /* TodoWidget/FlexIntents.swift */; };
+		F1E0C0DE5A17000000000010 /* TodoWidget/FlexWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000005 /* TodoWidget/FlexWidgets.swift */; };
+		F1E0C0DE5A17000000000011 /* TodoWidget/FlexSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000007 /* TodoWidget/FlexSample.swift */; };
+		F1E0C0DE5A17000000000013 /* WidgetPictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000012 /* WidgetPictures.swift */; };
+		F1E0C0DE5A17000000000015 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = F1E0C0DE5A17000000000014 /* Localizable.strings */; };
 		C3D0C0DE5A15000000000002 /* TodoWidget/WidgetWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D0C0DE5A15000000000001 /* TodoWidget/WidgetWords.swift */; };
 		C3D0C0DE5A170000000000A1 /* TodoWidget/WidgetWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D0C0DE5A15000000000001 /* TodoWidget/WidgetWords.swift */; };
 		C3D0C0DE5A15000000000004 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C3D0C0DE5A15000000000003 /* InfoPlist.strings */; };
 		B2D0C0DE5A15000000000001 /* TodoPush/NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0C0DE5A1500000000000B /* TodoPush/NotificationService.swift */; };
+		D4E0C0DE5A17000000000001 /* TodoShare/ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A1700000000000B /* TodoShare/ShareViewController.swift */; };
 		B2D0C0DE5A15000000000002 /* TodoPush/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B2D0C0DE5A1500000000000C /* TodoPush/PrivacyInfo.xcprivacy */; };
+		D4E0C0DE5A17000000000002 /* TodoShare/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A1700000000000C /* TodoShare/PrivacyInfo.xcprivacy */; };
 		B2D0C0DE5A15000000000003 /* TodoPush.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2D0C0DE5A1500000000000A /* TodoPush.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D4E0C0DE5A17000000000003 /* TodoShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D4E0C0DE5A1700000000000A /* TodoShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B2D0C0DE5A15000000000004 /* PushBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D0C0DE5A1500000000000E /* PushBridge.swift */; };
 		D0A1A7C5000000000000F002 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A1A7C5000000000000F001 /* Analytics.swift */; };
 		D0A1A7C5000000000000F005 /* AppsFlyerLib in Frameworks */ = {isa = PBXBuildFile; productRef = D0A1A7C5000000000000F004 /* AppsFlyerLib */; };
@@ -50,6 +73,13 @@
 			remoteGlobalIDString = B2D0C0DE5A1500000000001E;
 			remoteInfo = TodoPush;
 		};
+		D4E0C0DE5A17000000000014 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D4E0C0DE5A1700000000001E;
+			remoteInfo = TodoShare;
+		};
 		87FB4146B04B1634E1F12614 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
@@ -75,6 +105,7 @@
 			files = (
 				8CBB478C8B1CD112CCAD9A91 /* TodoWidget.appex in Embed Foundation Extensions */,
 				B2D0C0DE5A15000000000003 /* TodoPush.appex in Embed Foundation Extensions */,
+				D4E0C0DE5A17000000000003 /* TodoShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -82,6 +113,26 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D4E0C0DE5A170000000000A1 /* TodoShare/SharedIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoShare/SharedIn.swift; sourceTree = "<group>"; };
+		D4E0C0DE5A170000000000A2 /* TodoShare/reading.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = TodoShare/reading.js; sourceTree = "<group>"; };
+		D4E0C0DE5A170000000000A3 /* PasteBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteBridge.swift; sourceTree = "<group>"; };
+		D4E0C0DE5A170000000000C3 /* PhotoBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoBridge.swift; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000001 /* TodoWidget/FlexData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoWidget/FlexData.swift; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000003 /* TodoWidget/FlexIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoWidget/FlexIntents.swift; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000005 /* TodoWidget/FlexWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoWidget/FlexWidgets.swift; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000007 /* TodoWidget/FlexSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoWidget/FlexSample.swift; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000009 /* TodoWidget/WidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoWidget/WidgetBundle.swift; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000012 /* WidgetPictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPictures.swift; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000016 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = TodoWidget/ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000017 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = TodoWidget/de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000018 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = TodoWidget/es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A17000000000019 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = TodoWidget/fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A1700000000001A /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = TodoWidget/it.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A1700000000001B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = TodoWidget/ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A1700000000001C /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = TodoWidget/ko.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A1700000000001D /* pt-BR */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-BR"; path = TodoWidget/pt-BR.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A1700000000001E /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = TodoWidget/tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		F1E0C0DE5A1700000000001F /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = TodoWidget/zh-Hans.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C3D0C0DE5A15000000000001 /* TodoWidget/WidgetWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoWidget/WidgetWords.swift; sourceTree = "<group>"; };
 		C3D0C0DE5A15000000000010 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C3D0C0DE5A15000000000011 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -94,10 +145,15 @@
 		C3D0C0DE5A15000000000018 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C3D0C0DE5A15000000000019 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = zh-Hans.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B2D0C0DE5A1500000000000A /* TodoPush.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TodoPush.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D4E0C0DE5A1700000000000A /* TodoShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TodoShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2D0C0DE5A1500000000000B /* TodoPush/NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoPush/NotificationService.swift; sourceTree = "<group>"; };
+		D4E0C0DE5A1700000000000B /* TodoShare/ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoShare/ShareViewController.swift; sourceTree = "<group>"; };
 		B2D0C0DE5A1500000000000C /* TodoPush/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = TodoPush/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D4E0C0DE5A1700000000000C /* TodoShare/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = TodoShare/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B2D0C0DE5A1500000000000D /* TodoPush/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = TodoPush/Info.plist; sourceTree = "<group>"; };
+		D4E0C0DE5A1700000000000D /* TodoShare/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = TodoShare/Info.plist; sourceTree = "<group>"; };
 		B2D0C0DE5A1500000000000F /* TodoPush/TodoPush.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TodoPush/TodoPush.entitlements; sourceTree = "<group>"; };
+		D4E0C0DE5A1700000000000F /* TodoShare/TodoShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TodoShare/TodoShare.entitlements; sourceTree = "<group>"; };
 		B2D0C0DE5A1500000000000E /* PushBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushBridge.swift; sourceTree = "<group>"; };
 		D0A1A7C5000000000000F001 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
 		05304E939BFF4EEF78ED524F /* CalendarBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarBridge.swift; sourceTree = "<group>"; };
@@ -162,6 +218,19 @@
 			name = TodoPush;
 			sourceTree = "<group>";
 		};
+		D4E0C0DE5A17000000000028 /* TodoShare */ = {
+			isa = PBXGroup;
+			children = (
+				D4E0C0DE5A1700000000000B /* TodoShare/ShareViewController.swift */,
+				D4E0C0DE5A170000000000A1 /* TodoShare/SharedIn.swift */,
+				D4E0C0DE5A170000000000A2 /* TodoShare/reading.js */,
+				D4E0C0DE5A1700000000000D /* TodoShare/Info.plist */,
+				D4E0C0DE5A1700000000000F /* TodoShare/TodoShare.entitlements */,
+				D4E0C0DE5A1700000000000C /* TodoShare/PrivacyInfo.xcprivacy */,
+			);
+			name = TodoShare;
+			sourceTree = "<group>";
+		};
 		17CB4656A8663A282EB41BFA /* TodoWidget */ = {
 			isa = PBXGroup;
 			children = (
@@ -171,6 +240,12 @@
 				9C1040D18EC5C85358874D05 /* TodoWidget/CalendarWidget.swift */,
 				C3D0C0DE5A15000000000001 /* TodoWidget/WidgetWords.swift */,
 				9817AC1E0A1B2C3D4E5F7011 /* TodoWidget/PrivacyInfo.xcprivacy */,
+				F1E0C0DE5A17000000000001 /* TodoWidget/FlexData.swift */,
+				F1E0C0DE5A17000000000003 /* TodoWidget/FlexIntents.swift */,
+				F1E0C0DE5A17000000000005 /* TodoWidget/FlexWidgets.swift */,
+				F1E0C0DE5A17000000000007 /* TodoWidget/FlexSample.swift */,
+				F1E0C0DE5A17000000000009 /* TodoWidget/WidgetBundle.swift */,
+				F1E0C0DE5A17000000000014 /* Localizable.strings */,
 			);
 			name = TodoWidget;
 			sourceTree = "<group>";
@@ -180,6 +255,7 @@
 			children = (
 				17CB4656A8663A282EB41BFA /* TodoWidget */,
 				B2D0C0DE5A15000000000028 /* TodoPush */,
+				D4E0C0DE5A17000000000028 /* TodoShare */,
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
@@ -193,6 +269,7 @@
 				504EC3041FED79650016851F /* App.app */,
 				9F454433BCD18ADCB2E47FE5 /* TodoWidget.appex */,
 				B2D0C0DE5A1500000000000A /* TodoPush.appex */,
+				D4E0C0DE5A1700000000000A /* TodoShare.appex */,
 				E3714EBCB49E09D75A13CAD9 /* AppTests.xctest */,
 			);
 			name = Products;
@@ -215,6 +292,8 @@
 				A1C0DE5A12E0B41D6E000001 /* ShareBridge.swift */,
 				A1C0DE5A12E0B41D6E0000A1 /* AppearanceBridge.swift */,
 				B2D0C0DE5A1500000000000E /* PushBridge.swift */,
+				D4E0C0DE5A170000000000A3 /* PasteBridge.swift */,
+				D4E0C0DE5A170000000000C3 /* PhotoBridge.swift */,
 				D0A1A7C5000000000000F001 /* Analytics.swift */,
 				A1C0DE5A12E0B41D6E000021 /* VoiceBridge.swift */,
 				05304E939BFF4EEF78ED524F /* CalendarBridge.swift */,
@@ -231,6 +310,7 @@
 			isa = PBXGroup;
 			children = (
 				D21642BBAF39DC94C99FCB60 /* StoreTests.swift */,
+				F1E0C0DE5A17000000000012 /* WidgetPictures.swift */,
 			);
 			path = AppTests;
 			sourceTree = "<group>";
@@ -252,6 +332,22 @@
 			name = TodoPush;
 			productName = TodoPush;
 			productReference = B2D0C0DE5A1500000000000A /* TodoPush.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D4E0C0DE5A1700000000001E /* TodoShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D4E0C0DE5A17000000000032 /* Build configuration list for PBXNativeTarget "TodoShare" */;
+			buildPhases = (
+				D4E0C0DE5A1700000000001F /* Sources */,
+				D4E0C0DE5A17000000000020 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TodoShare;
+			productName = TodoShare;
+			productReference = D4E0C0DE5A1700000000000A /* TodoShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 		20D4413487599CFB8AC6DD7E /* AppTests */ = {
@@ -286,6 +382,7 @@
 			dependencies = (
 				1CC54CB386EAAA32E8B462C9 /* PBXTargetDependency */,
 				B2D0C0DE5A15000000000015 /* PBXTargetDependency */,
+				D4E0C0DE5A17000000000015 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -358,6 +455,7 @@
 				504EC3031FED79650016851F /* App */,
 				A30D4D1B918124405D9F784E /* TodoWidget */,
 				B2D0C0DE5A1500000000001E /* TodoPush */,
+				D4E0C0DE5A1700000000001E /* TodoShare */,
 				20D4413487599CFB8AC6DD7E /* AppTests */,
 			);
 		};
@@ -369,6 +467,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				B2D0C0DE5A15000000000002 /* TodoPush/PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D4E0C0DE5A17000000000020 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4E0C0DE5A17000000000002 /* TodoShare/PrivacyInfo.xcprivacy in Resources */,
+				D4E0C0DE5A170000000000B3 /* TodoShare/reading.js in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -400,6 +507,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9817AC1E0A1B2C3D4E5F7012 /* TodoWidget/PrivacyInfo.xcprivacy in Resources */,
+				F1E0C0DE5A17000000000015 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -414,6 +522,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D4E0C0DE5A1700000000001F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4E0C0DE5A17000000000001 /* TodoShare/ShareViewController.swift in Sources */,
+				D4E0C0DE5A170000000000B1 /* TodoShare/SharedIn.swift in Sources */,
+				D4E0C0DE5A170000000000B4 /* TodoWidget/WidgetWords.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -424,6 +542,9 @@
 				A1C0DE5A12E0B41D6E000002 /* ShareBridge.swift in Sources */,
 				A1C0DE5A12E0B41D6E0000A2 /* AppearanceBridge.swift in Sources */,
 				B2D0C0DE5A15000000000004 /* PushBridge.swift in Sources */,
+				D4E0C0DE5A170000000000B2 /* TodoShare/SharedIn.swift in Sources */,
+				D4E0C0DE5A170000000000B5 /* PasteBridge.swift in Sources */,
+				D4E0C0DE5A170000000000C5 /* PhotoBridge.swift in Sources */,
 				D0A1A7C5000000000000F002 /* Analytics.swift in Sources */,
 				A1C0DE5A12E0B41D6E000022 /* VoiceBridge.swift in Sources */,
 				E0E14591ACD647C90EEA438C /* CalendarBridge.swift in Sources */,
@@ -439,6 +560,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				3EE645DC8D941AE4AC8AE0D1 /* StoreTests.swift in Sources */,
+				F1E0C0DE5A1700000000000B /* TodoWidget/TodoWidget.swift in Sources */,
+				F1E0C0DE5A1700000000000C /* TodoWidget/CalendarWidget.swift in Sources */,
+				F1E0C0DE5A1700000000000D /* TodoWidget/WidgetWords.swift in Sources */,
+				F1E0C0DE5A1700000000000E /* TodoWidget/FlexData.swift in Sources */,
+				F1E0C0DE5A1700000000000F /* TodoWidget/FlexIntents.swift in Sources */,
+				F1E0C0DE5A17000000000010 /* TodoWidget/FlexWidgets.swift in Sources */,
+				F1E0C0DE5A17000000000011 /* TodoWidget/FlexSample.swift in Sources */,
+				F1E0C0DE5A17000000000013 /* WidgetPictures.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,6 +578,11 @@
 				0387469383CEAB96629E48BC /* TodoWidget/TodoWidget.swift in Sources */,
 				878E452288A3814894AE87A9 /* TodoWidget/CalendarWidget.swift in Sources */,
 				C3D0C0DE5A15000000000002 /* TodoWidget/WidgetWords.swift in Sources */,
+				F1E0C0DE5A17000000000002 /* TodoWidget/FlexData.swift in Sources */,
+				F1E0C0DE5A17000000000004 /* TodoWidget/FlexIntents.swift in Sources */,
+				F1E0C0DE5A17000000000006 /* TodoWidget/FlexWidgets.swift in Sources */,
+				F1E0C0DE5A17000000000008 /* TodoWidget/FlexSample.swift in Sources */,
+				F1E0C0DE5A1700000000000A /* TodoWidget/WidgetBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -459,6 +593,11 @@
 			isa = PBXTargetDependency;
 			target = B2D0C0DE5A1500000000001E /* TodoPush */;
 			targetProxy = B2D0C0DE5A15000000000014 /* PBXContainerItemProxy */;
+		};
+		D4E0C0DE5A17000000000015 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D4E0C0DE5A1700000000001E /* TodoShare */;
+			targetProxy = D4E0C0DE5A17000000000014 /* PBXContainerItemProxy */;
 		};
 		1CC54CB386EAAA32E8B462C9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -506,6 +645,23 @@
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
+		F1E0C0DE5A17000000000014 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				F1E0C0DE5A17000000000016 /* ar */,
+				F1E0C0DE5A17000000000017 /* de */,
+				F1E0C0DE5A17000000000018 /* es */,
+				F1E0C0DE5A17000000000019 /* fr */,
+				F1E0C0DE5A1700000000001A /* it */,
+				F1E0C0DE5A1700000000001B /* ja */,
+				F1E0C0DE5A1700000000001C /* ko */,
+				F1E0C0DE5A1700000000001D /* pt-BR */,
+				F1E0C0DE5A1700000000001E /* tr */,
+				F1E0C0DE5A1700000000001F /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
@@ -515,7 +671,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = TodoPush/TodoPush.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -526,9 +682,39 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoPush";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D4E0C0DE5A17000000000033 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = TodoShare/TodoShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 11;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 6MCMG3FEW8;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TodoShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.7;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoShare";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -546,7 +732,7 @@
 				CODE_SIGN_ENTITLEMENTS = TodoPush/TodoPush.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -557,9 +743,39 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoPush";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D4E0C0DE5A17000000000034 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = TodoShare/TodoShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 11;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 6MCMG3FEW8;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TodoShare/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.7;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoShare";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -575,7 +791,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = TodoWidget/TodoWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -586,7 +802,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoWidget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -732,7 +948,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -740,7 +956,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -756,7 +972,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -764,7 +980,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -780,7 +996,7 @@
 				CODE_SIGN_ENTITLEMENTS = TodoWidget/TodoWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 6MCMG3FEW8;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -791,7 +1007,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.6;
+				MARKETING_VERSION = 1.7;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.do-productivity.do.TodoWidget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -830,6 +1046,15 @@
 			buildConfigurations = (
 				B2D0C0DE5A15000000000033 /* Debug */,
 				B2D0C0DE5A15000000000034 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D4E0C0DE5A17000000000032 /* Build configuration list for PBXNativeTarget "TodoShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D4E0C0DE5A17000000000033 /* Debug */,
+				D4E0C0DE5A17000000000034 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

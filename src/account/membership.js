@@ -42,6 +42,7 @@
     // what may be added where can have changed, and the owner's lists want their date
     if (was.entitled !== membership.entitled || was.team !== membership.team) {
       if (typeof panelReloaders !== "undefined") panelReloaders.forEach(function (r) { r(); });
+      if (typeof onSyncApplied === "function") onSyncApplied();      // the widgets and the share card say which lists are open (1.7)
     }
     if (membership.team && typeof teamSchedule === "function") teamSchedule();
     if (m.state === "lifetime" && founderSeat()) refreshMemberBox();

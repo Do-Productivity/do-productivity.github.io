@@ -23,6 +23,11 @@ import SwiftUI
 struct TodoItem: Codable, Hashable {
     let text: String
     let due: Double?
+    /// The task's own id (1.7): what a tap opens and a tick finds. Absent
+    /// in a payload from an older build and in the sync feed.
+    var id: String? = nil
+    /// A task for the whole day (1.7): it has a date and no time.
+    var allDay: Bool? = nil
 }
 
 struct TodoList: Codable, Hashable {
@@ -31,6 +36,12 @@ struct TodoList: Codable, Hashable {
     let tint: String?
     let count: Int
     let items: [TodoItem]
+    /// Shared with other people (1.7).
+    var shared: Bool? = nil
+    /// The Scheduled tasks (1.7): a list only the configurable widgets show.
+    var sched: Bool? = nil
+    /// Ticked off today, newest first (1.7), for "Show completed".
+    var done: [TodoItem]? = nil
 }
 
 struct TodoPayload: Codable {
@@ -305,12 +316,17 @@ struct TodoType {
 
 struct TodoWidgetView: View {
     var entry: TodoEntry
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    /// Set only by the picture-making tests, which have no WidgetKit around them.
+    var familyOverride: WidgetFamily? = nil
+    private var family: WidgetFamily { familyOverride ?? envFamily }
 
     private var now: Date { entry.date }
 
     private var lists: [TodoList] {
-        let all = entry.payload?.lists ?? []
+        // The Scheduled tasks are for the configurable widgets (1.7); these
+        // three show the lists they always showed.
+        let all = (entry.payload?.lists ?? []).filter { $0.sched != true }
         guard let want = entry.listId else { return all }
         return all.filter { $0.id == want }
     }
@@ -361,6 +377,7 @@ struct TodoWidgetView: View {
         // the content in one tint, so there the correct background is none
         // at all — a paper rectangle would be a grey smear over the wallpaper.
         inner.containerBackground(for: .widget) { backdrop }
+            .environment(\.layoutDirection, WL.layoutDirection)
     }
 
     @ViewBuilder private var backdrop: some View {
@@ -709,16 +726,5 @@ struct TodoBusinessWidget: Widget {
     }
 }
 
-@main
-struct TodoWidgetBundle: WidgetBundle {
-    var body: some Widget {
-        // Calendar first: it is the one most people add, and the gallery
-        // shows them in this order.
-        CalTodayWidget()
-        CalWeekWidget()
-        CalAgendaWidget()
-        TodoAllWidget()
-        TodoPersonalWidget()
-        TodoBusinessWidget()
-    }
-}
+// The bundle that lists every widget is in WidgetBundle.swift (1.7), so
+// the picture-making tests can compile this file without a second @main.

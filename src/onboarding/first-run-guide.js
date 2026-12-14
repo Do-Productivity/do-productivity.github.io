@@ -68,7 +68,10 @@
     // stay true when the app changes shade, and say one thing each.
     var S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round"';
     var ART = {
+      // 1.7: a card part way round, the next one coming, and one with a photo
+      spin: '<svg ' + S + '><path d="M14 46l26 6v54l-26 6z" fill="#4a8a5c" stroke="none"/><path d="M186 46l-26 6v54l26 6z" fill="#3d6b8c" stroke="none"/><clipPath id="spinc"><rect x="50" y="42" width="100" height="72" rx="11"/></clipPath><g clip-path="url(#spinc)"><rect x="50" y="42" width="100" height="72" fill="#f1c9a5" stroke="none"/><circle cx="124" cy="66" r="10" fill="#fff3d6" stroke="none"/><path d="M44 104l28-30 20 20 18-16 46 40v10H44z" fill="#8c5a6e" stroke="none"/><path d="M44 112l36-18 30 12 46-14v30H44z" fill="#5a3f57" stroke="none"/></g><path d="M62 57h34" stroke="#fffdf7" stroke-width="4"/><path d="M70 26q30-14 60 0M130 26l-9 .5M130 26l-4-8" stroke="#c8553d" stroke-width="2.4"/><path d="M130 130q-30 12-60 0M70 130l9-.5M70 130l4 8" stroke="#c8553d" stroke-width="2.4"/></svg>',
       // 1.7: a task with a time, and how long it lasts
+      from: '<svg ' + S + '><rect x="16" y="18" width="76" height="114" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="25" y="32" width="46" height="13" rx="6.5" fill="#eee7da" stroke="none"/><rect x="38" y="51" width="46" height="13" rx="6.5" fill="#d9ecd2" stroke="none"/><rect x="25" y="70" width="58" height="32" rx="8" fill="#eee7da" stroke="none"/><path d="M32 81h44M32 91h28" stroke="#9dc0ec" stroke-width="7" stroke-linecap="butt"/><path d="M32 81h44M32 91h28" stroke="#2b2620" stroke-width="2"/><path d="M98 84c8-10 16-12 26-8" stroke="#c8553d" stroke-width="3"/><path d="M117 69l8 7-9 6" stroke="#c8553d" stroke-width="3"/><rect x="130" y="44" width="56" height="62" rx="12" fill="#f7f3e9" stroke="#c8553d" stroke-width="2.4"/><text x="158" y="68" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="17" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text><rect x="138" y="80" width="40" height="15" rx="7.5" fill="#c8553d" stroke="none"/><path d="M152 87.5l4 4 7-8" stroke="#fffdf7" stroke-width="2.2"/></svg>',
       length: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="38" r="8" stroke="#3d6b8c" stroke-width="2.4"/><text x="58" y="43" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="15" fill="#2b2620" stroke="none">Dentist</text><text x="164" y="43" text-anchor="end" font-family="-apple-system, Helvetica, sans-serif" font-weight="600" font-size="11" fill="#3d6b8c" stroke="none">3pm</text><rect x="34" y="58" width="36" height="18" rx="9" stroke="#d9d2c2" stroke-width="1.6"/><rect x="76" y="58" width="44" height="18" rx="9" fill="#3d6b8c" stroke="#3d6b8c" stroke-width="1.6"/><text x="98" y="71" text-anchor="middle" font-family="-apple-system, Helvetica, sans-serif" font-weight="700" font-size="10" fill="#fffdf7" stroke="none">1 hour</text><rect x="126" y="58" width="40" height="18" rx="9" stroke="#d9d2c2" stroke-width="1.6"/><path d="M34 92h132" stroke="#e7e0d0" stroke-width="1.6"/><text x="34" y="108" font-family="-apple-system, Helvetica, sans-serif" font-size="9" fill="#a89f93" stroke="none">3 PM</text><text x="34" y="128" font-family="-apple-system, Helvetica, sans-serif" font-size="9" fill="#a89f93" stroke="none">4 PM</text><rect x="62" y="100" width="104" height="28" rx="6" fill="#d3dee6" stroke="#3d6b8c" stroke-width="1.6"/><text x="70" y="118" font-family="-apple-system, Helvetica, sans-serif" font-weight="600" font-size="10" fill="#2b2620" stroke="none">Dentist \u00b7 3\u20134pm</text></svg>',
       hello: '<svg ' + S + '><rect x="38" y="22" width="124" height="106" rx="16" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="100" y="92" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="46" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text></svg>',
       write: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="36" y="28" width="92" height="22" rx="6" stroke="#d9d2c2" stroke-width="2"/><rect x="134" y="28" width="30" height="22" rx="6" fill="#c8553d"/><circle cx="46" cy="76" r="8" stroke="#c8553d" stroke-width="2.4"/><path d="M62 76h74" stroke="#2b2620" stroke-width="3"/><circle cx="46" cy="108" r="8" fill="#c8553d" stroke="#c8553d" stroke-width="2.4"/><path d="M42 108l3 3 6-6" stroke="#fffdf7" stroke-width="2.4"/><path d="M62 108h58" stroke="#a89f93" stroke-width="3"/></svg>',
@@ -219,18 +222,28 @@
       return { art: "length", title: "How long it takes",
         body: "Give a task a time and Do. asks <b>how long</b>: 30 min, 1 hour, all day, or an <b>end time</b>. You can type it too, like <b translate=\"no\">dentist 3-4pm</b>. Your calendar keeps the whole block and shows you as busy." };
     }
+    // the share sheet and the paste bar are the iPhone app's
+    function fromAppsNewsPage() {
+      return { art: "from", title: "From any app to your list",
+        body: "Highlight words in a message or on a page, tap <b>Share</b> and pick <b>Do.</b> The day and time are read for you. If you don\u2019t see Do., it is under <b>More</b>. No Share there? Tap <b>Copy</b> and open Do.: it offers to add them." };
+    }
+    // the cards are the first thing somebody updating sees changed
+    function cardsNewsPage() {
+      return { art: "spin", title: "Cards that turn, with your photo",
+        body: "Swipe, and your lists turn like real cards. Tap the front card, then <b>Cards style</b>, for four looks, or to put <b>a photo</b> on a list: one of your own, which stays on this device, or one of 16 from nature." };
+    }
     function giveNewsPage() {
       return { art: "friend", title: "Give a month, get a month",
         body: "Tap the <b>gift</b> at the top and send a friend your code. When they subscribe, you both get a <b>free month</b>. You see each friend join, as it happens." };
     }
     function moreNewsPage() {
       return { art: "ping", title: "And more",
-        body: "Wherever the free plan stops, Do. now shows <b>what a plan adds</b>. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
+        body: "Tap the <b>arrow</b> beside a task to move it to another list. Wherever the free plan stops, Do. now shows <b>what a plan adds</b>. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
     }
     function newsPages() {
       // Give & get works in the iPhone app only, and a founding member has nothing to give
       var give = inApp() && !(typeof membership === "object" && membership && membership.state === "lifetime");
-      var out = [lengthNewsPage()].concat(give ? [giveNewsPage()] : [], [moreNewsPage()]);
+      var out = (inApp() ? [fromAppsNewsPage()] : []).concat(inApp() || phone() ? [cardsNewsPage()] : [], [lengthNewsPage()], give ? [giveNewsPage()] : [], [moreNewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 
@@ -317,14 +330,6 @@
           var slot = el("div", "guide-code-slot");
           sec.appendChild(slot);
           try { if (typeof refGuideFill === "function") refGuideFill(slot); } catch (e) { /* filled once that part has started */ }
-        }
-        // "Watch a 2-minute film instead" (1.7): the film opens over the tour,
-        // and the tour is still there, on this page, when the film is closed
-        if (pg.film) {
-          var fl = el("button", "guide-film-link", "Watch a 2-minute film instead");
-          fl.type = "button";
-          fl.addEventListener("click", function () { openFilm("tour"); });
-          sec.appendChild(fl);
         }
         track.appendChild(sec);
         var d = el("button", "guide-dot"); d.appendChild(el("i"));
@@ -562,11 +567,15 @@
     };
   })();
 
+  // 1.7: somebody new gets the tour over the real app instead of these
+  // picture pages (interactive-tour.js): it shows where to write and tap, and
+  // waits for them to do it. "Show the quick tour again" opens it too. The
+  // pages above stay for What is new.
   (function () {
     var replay = document.getElementById("guide-replay");
     if (replay) replay.addEventListener("click", function () {
       document.getElementById("sync-modal").classList.remove("show");
-      openGuide();
+      openCoach("replay");
     });
     var seen = null;
     try { seen = localStorage.getItem(GUIDE_KEY); } catch (e) { return; }
@@ -576,7 +585,18 @@
     // would not tell).
     if (!FIRST_VISIT) { try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {} return; }
     if (COPY_AT_LAUNCH) return;
-    openGuide();
+    // 13 Dec (Ahmed): somebody new first sees the steps with pictures; when
+    // they close them, the tour's welcome follows (a friend's code, "Show me"
+    // in the app, or Not now). Once only: a later first-visit start goes
+    // straight to the welcome.
+    var STEPS_KEY = "dia_todo_steps_first_v1", stepsSeen = null;
+    try { stepsSeen = localStorage.getItem(STEPS_KEY); } catch (e) {}
+    // once the lists are on the page: the tour points at them
+    setTimeout(function () {
+      if (stepsSeen || typeof openTutorial !== "function") { openCoach("first"); return; }
+      try { localStorage.setItem(STEPS_KEY, "1"); } catch (e) {}
+      openTutorial(0, function () { openCoach("first"); });
+    }, 0);
   })();
 
   // What is new, once, for somebody who had Do. before this version. A
@@ -600,7 +620,7 @@
     if (COPY_AT_LAUNCH || /^#ref=/.test(location.hash || "")) return;
     // once everything below has been set up: the pages ask what this device has
     setTimeout(function () {
-      if (document.querySelector(".modal-overlay.show, .guide.show, .cal-new")) return;
+      if (document.querySelector(".modal-overlay.show, .guide.show, .coach.show, .cal-new")) return;
       openGuide("news");
     }, 0);
   })();

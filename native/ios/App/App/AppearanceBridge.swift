@@ -37,6 +37,8 @@ public class AppearanceBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func set(_ call: CAPPluginCall) {
         let mode = call.getString("mode") ?? "auto"
         UserDefaults.standard.set(mode, forKey: Self.key)
+        // the share card (1.7) is another process, and follows the same choice
+        UserDefaults(suiteName: WidgetBridgePlugin.group)?.set(mode, forKey: Self.key)
         DispatchQueue.main.async { [weak self] in
             let window = self?.bridge?.viewController?.view.window
             if window?.overrideUserInterfaceStyle != Self.style(mode) {

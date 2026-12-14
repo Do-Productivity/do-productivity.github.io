@@ -176,6 +176,24 @@
     transition: opacity 0.15s;
   }
   .task-row:hover .task-datebtn { opacity: 1; }
+  /* Move to another list (1.7): an arrow, with the list picker laid over it */
+  .task-movebtn {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 4px;
+    color: var(--ink-faint);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+  }
+  .task-movebtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  [dir="rtl"] .task-movebtn svg { transform: scaleX(-1); }
+  .task-row:hover .task-movebtn, .task-movebtn:focus-within { opacity: 1; }
+  .task-movebtn:hover, .task-movebtn:focus-within { color: var(--ink); }
+  .task-move-pick { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .due-edit-row {
     display: flex;
     align-items: center;

@@ -358,7 +358,8 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "receipt", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pastedReferral", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
@@ -388,6 +389,33 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
                 host.present(sheet, animated: false)
             }
             #endif
+        }
+    }
+
+    /// A friend's referral link, left on the clipboard by the web page's
+    /// "Copy the code and get Do." button just before the App Store (1.7).
+    /// Asked once, on the very first open. Whether the clipboard holds a web
+    /// address is checked without reading it (no prompt); only then is it
+    /// read, which shows Apple's one "Allow Paste" question. Answers the
+    /// 8-character code found after #ref=, or nothing.
+    @objc func pastedReferral(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let board = UIPasteboard.general
+            guard board.hasStrings || board.hasURLs else { call.resolve([:]); return }
+            board.detectPatterns(for: [.probableWebURL]) { result in
+                guard case .success(let found) = result, found.contains(.probableWebURL) else {
+                    call.resolve([:]); return
+                }
+                DispatchQueue.main.async {
+                    let text = board.url?.absoluteString ?? board.string ?? ""
+                    guard text.contains("do-productivity.github.io"),
+                          let r = text.range(of: "#ref=([A-Za-z0-9-]{8,12})", options: .regularExpression) else {
+                        call.resolve([:]); return
+                    }
+                    let code = String(text[r].dropFirst(5))
+                    call.resolve(["code": code])
+                }
+            }
         }
     }
 

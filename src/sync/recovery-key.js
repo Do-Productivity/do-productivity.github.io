@@ -225,7 +225,7 @@
   // Run something once nothing else is in front of the person: the tour,
   // "what is new" and other sheets come first, and it waits for them.
   function whenClear(run, tries) {
-    if (document.querySelector(".modal-overlay.show, .guide.show, .cal-new")) {
+    if (document.querySelector(".modal-overlay.show, .guide.show, .coach.show, .cal-new")) {
       if ((tries || 0) < 600) setTimeout(function () { whenClear(run, (tries || 0) + 1); }, 1000);
       return;
     }
