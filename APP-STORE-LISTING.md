@@ -523,6 +523,40 @@ No new permissions are asked for.
 
 **Screenshots:** to decide with Ahmed. Plan 1.6 says lead with Today; new pictures would come from the 1.6 build in the Simulator.
 
+## 7h. Version 1.7: What's New, review notes, description and privacy answers (14 December 2026)
+
+Build: 1.7 (11).
+
+**What's New in This Version**
+
+```
+Cards that turn: swipe and your lists turn like real cards. Tap the front card, then Cards style, to choose Spin, Stack, Fan or Row. Put a photo on a list: one of your own, or one of 16 from nature.
+
+From any app to your list: highlight words in a message or on a page, tap Share and pick Do. The day and time are read for you.
+
+How long it takes: give a task a length or an end time, and your calendar keeps the whole block.
+
+Move a task: tap the arrow beside it and pick another list.
+
+New widgets: your lists, your calendar, or both, in every size. You choose what each one shows.
+
+Give a month, get a month: send a friend your code. When they subscribe, you both get a free month.
+```
+
+**Promotional text**
+
+```
+New: cards that turn, with your own photo on them. Add a task from any app with Share, give it a length, and move it between lists.
+```
+
+**Description:** in PRIVATE BY DESIGN, replace the line "- No advertising and no tracking." with:
+
+```
+- No advertising in the app.
+```
+
+**Notes for App Review and the App Privacy answers:** kept in Ahmed's own folder (To Do List App/whats-new-1.7/), not here.
+
 ## 8. What is left, in order
 
 Yours:

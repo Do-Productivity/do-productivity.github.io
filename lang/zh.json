@@ -1741,7 +1741,7 @@
 "Chapters": "章节",
 "Welcome": "欢迎",
 "<b>Never:</b> no email address, no advertising inside Do., and no advertising identifier unless you allow it when Apple asks. A name is asked for only in a shared list, and it is whatever you choose to type.": "<b>绝不：</b>不需要电子邮件地址，Do. 内没有广告，除非你在 Apple 询问时允许，否则不会使用广告标识符。只有共享清单会要求一个名字，而且是你自己选择输入的名字。",
-"<b>Which ad brought you,</b> in the iPhone app: if you came from an ad, AppsFlyer tells the ad network that Do. was installed, that a few steps were taken (the tour finished, a first task, the plans seen) and whether a plan was bought. Your phone's advertising identifier goes with it only if you allow it when Apple asks. If you say no, the ad network may still get a limited report without it. Never what you write, and never your lists.": "<b>哪个广告带你来的</b>（iPhone App）：如果你是从广告来的，AppsFlyer 会告诉该广告网络 Do. 已安装、完成了几个步骤（看完导览、第一个任务、看过方案），以及是否购买了方案。只有在 Apple 询问时你允许，手机的广告标识符才会一并发送。如果你不允许，广告网络仍可能收到一份不含该标识符的有限报告。绝不包括你写的内容，也绝不包括你的清单。",
+"<b>If you came from an ad,</b> in the iPhone app: the ad network may learn that Do. was installed, that a few steps were taken (the tour finished, a first task, the plans seen) and whether a plan was bought. Your phone's advertising identifier goes with it only if you allow it when Apple asks; otherwise the report is limited. Never what you write, and never your lists.": "<b>如果你是从广告来的</b>（iPhone App）：广告网络可能会得知 Do. 已安装、完成了几个步骤（看完导览、第一个任务、看过方案），以及是否购买了方案。只有在 Apple 询问时你允许，手机的广告标识符才会一并发送；否则报告内容有限。绝不包括你写的内容，也绝不包括你的列表。",
 "Your friend's code is in: your first month is free when you subscribe.": "好友的邀请码已填好：订阅后第一个月免费。",
 "Let us show you around, on your own screen. It takes a minute, and you write your first task as you go.": "我们在你自己的屏幕上带你看一圈。只要一分钟，顺便写下你的第一个任务。",
 "Tour": "导览",
