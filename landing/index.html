@@ -66,6 +66,10 @@
   h1 span { display: block; }
   .lead { font-size: clamp(17px, 2.1vw, 21px); color: var(--soft); max-width: 36em; margin: 22px auto 0; text-wrap: pretty; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin-top: 28px; }
+  .get { margin: 0 auto clamp(26px, 5vw, 44px); }
+  .btn.big { min-height: 60px; padding: 0 32px; font-size: 18px; }
+  .get-note { font-size: 14px; color: var(--soft); margin: 10px 0 0; }
+  @media (max-width: 420px) { .btn.big { width: 100%; padding: 0 18px; font-size: 17px; } }
   .soon { font-size: 14px; color: var(--soft); margin: 14px 0 0; }
 
   .soon b { color: var(--ink); }
@@ -298,12 +302,15 @@
 
 <main>
   <div class="wrap hero">
+    <div class="get" id="cta-top">
+      <a class="btn big" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8">Download Do. on the App Store</a>
+      <p class="get-note">Free download for iPhone &middot; No account, no ads</p>
+    </div>
     <p class="eyebrow">For every iPhone &middot; Made for iPhone Duo</p>
     <h1><span>Everything you do<i class="dot">.</i></span> <span>In one place<i class="dot">.</i></span></h1>
     <p class="lead">Reminders, notes, to-dos, your calendar and step-by-step plans, in one app. A card for every part of your life: work, personal, family, hobbies, anything. On iPhone Duo it follows the fold. Closed, one list. Open, all of them.</p>
-    <div class="cta" id="cta-top">
-      <a class="btn" href="https://apps.apple.com/app/apple-store/id6834582863?pt=117134584&amp;ct=website&amp;mt=8">Download on the App Store</a>
-      <a class="btn ghost" href="app/">Open Do. in your browser</a>
+    <div class="cta">
+      <a class="btn ghost" href="app/">Or open Do. in your browser</a>
     </div>
     <p class="soon"><b>Free for good</b> with your Personal list, your calendar, notes and one scheduled task. No account, no email, no ads. For every iPhone. The web version is free, with no sign-up.</p>
     <a class="play" href="#tutorial"><i aria-hidden="true">&#9654;</i><span>Watch how it works, in 2 minutes</span></a>
