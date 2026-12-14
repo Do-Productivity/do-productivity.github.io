@@ -299,6 +299,35 @@ else {
   }
 })();
 
+/* ── 11. the privacy files say "tracking" and "where" together ─────────── */
+/* Build 11 of 1.7 was refused (ITMS-91064, 15 Dec 2026): tracking was true
+   with no domains beside it. Apple wants both or neither, and each domain
+   bare: no scheme, no path, no slash at the end. */
+(function () {
+  var dir = path.join(here, "native", "ios", "App");
+  if (!fs.existsSync(dir)) return;
+  var seen = 0, bad = [];
+  fs.readdirSync(dir).forEach(function (target) {
+    var f = path.join(dir, target, "PrivacyInfo.xcprivacy");
+    if (!fs.existsSync(f)) return;
+    seen++;
+    var xml = fs.readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    var on = /<key>NSPrivacyTracking<\/key>\s*<true\s*\/>/.test(xml);
+    var list = /<key>NSPrivacyTrackingDomains<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(xml);
+    var domains = list ? (list[1].match(/<string>[\s\S]*?<\/string>/g) || []).map(function (d) {
+      return d.replace(/<\/?string>/g, "");
+    }) : [];
+    if (on && !domains.length) bad.push(target + ": tracking is true but no domain is listed");
+    if (!on && domains.length) bad.push(target + ": domains are listed but tracking is not true");
+    domains.forEach(function (d) {
+      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) bad.push(target + ": not a bare domain: " + d);
+    });
+  });
+  if (!seen) return;
+  if (bad.length) fail("a privacy file Apple would refuse", bad.join("\n      "));
+  else note("privacy files", seen + " checked");
+})();
+
 var kb = Math.round(html.length / 1024);
 note("index.html", kb + " KB");
 if (kb > 900) warn("index.html is getting large", kb + " KB");
