@@ -103,7 +103,7 @@ async function apnsJwt(): Promise<string> {
 
 // Sends the alert to the owner's phone. Never throws: a missed alert must not
 // change how Apple's notice is answered. Returns Apple's status, or 0.
-export async function tellOwner(alert: { title: string; body: string }): Promise<number> {
+export async function tellOwner(alert: { title: string; body: string }, thread = "do-sales"): Promise<number> {
   try {
     const token = (Deno.env.get("OWNER_PUSH_TOKEN") || "").trim().toLowerCase();
     if (!/^[0-9a-f]{64,200}$/.test(token)) return 0;
@@ -115,7 +115,7 @@ export async function tellOwner(alert: { title: string; body: string }): Promise
         "apns-priority": "10", "apns-expiration": String(Math.floor(Date.now() / 1000) + 86400),
         "content-type": "application/json",
       },
-      body: JSON.stringify({ aps: { alert, sound: "default", "thread-id": "do-sales" } }),
+      body: JSON.stringify({ aps: { alert, sound: "default", "thread-id": thread } }),
       signal: AbortSignal.timeout(8000),
     });
     return r.status;
