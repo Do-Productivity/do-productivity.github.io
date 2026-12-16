@@ -1914,5 +1914,6 @@
 "Unpinned.": "已取消固定。",
 "Arrange cards": "排列卡片",
 "Arrange & pin": "排列和固定",
-"Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "上下拖动卡片即可移动。点按书签可将其固定在顶部或底部。"
+"Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "上下拖动卡片即可移动。点按书签可将其固定在顶部或底部。",
+"Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom.": "按住卡片，然后上下拖动。点按书签可将其固定在顶部或底部。"
 }

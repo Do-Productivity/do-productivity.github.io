@@ -1914,5 +1914,6 @@
 "Unpinned.": "Ya no está fijada.",
 "Arrange cards": "Ordenar tarjetas",
 "Arrange & pin": "Ordenar y fijar",
-"Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "Arrastra una tarjeta arriba o abajo para moverla. Toca su marcador para fijarla arriba o abajo."
+"Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "Arrastra una tarjeta arriba o abajo para moverla. Toca su marcador para fijarla arriba o abajo.",
+"Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom.": "Mantén pulsada una tarjeta y arrástrala arriba o abajo. Toca su marcador para fijarla arriba o abajo."
 }

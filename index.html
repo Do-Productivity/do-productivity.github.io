@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3OTkiIW2P6w/NL3n03z6/LNl7oEw5tL6f8btY/2UyIU=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S2IbBVPYVbTsCbpuERfPKUjKyqHcxiMDFoy24/V0mtg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -2722,80 +2722,89 @@
   .picker-tile.arrange-tile { grid-column: auto; }
   /* ── The Arrange screen (1.8) ────────────────────────────
      Holding a card lays them all out, one under the other, to be dragged
-     into any order and pinned with the bookmark in their corner. */
+     into any order and pinned with the bookmark in their corner. Clear of
+     every edge of the screen (the Duo unfolded keeps its status column down
+     the right side), with Done at the foot where a thumb is. */
   .arrange {
     position: fixed; inset: 0; z-index: 400;
-    display: flex; flex-direction: column;
+    display: flex; flex-direction: column; align-items: center;
     background: var(--paper);
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    padding: max(env(safe-area-inset-top, 0px), 14px) max(env(safe-area-inset-right, 0px), 16px)
+             max(env(safe-area-inset-bottom, 0px), 12px) max(env(safe-area-inset-left, 0px), 16px);
     opacity: 0; transform: translateY(14px);
     transition: opacity .2s ease, transform .22s ease;
   }
   .arrange.show { opacity: 1; transform: none; }
-  .ar-head { display: flex; align-items: center; justify-content: space-between; margin: 6px 2px 6px; }
-  .ar-title { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--ink); letter-spacing: -.2px; }
+  .ar-head, .ar-list, .ar-foot { width: 100%; max-width: 560px; }
+  .ar-head { flex: none; margin: 8px 0 12px; padding: 0 2px; }
+  .ar-title { display: block; font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--ink); letter-spacing: -.2px; }
   .ar-dot { color: var(--red); }
+  .ar-hint { font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--ink-soft); margin-top: 4px; }
+  .ar-list {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: 9px; padding: 4px 2px 12px;
+  }
+  .ar-foot { flex: none; padding-top: 10px; }
   .ar-done {
-    border: none; cursor: pointer; border-radius: 999px; padding: 10px 20px;
-    font-family: var(--sans); font-size: 15px; font-weight: 700;
+    display: block; width: 100%; height: 52px; border: none; cursor: pointer; border-radius: 16px;
+    font-family: var(--sans); font-size: 16px; font-weight: 700;
     background: var(--ink); color: var(--paper);
   }
-  .ar-hint { font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--ink-soft); margin: 0 2px 14px; max-width: 520px; }
-  .ar-list {
-    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 20px;
-  }
   .ar-card {
-    position: relative; flex: none; height: 78px; border-radius: 16px;
-    padding: 13px 64px 12px 18px; box-sizing: border-box; color: #fff;
+    position: relative; flex: none; height: var(--arh, 76px); border-radius: 16px;
+    padding: 0 64px 0 18px; box-sizing: border-box; color: #fff;
+    display: flex; flex-direction: column; justify-content: center;
     background: linear-gradient(165deg, var(--ca) -45%, var(--cb) 135%);
-    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 8px 16px -8px rgba(var(--shade-rgb), .38);
-    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 6px 14px -8px rgba(var(--shade-rgb), .38);
+    touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     cursor: grab;
-    transition: transform .18s ease, box-shadow .18s ease;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+    will-change: transform;
   }
-  .ar-card.focus { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px rgba(var(--ink-rgb), .7), 0 8px 16px -8px rgba(var(--shade-rgb), .38); }
-  .ar-list.dragging .ar-card { transition: transform .16s ease; }
+  .ar-list.still .ar-card { transition: none; }
+  .ar-card.focus { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px rgba(var(--ink-rgb), .7); }
   .ar-card.lifted {
-    z-index: 5; transition: none; cursor: grabbing;
-    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 18px 30px -10px rgba(var(--shade-rgb), .55);
+    z-index: 5; transition: box-shadow .18s ease; cursor: grabbing;
+    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 20px 32px -12px rgba(var(--shade-rgb), .6);
   }
-  .ar-name { display: block; font-family: var(--serif); font-size: 23px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+  .ar-card.landing { z-index: 5; transition: transform .19s cubic-bezier(.2, .8, .2, 1); }
+  .ar-name { display: block; font-family: var(--serif); font-size: 22px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
   .ar-ndot { opacity: .55; }
-  .ar-sub { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 2px; opacity: .85; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ar-where { position: absolute; left: 18px; bottom: 8px; font-family: var(--sans); font-size: 10.5px; font-weight: 700; opacity: .9; }
-  .ar-card.pinned .ar-sub { display: none; }
+  .ar-sub { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; opacity: .85; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ar-card.pinned .ar-sub { font-weight: 700; letter-spacing: .6px; opacity: .95; }
+  .ar-list.tight .ar-name { font-size: 19px; }
+  .ar-list.tight .ar-sub { display: none; }
   /* the bookmark: a faint outline to tap, burgundy once pinned */
   .ar-pin {
-    position: absolute; top: 0; right: 6px; width: 52px; height: 64px;
+    position: absolute; top: 0; right: 6px; width: 54px; height: 100%;
     border: none; background: transparent; padding: 0; cursor: pointer;
     display: flex; justify-content: center; align-items: flex-start;
   }
   .ar-pin::before {
-    content: ""; width: 22px; height: 34px;
+    content: ""; width: 20px; height: min(32px, 55%);
     background: rgba(255, 255, 255, .34);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
   }
   .ar-card.pinned .ar-pin::before {
-    width: 28px; height: 50px; background: #7d1f30;
-    clip-path: none;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, .32);
+    width: 26px; height: min(46px, 75%); background: #7d1f30;
+    clip-path: none; box-shadow: 0 2px 5px rgba(0, 0, 0, .32);
   }
   .ar-menu {
-    position: absolute; top: 52px; right: 10px; z-index: 8;
-    display: flex; flex-direction: column; min-width: 160px;
+    position: absolute; top: calc(100% - 8px); right: 10px; z-index: 8;
+    display: flex; flex-direction: column; min-width: 170px;
     background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
     box-shadow: 0 12px 26px -8px rgba(var(--shade-rgb), .5); overflow: hidden;
   }
+  .ar-card.menu-open { z-index: 6; }
+  .ar-menu.up { top: auto; bottom: calc(100% - 8px); }
   .ar-menu button {
     border: none; background: transparent; cursor: pointer; text-align: left;
-    padding: 12px 14px; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--ink);
+    padding: 13px 15px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink);
   }
   .ar-menu button + button { border-top: 1px solid var(--rule); }
   .ar-menu button.on { color: #7d1f30; }
   .ar-menu button.on::after { content: "  \2713"; }
-  /* the last card's menu opens upwards, inside the screen */
-  .ar-card:last-child .ar-menu, .ar-card:nth-last-child(2) .ar-menu { top: auto; bottom: 52px; }
   body.arranging { overflow: hidden; }
   .fan-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   /* ── Export modal ────────────────────────── */
@@ -10444,7 +10453,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1719";
+  var BUILD = "2026-12-16-1725";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -15733,15 +15742,20 @@
       return Array.isArray(v) ? v.filter(function (s) { return typeof s === "string"; }) : [];
     } catch (e) { return []; }
   }
-  function saveArrangement(ids, pins) {
+  // Kept the moment it changes; the deck and the columns are only dealt
+  // again when the Arrange screen closes, so a drag never waits on them.
+  function storeArrangement(ids, pins) {
     try {
       localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
       localStorage.setItem(PINS_KEY, JSON.stringify({ top: pins.top, bottom: pins.bottom }));
     } catch (e) {}
+  }
+  function applyArrangement() {
     var cur = localStorage.getItem(MTAB_KEY) || PANEL_IDS[0];
     rebuildPanelIndex();
     setMobileTab(cur);                 // the deck is dealt again in the new order
   }
+
   // The columns follow the same order. Panels are only moved when they are
   // out of order: moving one loses its scroll and anything focused in it.
   function orderPanels() {
@@ -20465,9 +20479,16 @@
   // ── Arranging the cards (1.8) ────────────────────────────
   // Hold a card in the deck (or tap "Arrange & pin" in Colours & more) and
   // the cards are laid out one under the other, in their own colours, to be
-  // put in any order by dragging, and pinned to the top or the bottom with
-  // the bookmark in their corner (Ahmed, 16 Dec 2026). Every change is kept
-  // the moment it is made; Done only closes. Pinned cards stay at their end.
+  // put in any order and pinned to the top or the bottom with the bookmark
+  // in their corner (Ahmed, 16 Dec 2026). Pinned cards stay at their end.
+  //
+  // Lessons from his Duo: Done is a wide button at the foot, clear of the
+  // screen's edges (unfolded, the status column runs down the right side,
+  // over where a top-right Done was). The cards shrink to fit the screen so
+  // all of them can be seen; when even that is not enough the list scrolls
+  // with an ordinary swipe, and a card is only taken up once it has been
+  // held for a moment. Changes are kept at once, but the deck and the
+  // columns are dealt again only on Done, so a drag never waits on them.
   var arrangeOpen = null;
 
   function openArrange(focusId) {
@@ -20480,6 +20501,7 @@
     }
     var ids = PANEL_IDS.slice();
     var pins = loadPins();
+    var dirty = false;
 
     var ov = mk("div", "arrange");
     ov.setAttribute("role", "dialog");
@@ -20487,13 +20509,15 @@
     var head = mk("div", "ar-head");
     var ttl = mk("span", "ar-title", "Arrange cards");
     ttl.appendChild(mk("span", "ar-dot", "."));
-    var done = mk("button", "ar-done", "Done");
     head.appendChild(ttl);
-    head.appendChild(done);
+    head.appendChild(mk("div", "ar-hint", "Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom."));
     ov.appendChild(head);
-    ov.appendChild(mk("div", "ar-hint", "Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom."));
     var list = mk("div", "ar-list");
     ov.appendChild(list);
+    var foot = mk("div", "ar-foot");
+    var done = mk("button", "ar-done", "Done");
+    foot.appendChild(done);
+    ov.appendChild(foot);
     document.body.appendChild(ov);
     document.body.classList.add("arranging");
     arrangeOpen = ov;
@@ -20511,11 +20535,22 @@
     }
     function keep() {
       settle();
-      saveArrangement(ids, pins);
-      draw();
+      storeArrangement(ids, pins);
+      dirty = true;
     }
 
-    function closeMenus() { [].forEach.call(list.querySelectorAll(".ar-menu"), function (m) { m.remove(); }); }
+    function closeMenus() {
+      [].forEach.call(list.querySelectorAll(".ar-menu"), function (m) { m.parentNode.classList.remove("menu-open"); m.remove(); });
+    }
+
+    // as tall as fits, so every card can be seen without scrolling
+    function fit() {
+      var n = ids.length || 1, gap = 9;
+      var room = list.clientHeight - 8;
+      var h = Math.floor((room - gap * (n - 1)) / n);
+      list.style.setProperty("--arh", Math.max(52, Math.min(78, h)) + "px");
+      list.classList.toggle("tight", h < 66);
+    }
 
     function draw() {
       list.textContent = "";
@@ -20530,9 +20565,8 @@
         var name = mk("span", "ar-name", meta.title);
         name.appendChild(mk("span", "ar-ndot", "."));
         card.appendChild(name);
-        card.appendChild(mk("span", "ar-sub", meta.sub));
         var where = pinned(id);
-        if (where) card.appendChild(mk("span", "ar-where", where === "top" ? "Pinned to the top" : "Pinned to the bottom"));
+        card.appendChild(mk("span", "ar-sub", where ? (where === "top" ? "Pinned to the top" : "Pinned to the bottom") : meta.sub));
         var pb = mk("button", "ar-pin");
         pb.setAttribute("aria-label", where ? (where === "top" ? "Pinned to the top" : "Pinned to the bottom") : "Pin");
         pb.addEventListener("click", function (e) {
@@ -20553,91 +20587,159 @@
               if (o[0] === "top") { pins.top.unshift(id); ids.unshift(id); }
               else if (o[0] === "bottom") { pins.bottom.push(id); ids.push(id); }
               else {
-                // unpinned: it stays where it was, just past the pinned ones
+                // unpinned: it stays near where it was, just past the pinned ones
                 var lastTop = 0;
                 ids.forEach(function (x, i) { if (pins.top.indexOf(x) >= 0) lastTop = i + 1; });
                 ids.splice(lastTop, 0, id);
               }
               keep();
+              draw();
             });
             menu.appendChild(b);
           });
-          menu.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
           card.appendChild(menu);
+          card.classList.add("menu-open");     // above the card under it
+          // the menu opens upwards when there is no room under the card
+          var lr = list.getBoundingClientRect(), mr = menu.getBoundingClientRect();
+          if (mr.bottom > lr.bottom) menu.classList.add("up");
         });
-        pb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
         card.appendChild(pb);
         if (id === focusId) card.classList.add("focus");
         list.appendChild(card);
       });
+      fit();
     }
     draw();
     focusId = null;   // only the first drawing marks the card that was held
+    window.addEventListener("resize", fit);
 
     // ── dragging ──
-    var drag = null;
-    list.addEventListener("pointerdown", function (e) {
-      if (drag || !e.isPrimary) return;
-      var card = e.target.closest && e.target.closest(".ar-card");
-      if (!card) { closeMenus(); return; }
+    // A touch becomes a drag only after it has been held still for a
+    // moment; before that it is the list's to scroll. A mouse drags at once.
+    var drag = null, pending = null, raf = 0;
+    function onControl(t) { return t.closest && t.closest(".ar-pin, .ar-menu"); }
+
+    function begin(card, y) {
       closeMenus();
       var cards = [].slice.call(list.querySelectorAll(".ar-card"));
       var from = cards.indexOf(card);
-      var r0 = cards[0].getBoundingClientRect();
-      var slot = cards.length > 1 ? cards[1].getBoundingClientRect().top - r0.top : r0.height;
-      drag = { id: e.pointerId, card: card, cards: cards, from: from, to: from, y0: e.clientY,
-               slot: slot, scroll0: list.scrollTop, moved: false };
-      try { list.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    list.addEventListener("pointermove", function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var dy = e.clientY - drag.y0 + (list.scrollTop - drag.scroll0);
-      if (!drag.moved) {
-        if (Math.abs(dy) < 6) return;
-        drag.moved = true;
-        drag.card.classList.add("lifted");
-        list.classList.add("dragging");
-        haptic("LIGHT");
-      }
-      drag.card.style.transform = "translateY(" + dy + "px) scale(1.03)";
-      var to = Math.max(0, Math.min(drag.cards.length - 1, drag.from + Math.round(dy / drag.slot)));
-      if (to !== drag.to) { drag.to = to; haptic("LIGHT"); }
-      drag.cards.forEach(function (c, i) {
-        if (c === drag.card) return;
-        var shift = 0;
-        if (drag.from < to && i > drag.from && i <= to) shift = -drag.slot;
-        if (drag.from > to && i < drag.from && i >= to) shift = drag.slot;
-        c.style.transform = shift ? "translateY(" + shift + "px)" : "";
-      });
+      if (from < 0) return;
+      var slot = cards.length > 1 ? cards[1].offsetTop - cards[0].offsetTop : card.offsetHeight;
+      drag = { card: card, cards: cards, from: from, to: from, y0: y, y: y, slot: slot, scroll0: list.scrollTop };
+      card.classList.add("lifted");
+      list.classList.add("dragging");
+      haptic("MEDIUM");
+      loop();
+    }
+    function loop() {
+      if (!drag) return;
       // near an edge of the list, it scrolls along under the finger
       var lr = list.getBoundingClientRect();
-      if (e.clientY < lr.top + 40) list.scrollTop -= 8;
-      else if (e.clientY > lr.bottom - 40) list.scrollTop += 8;
-    });
-    function drop(e) {
-      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.y < lr.top + 44) list.scrollTop -= Math.ceil((lr.top + 44 - drag.y) / 6);
+      else if (drag.y > lr.bottom - 44) list.scrollTop += Math.ceil((drag.y - lr.bottom + 44) / 6);
+      var dy = drag.y - drag.y0 + (list.scrollTop - drag.scroll0);
+      var lo = -drag.from * drag.slot, hi = (drag.cards.length - 1 - drag.from) * drag.slot;
+      dy = Math.max(lo - 12, Math.min(hi + 12, dy));
+      drag.card.style.transform = "translate3d(0," + dy + "px,0) scale(1.02)";
+      var to = Math.max(0, Math.min(drag.cards.length - 1, drag.from + Math.round(dy / drag.slot)));
+      if (to !== drag.to) {
+        drag.to = to;
+        haptic("LIGHT");
+        drag.cards.forEach(function (c, i) {
+          if (c === drag.card) return;
+          var shift = 0;
+          if (drag.from < to && i > drag.from && i <= to) shift = -drag.slot;
+          if (drag.from > to && i < drag.from && i >= to) shift = drag.slot;
+          c.style.transform = shift ? "translate3d(0," + shift + "px,0)" : "";
+        });
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function finish() {
+      if (!drag) return;
       var d = drag;
       drag = null;
-      try { list.releasePointerCapture(e.pointerId); } catch (err) {}
-      list.classList.remove("dragging");
-      if (!d.moved) return;
-      var moving = d.card._id;
-      ids = ids.filter(function (x) { return x !== moving; });
-      ids.splice(d.to, 0, moving);
-      keep();
+      cancelAnimationFrame(raf);
+      // it glides into its place, and only then is the list put in order
+      d.card.classList.remove("lifted");
+      d.card.classList.add("landing");
+      d.card.style.transform = "translate3d(0," + (d.to - d.from) * d.slot + "px,0)";
+      setTimeout(function () {
+        list.classList.add("still");
+        d.cards.forEach(function (c) { c.style.transform = ""; });
+        d.card.classList.remove("landing");
+        list.classList.remove("dragging");
+        if (d.to !== d.from) {
+          var moving = d.card._id;
+          ids = ids.filter(function (x) { return x !== moving; });
+          ids.splice(d.to, 0, moving);
+          var before = ids.join(",");
+          keep();
+          if (ids.join(",") !== before) draw();          // it tried to pass a pinned card
+          else list.insertBefore(d.card, list.children[d.to + (d.to > d.from ? 1 : 0)] || null);
+        }
+        void list.offsetWidth;
+        list.classList.remove("still");
+      }, 190);
     }
-    list.addEventListener("pointerup", drop);
-    list.addEventListener("pointercancel", drop);
+
+    list.addEventListener("touchstart", function (e) {
+      if (drag || e.touches.length > 1 || onControl(e.target)) return;
+      var card = e.target.closest && e.target.closest(".ar-card");
+      if (!card) { closeMenus(); return; }
+      var t = e.touches[0];
+      pending = { card: card, x: t.clientX, y: t.clientY, timer: setTimeout(function () {
+        if (pending) { var p = pending; pending = null; begin(p.card, p.y); }
+      }, 170) };
+    }, { passive: true });
+    list.addEventListener("touchmove", function (e) {
+      var t = e.touches[0];
+      if (drag) { e.preventDefault(); drag.y = t.clientY; return; }
+      if (pending && (Math.abs(t.clientY - pending.y) > 8 || Math.abs(t.clientX - pending.x) > 8)) {
+        clearTimeout(pending.timer); pending = null;   // a swipe: the list scrolls
+      }
+    }, { passive: false });
+    function touchEnd() {
+      if (pending) { clearTimeout(pending.timer); pending = null; }
+      finish();
+    }
+    list.addEventListener("touchend", touchEnd);
+    list.addEventListener("touchcancel", touchEnd);
+    // a mouse (the web, an iPad with a trackpad)
+    list.addEventListener("mousedown", function (e) {
+      if (e.button !== 0 || drag || onControl(e.target)) return;
+      var card = e.target.closest && e.target.closest(".ar-card");
+      if (!card) { closeMenus(); return; }
+      e.preventDefault();
+      var y0 = e.clientY, started = false;
+      function mm(ev) {
+        if (!started && Math.abs(ev.clientY - y0) > 4) { started = true; begin(card, y0); }
+        if (drag) drag.y = ev.clientY;
+      }
+      function mu() {
+        window.removeEventListener("mousemove", mm);
+        window.removeEventListener("mouseup", mu);
+        finish();
+      }
+      window.addEventListener("mousemove", mm);
+      window.addEventListener("mouseup", mu);
+    });
 
     function close() {
       if (!arrangeOpen) return;
       arrangeOpen = null;
+      if (drag) finish();
+      window.removeEventListener("resize", fit);
       document.body.classList.remove("arranging");
       ov.classList.remove("show");
+      if (dirty) applyArrangement();
       setTimeout(function () { ov.remove(); }, 220);
     }
     done.addEventListener("click", function () { haptic("LIGHT"); close(); });
-    ov.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    document.addEventListener("keydown", function esc(e) {
+      if (!arrangeOpen) { document.removeEventListener("keydown", esc); return; }
+      if (e.key === "Escape") close();
+    });
   }
   // ── Share a copy ─────────────────────────────────────────
   // A list or a note, handed to someone as words, as a page, or as a link

@@ -49,15 +49,20 @@
       return Array.isArray(v) ? v.filter(function (s) { return typeof s === "string"; }) : [];
     } catch (e) { return []; }
   }
-  function saveArrangement(ids, pins) {
+  // Kept the moment it changes; the deck and the columns are only dealt
+  // again when the Arrange screen closes, so a drag never waits on them.
+  function storeArrangement(ids, pins) {
     try {
       localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
       localStorage.setItem(PINS_KEY, JSON.stringify({ top: pins.top, bottom: pins.bottom }));
     } catch (e) {}
+  }
+  function applyArrangement() {
     var cur = localStorage.getItem(MTAB_KEY) || PANEL_IDS[0];
     rebuildPanelIndex();
     setMobileTab(cur);                 // the deck is dealt again in the new order
   }
+
   // The columns follow the same order. Panels are only moved when they are
   // out of order: moving one loses its scroll and anything focused in it.
   function orderPanels() {

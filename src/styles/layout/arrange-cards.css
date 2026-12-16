@@ -1,78 +1,87 @@
   /* ── The Arrange screen (1.8) ────────────────────────────
      Holding a card lays them all out, one under the other, to be dragged
-     into any order and pinned with the bookmark in their corner. */
+     into any order and pinned with the bookmark in their corner. Clear of
+     every edge of the screen (the Duo unfolded keeps its status column down
+     the right side), with Done at the foot where a thumb is. */
   .arrange {
     position: fixed; inset: 0; z-index: 400;
-    display: flex; flex-direction: column;
+    display: flex; flex-direction: column; align-items: center;
     background: var(--paper);
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    padding: max(env(safe-area-inset-top, 0px), 14px) max(env(safe-area-inset-right, 0px), 16px)
+             max(env(safe-area-inset-bottom, 0px), 12px) max(env(safe-area-inset-left, 0px), 16px);
     opacity: 0; transform: translateY(14px);
     transition: opacity .2s ease, transform .22s ease;
   }
   .arrange.show { opacity: 1; transform: none; }
-  .ar-head { display: flex; align-items: center; justify-content: space-between; margin: 6px 2px 6px; }
-  .ar-title { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--ink); letter-spacing: -.2px; }
+  .ar-head, .ar-list, .ar-foot { width: 100%; max-width: 560px; }
+  .ar-head { flex: none; margin: 8px 0 12px; padding: 0 2px; }
+  .ar-title { display: block; font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--ink); letter-spacing: -.2px; }
   .ar-dot { color: var(--red); }
+  .ar-hint { font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--ink-soft); margin-top: 4px; }
+  .ar-list {
+    flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: 9px; padding: 4px 2px 12px;
+  }
+  .ar-foot { flex: none; padding-top: 10px; }
   .ar-done {
-    border: none; cursor: pointer; border-radius: 999px; padding: 10px 20px;
-    font-family: var(--sans); font-size: 15px; font-weight: 700;
+    display: block; width: 100%; height: 52px; border: none; cursor: pointer; border-radius: 16px;
+    font-family: var(--sans); font-size: 16px; font-weight: 700;
     background: var(--ink); color: var(--paper);
   }
-  .ar-hint { font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--ink-soft); margin: 0 2px 14px; max-width: 520px; }
-  .ar-list {
-    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 20px;
-  }
   .ar-card {
-    position: relative; flex: none; height: 78px; border-radius: 16px;
-    padding: 13px 64px 12px 18px; box-sizing: border-box; color: #fff;
+    position: relative; flex: none; height: var(--arh, 76px); border-radius: 16px;
+    padding: 0 64px 0 18px; box-sizing: border-box; color: #fff;
+    display: flex; flex-direction: column; justify-content: center;
     background: linear-gradient(165deg, var(--ca) -45%, var(--cb) 135%);
-    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 8px 16px -8px rgba(var(--shade-rgb), .38);
-    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 6px 14px -8px rgba(var(--shade-rgb), .38);
+    touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     cursor: grab;
-    transition: transform .18s ease, box-shadow .18s ease;
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+    will-change: transform;
   }
-  .ar-card.focus { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px rgba(var(--ink-rgb), .7), 0 8px 16px -8px rgba(var(--shade-rgb), .38); }
-  .ar-list.dragging .ar-card { transition: transform .16s ease; }
+  .ar-list.still .ar-card { transition: none; }
+  .ar-card.focus { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px rgba(var(--ink-rgb), .7); }
   .ar-card.lifted {
-    z-index: 5; transition: none; cursor: grabbing;
-    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 18px 30px -10px rgba(var(--shade-rgb), .55);
+    z-index: 5; transition: box-shadow .18s ease; cursor: grabbing;
+    box-shadow: inset 0 .75px 0 rgba(255, 255, 255, .42), 0 20px 32px -12px rgba(var(--shade-rgb), .6);
   }
-  .ar-name { display: block; font-family: var(--serif); font-size: 23px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+  .ar-card.landing { z-index: 5; transition: transform .19s cubic-bezier(.2, .8, .2, 1); }
+  .ar-name { display: block; font-family: var(--serif); font-size: 22px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
   .ar-ndot { opacity: .55; }
-  .ar-sub { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 2px; opacity: .85; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ar-where { position: absolute; left: 18px; bottom: 8px; font-family: var(--sans); font-size: 10.5px; font-weight: 700; opacity: .9; }
-  .ar-card.pinned .ar-sub { display: none; }
+  .ar-sub { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; opacity: .85; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ar-card.pinned .ar-sub { font-weight: 700; letter-spacing: .6px; opacity: .95; }
+  .ar-list.tight .ar-name { font-size: 19px; }
+  .ar-list.tight .ar-sub { display: none; }
   /* the bookmark: a faint outline to tap, burgundy once pinned */
   .ar-pin {
-    position: absolute; top: 0; right: 6px; width: 52px; height: 64px;
+    position: absolute; top: 0; right: 6px; width: 54px; height: 100%;
     border: none; background: transparent; padding: 0; cursor: pointer;
     display: flex; justify-content: center; align-items: flex-start;
   }
   .ar-pin::before {
-    content: ""; width: 22px; height: 34px;
+    content: ""; width: 20px; height: min(32px, 55%);
     background: rgba(255, 255, 255, .34);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
   }
   .ar-card.pinned .ar-pin::before {
-    width: 28px; height: 50px; background: #7d1f30;
-    clip-path: none;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, .32);
+    width: 26px; height: min(46px, 75%); background: #7d1f30;
+    clip-path: none; box-shadow: 0 2px 5px rgba(0, 0, 0, .32);
   }
   .ar-menu {
-    position: absolute; top: 52px; right: 10px; z-index: 8;
-    display: flex; flex-direction: column; min-width: 160px;
+    position: absolute; top: calc(100% - 8px); right: 10px; z-index: 8;
+    display: flex; flex-direction: column; min-width: 170px;
     background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
     box-shadow: 0 12px 26px -8px rgba(var(--shade-rgb), .5); overflow: hidden;
   }
+  .ar-card.menu-open { z-index: 6; }
+  .ar-menu.up { top: auto; bottom: calc(100% - 8px); }
   .ar-menu button {
     border: none; background: transparent; cursor: pointer; text-align: left;
-    padding: 12px 14px; font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--ink);
+    padding: 13px 15px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink);
   }
   .ar-menu button + button { border-top: 1px solid var(--rule); }
   .ar-menu button.on { color: #7d1f30; }
   .ar-menu button.on::after { content: "  \2713"; }
-  /* the last card's menu opens upwards, inside the screen */
-  .ar-card:last-child .ar-menu, .ar-card:nth-last-child(2) .ar-menu { top: auto; bottom: 52px; }
   body.arranging { overflow: hidden; }
   .fan-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
