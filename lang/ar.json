@@ -1869,5 +1869,16 @@
 "Keep a code, a password or anything just for you. Only you can open it.": "احفظ رمزًا أو كلمة مرور أو أي شيء يخصك وحدك. لا يفتحه أحد سواك.",
 "Put back": "أعِده",
 "inside": "بالداخل",
-"Open": "مفتوح"
+"Open": "مفتوح",
+"Add a picture": "أضف صورة",
+"Take this picture off": "أزل هذه الصورة",
+"That picture could not be read.": "تعذّرت قراءة هذه الصورة.",
+"Six pictures fit on one note.": "تتسع الملاحظة الواحدة لست صور.",
+"Picture": "صورة",
+"The picture could not be kept on this iPhone.": "تعذّر حفظ الصورة على هذا الـ iPhone.",
+"Open picture": "افتح الصورة",
+"+ Picture": "+ صورة",
+"Add a picture to this note": "أضف صورة إلى هذه الملاحظة",
+"Pictures in notes come with a plan.": "الصور في الملاحظات متاحة مع الاشتراك.",
+"Remove picture": "أزل الصورة"
 }

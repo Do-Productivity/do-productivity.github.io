@@ -148,8 +148,40 @@
     var select = el("select", "note-link-select");
     var addBtn = el("button", "note-add-btn", "Add");
     composeRow.appendChild(select);
+    // 1.8: a picture on the note, on the iPhone app only
+    var picBtn = el("button", "note-picbtn");
+    picBtn.type = "button";
+    picBtn.title = "Add a picture";
+    picBtn.setAttribute("aria-label", "Add a picture");
+    picBtn.appendChild(el("span", "note-picbtn-icon", "\uD83D\uDCF7"));
+    if (notePics.available()) composeRow.appendChild(picBtn);
     composeRow.appendChild(addBtn);
     compose.appendChild(composeRow);
+    var pending = [];                     // pictures waiting for Add
+    var pendingStrip = el("div", "note-pics pending");
+    compose.appendChild(pendingStrip);
+    function drawPending() {
+      pendingStrip.textContent = "";
+      pending.forEach(function (p, i) {
+        var t = el("span", "note-pic");
+        t.style.backgroundImage = 'url("' + p.url + '")';
+        var x = el("button", "note-pic-x", "\u00D7");
+        x.title = "Take this picture off";
+        x.setAttribute("aria-label", "Take this picture off");
+        x.addEventListener("click", function () { pending.splice(i, 1); drawPending(); syncComposeState(); });
+        t.appendChild(x);
+        pendingStrip.appendChild(t);
+      });
+    }
+    function takePending(p) {
+      if (!p) { flashStatus("That picture could not be read."); return; }
+      if (pending.length >= 6) { flashStatus("Six pictures fit on one note."); return; }
+      pending.push(p); drawPending(); syncComposeState();
+    }
+    picBtn.addEventListener("click", function () {
+      if (!mayAddPicture()) return;
+      notePics.pick(takePending);
+    });
     var composeHint = el("div", "note-hint");
     compose.appendChild(composeHint);
     select.addEventListener("change", function () { syncComposeState(); });
@@ -246,6 +278,7 @@
       var has = taskCount === undefined ? openTasks().length : taskCount;
       var ready = !!select.value;
       addBtn.disabled = !ready;
+      picBtn.disabled = !has;
       select.disabled = !has;
       input.disabled = !has;
       input.placeholder = has
@@ -388,6 +421,21 @@
         }
         body.appendChild(textNode);
 
+        // 1.8: the note's pictures, on this iPhone
+        var pics = notePics.of(note.id);
+        if (pics.length) {
+          var strip = el("div", "note-pics");
+          pics.forEach(function (p) {
+            var t = el("button", "note-pic");
+            t.style.backgroundImage = 'url("' + p.url + '")';
+            t.title = "Open picture";
+            t.setAttribute("aria-label", "Open picture");
+            t.addEventListener("click", function () { openNotePicture(note.id, p.id); });
+            strip.appendChild(t);
+          });
+          body.appendChild(strip);
+        }
+
         var foot = el("div", "note-foot");
         if (note.taskId) {
           var linked = taskById(note.taskId);
@@ -410,6 +458,21 @@
           shareNote.title = "Send someone a copy of this note";
           shareNote.addEventListener("click", function () { openShareSheet({ kind: "note", id: note.id }); });
           foot.appendChild(shareNote);
+          if (notePics.available() && !note.done && notePics.room(note.id) > 0) {
+            var addPic = el("button", "note-sharebtn note-addpic", "+ Picture");
+            addPic.title = "Add a picture to this note";
+            addPic.addEventListener("click", function () {
+              if (!mayAddPicture()) return;
+              notePics.pick(function (p) {
+                if (!p) { flashStatus("That picture could not be read."); return; }
+                notePics.add(note.id, [p], function (ok) {
+                  if (!ok) flashStatus("The picture could not be kept on this iPhone.");
+                  refreshNotesUI();
+                });
+              });
+            });
+            foot.appendChild(addPic);
+          }
         }
         body.appendChild(foot);
         row.appendChild(body);
@@ -519,6 +582,8 @@
       lines = lines
         .map(function (l) { return l.replace(BULLET, "").replace(/^\s*[-*\u2022]\s*/, "").trim(); })
         .filter(function (l) { return l.length > 0; });
+      // a picture with no words still makes a note (1.8)
+      if (lines.length === 0 && pending.length) lines = [T("Picture")];
       if (lines.length === 0) { input.focus(); return; }
       if (!select.value) {        // nothing to hang it off — don't lose it
         composeHint.textContent = "Pick the task this note belongs to.";
@@ -543,12 +608,34 @@
       });
       persistNotes(all);
       input.value = "";
+      if (pending.length) {
+        // the pictures go on the first line's note
+        var firstId = all[all.length - lines.length].id;
+        var pics = pending; pending = []; drawPending();
+        notePics.add(firstId, pics, function (ok) {
+          if (!ok) flashStatus("The picture could not be kept on this iPhone.");
+          refreshNotesUI();
+        });
+      }
       refreshNotesUI();
       input.focus();
       if (lines.length > 1) flashStatus("Added " + lines.length + " check points.");
     }
 
     addBtn.addEventListener("click", addNote);
+    // 1.8: a screenshot pasted into the note box becomes a picture on it
+    input.addEventListener("paste", function (e) {
+      if (!notePics.available()) return;
+      var items = (e.clipboardData && e.clipboardData.items) || [];
+      var files = [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "file" && /^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) files.push(f); }
+      }
+      if (!files.length) return;
+      e.preventDefault();
+      if (!mayAddPicture()) return;
+      files.forEach(function (f) { notePics.fromFile(f, takePending); });
+    });
     input.addEventListener("keydown", function (e) {
       // Cmd/Ctrl+Enter adds, plain Enter keeps writing
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) addNote();

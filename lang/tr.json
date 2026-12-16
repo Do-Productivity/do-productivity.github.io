@@ -1869,5 +1869,16 @@
 "Keep a code, a password or anything just for you. Only you can open it.": "Bir kodu, bir parolayı ya da yalnızca sana ait her şeyi sakla. Yalnızca sen açabilirsin.",
 "Put back": "Geri koy",
 "inside": "içeride",
-"Open": "Açık"
+"Open": "Açık",
+"Add a picture": "Resim ekle",
+"Take this picture off": "Bu resmi çıkar",
+"That picture could not be read.": "Resim okunamadı.",
+"Six pictures fit on one note.": "Bir nota en fazla altı resim sığar.",
+"Picture": "Resim",
+"The picture could not be kept on this iPhone.": "Resim bu iPhone’da saklanamadı.",
+"Open picture": "Resmi aç",
+"+ Picture": "+ Resim",
+"Add a picture to this note": "Bu nota resim ekle",
+"Pictures in notes come with a plan.": "Notlardaki resimler bir planla birlikte gelir.",
+"Remove picture": "Resmi kaldır"
 }

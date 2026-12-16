@@ -240,3 +240,81 @@
     white-space: nowrap;
   }
 
+
+  /* ── Pictures in notes (1.8) ── */
+  .note-picbtn {
+    flex: none;
+    width: 42px;
+    height: 36px;
+    font-size: 17px;
+    line-height: 1;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .note-picbtn:disabled { opacity: .4; cursor: not-allowed; }
+  .note-pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+  .note-pics:empty { display: none; }
+  .note-pics.pending { margin-top: 9px; }
+  .note-pic {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    padding: 0;
+    background: var(--hover) center / cover no-repeat;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .note-pic-x {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 24px;
+    height: 24px;
+    font-size: 15px;
+    line-height: 22px;
+    color: #fff;
+    background: var(--ink);
+    border: 2px solid var(--card);
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+  }
+  .npic-view {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    background: #12100e;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .npic-full {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+    touch-action: pinch-zoom;
+  }
+  .npic-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px 14px;
+  }
+  .npic-count { font-family: var(--sans); font-size: 13px; color: rgba(255, 255, 255, .7); }
+  .npic-remove, .npic-close {
+    min-height: 40px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    border-radius: 20px;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  .npic-remove { color: #ffb4a8; background: rgba(255, 255, 255, .1); }
+  .npic-close { color: var(--ink); background: #fbfaf7; }

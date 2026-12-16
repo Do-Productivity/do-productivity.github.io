@@ -66,6 +66,7 @@ tasks/lists/list-panel.js                          # a list on screen: its tasks
 app/self-update.js                                 # the build id and self-update
 app/error-dot.js                                   # the error dot and the version line
 app/rating.js                                      # asking for a rating
+notes/note-pictures.js                             # pictures in notes (1.8): on this iPhone only
 notes/notes.js                                     # notes
 private/private.js                                 # Private (1.8): the card behind Face ID
 tasks/scheduled/column.js                          # the Scheduled column

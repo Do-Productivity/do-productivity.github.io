@@ -1869,5 +1869,16 @@
 "Keep a code, a password or anything just for you. Only you can open it.": "暗証番号やパスワードなど、あなただけのものを保管できます。開けるのはあなただけです。",
 "Put back": "元に戻す",
 "inside": "件",
-"Open": "開いています"
+"Open": "開いています",
+"Add a picture": "画像を追加",
+"Take this picture off": "この画像を外す",
+"That picture could not be read.": "画像を読み込めませんでした。",
+"Six pictures fit on one note.": "1つのメモに入る画像は6枚までです。",
+"Picture": "画像",
+"The picture could not be kept on this iPhone.": "このiPhoneに画像を保存できませんでした。",
+"Open picture": "画像を開く",
+"+ Picture": "+ 画像",
+"Add a picture to this note": "このメモに画像を追加",
+"Pictures in notes come with a plan.": "メモの画像はプランに含まれます。",
+"Remove picture": "画像を削除"
 }

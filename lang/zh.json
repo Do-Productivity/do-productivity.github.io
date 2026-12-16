@@ -1869,5 +1869,16 @@
 "Keep a code, a password or anything just for you. Only you can open it.": "存放密码、门禁码或任何只属于你的内容。只有你能打开。",
 "Put back": "恢复",
 "inside": "项",
-"Open": "已打开"
+"Open": "已打开",
+"Add a picture": "添加图片",
+"Take this picture off": "移除这张图片",
+"That picture could not be read.": "无法读取这张图片。",
+"Six pictures fit on one note.": "每条备注最多放六张图片。",
+"Picture": "图片",
+"The picture could not be kept on this iPhone.": "无法在此 iPhone 上保存这张图片。",
+"Open picture": "打开图片",
+"+ Picture": "+ 图片",
+"Add a picture to this note": "为这条备注添加图片",
+"Pictures in notes come with a plan.": "备注中的图片需要订阅方案。",
+"Remove picture": "移除图片"
 }

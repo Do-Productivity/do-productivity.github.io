@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zpaC5r3DcZIMZJzlDoFnKz710342pxqkEP32mjs/sTs=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kE7adbXKlszNzqU+ASH+uT3JKElacL1+4poe7lhrKas=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -2102,6 +2102,84 @@
     white-space: nowrap;
   }
 
+
+  /* ── Pictures in notes (1.8) ── */
+  .note-picbtn {
+    flex: none;
+    width: 42px;
+    height: 36px;
+    font-size: 17px;
+    line-height: 1;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .note-picbtn:disabled { opacity: .4; cursor: not-allowed; }
+  .note-pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+  .note-pics:empty { display: none; }
+  .note-pics.pending { margin-top: 9px; }
+  .note-pic {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    padding: 0;
+    background: var(--hover) center / cover no-repeat;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .note-pic-x {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 24px;
+    height: 24px;
+    font-size: 15px;
+    line-height: 22px;
+    color: #fff;
+    background: var(--ink);
+    border: 2px solid var(--card);
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+  }
+  .npic-view {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    background: #12100e;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .npic-full {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
+    touch-action: pinch-zoom;
+  }
+  .npic-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px 14px;
+  }
+  .npic-count { font-family: var(--sans); font-size: 13px; color: rgba(255, 255, 255, .7); }
+  .npic-remove, .npic-close {
+    min-height: 40px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    border: none;
+    border-radius: 20px;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  .npic-remove { color: #ffb4a8; background: rgba(255, 255, 255, .1); }
+  .npic-close { color: var(--ink); background: #fbfaf7; }
   /* ── Private (1.8) ───────────────────────── */
   /* Shut: one lock, one line, one button. Open: the things inside. */
   .panel.private .pv-body { display: none; }
@@ -10108,7 +10186,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1325";
+  var BUILD = "2026-12-16-1329";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -10363,6 +10441,175 @@
     if (!document.hidden) checkForUpdate();
   });
 
+  // ── Pictures in notes (1.8) ─────────────────────────────
+  // A photo or a screenshot on a note: the receipt, the parking spot, the
+  // page of the manual. Like a photo on a card, it stays on this iPhone:
+  // made small, with nothing the camera wrote into it (where, when), kept in
+  // its own drawer (IndexedDB) and never beside the notes, because the room
+  // for those is small and a picture must never be why a note could not be
+  // saved. It does not sync and is not in a copy sent to someone; the note's
+  // words still go everywhere they always went.
+  //
+  // Kept by note: { noteId: [ { id, url, w, h } ] }. A note that is gone for
+  // good takes its pictures with it the next time Do. opens.
+  //
+  // Adding comes with a plan. Looking, and taking a picture off, never do.
+  var notePics = (function () {
+    var have = {}, loaded = false, LONG = 2000, MAX_ON_NOTE = 6;
+    function bridge() {
+      var lib = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PhotoBridge;
+      return NATIVE && lib ? lib : null;
+    }
+    function store(how, then) {
+      try {
+        var ask = indexedDB.open("do-note-pictures", 1);
+        ask.onupgradeneeded = function () { ask.result.createObjectStore("pics"); };
+        ask.onerror = function () { then(null); };
+        ask.onsuccess = function () {
+          var db = ask.result, t;
+          try { t = db.transaction("pics", how); } catch (e) { then(null); return; }
+          then(t.objectStore("pics"), t);
+        };
+      } catch (e) { then(null); }
+    }
+    function write(noteId, then) {
+      var list = have[noteId];
+      store("readwrite", function (s, t) {
+        if (!s) { if (then) then(false); return; }
+        if (list && list.length) s.put(list, noteId); else s.delete(noteId);
+        t.oncomplete = function () { if (then) then(true); };
+        t.onerror = t.onabort = function () { if (then) then(false); };
+      });
+    }
+    // Any picture in, a JPEG no longer than LONG on its long side out.
+    function shrink(src, then) {
+      var im = new Image();
+      im.onerror = function () { then(null); };
+      im.onload = function () {
+        try {
+          var k = Math.min(1, LONG / Math.max(im.naturalWidth, im.naturalHeight));
+          var c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.naturalWidth * k));
+          c.height = Math.max(1, Math.round(im.naturalHeight * k));
+          var g = c.getContext("2d");
+          g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(im, 0, 0, c.width, c.height);
+          then({ id: "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                 url: c.toDataURL("image/jpeg", 0.82), w: c.width, h: c.height });
+        } catch (e) { then(null); }
+      };
+      im.src = src;
+    }
+    // then(pic) chosen, then(null) could not be read, nothing when the person changed their mind
+    function pick(then) {
+      var lib = bridge();
+      if (!lib) return;
+      lib.pick().then(function (r) {
+        if (r && r.data) shrink("data:image/jpeg;base64," + r.data, then);
+      }, function () { then(null); });
+    }
+    function fromFile(file, then) {
+      var u = URL.createObjectURL(file);
+      shrink(u, function (p) { URL.revokeObjectURL(u); then(p); });
+    }
+    store("readonly", function (s) {
+      if (!s) { loaded = true; return; }
+      s.openCursor().onsuccess = function (e) {
+        var at = e.target.result;
+        if (!at) {
+          loaded = true;
+          // a note gone for good (thirty days in Recently deleted) takes its pictures
+          var ids = {};
+          loadNotes().forEach(function (n) { ids[n.id] = true; });
+          Object.keys(have).forEach(function (k) { if (!ids[k]) { delete have[k]; write(k); } });
+          if (typeof refreshNotesUI === "function") refreshNotesUI();
+          return;
+        }
+        if (Array.isArray(at.value) && !have[at.key]) have[at.key] = at.value;
+        at.continue();
+      };
+    });
+    return {
+      // only the iPhone app: the pictures live on the phone
+      available: function () { return !!bridge(); },
+      of: function (noteId) { return have[noteId] || []; },
+      room: function (noteId) { return MAX_ON_NOTE - (have[noteId] || []).length; },
+      pick: pick,
+      fromFile: fromFile,
+      add: function (noteId, pics, then) {
+        var list = (have[noteId] || []).concat(pics).slice(0, MAX_ON_NOTE);
+        var was = have[noteId];
+        have[noteId] = list;
+        write(noteId, function (ok) {
+          if (!ok) { if (was) have[noteId] = was; else delete have[noteId]; }
+          if (then) then(ok);
+        });
+      },
+      remove: function (noteId, picId, then) {
+        have[noteId] = (have[noteId] || []).filter(function (p) { return p.id !== picId; });
+        if (!have[noteId].length) delete have[noteId];
+        write(noteId, then);
+      }
+    };
+  })();
+
+  function mayAddPicture() {
+    if (typeof membership === "object" && membership && !membership.entitled) {
+      flashStatus("Pictures in notes come with a plan.");
+      if (typeof showPlans === "function") showPlans("personal", "pictures");
+      return false;
+    }
+    return true;
+  }
+
+  // Full screen, to read a screenshot or zoom into a receipt. One picture at
+  // a time; arrows or a swipe go to the note's next one.
+  function openNotePicture(noteId, picId) {
+    var pics = notePics.of(noteId);
+    var i = Math.max(0, pics.map(function (p) { return p.id; }).indexOf(picId));
+    if (!pics.length) return;
+    var wrap = el("div", "npic-view");
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-label", T("Picture"));
+    var img = el("img", "npic-full");
+    img.alt = "";
+    wrap.appendChild(img);
+    var bar = el("div", "npic-bar");
+    var remove = el("button", "npic-remove", "Remove picture");
+    var count = el("span", "npic-count", "");
+    var close = el("button", "npic-close", "Done");
+    bar.appendChild(remove); bar.appendChild(count); bar.appendChild(close);
+    wrap.appendChild(bar);
+    function show() {
+      pics = notePics.of(noteId);
+      if (!pics.length) { shut(); return; }
+      i = Math.min(i, pics.length - 1);
+      img.src = pics[i].url;
+      count.textContent = pics.length > 1 ? (i + 1) + " / " + pics.length : "";
+    }
+    function shut() { wrap.remove(); document.removeEventListener("keydown", key); }
+    function key(e) {
+      if (e.key === "Escape") shut();
+      else if (e.key === "ArrowRight" && i < pics.length - 1) { i++; show(); }
+      else if (e.key === "ArrowLeft" && i > 0) { i--; show(); }
+    }
+    var sx = null;
+    wrap.addEventListener("touchstart", function (e) { if (e.touches.length === 1) sx = e.touches[0].clientX; }, { passive: true });
+    wrap.addEventListener("touchend", function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) < 50) return;
+      if (dx < 0 && i < pics.length - 1) i++; else if (dx > 0 && i > 0) i--; else return;
+      show();
+    });
+    close.addEventListener("click", shut);
+    remove.addEventListener("click", function () {
+      notePics.remove(noteId, pics[i].id, function () { refreshNotesUI(); show(); });
+    });
+    document.addEventListener("keydown", key);
+    document.body.appendChild(wrap);
+    show();
+  }
   var NOTES_KEY = "dia_todo_notes_v1";
   var noteReloaders = [];
   var taskBadgeRefreshers = [];
@@ -10513,8 +10760,40 @@
     var select = el("select", "note-link-select");
     var addBtn = el("button", "note-add-btn", "Add");
     composeRow.appendChild(select);
+    // 1.8: a picture on the note, on the iPhone app only
+    var picBtn = el("button", "note-picbtn");
+    picBtn.type = "button";
+    picBtn.title = "Add a picture";
+    picBtn.setAttribute("aria-label", "Add a picture");
+    picBtn.appendChild(el("span", "note-picbtn-icon", "\uD83D\uDCF7"));
+    if (notePics.available()) composeRow.appendChild(picBtn);
     composeRow.appendChild(addBtn);
     compose.appendChild(composeRow);
+    var pending = [];                     // pictures waiting for Add
+    var pendingStrip = el("div", "note-pics pending");
+    compose.appendChild(pendingStrip);
+    function drawPending() {
+      pendingStrip.textContent = "";
+      pending.forEach(function (p, i) {
+        var t = el("span", "note-pic");
+        t.style.backgroundImage = 'url("' + p.url + '")';
+        var x = el("button", "note-pic-x", "\u00D7");
+        x.title = "Take this picture off";
+        x.setAttribute("aria-label", "Take this picture off");
+        x.addEventListener("click", function () { pending.splice(i, 1); drawPending(); syncComposeState(); });
+        t.appendChild(x);
+        pendingStrip.appendChild(t);
+      });
+    }
+    function takePending(p) {
+      if (!p) { flashStatus("That picture could not be read."); return; }
+      if (pending.length >= 6) { flashStatus("Six pictures fit on one note."); return; }
+      pending.push(p); drawPending(); syncComposeState();
+    }
+    picBtn.addEventListener("click", function () {
+      if (!mayAddPicture()) return;
+      notePics.pick(takePending);
+    });
     var composeHint = el("div", "note-hint");
     compose.appendChild(composeHint);
     select.addEventListener("change", function () { syncComposeState(); });
@@ -10611,6 +10890,7 @@
       var has = taskCount === undefined ? openTasks().length : taskCount;
       var ready = !!select.value;
       addBtn.disabled = !ready;
+      picBtn.disabled = !has;
       select.disabled = !has;
       input.disabled = !has;
       input.placeholder = has
@@ -10753,6 +11033,21 @@
         }
         body.appendChild(textNode);
 
+        // 1.8: the note's pictures, on this iPhone
+        var pics = notePics.of(note.id);
+        if (pics.length) {
+          var strip = el("div", "note-pics");
+          pics.forEach(function (p) {
+            var t = el("button", "note-pic");
+            t.style.backgroundImage = 'url("' + p.url + '")';
+            t.title = "Open picture";
+            t.setAttribute("aria-label", "Open picture");
+            t.addEventListener("click", function () { openNotePicture(note.id, p.id); });
+            strip.appendChild(t);
+          });
+          body.appendChild(strip);
+        }
+
         var foot = el("div", "note-foot");
         if (note.taskId) {
           var linked = taskById(note.taskId);
@@ -10775,6 +11070,21 @@
           shareNote.title = "Send someone a copy of this note";
           shareNote.addEventListener("click", function () { openShareSheet({ kind: "note", id: note.id }); });
           foot.appendChild(shareNote);
+          if (notePics.available() && !note.done && notePics.room(note.id) > 0) {
+            var addPic = el("button", "note-sharebtn note-addpic", "+ Picture");
+            addPic.title = "Add a picture to this note";
+            addPic.addEventListener("click", function () {
+              if (!mayAddPicture()) return;
+              notePics.pick(function (p) {
+                if (!p) { flashStatus("That picture could not be read."); return; }
+                notePics.add(note.id, [p], function (ok) {
+                  if (!ok) flashStatus("The picture could not be kept on this iPhone.");
+                  refreshNotesUI();
+                });
+              });
+            });
+            foot.appendChild(addPic);
+          }
         }
         body.appendChild(foot);
         row.appendChild(body);
@@ -10884,6 +11194,8 @@
       lines = lines
         .map(function (l) { return l.replace(BULLET, "").replace(/^\s*[-*\u2022]\s*/, "").trim(); })
         .filter(function (l) { return l.length > 0; });
+      // a picture with no words still makes a note (1.8)
+      if (lines.length === 0 && pending.length) lines = [T("Picture")];
       if (lines.length === 0) { input.focus(); return; }
       if (!select.value) {        // nothing to hang it off — don't lose it
         composeHint.textContent = "Pick the task this note belongs to.";
@@ -10908,12 +11220,34 @@
       });
       persistNotes(all);
       input.value = "";
+      if (pending.length) {
+        // the pictures go on the first line's note
+        var firstId = all[all.length - lines.length].id;
+        var pics = pending; pending = []; drawPending();
+        notePics.add(firstId, pics, function (ok) {
+          if (!ok) flashStatus("The picture could not be kept on this iPhone.");
+          refreshNotesUI();
+        });
+      }
       refreshNotesUI();
       input.focus();
       if (lines.length > 1) flashStatus("Added " + lines.length + " check points.");
     }
 
     addBtn.addEventListener("click", addNote);
+    // 1.8: a screenshot pasted into the note box becomes a picture on it
+    input.addEventListener("paste", function (e) {
+      if (!notePics.available()) return;
+      var items = (e.clipboardData && e.clipboardData.items) || [];
+      var files = [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "file" && /^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) files.push(f); }
+      }
+      if (!files.length) return;
+      e.preventDefault();
+      if (!mayAddPicture()) return;
+      files.forEach(function (f) { notePics.fromFile(f, takePending); });
+    });
     input.addEventListener("keydown", function (e) {
       // Cmd/Ctrl+Enter adds, plain Enter keeps writing
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) addNote();

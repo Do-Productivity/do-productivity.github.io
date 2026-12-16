@@ -1869,5 +1869,16 @@
 "Keep a code, a password or anything just for you. Only you can open it.": "비밀번호, 출입 코드 등 나만의 것을 보관하세요. 나만 열 수 있습니다.",
 "Put back": "되돌리기",
 "inside": "개",
-"Open": "열림"
+"Open": "열림",
+"Add a picture": "사진 추가",
+"Take this picture off": "이 사진 빼기",
+"That picture could not be read.": "사진을 읽을 수 없습니다.",
+"Six pictures fit on one note.": "메모 하나에 사진은 6장까지 넣을 수 있습니다.",
+"Picture": "사진",
+"The picture could not be kept on this iPhone.": "이 iPhone에 사진을 저장할 수 없습니다.",
+"Open picture": "사진 열기",
+"+ Picture": "+ 사진",
+"Add a picture to this note": "이 메모에 사진 추가",
+"Pictures in notes come with a plan.": "메모 속 사진은 플랜에 포함되어 있습니다.",
+"Remove picture": "사진 삭제"
 }
