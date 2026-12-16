@@ -123,6 +123,16 @@
   }
   fitPanelTracks();
   window.addEventListener("resize", fitPanelTracks);
+  // 1.8: a column that arrives later (Private, on iPad) counts too; it was
+  // left out, so five columns were sized as three or four and the add box
+  // beside the microphone shrank to two letters
+  if (window.MutationObserver) {
+    var refit = null;
+    new MutationObserver(function () {
+      if (refit) return;
+      refit = requestAnimationFrame(function () { refit = null; fitPanelTracks(); });
+    }).observe(panelsRoot, { childList: true });
+  }
   // a list added or removed changes which tile is the odd one out
   if (window.MutationObserver) new MutationObserver(function () { applyListVisibility(); }).observe(panelsRoot, { childList: true });
 
