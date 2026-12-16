@@ -1881,5 +1881,12 @@
 "Pictures in notes come with a plan.": "Las imágenes en las notas están incluidas en un plan.",
 "Remove picture": "Quitar imagen",
 "Added to Notes from another app.": "Añadido a Notas desde otra app.",
-"{n} notes added from other apps.": "{n} notas añadidas desde otras apps."
+"{n} notes added from other apps.": "{n} notas añadidas desde otras apps.",
+"Private: only you open it": "Privado: solo tú lo abres",
+"Pictures in your notes": "Imágenes en tus notas",
+"Do. on iPad": "Do. en el iPad",
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "Una tarjeta nueva para el código de la puerta, la contraseña del wifi, el número de la taquilla. Solo se abre con <b>Face ID</b> o el código de tu iPhone, y se vuelve a cerrar cuando sales de Do. Cada línea tiene su propio botón <b>Copiar</b>.",
+"Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone.": "Toca el <b>botón de imagen</b> junto a <b>Añadir</b>, o comparte una foto o una captura de pantalla con <b>Do.</b> desde cualquier app. El recibo, la plaza de aparcamiento, la página del manual, directamente en la nota. Las imágenes se quedan en este iPhone.",
+"Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad.": "Do. ahora también funciona en el <b>iPad</b>, con tus listas una al lado de otra. Descárgalo desde la App Store en tu iPad.",
+"Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> › <b>Tell us what would help</b>.": "Las notificaciones de las listas compartidas ahora te siguen a un <b>iPhone nuevo</b>, o después de volver a instalar Do. ¿Echas algo en falta? Abre <b>Menú</b> › <b>Cuéntanos qué te ayudaría</b>."
 }

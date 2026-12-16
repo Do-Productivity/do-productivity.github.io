@@ -1881,5 +1881,12 @@
 "Pictures in notes come with a plan.": "メモの画像はプランに含まれます。",
 "Remove picture": "画像を削除",
 "Added to Notes from another app.": "ほかのアプリからメモに追加しました。",
-"{n} notes added from other apps.": "ほかのアプリから {n} 件のメモを追加しました。"
+"{n} notes added from other apps.": "ほかのアプリから {n} 件のメモを追加しました。",
+"Private: only you open it": "プライベート：開けるのはあなただけ",
+"Pictures in your notes": "メモに画像を",
+"Do. on iPad": "iPadでもDo.",
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "門の暗証番号、Wi-Fiのパスワード、ロッカーの番号のための新しいカード。<b>Face ID</b>またはiPhoneのパスコードでしか開かず、Do.を離れるとまた閉じます。各行に<b>コピー</b>ボタンがあります。",
+"Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone.": "<b>追加</b>の横の<b>画像ボタン</b>をタップするか、どのアプリからでも写真やスクリーンショットを<b>Do.</b>に共有できます。レシート、駐車した場所、説明書のページを、そのままメモに。画像はこのiPhoneにだけ保存されます。",
+"Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad.": "Do.が<b>iPad</b>でも使えるようになりました。リストが横に並びます。iPadのApp Storeから入手できます。",
+"Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> › <b>Tell us what would help</b>.": "共有リストの通知が、<b>新しいiPhone</b>やDo.を入れ直したあとにもちゃんと届くようになりました。足りないものは？<b>メニュー</b> › <b>あったら助かるものを教えてください</b>を開いてください。"
 }

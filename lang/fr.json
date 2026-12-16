@@ -1881,5 +1881,12 @@
 "Pictures in notes come with a plan.": "Les images dans les notes sont incluses dans un abonnement.",
 "Remove picture": "Retirer l’image",
 "Added to Notes from another app.": "Ajouté aux notes depuis une autre app.",
-"{n} notes added from other apps.": "{n} notes ajoutées depuis d'autres apps."
+"{n} notes added from other apps.": "{n} notes ajoutées depuis d'autres apps.",
+"Private: only you open it": "Privé : vous seul l’ouvrez",
+"Pictures in your notes": "Des images dans vos notes",
+"Do. on iPad": "Do. sur iPad",
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "Une nouvelle carte pour le code du portail, le mot de passe Wi-Fi, le numéro du casier. Elle ne s’ouvre qu’avec <b>Face ID</b> ou le code de votre iPhone, et se referme quand vous quittez Do. Chaque ligne a son propre bouton <b>Copier</b>.",
+"Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone.": "Touchez le <b>bouton image</b> près de <b>Ajouter</b>, ou partagez une photo ou une capture d’écran vers <b>Do.</b> depuis n’importe quelle app. Le ticket, la place de parking, la page du mode d’emploi, directement sur la note. Les images restent sur cet iPhone.",
+"Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad.": "Do. fonctionne désormais aussi sur <b>iPad</b>, avec vos listes côte à côte. Téléchargez-le depuis l’App Store sur votre iPad.",
+"Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> › <b>Tell us what would help</b>.": "Les notifications des listes partagées vous suivent désormais sur un <b>nouvel iPhone</b>, ou après une réinstallation de Do. Il manque quelque chose ? Ouvrez <b>Menu</b> › <b>Dites-nous ce qui vous aiderait</b>."
 }

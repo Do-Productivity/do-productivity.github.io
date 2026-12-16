@@ -9,7 +9,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.7";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.8";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -68,6 +68,10 @@
     // stay true when the app changes shade, and say one thing each.
     var S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none" stroke-linecap="round" stroke-linejoin="round"';
     var ART = {
+      // 1.8: the Private card, shut; a note with two pictures; Do. on an iPad
+      private: '<svg ' + S + '><rect x="30" y="16" width="140" height="118" rx="14" fill="#6b4f96" stroke="none"/><path d="M86 70v-10a14 14 0 0 1 28 0v10" stroke="#fffdf7" stroke-width="5"/><rect x="78" y="68" width="44" height="36" rx="7" fill="#fffdf7" stroke="none"/><circle cx="100" cy="83" r="4.5" fill="#6b4f96" stroke="none"/><path d="M100 86v8" stroke="#6b4f96" stroke-width="3"/><g fill="#fffdf7" stroke="none" opacity=".7"><circle cx="70" cy="120" r="3.5"/><circle cx="84" cy="120" r="3.5"/><circle cx="98" cy="120" r="3.5"/><circle cx="112" cy="120" r="3.5"/></g></svg>',
+      pics: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="42" cy="38" r="8" stroke="#4a8a5c" stroke-width="2.4"/><path d="M58 38h80" stroke="#2b2620" stroke-width="3"/><clipPath id="picsa"><rect x="58" y="56" width="50" height="50" rx="8"/></clipPath><g clip-path="url(#picsa)"><rect x="58" y="56" width="50" height="50" fill="#cfe0ea" stroke="none"/><circle cx="96" cy="68" r="6" fill="#e2b04a" stroke="none"/><path d="M58 98l16-18 12 12 8-7 14 15v6H58z" fill="#4a8a5c" stroke="none"/></g><clipPath id="picsb"><rect x="116" y="56" width="50" height="50" rx="8"/></clipPath><g clip-path="url(#picsb)"><rect x="116" y="56" width="50" height="50" fill="#f2d6cf" stroke="none"/><path d="M116 106V86c10-8 22-8 34 0s14 4 16 2v18z" fill="#c8553d" stroke="none"/></g><g transform="translate(57 108) scale(1.05)" stroke="#2b2620" stroke-width="1.8"><path d="M14 4.5H5.5A2.5 2.5 0 0 0 3 7v10a2.5 2.5 0 0 0 2.5 2.5h13A2.5 2.5 0 0 0 21 17v-6"/><circle cx="8.5" cy="10" r="1.5"/><path d="M3.5 17l4.5-4.5 3.5 3.5 2-2 4.5 4.5"/><path d="M19 2.5v6M16 5.5h6"/></g></svg>',
+      ipad: '<svg ' + S + '><rect x="22" y="16" width="156" height="118" rx="14" fill="#fffdf7" stroke="#2b2620" stroke-width="3"/><rect x="34" y="28" width="30" height="94" rx="5" stroke="#c8553d" stroke-width="2"/><rect x="69" y="28" width="30" height="94" rx="5" stroke="#3d6b8c" stroke-width="2"/><rect x="104" y="28" width="30" height="94" rx="5" stroke="#4a8a5c" stroke-width="2"/><rect x="139" y="28" width="27" height="94" rx="5" stroke="#b8862e" stroke-width="2"/><g stroke="#d9d2c2" stroke-width="2.4"><path d="M40 44h18M40 54h14M75 44h18M75 54h12M110 44h18M110 54h16M145 44h15"/></g></svg>',
       // 1.7: a card part way round, the next one coming, and one with a photo
       spin: '<svg ' + S + '><path d="M14 46l26 6v54l-26 6z" fill="#4a8a5c" stroke="none"/><path d="M186 46l-26 6v54l26 6z" fill="#3d6b8c" stroke="none"/><clipPath id="spinc"><rect x="50" y="42" width="100" height="72" rx="11"/></clipPath><g clip-path="url(#spinc)"><rect x="50" y="42" width="100" height="72" fill="#f1c9a5" stroke="none"/><circle cx="124" cy="66" r="10" fill="#fff3d6" stroke="none"/><path d="M44 104l28-30 20 20 18-16 46 40v10H44z" fill="#8c5a6e" stroke="none"/><path d="M44 112l36-18 30 12 46-14v30H44z" fill="#5a3f57" stroke="none"/></g><path d="M62 57h34" stroke="#fffdf7" stroke-width="4"/><path d="M70 26q30-14 60 0M130 26l-9 .5M130 26l-4-8" stroke="#c8553d" stroke-width="2.4"/><path d="M130 130q-30 12-60 0M70 130l9-.5M70 130l4 8" stroke="#c8553d" stroke-width="2.4"/></svg>',
       // 1.7: a task with a time, and how long it lasts
@@ -240,10 +244,25 @@
       return { art: "ping", title: "And more",
         body: "Tap the <b>arrow</b> beside a task to move it to another list. Wherever the free plan stops, Do. now shows <b>what a plan adds</b>. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
     }
+    // 1.8: Private and pictures live in the iPhone app; the iPad is news to everybody
+    function privateNewsPage() {
+      return { art: "private", title: "Private: only you open it",
+        body: "A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone\u2019s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button." };
+    }
+    function picsNewsPage() {
+      return { art: "pics", title: "Pictures in your notes",
+        body: "Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone." };
+    }
+    function ipadNewsPage() {
+      return { art: "ipad", title: "Do. on iPad",
+        body: "Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad." };
+    }
+    function more18NewsPage() {
+      return { art: "ping", title: "And more",
+        body: "Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>." };
+    }
     function newsPages() {
-      // Give & get works in the iPhone app only, and a founding member has nothing to give
-      var give = inApp() && !(typeof membership === "object" && membership && membership.state === "lifetime");
-      var out = (inApp() ? [fromAppsNewsPage()] : []).concat(inApp() || phone() ? [cardsNewsPage()] : [], [lengthNewsPage()], give ? [giveNewsPage()] : [], [moreNewsPage()]);
+      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat([ipadNewsPage(), more18NewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 

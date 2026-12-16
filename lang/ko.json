@@ -1881,5 +1881,12 @@
 "Pictures in notes come with a plan.": "메모 속 사진은 플랜에 포함되어 있습니다.",
 "Remove picture": "사진 삭제",
 "Added to Notes from another app.": "다른 앱에서 메모에 추가했습니다.",
-"{n} notes added from other apps.": "다른 앱에서 메모 {n}개를 추가했습니다."
+"{n} notes added from other apps.": "다른 앱에서 메모 {n}개를 추가했습니다.",
+"Private: only you open it": "비공개: 나만 열 수 있어요",
+"Pictures in your notes": "메모에 사진을",
+"Do. on iPad": "iPad에서도 Do.",
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "대문 비밀번호, Wi-Fi 암호, 사물함 번호를 위한 새 카드입니다. <b>Face ID</b>나 iPhone 암호로만 열리고, Do.를 떠나면 다시 닫힙니다. 줄마다 <b>복사</b> 버튼이 있어요.",
+"Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone.": "<b>추가</b> 옆의 <b>사진 버튼</b>을 탭하거나, 어느 앱에서든 사진이나 스크린샷을 <b>Do.</b>로 공유하세요. 영수증, 주차 위치, 설명서 한 페이지를 메모에 바로 붙여 둘 수 있어요. 사진은 이 iPhone에만 남습니다.",
+"Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad.": "이제 Do.를 <b>iPad</b>에서도 쓸 수 있어요. 목록이 나란히 보입니다. iPad의 App Store에서 받으세요.",
+"Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> › <b>Tell us what would help</b>.": "공유 목록 알림이 이제 <b>새 iPhone</b>으로, 또는 Do.를 다시 설치한 뒤에도 따라옵니다. 부족한 게 있나요? <b>메뉴</b> › <b>도움이 될 만한 걸 알려 주세요</b>를 여세요."
 }

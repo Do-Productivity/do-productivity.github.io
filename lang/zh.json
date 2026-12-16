@@ -1881,5 +1881,12 @@
 "Pictures in notes come with a plan.": "备注中的图片需要订阅方案。",
 "Remove picture": "移除图片",
 "Added to Notes from another app.": "已从其他应用添加到备注。",
-"{n} notes added from other apps.": "已从其他应用添加 {n} 条备注。"
+"{n} notes added from other apps.": "已从其他应用添加 {n} 条备注。",
+"Private: only you open it": "私密：只有你能打开",
+"Pictures in your notes": "备注中的图片",
+"Do. on iPad": "iPad 上的 Do.",
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "一张新卡片，用来放大门密码、Wi-Fi 密码、储物柜号码。只有用<b>面容 ID</b>或 iPhone 密码才能打开，离开 Do. 后会再次锁上。每一行都有自己的<b>拷贝</b>按钮。",
+"Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone.": "轻点<b>添加</b>旁边的<b>图片按钮</b>，或从任何应用把照片或截屏共享到 <b>Do.</b>。收据、停车位置、说明书的那一页，都直接放在备注上。图片只保留在这台 iPhone 上。",
+"Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad.": "Do. 现在也能在 <b>iPad</b> 上使用，你的列表并排显示。在 iPad 上的 App Store 中获取。",
+"Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> › <b>Tell us what would help</b>.": "共享列表的通知现在会跟着你到<b>新的 iPhone</b>上，重新安装 Do. 之后也一样。缺少什么？打开<b>菜单</b> › <b>告诉我们什么会有帮助</b>。"
 }

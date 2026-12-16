@@ -1881,5 +1881,12 @@
 "Pictures in notes come with a plan.": "Notlardaki resimler bir planla birlikte gelir.",
 "Remove picture": "Resmi kaldır",
 "Added to Notes from another app.": "Başka bir uygulamadan Notlar'a eklendi.",
-"{n} notes added from other apps.": "Başka uygulamalardan {n} not eklendi."
+"{n} notes added from other apps.": "Başka uygulamalardan {n} not eklendi.",
+"Private: only you open it": "Özel: yalnızca sen açarsın",
+"Pictures in your notes": "Notlarında resimler",
+"Do. on iPad": "iPad'de Do.",
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "Kapı kodu, Wi-Fi şifresi, dolap numarası için yeni bir kart. Yalnızca <b>Face ID</b> ya da iPhone'unun parolasıyla açılır ve Do.'dan çıkınca yeniden kapanır. Her satırın kendi <b>Kopyala</b> düğmesi var.",
+"Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone.": "<b>Ekle</b>'nin yanındaki <b>resim düğmesine</b> dokun ya da herhangi bir uygulamadan bir fotoğrafı veya ekran görüntüsünü <b>Do.</b>'ya paylaş. Fiş, park yeri, kılavuzun sayfası, doğrudan notun üstünde. Resimler bu iPhone'da kalır.",
+"Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad.": "Do. artık <b>iPad</b>'de de çalışıyor, listelerin yan yana. iPad'indeki App Store'dan indir.",
+"Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> › <b>Tell us what would help</b>.": "Paylaşılan liste bildirimleri artık seni <b>yeni bir iPhone</b>'a ya da Do. yeniden yüklendikten sonra da takip ediyor. Bir şey mi eksik? <b>Menü</b> › <b>Neyin yardımcı olacağını söyle</b>'yi aç."
 }
