@@ -391,6 +391,25 @@
     .fan-card.coat-light:not(.has-photo).private .fan-grip::before,
     .fan-card.coat-light:not(.has-photo).runs .fan-grip::before,
     .fan-card.coat-light:not(.has-photo).cal .fan-grip::before { border-color: #f6efe2; }
+    /* Stack: only the tops of the cards behind show, and a bookmark there
+       was a row of red blobs. Here it comes in from the side instead, a
+       ribbon with a cut end halfway down, so only the front card shows it;
+       the arrow is back on the card itself (Ahmed, 16 Dec 2026). */
+    .card-fan:not(.theme-ios27) .fan-card.private::before,
+    .card-fan:not(.theme-ios27) .fan-card.runs::before,
+    .card-fan:not(.theme-ios27) .fan-card.cal::before {
+      top: 44%; right: 0; width: 46px; height: 20px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
+      background: linear-gradient(270deg, #d9ccb4 0%, #f6efe2 22%, #f6efe2 100%);
+    }
+    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).private::before,
+    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).runs::before,
+    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).cal::before {
+      background: linear-gradient(270deg, #5a1420 0%, #7d1f30 22%, #7d1f30 100%);
+    }
+    .card-fan:not(.theme-ios27) .fan-card.private .fan-grip::before,
+    .card-fan:not(.theme-ios27) .fan-card.runs .fan-grip::before,
+    .card-fan:not(.theme-ios27) .fan-card.cal .fan-grip::before { border-color: #fff; }
     .fc-head { display: block; position: relative; z-index: 1; }
     .fc-title {
       font-family: var(--serif); font-size: clamp(24px, 7vw, 31px); font-weight: 700;

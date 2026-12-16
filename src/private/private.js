@@ -157,6 +157,8 @@
     shut.appendChild(el("div", "pv-shut-icon", "🔒"));
     var shutLine = el("div", "pv-shut-line", "");
     shut.appendChild(shutLine);
+    // 1.8: why the card is shut, for whoever has not opened it yet
+    shut.appendChild(el("div", "pv-shut-why", "Hidden from everyone but you. Keep codes, numbers and notes here."));
     var shutBtn = el("button", "pv-open-btn", "");
     shut.appendChild(shutBtn);
     shut.appendChild(el("div", "pv-shut-note", "Shuts again when you leave Do."));

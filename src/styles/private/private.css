@@ -14,6 +14,7 @@
   }
   .pv-shut-icon { font-size: 34px; line-height: 1; }
   .pv-shut-line { font-family: var(--serif); font-size: 16px; color: var(--ink-soft); }
+  .pv-shut-why { font-family: var(--sans); font-size: 13.5px; line-height: 1.4; color: var(--ink-faint); max-width: 290px; margin: -2px auto 4px; text-align: center; }
   .pv-shut-note { font-family: var(--sans); font-size: 11.5px; color: var(--ink-faint); }
   .pv-open-btn {
     min-height: 44px;

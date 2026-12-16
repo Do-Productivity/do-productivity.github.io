@@ -10,7 +10,7 @@
     personal: ["Personal", "Life & Home"],
     business: ["Business", "Work & Projects"],
     notes: ["Notes", "Context & detail"],
-    private: ["Private", "Only opens for you"],
+    private: ["Private", "Hidden notes & codes"],   // 1.8: says what it is for (Ahmed, 16 Dec)
     runs: ["Scheduled tasks", "Repeating tasks"],
     cal: ["Calendar", "When it all lands"]
   };
