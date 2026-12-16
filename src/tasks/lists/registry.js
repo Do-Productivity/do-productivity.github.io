@@ -36,19 +36,6 @@
     return TINTS[v] || TINTS.amber;
   }
 
-  // How light a card's colour reads to the eye (0 black … 1 white), past
-  // which a bookmark on it is drawn dark rather than light. Given the top
-  // colour of the card, where the bookmark hangs.
-  function coatIsLight(hex) {
-    if (typeof hex !== "string" || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
-    var n = parseInt(hex.slice(1), 16);
-    var lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
-      v /= 255;
-      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.3;
-  }
-
   // amt > 0 lifts the colour towards white, < 0 sinks it towards black —
   // enough to make the same gradient the presets have.
   function shade(hex, amt) {

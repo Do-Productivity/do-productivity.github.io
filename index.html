@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0OuxMvajL75LcnSbyosIjEv6BAynGUsbftlbzFoczTg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8XYPuPyfz+hcZ4JcMrH70VPmTOSMB9Zmi8doAdGPisM=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -3717,50 +3717,26 @@
     .fan-card.business { --ca: #4d82a8; --cb: #2b5472; }
     .fan-card.notes    { --ca: #5fa675; --cb: #376d46; }
     /* 1.8: Private, Scheduled tasks and Calendar are not lists, and say so
-       with a bookmark hanging from the top edge, the way a ribbon hangs out
-       of a book (Ahmed, 16 Dec 2026). It hangs in the corner, under the
-       arrow, so no name is ever covered, and it is drawn against the card:
-       cream on a dark card, burgundy on a light one (coat-* from
-       card-deck.js and manage-lists.js). */
+       with a burgundy bookmark hanging from the top edge, the way a ribbon
+       hangs out of a book (Ahmed, 16 Dec 2026). It hangs in the corner,
+       under the arrow, so no name is ever covered. */
     .fan-card.private::before, .fan-card.runs::before, .fan-card.cal::before {
-      content: ""; position: absolute; z-index: 1; top: 0; right: 11px;
-      width: 24px; height: 46px;
-      background: linear-gradient(180deg, #d9ccb4 0%, #f6efe2 20%, #f6efe2 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, .30), inset -1px 0 0 rgba(0, 0, 0, .08);
+      content: ""; position: absolute; z-index: 1; top: 0; right: 8px;
+      width: 30px; height: 60px;
+      background: linear-gradient(180deg, #5a1420 0%, #7d1f30 18%, #7d1f30 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .32), inset -1px 0 0 rgba(0, 0, 0, .14), inset 1px 0 0 rgba(255, 255, 255, .10);
       pointer-events: none;
     }
-    .fan-card.coat-light:not(.has-photo).private::before,
-    .fan-card.coat-light:not(.has-photo).runs::before,
-    .fan-card.coat-light:not(.has-photo).cal::before {
-      background: linear-gradient(180deg, #5a1420 0%, #7d1f30 20%, #7d1f30 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, .28), inset -1px 0 0 rgba(0, 0, 0, .14), inset 1px 0 0 rgba(255, 255, 255, .08);
-    }
+    /* the arrow sits on the bookmark */
+    .fan-card.private .fan-grip::before, .fan-card.runs .fan-grip::before, .fan-card.cal .fan-grip::before { border-color: #f6efe2; }
+    /* the count bubble of the spread Stack steps left of it */
+    .fan-card.private .fc-peek, .fan-card.runs .fc-peek, .fan-card.cal .fc-peek { right: 48px; }
     /* on the edge of a card waiting at the side, the name starts below it */
-    .fan-card.private .fc-back b, .fan-card.runs .fc-back b, .fan-card.cal .fc-back b { top: 54px; }
-    /* the arrow sits on the bookmark, so it takes the other colour */
-    .fan-card.private .fan-grip::before, .fan-card.runs .fan-grip::before, .fan-card.cal .fan-grip::before { border-color: #7d1f30; }
-    .fan-card.coat-light:not(.has-photo).private .fan-grip::before,
-    .fan-card.coat-light:not(.has-photo).runs .fan-grip::before,
-    .fan-card.coat-light:not(.has-photo).cal .fan-grip::before { border-color: #f6efe2; }
-    /* Stack: only the tops of the cards behind show, and a bookmark there
-       was a row of red blobs. Here it comes in from the side instead, a
-       ribbon with a cut end halfway down, so only the front card shows it;
-       the arrow is back on the card itself (Ahmed, 16 Dec 2026). */
-    .card-fan:not(.theme-ios27) .fan-card.private::before,
-    .card-fan:not(.theme-ios27) .fan-card.runs::before,
-    .card-fan:not(.theme-ios27) .fan-card.cal::before {
-      top: 44%; right: 0; width: 46px; height: 20px;
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
-      background: linear-gradient(270deg, #d9ccb4 0%, #f6efe2 22%, #f6efe2 100%);
-    }
-    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).private::before,
-    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).runs::before,
-    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).cal::before {
-      background: linear-gradient(270deg, #5a1420 0%, #7d1f30 22%, #7d1f30 100%);
-    }
-    .card-fan:not(.theme-ios27) .fan-card.private .fan-grip::before,
-    .card-fan:not(.theme-ios27) .fan-card.runs .fan-grip::before,
-    .card-fan:not(.theme-ios27) .fan-card.cal .fan-grip::before { border-color: #fff; }
+    .fan-card.private .fc-back b, .fan-card.runs .fc-back b, .fan-card.cal .fc-back b { top: 68px; }
+    /* Stack: the cards behind show only their tops, where a bookmark is a
+       row of blobs, so there only the front card wears it until the deck
+       is spread out. */
+    .card-fan:not(.theme-ios27):not(.open) .fan-card:not(.pos-active)::before { display: none; }
     .fc-head { display: block; position: relative; z-index: 1; }
     .fc-title {
       font-family: var(--serif); font-size: clamp(24px, 7vw, 31px); font-weight: 700;
@@ -6692,19 +6668,6 @@
       return { a: shade(hex, 0.16), b: shade(hex, -0.28), solid: hex };
     }
     return TINTS[v] || TINTS.amber;
-  }
-
-  // How light a card's colour reads to the eye (0 black … 1 white), past
-  // which a bookmark on it is drawn dark rather than light. Given the top
-  // colour of the card, where the bookmark hangs.
-  function coatIsLight(hex) {
-    if (typeof hex !== "string" || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
-    var n = parseInt(hex.slice(1), 16);
-    var lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
-      v /= 255;
-      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] > 0.3;
   }
 
   // amt > 0 lifts the colour towards white, < 0 sinks it towards black —
@@ -10395,7 +10358,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1658";
+  var BUILD = "2026-12-16-1703";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -17732,11 +17695,6 @@
         var t = tint(meta.tint);
         card.style.setProperty("--ca", t.a);
         card.style.setProperty("--cb", t.b);
-        // 1.8: the bookmark on Private, Scheduled and Calendar stands out
-        // from whatever colour the card has: dark on a light card, light on
-        // a dark one (Ahmed, 16 Dec 2026), judged by the top colour where it
-        // hangs. A photo counts as dark.
-        card.classList.add(coatIsLight(t.a) ? "coat-light" : "coat-dark");
         // The order is the stacking, and it never changes: a later card is
         // always in front of an earlier one. Cards slide; they never jump
         // over each other.
@@ -19836,9 +19794,6 @@
       var c = tint(meta.tint);
       card.style.setProperty("--ca", c.a);
       card.style.setProperty("--cb", c.b);
-      var lightCoat = coatIsLight(c.a);
-      card.classList.toggle("coat-light", lightCoat);
-      card.classList.toggle("coat-dark", !lightCoat);
     });
   }
 

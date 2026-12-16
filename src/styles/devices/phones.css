@@ -366,50 +366,26 @@
     .fan-card.business { --ca: #4d82a8; --cb: #2b5472; }
     .fan-card.notes    { --ca: #5fa675; --cb: #376d46; }
     /* 1.8: Private, Scheduled tasks and Calendar are not lists, and say so
-       with a bookmark hanging from the top edge, the way a ribbon hangs out
-       of a book (Ahmed, 16 Dec 2026). It hangs in the corner, under the
-       arrow, so no name is ever covered, and it is drawn against the card:
-       cream on a dark card, burgundy on a light one (coat-* from
-       card-deck.js and manage-lists.js). */
+       with a burgundy bookmark hanging from the top edge, the way a ribbon
+       hangs out of a book (Ahmed, 16 Dec 2026). It hangs in the corner,
+       under the arrow, so no name is ever covered. */
     .fan-card.private::before, .fan-card.runs::before, .fan-card.cal::before {
-      content: ""; position: absolute; z-index: 1; top: 0; right: 11px;
-      width: 24px; height: 46px;
-      background: linear-gradient(180deg, #d9ccb4 0%, #f6efe2 20%, #f6efe2 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, .30), inset -1px 0 0 rgba(0, 0, 0, .08);
+      content: ""; position: absolute; z-index: 1; top: 0; right: 8px;
+      width: 30px; height: 60px;
+      background: linear-gradient(180deg, #5a1420 0%, #7d1f30 18%, #7d1f30 100%);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .32), inset -1px 0 0 rgba(0, 0, 0, .14), inset 1px 0 0 rgba(255, 255, 255, .10);
       pointer-events: none;
     }
-    .fan-card.coat-light:not(.has-photo).private::before,
-    .fan-card.coat-light:not(.has-photo).runs::before,
-    .fan-card.coat-light:not(.has-photo).cal::before {
-      background: linear-gradient(180deg, #5a1420 0%, #7d1f30 20%, #7d1f30 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, .28), inset -1px 0 0 rgba(0, 0, 0, .14), inset 1px 0 0 rgba(255, 255, 255, .08);
-    }
+    /* the arrow sits on the bookmark */
+    .fan-card.private .fan-grip::before, .fan-card.runs .fan-grip::before, .fan-card.cal .fan-grip::before { border-color: #f6efe2; }
+    /* the count bubble of the spread Stack steps left of it */
+    .fan-card.private .fc-peek, .fan-card.runs .fc-peek, .fan-card.cal .fc-peek { right: 48px; }
     /* on the edge of a card waiting at the side, the name starts below it */
-    .fan-card.private .fc-back b, .fan-card.runs .fc-back b, .fan-card.cal .fc-back b { top: 54px; }
-    /* the arrow sits on the bookmark, so it takes the other colour */
-    .fan-card.private .fan-grip::before, .fan-card.runs .fan-grip::before, .fan-card.cal .fan-grip::before { border-color: #7d1f30; }
-    .fan-card.coat-light:not(.has-photo).private .fan-grip::before,
-    .fan-card.coat-light:not(.has-photo).runs .fan-grip::before,
-    .fan-card.coat-light:not(.has-photo).cal .fan-grip::before { border-color: #f6efe2; }
-    /* Stack: only the tops of the cards behind show, and a bookmark there
-       was a row of red blobs. Here it comes in from the side instead, a
-       ribbon with a cut end halfway down, so only the front card shows it;
-       the arrow is back on the card itself (Ahmed, 16 Dec 2026). */
-    .card-fan:not(.theme-ios27) .fan-card.private::before,
-    .card-fan:not(.theme-ios27) .fan-card.runs::before,
-    .card-fan:not(.theme-ios27) .fan-card.cal::before {
-      top: 44%; right: 0; width: 46px; height: 20px;
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%);
-      background: linear-gradient(270deg, #d9ccb4 0%, #f6efe2 22%, #f6efe2 100%);
-    }
-    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).private::before,
-    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).runs::before,
-    .card-fan:not(.theme-ios27) .fan-card.coat-light:not(.has-photo).cal::before {
-      background: linear-gradient(270deg, #5a1420 0%, #7d1f30 22%, #7d1f30 100%);
-    }
-    .card-fan:not(.theme-ios27) .fan-card.private .fan-grip::before,
-    .card-fan:not(.theme-ios27) .fan-card.runs .fan-grip::before,
-    .card-fan:not(.theme-ios27) .fan-card.cal .fan-grip::before { border-color: #fff; }
+    .fan-card.private .fc-back b, .fan-card.runs .fc-back b, .fan-card.cal .fc-back b { top: 68px; }
+    /* Stack: the cards behind show only their tops, where a bookmark is a
+       row of blobs, so there only the front card wears it until the deck
+       is spread out. */
+    .card-fan:not(.theme-ios27):not(.open) .fan-card:not(.pos-active)::before { display: none; }
     .fc-head { display: block; position: relative; z-index: 1; }
     .fc-title {
       font-family: var(--serif); font-size: clamp(24px, 7vw, 31px); font-weight: 700;
