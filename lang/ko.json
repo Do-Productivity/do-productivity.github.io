@@ -1895,5 +1895,7 @@
 "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do.": "<b>비공개</b>에는 대문 비밀번호, Wi-Fi 암호, 사물함 번호를 넣어 두세요. <b>Face ID</b>로 열리고 Do.를 떠나면 닫힙니다.",
 "In <b>Notes</b>, the picture button adds a photo or a screenshot. You can also share one to <b>Do.</b> from any app.": "<b>메모</b>에서 사진 버튼으로 사진이나 스크린샷을 추가하세요. 어느 앱에서든 <b>Do.</b>로 공유할 수도 있어요.",
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>목록</b>은 동기화를 켜거나 목록을 공유하지 않는 한 이 기기에만 있어요. 카드에 넣은 사진과 메모 속 사진은 항상 이 기기에만 있어요.",
-"<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>동기화를 쓰면:</b> 기기들이 공유할 수 있도록 목록의 암호화된 사본이 앱 서버로 가요. 키는 내 기기에만 있어요. 서버를 운영하는 사람들을 포함해 아무도 사본을 읽을 수 없어요. <b>비공개</b>는 이 사본 안에만 들어가고, 공유하는 목록에는 절대 들어가지 않아요."
+"<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>동기화를 쓰면:</b> 기기들이 공유할 수 있도록 목록의 암호화된 사본이 앱 서버로 가요. 키는 내 기기에만 있어요. 서버를 운영하는 사람들을 포함해 아무도 사본을 읽을 수 없어요. <b>비공개</b>는 이 사본 안에만 들어가고, 공유하는 목록에는 절대 들어가지 않아요.",
+"1 picture: check on your phone": "사진 1장: 휴대폰에서 확인하세요",
+"{n} pictures: check on your phone": "사진 {n}장: 휴대폰에서 확인하세요"
 }

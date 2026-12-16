@@ -19,6 +19,8 @@
         if (n.byTask) note.byTask = true;
       }
       if (typeof n.mt === "number") note.mt = n.mt;
+      // 1.8: how many pictures it has on the iPhone that took them; only the number travels
+      if (typeof n.pc === "number" && n.pc > 0) note.pc = Math.min(6, Math.floor(n.pc));
       if (n.deleted) {
         note.deleted = true;
         if (typeof n.deletedAt === "number") note.deletedAt = n.deletedAt;
@@ -37,6 +39,18 @@
   function persistNotes(notes) {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
     scheduleSyncPush();
+  }
+
+  // 1.8: the iPhone with the pictures keeps the count on the note, so the
+  // web and other devices can say where the pictures are
+  function setNotePicCount(noteId, count) {
+    var all = loadNotes(), changed = false;
+    all.forEach(function (n) {
+      if (n.id !== noteId || (n.pc || 0) === count) return;
+      if (count) n.pc = count; else delete n.pc;
+      n.mt = Date.now(); changed = true;
+    });
+    if (changed) persistNotes(all);
   }
 
   function liveNotes() {
@@ -434,6 +448,11 @@
             strip.appendChild(t);
           });
           body.appendChild(strip);
+        } else if (note.pc) {
+          // the pictures stay on the iPhone that took them
+          body.appendChild(el("div", "note-pics-away", note.pc === 1
+            ? T("1 picture: check on your phone")
+            : TF("{n} pictures: check on your phone", { n: note.pc })));
         }
 
         var foot = el("div", "note-foot");

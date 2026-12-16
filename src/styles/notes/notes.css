@@ -260,6 +260,7 @@
   .note-addpic .note-pic-icon { width: 15px; height: 15px; stroke-width: 2; }
   .note-pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
   .note-pics:empty { display: none; }
+  .note-pics-away { margin: 4px 0 2px; font-family: var(--sans); font-size: 13px; color: var(--ink-soft); }
   .note-pics.pending { margin-top: 9px; }
   .note-pic {
     position: relative;

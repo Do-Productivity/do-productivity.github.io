@@ -83,6 +83,8 @@
           var ids = {};
           loadNotes().forEach(function (n) { ids[n.id] = true; });
           Object.keys(have).forEach(function (k) { if (!ids[k]) { delete have[k]; write(k); } });
+          // notes from before the count was kept
+          Object.keys(have).forEach(function (k) { setNotePicCount(k, have[k].length); });
           if (typeof refreshNotesUI === "function") refreshNotesUI();
           return;
         }
@@ -105,13 +107,17 @@
         have[noteId] = list;
         write(noteId, function (ok) {
           if (!ok) { if (was) have[noteId] = was; else delete have[noteId]; }
+          else setNotePicCount(noteId, list.length);
           if (then) then(ok);
         });
       },
       remove: function (noteId, picId, then) {
         have[noteId] = (have[noteId] || []).filter(function (p) { return p.id !== picId; });
         if (!have[noteId].length) delete have[noteId];
-        write(noteId, then);
+        write(noteId, function (ok) {
+          if (ok) setNotePicCount(noteId, (have[noteId] || []).length);
+          if (then) then(ok);
+        });
       }
     };
   })();

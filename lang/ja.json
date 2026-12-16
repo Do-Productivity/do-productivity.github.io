@@ -1895,5 +1895,7 @@
 "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do.": "<b>プライベート</b>には門の暗証番号、Wi-Fiのパスワード、ロッカーの番号を。<b>Face ID</b>で開き、Do.を離れると閉じます。",
 "In <b>Notes</b>, the picture button adds a photo or a screenshot. You can also share one to <b>Do.</b> from any app.": "<b>メモ</b>では、画像ボタンで写真やスクリーンショットを追加できます。どのアプリからでも<b>Do.</b>に共有できます。",
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>リスト</b>は、同期をオンにするかリストを共有しない限り、このデバイスに残ります。カードに付けた写真とメモの画像は、いつもこのデバイスだけに残ります。",
-"<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>同期をオンにした場合：</b>リストの暗号化されたコピーがアプリのサーバに送られ、デバイス間で共有できます。キーはあなたのデバイスにあります。コピーは誰にも読めず、サーバを運営する人たちも例外ではありません。<b>プライベート</b>はこのコピーの中だけで送られ、共有するリストには決して入りません。"
+"<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>同期をオンにした場合：</b>リストの暗号化されたコピーがアプリのサーバに送られ、デバイス間で共有できます。キーはあなたのデバイスにあります。コピーは誰にも読めず、サーバを運営する人たちも例外ではありません。<b>プライベート</b>はこのコピーの中だけで送られ、共有するリストには決して入りません。",
+"1 picture: check on your phone": "画像 1 枚：スマートフォンで確認してください",
+"{n} pictures: check on your phone": "画像 {n} 枚：スマートフォンで確認してください"
 }
