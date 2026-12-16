@@ -74,7 +74,7 @@
   }
 
   function renderFan(activeId) {
-    var sig = PANEL_IDS.join(",") + "/" + pinsSignature();
+    var sig = PANEL_IDS.join(",") + "/" + pinsSignature();   // a pin alone redraws too
     var first = fanBuilt === "";
     if (sig !== fanBuilt) { deck.build(); fanBuilt = sig; }
     refreshFanText();

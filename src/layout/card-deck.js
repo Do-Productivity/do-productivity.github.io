@@ -1013,6 +1013,19 @@
       // a thing and touching a picture of one.
       press = hit ? hit._id : null;
       if (press !== null) { retarget(); kick(); }
+      // 1.8: held still on a card, it opens the Arrange screen: move the
+      // cards, pin one to the top or the bottom (Ahmed, 16 Dec 2026)
+      if (hit) {
+        var held = g;
+        held.hold = setTimeout(function () {
+          if (g !== held || held.axis || held.spent) return;
+          held.spent = true; held.held = true;
+          press = null; retarget(); kick();
+          haptic("MEDIUM");
+          if (mode === "open") close();
+          openArrange(hit._id);
+        }, 480);
+      }
       cancelFanHint();                      // they are already doing it
     });
 
@@ -1028,6 +1041,7 @@
       if (!g.axis) {
         if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
         g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        clearTimeout(g.hold);
         press = null;                       // it is a drag now, not a press
         // the few pixels spent deciding are not part of the drag, or the
         // card would lurch by that much the moment the decision is made
@@ -1106,8 +1120,10 @@
       if (!g || e.pointerId !== g.id) return;
       var was = g;
       g = null;
+      clearTimeout(was.hold);
       try { fanRoot.releasePointerCapture(e.pointerId); } catch (err) {}
       if (press !== null) { press = null; retarget(); kick(); }
+      if (was.held) return;                 // it opened the Arrange screen
       var tap = !cancelled && !was.axis && e.timeStamp - was.t0 < 650;
       // a finger that stopped before it lifted is not throwing anything
       if (e.timeStamp - was.t > 90) { was.vx = 0; was.vy = 0; }

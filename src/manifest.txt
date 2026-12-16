@@ -24,6 +24,7 @@ styles/notes/notes.css                             # notes
 styles/private/private.css                         # Private (1.8)
 styles/tasks/completed-and-footer.css              # the Completed drawer, recently deleted, the foot of a list
 styles/layout/card-picker.css                      # the All Lists card picker
+styles/layout/arrange-cards.css                    # the Arrange screen
 styles/sheets/sheets-and-share-a-copy.css          # pop-up sheets in general, share a copy, the rating line
 styles/account/membership-referrals-sync.css       # founding members, refer a friend, the Sync sheet, the offline notice, accounts
 styles/devices/phones.css                          # everything that changes on a phone, with the card deck and the second card style
@@ -91,6 +92,7 @@ onboarding/tutorial-film.js                        # the 1-minute film: taken ou
 onboarding/interactive-tour.js                     # the tour over the real app (1.7): where to write and tap, step by step, waiting for the person to do it
 layout/card-labels.js                              # what each card says: its count or the next meeting
 tasks/lists/manage-lists.js                        # recolouring, renaming, adding and removing lists, the card picker, card style
+layout/arrange-cards.js                            # holding a card: move the cards, pin one to the top or the bottom (1.8)
 sharing/copies/share-a-copy.js                     # share a copy: as words, a page, a link, and a copy arriving
 account/email-account.js                           # email accounts: signing in and syncing through the account
 sync/private-sync.js                               # private sync and linking a second device with a code

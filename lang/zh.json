@@ -1911,5 +1911,8 @@
 "Pinned to the bottom": "已固定在底部",
 "Pinned to the top.": "已固定在顶部。",
 "Pinned to the bottom.": "已固定在底部。",
-"Unpinned.": "已取消固定。"
+"Unpinned.": "已取消固定。",
+"Arrange cards": "排列卡片",
+"Arrange & pin": "排列和固定",
+"Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "上下拖动卡片即可移动。点按书签可将其固定在顶部或底部。"
 }

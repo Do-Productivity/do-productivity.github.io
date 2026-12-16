@@ -25,8 +25,8 @@
   // ── Pinned lists (1.8) ───────────────────────────────────
   // Any card can be pinned to the top or the bottom of the deck (and of the
   // columns), and a pinned card wears a burgundy bookmark (Ahmed, 16 Dec
-  // 2026). The newest pin to the top goes first, the newest to the bottom
-  // goes last. Kept on this device, like the cards style.
+  // 2026). Pins are kept in the order they are shown. Kept on this device,
+  // like the cards style. Set in the Arrange screen (arrange-cards.js).
   var PINS_KEY = "dia_todo_pins_v1";
   function loadPins() {
     function ids(a) { return Array.isArray(a) ? a.filter(function (s) { return typeof s === "string"; }) : []; }
@@ -40,13 +40,20 @@
     return p.top.indexOf(id) >= 0 ? "top" : p.bottom.indexOf(id) >= 0 ? "bottom" : "";
   }
   function pinsSignature() { var p = loadPins(); return p.top.join(",") + "|" + p.bottom.join(","); }
-  function setPin(id, where) {
-    var p = loadPins();
-    p.top = p.top.filter(function (x) { return x !== id; });
-    p.bottom = p.bottom.filter(function (x) { return x !== id; });
-    if (where === "top") p.top.unshift(id);
-    else if (where === "bottom") p.bottom.push(id);
-    try { localStorage.setItem(PINS_KEY, JSON.stringify(p)); } catch (e) {}
+  // The order the cards were arranged in (1.8), by holding one and dragging.
+  // Lists made later are slotted in where they would have come anyway.
+  var ORDER_KEY = "dia_todo_order_v1";
+  function loadOrder() {
+    try {
+      var v = JSON.parse(localStorage.getItem(ORDER_KEY) || "[]");
+      return Array.isArray(v) ? v.filter(function (s) { return typeof s === "string"; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveArrangement(ids, pins) {
+    try {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
+      localStorage.setItem(PINS_KEY, JSON.stringify({ top: pins.top, bottom: pins.bottom }));
+    } catch (e) {}
     var cur = localStorage.getItem(MTAB_KEY) || PANEL_IDS[0];
     rebuildPanelIndex();
     setMobileTab(cur);                 // the deck is dealt again in the new order
@@ -102,6 +109,18 @@
       tint: tintFor("cal", "teal"),
       themed: !!tintFor("cal", null)
     };
+    // the order they were arranged in, new lists where they would have come
+    var saved = loadOrder().filter(function (id) { return PANEL_META[id]; });
+    if (saved.length) {
+      var def = PANEL_IDS, out = saved.slice();
+      def.forEach(function (id, i) {
+        if (out.indexOf(id) !== -1) return;
+        var at = 0;
+        for (var j = i - 1; j >= 0; j--) { var k = out.indexOf(def[j]); if (k !== -1) { at = k + 1; break; } }
+        out.splice(at, 0, id);
+      });
+      PANEL_IDS = out;
+    }
     // pinned cards to the ends
     var pins = loadPins();
     var tops = pins.top.filter(function (id) { return PANEL_META[id]; });
