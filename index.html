@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rXHQYzSJXHVu08JArH8XrkMAslwIJGU3mVbdhiz8MIc=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/LniLL9JakxAPAXK+RIiZ1Y0TWdGUSbIzvEAROqSOjg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -5499,8 +5499,8 @@
       <details class="modal-details" id="cloud-leaves" open>
         <summary>What leaves this device</summary>
         <ul class="leaves">
-          <li><b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card always stays here.</li>
-          <li><b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server.</li>
+          <li><b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.</li>
+          <li><b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.</li>
           <li><b>A shared list,</b> only if you share or join one: a scrambled copy of that list goes to the app's server, with the name you typed for it inside. Only the people in the list hold its key, so nobody else can read the list or the names.</li>
           <li><b>Shared list news,</b> on an iPhone in a shared list: the phone's push address for that list, so a task someone adds can ring it. Who added what travels sealed with the list's key: the server passes it to Apple and cannot read it. Switch it off in the Menu and the address is deleted.</li>
           <li><b>Counting, in the iPhone app:</b> a random number made on this phone, and which steps were taken, such as opening Do. that day, finishing the tour or seeing the plans. It goes only to Do.&rsquo;s own server. Never what you write, your name or where you are.</li>
@@ -6278,7 +6278,9 @@
   var USAGE_TOUR_PAGES = ["hello", "write", "date", "zone", "voice", "cards", "columns", "share", "team",
     "today", "bell", "find", "newphone", "friend", "accounts", "cal", "widget", "three",
     // the tour over the real app (1.7, interactive-tour.js)
-    "coach_hello", "coach_write", "coach_add", "coach_tick", "coach_cards", "coach_today", "coach_cal", "coach_give", "coach_menu"];
+    "coach_hello", "coach_write", "coach_add", "coach_tick", "coach_cards", "coach_today", "coach_cal", "coach_give", "coach_menu",
+    // 1.8: added at the end, so the numbers before them stay the same
+    "coach_private", "coach_pics"];
   // where the plans were opened from
   var USAGE_PLANS_FROM = { list: 1, scheduled: 2, menu: 3, share: 4, refer: 5 };
   // which plan was bought
@@ -10190,7 +10192,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1435";
+  var BUILD = "2026-12-16-1438";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -18974,6 +18976,24 @@
         body: "Tap <b>Calendar</b> to see your meetings beside your tasks. A task with a time and a length, like <b>Dentist 3pm, 1 hour</b>, fills that hour.",
         connect: function () { return !!calBridge() && !calConnected() && calAsked !== "no"; },
         wait: function () { return calOn() !== this.was; } });
+      // 1.8: two things only the iPhone app has. Pointed at where they
+      // stand when the lists are side by side; on a phone they are on cards
+      // of their own, so the words say where.
+      if (NATIVE && typeof privateShown === "function" && privateShown()) {
+        out.push({ id: "private", page: "coach_private", label: "Private",
+          target: function () {
+            var p = document.querySelector(".panel.private"), c = document.querySelector("#card-fan .fan-card.private");
+            return visible(p) ? p : visible(c) ? c : null;
+          },
+          title: "A card only you open",
+          body: "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do." });
+      }
+      if (typeof notePics === "object" && notePics.available()) {
+        out.push({ id: "pics", page: "coach_pics", label: "add a picture",
+          target: function () { var b = document.querySelector(".note-picbtn"); return visible(b) ? b : null; },
+          title: "Pictures on your notes",
+          body: "In <b>Notes</b>, the picture button adds a photo or a screenshot. You can also share one to <b>Do.</b> from any app." });
+      }
       if (giftOn()) {
         out.push({ id: "give", page: "coach_give", label: "tap the gift",
           target: function () { return $("gift-btn"); },

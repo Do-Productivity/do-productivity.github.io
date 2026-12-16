@@ -137,6 +137,24 @@
         body: "Tap <b>Calendar</b> to see your meetings beside your tasks. A task with a time and a length, like <b>Dentist 3pm, 1 hour</b>, fills that hour.",
         connect: function () { return !!calBridge() && !calConnected() && calAsked !== "no"; },
         wait: function () { return calOn() !== this.was; } });
+      // 1.8: two things only the iPhone app has. Pointed at where they
+      // stand when the lists are side by side; on a phone they are on cards
+      // of their own, so the words say where.
+      if (NATIVE && typeof privateShown === "function" && privateShown()) {
+        out.push({ id: "private", page: "coach_private", label: "Private",
+          target: function () {
+            var p = document.querySelector(".panel.private"), c = document.querySelector("#card-fan .fan-card.private");
+            return visible(p) ? p : visible(c) ? c : null;
+          },
+          title: "A card only you open",
+          body: "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do." });
+      }
+      if (typeof notePics === "object" && notePics.available()) {
+        out.push({ id: "pics", page: "coach_pics", label: "add a picture",
+          target: function () { var b = document.querySelector(".note-picbtn"); return visible(b) ? b : null; },
+          title: "Pictures on your notes",
+          body: "In <b>Notes</b>, the picture button adds a photo or a screenshot. You can also share one to <b>Do.</b> from any app." });
+      }
       if (giftOn()) {
         out.push({ id: "give", page: "coach_give", label: "tap the gift",
           target: function () { return $("gift-btn"); },

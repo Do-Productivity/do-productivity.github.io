@@ -41,7 +41,9 @@
   var USAGE_TOUR_PAGES = ["hello", "write", "date", "zone", "voice", "cards", "columns", "share", "team",
     "today", "bell", "find", "newphone", "friend", "accounts", "cal", "widget", "three",
     // the tour over the real app (1.7, interactive-tour.js)
-    "coach_hello", "coach_write", "coach_add", "coach_tick", "coach_cards", "coach_today", "coach_cal", "coach_give", "coach_menu"];
+    "coach_hello", "coach_write", "coach_add", "coach_tick", "coach_cards", "coach_today", "coach_cal", "coach_give", "coach_menu",
+    // 1.8: added at the end, so the numbers before them stay the same
+    "coach_private", "coach_pics"];
   // where the plans were opened from
   var USAGE_PLANS_FROM = { list: 1, scheduled: 2, menu: 3, share: 4, refer: 5 };
   // which plan was bought
