@@ -34,6 +34,9 @@
       var c = tint(meta.tint);
       card.style.setProperty("--ca", c.a);
       card.style.setProperty("--cb", c.b);
+      var lightCoat = coatIsLight(c.a);
+      card.classList.toggle("coat-light", lightCoat);
+      card.classList.toggle("coat-dark", !lightCoat);
     });
   }
 

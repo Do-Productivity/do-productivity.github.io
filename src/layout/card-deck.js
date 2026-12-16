@@ -810,6 +810,11 @@
         var t = tint(meta.tint);
         card.style.setProperty("--ca", t.a);
         card.style.setProperty("--cb", t.b);
+        // 1.8: the bookmark on Private, Scheduled and Calendar stands out
+        // from whatever colour the card has: dark on a light card, light on
+        // a dark one (Ahmed, 16 Dec 2026), judged by the top colour where it
+        // hangs. A photo counts as dark.
+        card.classList.add(coatIsLight(t.a) ? "coat-light" : "coat-dark");
         // The order is the stacking, and it never changes: a later card is
         // always in front of an earlier one. Cards slide; they never jump
         // over each other.
