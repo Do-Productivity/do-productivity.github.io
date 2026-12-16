@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kE7adbXKlszNzqU+ASH+uT3JKElacL1+4poe7lhrKas=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WN43C8rHeRWX6cEeRmoSGV/7U4npV7L/uMFcf9XEJwQ=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -2116,6 +2116,10 @@
     cursor: pointer;
   }
   .note-picbtn:disabled { opacity: .4; cursor: not-allowed; }
+  .note-picbtn { display: flex; align-items: center; justify-content: center; color: var(--ink); }
+  .note-pic-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .note-addpic { display: inline-flex; align-items: center; gap: 4px; }
+  .note-addpic .note-pic-icon { width: 15px; height: 15px; stroke-width: 2; }
   .note-pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
   .note-pics:empty { display: none; }
   .note-pics.pending { margin-top: 9px; }
@@ -10186,7 +10190,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1329";
+  var BUILD = "2026-12-16-1414";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -10454,6 +10458,10 @@
   // good takes its pictures with it the next time Do. opens.
   //
   // Adding comes with a plan. Looking, and taking a picture off, never do.
+  // A picture with a plus: "add a picture" (1.8). Lines, like the bell.
+  var NOTE_PIC_ICON = '<svg class="note-pic-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M14 4.5H5.5A2.5 2.5 0 0 0 3 7v10a2.5 2.5 0 0 0 2.5 2.5h13A2.5 2.5 0 0 0 21 17v-6"/>' +
+    '<circle cx="8.5" cy="10" r="1.5"/><path d="M3.5 17l4.5-4.5 3.5 3.5 2-2 4.5 4.5"/><path d="M19 2.5v6M16 5.5h6"/></svg>';
   var notePics = (function () {
     var have = {}, loaded = false, LONG = 2000, MAX_ON_NOTE = 6;
     function bridge() {
@@ -10765,7 +10773,7 @@
     picBtn.type = "button";
     picBtn.title = "Add a picture";
     picBtn.setAttribute("aria-label", "Add a picture");
-    picBtn.appendChild(el("span", "note-picbtn-icon", "\uD83D\uDCF7"));
+    picBtn.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
     if (notePics.available()) composeRow.appendChild(picBtn);
     composeRow.appendChild(addBtn);
     compose.appendChild(composeRow);
@@ -11071,7 +11079,9 @@
           shareNote.addEventListener("click", function () { openShareSheet({ kind: "note", id: note.id }); });
           foot.appendChild(shareNote);
           if (notePics.available() && !note.done && notePics.room(note.id) > 0) {
-            var addPic = el("button", "note-sharebtn note-addpic", "+ Picture");
+            var addPic = el("button", "note-sharebtn note-addpic");
+            addPic.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
+            addPic.appendChild(el("span", null, "Picture"));
             addPic.title = "Add a picture to this note";
             addPic.addEventListener("click", function () {
               if (!mayAddPicture()) return;

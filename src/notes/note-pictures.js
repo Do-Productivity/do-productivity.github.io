@@ -11,6 +11,10 @@
   // good takes its pictures with it the next time Do. opens.
   //
   // Adding comes with a plan. Looking, and taking a picture off, never do.
+  // A picture with a plus: "add a picture" (1.8). Lines, like the bell.
+  var NOTE_PIC_ICON = '<svg class="note-pic-icon" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M14 4.5H5.5A2.5 2.5 0 0 0 3 7v10a2.5 2.5 0 0 0 2.5 2.5h13A2.5 2.5 0 0 0 21 17v-6"/>' +
+    '<circle cx="8.5" cy="10" r="1.5"/><path d="M3.5 17l4.5-4.5 3.5 3.5 2-2 4.5 4.5"/><path d="M19 2.5v6M16 5.5h6"/></svg>';
   var notePics = (function () {
     var have = {}, loaded = false, LONG = 2000, MAX_ON_NOTE = 6;
     function bridge() {

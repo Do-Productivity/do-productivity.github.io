@@ -153,7 +153,7 @@
     picBtn.type = "button";
     picBtn.title = "Add a picture";
     picBtn.setAttribute("aria-label", "Add a picture");
-    picBtn.appendChild(el("span", "note-picbtn-icon", "\uD83D\uDCF7"));
+    picBtn.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
     if (notePics.available()) composeRow.appendChild(picBtn);
     composeRow.appendChild(addBtn);
     compose.appendChild(composeRow);
@@ -459,7 +459,9 @@
           shareNote.addEventListener("click", function () { openShareSheet({ kind: "note", id: note.id }); });
           foot.appendChild(shareNote);
           if (notePics.available() && !note.done && notePics.room(note.id) > 0) {
-            var addPic = el("button", "note-sharebtn note-addpic", "+ Picture");
+            var addPic = el("button", "note-sharebtn note-addpic");
+            addPic.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
+            addPic.appendChild(el("span", null, "Picture"));
             addPic.title = "Add a picture to this note";
             addPic.addEventListener("click", function () {
               if (!mayAddPicture()) return;
