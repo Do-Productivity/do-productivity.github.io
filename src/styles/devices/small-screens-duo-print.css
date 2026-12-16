@@ -210,8 +210,10 @@
   /* A tall screen too narrow for a row of lists (the Duo's inner screen
      held upright): the lists are tiles, two across, in as many rows as it
      takes. Everything is on screen at once and nothing slides sideways. An
-     odd one out takes the full width (marked .span-all in fitPanelTracks). */
-  @media (min-width: 601px) and (max-width: 760px) and (orientation: portrait) {
+     odd one out takes the full width (marked .span-all in fitPanelTracks).
+     Up to 860 since 1.8: the iPad, iPad Air 11 and iPad Pro 11 held upright
+     (820 and 834 wide) gave five lists 153px each; tiles read far better. */
+  @media (min-width: 601px) and (max-width: 860px) and (orientation: portrait) {
     .panels {
       grid-auto-flow: row;
       grid-template-columns: repeat(2, minmax(0, 1fr));

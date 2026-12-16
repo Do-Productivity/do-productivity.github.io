@@ -3,7 +3,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1559";
+  var BUILD = "2026-12-16-1604";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
