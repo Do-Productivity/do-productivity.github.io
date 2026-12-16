@@ -329,7 +329,7 @@
      and Add was left two letters wide. Measured on the row itself, so it
      holds however the columns were sized: under 250px the box takes its
      own line and the buttons sit under it. */
-  .add-row:has(.add-mic), .note-compose-row:has(.note-picbtn) { container-type: inline-size; flex-wrap: wrap; }
+  .add-row:has(.add-mic), .add-row:has(.add-picbtn), .note-compose-row:has(.note-picbtn) { container-type: inline-size; flex-wrap: wrap; }
   @container (max-width: 250px) {
     .add-row .add-input, .note-compose-row .note-link-select { flex: 1 0 100%; }
     .add-row .add-btn { flex: 1 1 auto; min-height: 42px; }

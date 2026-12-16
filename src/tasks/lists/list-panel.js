@@ -41,8 +41,54 @@
       micBtn.addEventListener("click", function () { openVoice(config.id); });
       addRow.appendChild(micBtn);
     }
+    // 1.8: a picture on the task, on the iPhone app only, kept on this iPhone
+    var addPics = [];                     // pictures waiting for Add
+    var addPicStrip = el("div", "note-pics pending task-pics-pending");
+    if (notePics.available()) {
+      var addPicBtn = el("button", "add-picbtn");
+      addPicBtn.type = "button";
+      addPicBtn.title = T("Add a picture");
+      addPicBtn.setAttribute("aria-label", T("Add a picture"));
+      addPicBtn.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
+      addPicBtn.addEventListener("click", function () {
+        if (!mayAddPicture()) return;
+        notePics.pick(takeAddPic);
+      });
+      addRow.appendChild(addPicBtn);
+    }
+    function drawAddPics() {
+      addPicStrip.textContent = "";
+      addPics.forEach(function (p, i) {
+        var t = el("span", "note-pic");
+        t.style.backgroundImage = 'url("' + p.url + '")';
+        var x = el("button", "note-pic-x", "\u00D7");
+        x.title = "Take this picture off";
+        x.setAttribute("aria-label", "Take this picture off");
+        x.addEventListener("click", function () { addPics.splice(i, 1); drawAddPics(); });
+        t.appendChild(x);
+        addPicStrip.appendChild(t);
+      });
+    }
+    function takeAddPic(p) {
+      if (!p) { flashStatus("That picture could not be read."); return; }
+      if (addPics.length >= 6) { flashStatus("Six pictures fit on one task."); return; }
+      addPics.push(p); drawAddPics();
+    }
+    // a screenshot pasted into the add box becomes a picture on the task
+    addInput.addEventListener("paste", function (e) {
+      if (!notePics.available()) return;
+      var items = (e.clipboardData && e.clipboardData.items) || [], files = [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "file" && /^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) files.push(f); }
+      }
+      if (!files.length) return;
+      e.preventDefault();
+      if (!mayAddPicture()) return;
+      files.forEach(function (f) { notePics.fromFile(f, takeAddPic); });
+    });
     addRow.appendChild(addBtn);
     panel.appendChild(addRow);
+    panel.appendChild(addPicStrip);
 
     // Optional due date & time for the next task added
     var dueRow = el("div", "due-row");
@@ -249,6 +295,7 @@
     // quiet: added for the person by the voice sheet, so the keyboard stays down
     function addTask(quiet) {
       var text = addInput.value.trim();
+      if (!text && addPics.length && quiet !== true) text = T("Picture");   // a picture with no words is still a task (1.8)
       if (!text) return;
       if (!mayAdd(config.id)) { render(); return; }      // a shared list that is paused says so in the list too
       var task = {
@@ -272,6 +319,8 @@
         markNlTipDone();
       }
       if (task.due) setTaskLength(task, addLen);
+      var withPics = quiet === true ? [] : addPics;
+      if (withPics.length) { task.pc = withPics.length; addPics = []; drawAddPics(); }
       tasks.push(task);
       usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
@@ -285,6 +334,12 @@
       persist();
       render();
       rateAdded();
+      if (withPics.length) {
+        notePics.add("t:" + task.id, withPics, function (ok) {
+          if (!ok) { flashStatus("The picture could not be kept on this iPhone."); setPicCount(task, 0); }
+          render();
+        });
+      }
       if (task.due) outlook(task);
       if (read) {
         flashStatus("Due " + formatDateTime(read.due) +
@@ -497,6 +552,25 @@
       input.focus();
     }
 
+    // the count kept on the task (1.8), so the web and other devices can say where its pictures are
+    function setPicCount(task, n) {
+      if ((task.pc || 0) === n) return;
+      if (n) task.pc = n; else delete task.pc;
+      task.mt = Date.now();
+      persist();
+    }
+    function addPicTo(task) {
+      if (!mayAddPicture()) return;
+      notePics.pick(function (p) {
+        if (!p) { flashStatus("That picture could not be read."); return; }
+        notePics.add("t:" + task.id, [p], function (ok) {
+          if (!ok) flashStatus("The picture could not be kept on this iPhone.");
+          else setPicCount(task, notePics.of("t:" + task.id).length);
+          render();
+        });
+      });
+    }
+
     var seenTaskIds = Object.create(null);
 
     function buildRow(task) {
@@ -523,6 +597,26 @@
       var body = el("div", "task-body");
       var textNode = el("div", "task-text", task.text);
       body.appendChild(textNode);
+      // 1.8: the task's pictures, on this iPhone; elsewhere, where they are
+      var picKey = "t:" + task.id, tPics = notePics.of(picKey);
+      if (tPics.length) {
+        var tStrip = el("div", "note-pics task-pics");
+        tPics.forEach(function (p) {
+          var t = el("button", "note-pic");
+          t.style.backgroundImage = 'url("' + p.url + '")';
+          t.title = "Open picture";
+          t.setAttribute("aria-label", "Open picture");
+          t.addEventListener("click", function () {
+            openNotePicture(picKey, p.id, function () { setPicCount(task, notePics.of(picKey).length); render(); });
+          });
+          tStrip.appendChild(t);
+        });
+        body.appendChild(tStrip);
+      } else if (task.pc && !teamIsShared(config.id)) {
+        body.appendChild(el("div", "note-pics-away", task.pc === 1
+          ? T("1 picture: check on your phone")
+          : TF("{n} pictures: check on your phone", { n: task.pc })));
+      }
       if (task.deleted) {
         body.appendChild(el("div", "task-meta",
           task.deletedAt ? "Deleted " + formatDateTime(task.deletedAt) : "Deleted"));
@@ -585,6 +679,15 @@
         dateBtn.title = task.due ? "Change due date" : "Set due date & reminder";
         dateBtn.addEventListener("click", function () { startDueEdit(task, body); });
         actions.appendChild(dateBtn);
+        if (notePics.available() && notePics.room("t:" + task.id) > 0) {
+          var picBtn = el("button", "task-picbtn");
+          picBtn.type = "button";
+          picBtn.title = T("Add a picture to this task");
+          picBtn.setAttribute("aria-label", T("Add a picture to this task"));
+          picBtn.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
+          picBtn.addEventListener("click", function () { addPicTo(task); });
+          actions.appendChild(picBtn);
+        }
         var moveBtn = moveButton(config.id, function (toId) { sendTo(task.id, toId); });
         if (moveBtn) actions.appendChild(moveBtn);
       }

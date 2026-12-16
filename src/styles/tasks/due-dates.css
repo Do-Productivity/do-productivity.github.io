@@ -176,6 +176,15 @@
     transition: opacity 0.15s;
   }
   .task-row:hover .task-datebtn { opacity: 1; }
+  /* a picture on a task (1.8) */
+  .task-picbtn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: none; cursor: pointer; padding: 3px 4px; color: var(--ink-soft);
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .task-picbtn .note-pic-icon { width: 16px; height: 16px; stroke-width: 2; }
+  .task-row:hover .task-picbtn, .task-picbtn:focus { opacity: 1; }
+  .task-picbtn:hover { color: var(--ink); }
   /* Move to another list (1.7): an arrow, with the list picker laid over it */
   .task-movebtn {
     position: relative;

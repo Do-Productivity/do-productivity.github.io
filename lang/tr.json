@@ -1897,5 +1897,8 @@
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>Listelerin</b> eşitlemeyi açmadıkça ya da bir liste paylaşmadıkça bu cihazda kalır. Bir karta koyduğun fotoğraf ve notlarındaki resimler her zaman burada kalır.",
 "<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>Eşitlemeyle:</b> listelerinin karıştırılmış bir kopyası uygulamanın sunucusuna gider, böylece cihazların paylaşabilir. Anahtar cihazlarında kalır. Kopyayı sunucuyu işletenler dahil kimse okuyamaz. <b>Özel</b> yalnızca bu kopyanın içinde gider, paylaştığın bir listede asla bulunmaz.",
 "1 picture: check on your phone": "1 resim: telefonunda bak",
-"{n} pictures: check on your phone": "{n} resim: telefonunda bak"
+"{n} pictures: check on your phone": "{n} resim: telefonunda bak",
+"Pictures come with a plan.": "Resimler bir planla gelir.",
+"Six pictures fit on one task.": "Bir göreve altı resim sığar.",
+"Add a picture to this task": "Bu göreve resim ekle"
 }

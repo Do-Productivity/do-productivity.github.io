@@ -1897,5 +1897,8 @@
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>リスト</b>は、同期をオンにするかリストを共有しない限り、このデバイスに残ります。カードに付けた写真とメモの画像は、いつもこのデバイスだけに残ります。",
 "<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>同期をオンにした場合：</b>リストの暗号化されたコピーがアプリのサーバに送られ、デバイス間で共有できます。キーはあなたのデバイスにあります。コピーは誰にも読めず、サーバを運営する人たちも例外ではありません。<b>プライベート</b>はこのコピーの中だけで送られ、共有するリストには決して入りません。",
 "1 picture: check on your phone": "画像 1 枚：スマートフォンで確認してください",
-"{n} pictures: check on your phone": "画像 {n} 枚：スマートフォンで確認してください"
+"{n} pictures: check on your phone": "画像 {n} 枚：スマートフォンで確認してください",
+"Pictures come with a plan.": "画像はプランに含まれます。",
+"Six pictures fit on one task.": "1つのタスクに画像は6枚まで入ります。",
+"Add a picture to this task": "このタスクに画像を追加"
 }

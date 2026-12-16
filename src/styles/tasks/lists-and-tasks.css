@@ -137,6 +137,17 @@
   }
   .add-mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .add-mic:active { background: var(--paper); }
+  /* a picture on the task (1.8), beside the microphone */
+  .add-picbtn {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 46px; min-height: 44px; padding: 0; border: 1.5px solid var(--rule); border-radius: 4px;
+    background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .add-picbtn .note-pic-icon { width: 21px; height: 21px; }
+  .add-picbtn:active { background: var(--paper); }
+  .task-pics-pending { margin: 0 0 8px; }
+  .task-pics { margin: 6px 0 2px; }
+  .task-pics .note-pic { width: 64px; height: 64px; }
 
   /* ── Task list ───────────────────────────── */
   .task-list { list-style: none; flex: 1; }

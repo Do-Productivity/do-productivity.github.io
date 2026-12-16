@@ -1897,5 +1897,8 @@
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>Le tue liste</b> restano su questo dispositivo, a meno che tu non attivi la sincronizzazione o condivida una lista. La foto che metti su una carta, e le immagini nelle tue note, restano sempre qui.",
 "<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>Con la sincronizzazione:</b> una copia cifrata delle tue liste va al server dell’app, così i tuoi dispositivi possono condividerla. La chiave resta sui tuoi dispositivi. Nessun altro può leggere la copia, comprese le persone che gestiscono il server. <b>Privato</b> viaggia solo dentro questa copia, mai in una lista che condividi.",
 "1 picture: check on your phone": "1 immagine: guardala sul telefono",
-"{n} pictures: check on your phone": "{n} immagini: guardale sul telefono"
+"{n} pictures: check on your phone": "{n} immagini: guardale sul telefono",
+"Pictures come with a plan.": "Le immagini sono incluse in un abbonamento.",
+"Six pictures fit on one task.": "Un'attività può contenere sei immagini.",
+"Add a picture to this task": "Aggiungi un'immagine a questa attività"
 }

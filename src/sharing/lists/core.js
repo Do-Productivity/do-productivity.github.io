@@ -64,7 +64,8 @@
   // about it for itself (its reminder mark, its calendar entry).
   function teamLandTask(remote, local) {
     var out = teamCleanTask(remote);
-    if (local) ["notified", "msEventId"].forEach(function (f) { if (local[f] !== undefined) out[f] = local[f]; });
+    // (1.8) "pc", its picture count: the pictures are this phone's, never sent
+    if (local) ["notified", "msEventId", "pc"].forEach(function (f) { if (local[f] !== undefined) out[f] = local[f]; });
     return out;
   }
 

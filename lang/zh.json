@@ -1897,5 +1897,8 @@
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>你的列表</b>只留在此设备上，除非你开启同步或共享列表。你放在卡片上的照片和备注中的图片始终只留在这里。",
 "<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>开启同步后：</b>你列表的加密副本会发送到 App 的服务器，让你的设备可以共享它。密钥只留在你的设备上。除你之外没有人能读取这份副本，包括运行服务器的人。<b>私密</b>只在这份副本中同步，绝不会出现在你共享的列表里。",
 "1 picture: check on your phone": "1 张图片：请在你的手机上查看",
-"{n} pictures: check on your phone": "{n} 张图片：请在你的手机上查看"
+"{n} pictures: check on your phone": "{n} 张图片：请在你的手机上查看",
+"Pictures come with a plan.": "图片功能包含在订阅中。",
+"Six pictures fit on one task.": "一个任务最多可放 6 张图片。",
+"Add a picture to this task": "给这个任务添加图片"
 }

@@ -1897,5 +1897,8 @@
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>قوائمك</b> تبقى على هذا الجهاز ما لم تشغّل المزامنة أو تشارك قائمة. والصورة التي تضعها على بطاقة، والصور في ملاحظاتك، تبقى هنا دائمًا.",
 "<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>مع المزامنة:</b> تذهب نسخة مشفّرة من قوائمك إلى خادم التطبيق لتتشاركها أجهزتك. يبقى المفتاح على أجهزتك. لا يستطيع أحد غيرك قراءة النسخة، بمن فيهم من يديرون الخادم. <b>خاص</b> لا يذهب إلا داخل هذه النسخة، ولا يكون أبدًا في قائمة تشاركها.",
 "1 picture: check on your phone": "صورة واحدة: شاهدها على هاتفك",
-"{n} pictures: check on your phone": "{n} صور: شاهدها على هاتفك"
+"{n} pictures: check on your phone": "{n} صور: شاهدها على هاتفك",
+"Pictures come with a plan.": "الصور متاحة مع الاشتراك.",
+"Six pictures fit on one task.": "تتسع المهمة الواحدة لست صور.",
+"Add a picture to this task": "أضف صورة إلى هذه المهمة"
 }

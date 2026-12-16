@@ -1897,5 +1897,8 @@
 "<b>Your lists</b> stay on this device unless you turn on sync or share a list. A photo you put on a card, and the pictures in your notes, always stay here.": "<b>목록</b>은 동기화를 켜거나 목록을 공유하지 않는 한 이 기기에만 있어요. 카드에 넣은 사진과 메모 속 사진은 항상 이 기기에만 있어요.",
 "<b>With sync:</b> a scrambled copy of your lists goes to the app's server, so your devices can share it. The key stays on your devices. Nobody else can read the copy, and that includes the people who run the server. <b>Private</b> goes only inside this copy, never in a list you share.": "<b>동기화를 쓰면:</b> 기기들이 공유할 수 있도록 목록의 암호화된 사본이 앱 서버로 가요. 키는 내 기기에만 있어요. 서버를 운영하는 사람들을 포함해 아무도 사본을 읽을 수 없어요. <b>비공개</b>는 이 사본 안에만 들어가고, 공유하는 목록에는 절대 들어가지 않아요.",
 "1 picture: check on your phone": "사진 1장: 휴대폰에서 확인하세요",
-"{n} pictures: check on your phone": "사진 {n}장: 휴대폰에서 확인하세요"
+"{n} pictures: check on your phone": "사진 {n}장: 휴대폰에서 확인하세요",
+"Pictures come with a plan.": "사진은 플랜에 포함되어 있어요.",
+"Six pictures fit on one task.": "할 일 하나에 사진은 6장까지 넣을 수 있어요.",
+"Add a picture to this task": "이 할 일에 사진 추가"
 }

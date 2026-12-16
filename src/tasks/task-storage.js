@@ -73,6 +73,9 @@
       }
       task.id = (typeof t.id === "string" && t.id) ? t.id : "h" + textHash(t.text);
       if (typeof t.mt === "number") task.mt = t.mt;
+      // 1.8: how many pictures it has on the iPhone that took them; only the number
+      // travels, and only in the person's own copy (never in a shared list)
+      if (typeof t.pc === "number" && t.pc > 0) task.pc = Math.min(6, Math.floor(t.pc));
       if (typeof t.msEventId === "string") task.msEventId = t.msEventId;
       var r = normalizeRep(t.rep);
       if (r) task.rep = r;

@@ -82,9 +82,10 @@
           // a note gone for good (thirty days in Recently deleted) takes its pictures
           var ids = {};
           loadNotes().forEach(function (n) { ids[n.id] = true; });
-          Object.keys(have).forEach(function (k) { if (!ids[k]) { delete have[k]; write(k); } });
+          Object.keys(have).forEach(function (k) { if (!isTaskKey(k) && !ids[k]) { delete have[k]; write(k); } });
           // notes from before the count was kept
-          Object.keys(have).forEach(function (k) { setNotePicCount(k, have[k].length); });
+          Object.keys(have).forEach(function (k) { if (!isTaskKey(k)) setNotePicCount(k, have[k].length); });
+          sweepTasks();
           if (typeof refreshNotesUI === "function") refreshNotesUI();
           return;
         }
@@ -92,6 +93,29 @@
         at.continue();
       };
     });
+    // Pictures on a task (1.8) sit in the same drawer under "t:" and the
+    // task's id. A task is looked for in every list; one that cannot be
+    // found keeps its pictures for thirty days first, because a list that
+    // has not come back yet (a shared list still on its way) is not a list
+    // that is gone. Only a task no list has had for a month takes them.
+    function isTaskKey(k) { return k.slice(0, 2) === "t:"; }
+    function sweepTasks() {
+      var live = {}, MISS = "do-task-pics-missing", miss = {}, now = Date.now(), MONTH = 30 * 24 * 3600 * 1000;
+      try {
+        taskLists().forEach(function (l) {
+          loadTasks(l.storageKey).forEach(function (t) { live[t.id] = true; });
+        });
+      } catch (e) { return; }
+      try { miss = JSON.parse(localStorage.getItem(MISS)) || {}; } catch (e) { miss = {}; }
+      Object.keys(have).forEach(function (k) {
+        if (!isTaskKey(k)) return;
+        if (live[k.slice(2)]) { delete miss[k]; return; }
+        if (!miss[k]) miss[k] = now;
+        else if (now - miss[k] > MONTH) { delete have[k]; delete miss[k]; write(k); }
+      });
+      Object.keys(miss).forEach(function (k) { if (!have[k]) delete miss[k]; });
+      try { localStorage.setItem(MISS, JSON.stringify(miss)); } catch (e) {}
+    }
     return {
       // only the iPhone app: the pictures live on the phone
       available: function () { return !!bridge(); },
@@ -107,7 +131,7 @@
         have[noteId] = list;
         write(noteId, function (ok) {
           if (!ok) { if (was) have[noteId] = was; else delete have[noteId]; }
-          else setNotePicCount(noteId, list.length);
+          else if (!isTaskKey(noteId)) setNotePicCount(noteId, list.length);
           if (then) then(ok);
         });
       },
@@ -115,7 +139,7 @@
         have[noteId] = (have[noteId] || []).filter(function (p) { return p.id !== picId; });
         if (!have[noteId].length) delete have[noteId];
         write(noteId, function (ok) {
-          if (ok) setNotePicCount(noteId, (have[noteId] || []).length);
+          if (ok && !isTaskKey(noteId)) setNotePicCount(noteId, (have[noteId] || []).length);
           if (then) then(ok);
         });
       }
@@ -124,7 +148,7 @@
 
   function mayAddPicture() {
     if (typeof membership === "object" && membership && !membership.entitled) {
-      flashStatus("Pictures in notes come with a plan.");
+      flashStatus("Pictures come with a plan.");
       if (typeof showPlans === "function") showPlans("personal", "pictures");
       return false;
     }
@@ -133,7 +157,8 @@
 
   // Full screen, to read a screenshot or zoom into a receipt. One picture at
   // a time; arrows or a swipe go to the note's next one.
-  function openNotePicture(noteId, picId) {
+  // onGone: told after a picture is taken off (a task keeps its own count)
+  function openNotePicture(noteId, picId, onGone) {
     var pics = notePics.of(noteId);
     var i = Math.max(0, pics.map(function (p) { return p.id; }).indexOf(picId));
     if (!pics.length) return;
@@ -173,7 +198,7 @@
     });
     close.addEventListener("click", shut);
     remove.addEventListener("click", function () {
-      notePics.remove(noteId, pics[i].id, function () { refreshNotesUI(); show(); });
+      notePics.remove(noteId, pics[i].id, function () { if (onGone) onGone(); refreshNotesUI(); show(); });
     });
     document.addEventListener("keydown", key);
     document.body.appendChild(wrap);

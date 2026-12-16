@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mtfCBseeKli2X0og2Wl6WNcxl9xy2B8wV9/QUXPFeOY=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wf25InZqga3S/mUcsH46zwIpxff1Ckftx4loulXq4gI=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -574,6 +574,17 @@
   }
   .add-mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .add-mic:active { background: var(--paper); }
+  /* a picture on the task (1.8), beside the microphone */
+  .add-picbtn {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    width: 46px; min-height: 44px; padding: 0; border: 1.5px solid var(--rule); border-radius: 4px;
+    background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .add-picbtn .note-pic-icon { width: 21px; height: 21px; }
+  .add-picbtn:active { background: var(--paper); }
+  .task-pics-pending { margin: 0 0 8px; }
+  .task-pics { margin: 6px 0 2px; }
+  .task-pics .note-pic { width: 64px; height: 64px; }
 
   /* ── Task list ───────────────────────────── */
   .task-list { list-style: none; flex: 1; }
@@ -1123,6 +1134,15 @@
     transition: opacity 0.15s;
   }
   .task-row:hover .task-datebtn { opacity: 1; }
+  /* a picture on a task (1.8) */
+  .task-picbtn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    background: none; border: none; cursor: pointer; padding: 3px 4px; color: var(--ink-soft);
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .task-picbtn .note-pic-icon { width: 16px; height: 16px; stroke-width: 2; }
+  .task-row:hover .task-picbtn, .task-picbtn:focus { opacity: 1; }
+  .task-picbtn:hover { color: var(--ink); }
   /* Move to another list (1.7): an arrow, with the list picker laid over it */
   .task-movebtn {
     position: relative;
@@ -2191,7 +2211,7 @@
      and Add was left two letters wide. Measured on the row itself, so it
      holds however the columns were sized: under 250px the box takes its
      own line and the buttons sit under it. */
-  .add-row:has(.add-mic), .note-compose-row:has(.note-picbtn) { container-type: inline-size; flex-wrap: wrap; }
+  .add-row:has(.add-mic), .add-row:has(.add-picbtn), .note-compose-row:has(.note-picbtn) { container-type: inline-size; flex-wrap: wrap; }
   @container (max-width: 250px) {
     .add-row .add-input, .note-compose-row .note-link-select { flex: 1 0 100%; }
     .add-row .add-btn { flex: 1 1 auto; min-height: 42px; }
@@ -3550,6 +3570,8 @@
     .due-bell { font-size: 14px; padding: 2px 6px; }
     .task-datebtn { font-size: 15px; padding: 4px 5px; }
     .task-movebtn { padding: 5px 6px; }
+    .task-picbtn { padding: 5px 6px; }
+    .task-picbtn .note-pic-icon { width: 18px; height: 18px; }
     .task-movebtn svg { width: 17px; height: 17px; }
     .task-delete { font-size: 17px; padding: 4px 6px; }
     .due-clear { font-size: 11px; padding: 6px 9px; }
@@ -4846,7 +4868,7 @@
 
   /* Touch screens: no hover, so keep row buttons visible */
   @media (hover: none) {
-    .task-delete, .task-datebtn, .task-movebtn { opacity: 1; }
+    .task-delete, .task-datebtn, .task-movebtn, .task-picbtn { opacity: 1; }
   }
 
   /* ── iPhone Duo ── */
@@ -5005,7 +5027,7 @@
   /* ── Print ───────────────────────────────── */
   @media print {
     html, body { background: #fff; }
-    .toolbar-btn, .add-row, .due-row, .smart-due, .len-row, .task-delete, .task-datebtn, .task-movebtn, .due-bell, .clear-completed, .status-msg, .modal-overlay, .ptr-indicator, .mobile-tabs, .completed-section.trash { display: none !important; }
+    .toolbar-btn, .add-row, .due-row, .smart-due, .len-row, .task-delete, .task-datebtn, .task-movebtn, .task-picbtn, .due-bell, .clear-completed, .status-msg, .modal-overlay, .ptr-indicator, .mobile-tabs, .completed-section.trash { display: none !important; }
     .panels .panel { display: block !important; } /* print both lists even from the tab view */
     .panel { box-shadow: none; border: 1px solid var(--rule); break-inside: avoid; }
     .panels { gap: 16px; }
@@ -6913,7 +6935,8 @@
   // about it for itself (its reminder mark, its calendar entry).
   function teamLandTask(remote, local) {
     var out = teamCleanTask(remote);
-    if (local) ["notified", "msEventId"].forEach(function (f) { if (local[f] !== undefined) out[f] = local[f]; });
+    // (1.8) "pc", its picture count: the pictures are this phone's, never sent
+    if (local) ["notified", "msEventId", "pc"].forEach(function (f) { if (local[f] !== undefined) out[f] = local[f]; });
     return out;
   }
 
@@ -8244,6 +8267,9 @@
       }
       task.id = (typeof t.id === "string" && t.id) ? t.id : "h" + textHash(t.text);
       if (typeof t.mt === "number") task.mt = t.mt;
+      // 1.8: how many pictures it has on the iPhone that took them; only the number
+      // travels, and only in the person's own copy (never in a shared list)
+      if (typeof t.pc === "number" && t.pc > 0) task.pc = Math.min(6, Math.floor(t.pc));
       if (typeof t.msEventId === "string") task.msEventId = t.msEventId;
       var r = normalizeRep(t.rep);
       if (r) task.rep = r;
@@ -9474,8 +9500,54 @@
       micBtn.addEventListener("click", function () { openVoice(config.id); });
       addRow.appendChild(micBtn);
     }
+    // 1.8: a picture on the task, on the iPhone app only, kept on this iPhone
+    var addPics = [];                     // pictures waiting for Add
+    var addPicStrip = el("div", "note-pics pending task-pics-pending");
+    if (notePics.available()) {
+      var addPicBtn = el("button", "add-picbtn");
+      addPicBtn.type = "button";
+      addPicBtn.title = T("Add a picture");
+      addPicBtn.setAttribute("aria-label", T("Add a picture"));
+      addPicBtn.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
+      addPicBtn.addEventListener("click", function () {
+        if (!mayAddPicture()) return;
+        notePics.pick(takeAddPic);
+      });
+      addRow.appendChild(addPicBtn);
+    }
+    function drawAddPics() {
+      addPicStrip.textContent = "";
+      addPics.forEach(function (p, i) {
+        var t = el("span", "note-pic");
+        t.style.backgroundImage = 'url("' + p.url + '")';
+        var x = el("button", "note-pic-x", "\u00D7");
+        x.title = "Take this picture off";
+        x.setAttribute("aria-label", "Take this picture off");
+        x.addEventListener("click", function () { addPics.splice(i, 1); drawAddPics(); });
+        t.appendChild(x);
+        addPicStrip.appendChild(t);
+      });
+    }
+    function takeAddPic(p) {
+      if (!p) { flashStatus("That picture could not be read."); return; }
+      if (addPics.length >= 6) { flashStatus("Six pictures fit on one task."); return; }
+      addPics.push(p); drawAddPics();
+    }
+    // a screenshot pasted into the add box becomes a picture on the task
+    addInput.addEventListener("paste", function (e) {
+      if (!notePics.available()) return;
+      var items = (e.clipboardData && e.clipboardData.items) || [], files = [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === "file" && /^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) files.push(f); }
+      }
+      if (!files.length) return;
+      e.preventDefault();
+      if (!mayAddPicture()) return;
+      files.forEach(function (f) { notePics.fromFile(f, takeAddPic); });
+    });
     addRow.appendChild(addBtn);
     panel.appendChild(addRow);
+    panel.appendChild(addPicStrip);
 
     // Optional due date & time for the next task added
     var dueRow = el("div", "due-row");
@@ -9682,6 +9754,7 @@
     // quiet: added for the person by the voice sheet, so the keyboard stays down
     function addTask(quiet) {
       var text = addInput.value.trim();
+      if (!text && addPics.length && quiet !== true) text = T("Picture");   // a picture with no words is still a task (1.8)
       if (!text) return;
       if (!mayAdd(config.id)) { render(); return; }      // a shared list that is paused says so in the list too
       var task = {
@@ -9705,6 +9778,8 @@
         markNlTipDone();
       }
       if (task.due) setTaskLength(task, addLen);
+      var withPics = quiet === true ? [] : addPics;
+      if (withPics.length) { task.pc = withPics.length; addPics = []; drawAddPics(); }
       tasks.push(task);
       usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
@@ -9718,6 +9793,12 @@
       persist();
       render();
       rateAdded();
+      if (withPics.length) {
+        notePics.add("t:" + task.id, withPics, function (ok) {
+          if (!ok) { flashStatus("The picture could not be kept on this iPhone."); setPicCount(task, 0); }
+          render();
+        });
+      }
       if (task.due) outlook(task);
       if (read) {
         flashStatus("Due " + formatDateTime(read.due) +
@@ -9930,6 +10011,25 @@
       input.focus();
     }
 
+    // the count kept on the task (1.8), so the web and other devices can say where its pictures are
+    function setPicCount(task, n) {
+      if ((task.pc || 0) === n) return;
+      if (n) task.pc = n; else delete task.pc;
+      task.mt = Date.now();
+      persist();
+    }
+    function addPicTo(task) {
+      if (!mayAddPicture()) return;
+      notePics.pick(function (p) {
+        if (!p) { flashStatus("That picture could not be read."); return; }
+        notePics.add("t:" + task.id, [p], function (ok) {
+          if (!ok) flashStatus("The picture could not be kept on this iPhone.");
+          else setPicCount(task, notePics.of("t:" + task.id).length);
+          render();
+        });
+      });
+    }
+
     var seenTaskIds = Object.create(null);
 
     function buildRow(task) {
@@ -9956,6 +10056,26 @@
       var body = el("div", "task-body");
       var textNode = el("div", "task-text", task.text);
       body.appendChild(textNode);
+      // 1.8: the task's pictures, on this iPhone; elsewhere, where they are
+      var picKey = "t:" + task.id, tPics = notePics.of(picKey);
+      if (tPics.length) {
+        var tStrip = el("div", "note-pics task-pics");
+        tPics.forEach(function (p) {
+          var t = el("button", "note-pic");
+          t.style.backgroundImage = 'url("' + p.url + '")';
+          t.title = "Open picture";
+          t.setAttribute("aria-label", "Open picture");
+          t.addEventListener("click", function () {
+            openNotePicture(picKey, p.id, function () { setPicCount(task, notePics.of(picKey).length); render(); });
+          });
+          tStrip.appendChild(t);
+        });
+        body.appendChild(tStrip);
+      } else if (task.pc && !teamIsShared(config.id)) {
+        body.appendChild(el("div", "note-pics-away", task.pc === 1
+          ? T("1 picture: check on your phone")
+          : TF("{n} pictures: check on your phone", { n: task.pc })));
+      }
       if (task.deleted) {
         body.appendChild(el("div", "task-meta",
           task.deletedAt ? "Deleted " + formatDateTime(task.deletedAt) : "Deleted"));
@@ -10018,6 +10138,15 @@
         dateBtn.title = task.due ? "Change due date" : "Set due date & reminder";
         dateBtn.addEventListener("click", function () { startDueEdit(task, body); });
         actions.appendChild(dateBtn);
+        if (notePics.available() && notePics.room("t:" + task.id) > 0) {
+          var picBtn = el("button", "task-picbtn");
+          picBtn.type = "button";
+          picBtn.title = T("Add a picture to this task");
+          picBtn.setAttribute("aria-label", T("Add a picture to this task"));
+          picBtn.insertAdjacentHTML("beforeend", NOTE_PIC_ICON);
+          picBtn.addEventListener("click", function () { addPicTo(task); });
+          actions.appendChild(picBtn);
+        }
         var moveBtn = moveButton(config.id, function (toId) { sendTo(task.id, toId); });
         if (moveBtn) actions.appendChild(moveBtn);
       }
@@ -10207,7 +10336,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1604";
+  var BUILD = "2026-12-16-1637";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -10546,9 +10675,10 @@
           // a note gone for good (thirty days in Recently deleted) takes its pictures
           var ids = {};
           loadNotes().forEach(function (n) { ids[n.id] = true; });
-          Object.keys(have).forEach(function (k) { if (!ids[k]) { delete have[k]; write(k); } });
+          Object.keys(have).forEach(function (k) { if (!isTaskKey(k) && !ids[k]) { delete have[k]; write(k); } });
           // notes from before the count was kept
-          Object.keys(have).forEach(function (k) { setNotePicCount(k, have[k].length); });
+          Object.keys(have).forEach(function (k) { if (!isTaskKey(k)) setNotePicCount(k, have[k].length); });
+          sweepTasks();
           if (typeof refreshNotesUI === "function") refreshNotesUI();
           return;
         }
@@ -10556,6 +10686,29 @@
         at.continue();
       };
     });
+    // Pictures on a task (1.8) sit in the same drawer under "t:" and the
+    // task's id. A task is looked for in every list; one that cannot be
+    // found keeps its pictures for thirty days first, because a list that
+    // has not come back yet (a shared list still on its way) is not a list
+    // that is gone. Only a task no list has had for a month takes them.
+    function isTaskKey(k) { return k.slice(0, 2) === "t:"; }
+    function sweepTasks() {
+      var live = {}, MISS = "do-task-pics-missing", miss = {}, now = Date.now(), MONTH = 30 * 24 * 3600 * 1000;
+      try {
+        taskLists().forEach(function (l) {
+          loadTasks(l.storageKey).forEach(function (t) { live[t.id] = true; });
+        });
+      } catch (e) { return; }
+      try { miss = JSON.parse(localStorage.getItem(MISS)) || {}; } catch (e) { miss = {}; }
+      Object.keys(have).forEach(function (k) {
+        if (!isTaskKey(k)) return;
+        if (live[k.slice(2)]) { delete miss[k]; return; }
+        if (!miss[k]) miss[k] = now;
+        else if (now - miss[k] > MONTH) { delete have[k]; delete miss[k]; write(k); }
+      });
+      Object.keys(miss).forEach(function (k) { if (!have[k]) delete miss[k]; });
+      try { localStorage.setItem(MISS, JSON.stringify(miss)); } catch (e) {}
+    }
     return {
       // only the iPhone app: the pictures live on the phone
       available: function () { return !!bridge(); },
@@ -10571,7 +10724,7 @@
         have[noteId] = list;
         write(noteId, function (ok) {
           if (!ok) { if (was) have[noteId] = was; else delete have[noteId]; }
-          else setNotePicCount(noteId, list.length);
+          else if (!isTaskKey(noteId)) setNotePicCount(noteId, list.length);
           if (then) then(ok);
         });
       },
@@ -10579,7 +10732,7 @@
         have[noteId] = (have[noteId] || []).filter(function (p) { return p.id !== picId; });
         if (!have[noteId].length) delete have[noteId];
         write(noteId, function (ok) {
-          if (ok) setNotePicCount(noteId, (have[noteId] || []).length);
+          if (ok && !isTaskKey(noteId)) setNotePicCount(noteId, (have[noteId] || []).length);
           if (then) then(ok);
         });
       }
@@ -10588,7 +10741,7 @@
 
   function mayAddPicture() {
     if (typeof membership === "object" && membership && !membership.entitled) {
-      flashStatus("Pictures in notes come with a plan.");
+      flashStatus("Pictures come with a plan.");
       if (typeof showPlans === "function") showPlans("personal", "pictures");
       return false;
     }
@@ -10597,7 +10750,8 @@
 
   // Full screen, to read a screenshot or zoom into a receipt. One picture at
   // a time; arrows or a swipe go to the note's next one.
-  function openNotePicture(noteId, picId) {
+  // onGone: told after a picture is taken off (a task keeps its own count)
+  function openNotePicture(noteId, picId, onGone) {
     var pics = notePics.of(noteId);
     var i = Math.max(0, pics.map(function (p) { return p.id; }).indexOf(picId));
     if (!pics.length) return;
@@ -10637,7 +10791,7 @@
     });
     close.addEventListener("click", shut);
     remove.addEventListener("click", function () {
-      notePics.remove(noteId, pics[i].id, function () { refreshNotesUI(); show(); });
+      notePics.remove(noteId, pics[i].id, function () { if (onGone) onGone(); refreshNotesUI(); show(); });
     });
     document.addEventListener("keydown", key);
     document.body.appendChild(wrap);
