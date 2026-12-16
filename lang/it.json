@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "Un'attività può contenere sei immagini.",
 "Add a picture to this task": "Aggiungi un'immagine a questa attività",
 "Hidden notes & codes": "Note e codici nascosti",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "Nascosto a tutti tranne che a te. Tieni qui codici, numeri e note."
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "Nascosto a tutti tranne che a te. Tieni qui codici, numeri e note.",
+"Pin": "Fissa",
+"Pin to top": "Fissa in alto",
+"Pin to bottom": "Fissa in basso",
+"Unpin": "Sblocca",
+"Pinned to the top": "Fissata in alto",
+"Pinned to the bottom": "Fissata in basso",
+"Pinned to the top.": "Fissata in alto.",
+"Pinned to the bottom.": "Fissata in basso.",
+"Unpinned.": "Sbloccata."
 }

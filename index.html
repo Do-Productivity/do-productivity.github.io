@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8XYPuPyfz+hcZ4JcMrH70VPmTOSMB9Zmi8doAdGPisM=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZiQ8X23o6u1btPNmh1N71LbLRKtWIUKffPmDJrNMXLY=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -2712,6 +2712,37 @@
     #tint-swatches > * { flex: none; } }
   /* only a phone has cards to put it on */
   @media (min-width: 601px) { .card-photo, #style-photo { display: none; } }
+
+  /* 1.8: pin a card to the top or the bottom. The button is a small
+     bookmark, burgundy once pinned, like the one the card then wears. */
+  .pt-pin {
+    position: absolute; top: 4px; right: 4px;
+    width: 26px; height: 26px; padding: 0; border: none; background: transparent;
+    cursor: pointer; display: flex; align-items: flex-start; justify-content: center;
+  }
+  .picker-tile.can-remove .pt-pin { right: 30px; }
+  .pt-pin::before {
+    content: ""; width: 11px; height: 16px; margin-top: 3px;
+    background: var(--ink-faint); opacity: .55;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  }
+  .pt-pin:hover::before { opacity: .9; }
+  .picker-tile.pinned .pt-pin::before { background: #7d1f30; opacity: 1; }
+  .pt-pinmenu {
+    position: absolute; top: 30px; right: 6px; z-index: 5;
+    display: flex; flex-direction: column; min-width: 140px;
+    background: var(--card); border: 1px solid var(--rule); border-radius: 11px;
+    box-shadow: 0 10px 24px -8px rgba(var(--shade-rgb), .45);
+    overflow: hidden;
+  }
+  .pt-pinmenu button {
+    border: none; background: transparent; cursor: pointer; text-align: left;
+    padding: 10px 13px; font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--ink);
+  }
+  .pt-pinmenu button + button { border-top: 1px solid var(--rule); }
+  .pt-pinmenu button.on { color: #7d1f30; }
+  .pt-pinmenu button.on::after { content: "  \2713"; }
   /* ── Export modal ────────────────────────── */
   .modal-overlay {
     position: fixed;
@@ -3716,11 +3747,11 @@
     .fan-card.personal { --ca: #d4694f; --cb: #ab3a26; }
     .fan-card.business { --ca: #4d82a8; --cb: #2b5472; }
     .fan-card.notes    { --ca: #5fa675; --cb: #376d46; }
-    /* 1.8: Private, Scheduled tasks and Calendar are not lists, and say so
-       with a burgundy bookmark hanging from the top edge, the way a ribbon
-       hangs out of a book (Ahmed, 16 Dec 2026). It hangs in the corner,
-       under the arrow, so no name is ever covered. */
-    .fan-card.private::before, .fan-card.runs::before, .fan-card.cal::before {
+    /* 1.8: a pinned card (to the top or the bottom) wears a burgundy
+       bookmark hanging from its top edge, the way a ribbon hangs out of a
+       book (Ahmed, 16 Dec 2026). It hangs in the corner, under the arrow,
+       so no name is ever covered. */
+    .fan-card.pinned::before {
       content: ""; position: absolute; z-index: 1; top: 0; right: 8px;
       width: 30px; height: 60px;
       background: linear-gradient(180deg, #5a1420 0%, #7d1f30 18%, #7d1f30 100%);
@@ -3728,11 +3759,11 @@
       pointer-events: none;
     }
     /* the arrow sits on the bookmark */
-    .fan-card.private .fan-grip::before, .fan-card.runs .fan-grip::before, .fan-card.cal .fan-grip::before { border-color: #f6efe2; }
+    .fan-card.pinned .fan-grip::before { border-color: #f6efe2; }
     /* the count bubble of the spread Stack steps left of it */
-    .fan-card.private .fc-peek, .fan-card.runs .fc-peek, .fan-card.cal .fc-peek { right: 48px; }
+    .fan-card.pinned .fc-peek { right: 48px; }
     /* on the edge of a card waiting at the side, the name starts below it */
-    .fan-card.private .fc-back b, .fan-card.runs .fc-back b, .fan-card.cal .fc-back b { top: 68px; }
+    .fan-card.pinned .fc-back b { top: 68px; }
     /* Stack: the cards behind show only their tops, where a bookmark is a
        row of blobs, so there only the front card wears it until the deck
        is spread out. */
@@ -10358,7 +10389,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1703";
+  var BUILD = "2026-12-16-1711";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -15620,6 +15651,45 @@
   var PANEL_IDS = [];
   var PANEL_META = {};
 
+  // ── Pinned lists (1.8) ───────────────────────────────────
+  // Any card can be pinned to the top or the bottom of the deck (and of the
+  // columns), and a pinned card wears a burgundy bookmark (Ahmed, 16 Dec
+  // 2026). The newest pin to the top goes first, the newest to the bottom
+  // goes last. Kept on this device, like the cards style.
+  var PINS_KEY = "dia_todo_pins_v1";
+  function loadPins() {
+    function ids(a) { return Array.isArray(a) ? a.filter(function (s) { return typeof s === "string"; }) : []; }
+    try {
+      var v = JSON.parse(localStorage.getItem(PINS_KEY) || "{}") || {};
+      return { top: ids(v.top), bottom: ids(v.bottom) };
+    } catch (e) { return { top: [], bottom: [] }; }
+  }
+  function pinOf(id) {
+    var p = loadPins();
+    return p.top.indexOf(id) >= 0 ? "top" : p.bottom.indexOf(id) >= 0 ? "bottom" : "";
+  }
+  function pinsSignature() { var p = loadPins(); return p.top.join(",") + "|" + p.bottom.join(","); }
+  function setPin(id, where) {
+    var p = loadPins();
+    p.top = p.top.filter(function (x) { return x !== id; });
+    p.bottom = p.bottom.filter(function (x) { return x !== id; });
+    if (where === "top") p.top.unshift(id);
+    else if (where === "bottom") p.bottom.push(id);
+    try { localStorage.setItem(PINS_KEY, JSON.stringify(p)); } catch (e) {}
+    var cur = localStorage.getItem(MTAB_KEY) || PANEL_IDS[0];
+    rebuildPanelIndex();
+    setMobileTab(cur);                 // the deck is dealt again in the new order
+  }
+  // The columns follow the same order. Panels are only moved when they are
+  // out of order: moving one loses its scroll and anything focused in it.
+  function orderPanels() {
+    if (!panelsRoot) return;
+    var now = [].filter.call(panelsRoot.children, function (n) { return n.classList && n.classList.contains("panel"); });
+    var want = PANEL_IDS.map(panelEl).filter(Boolean);
+    if (now.length === want.length && now.every(function (n, i) { return n === want[i]; })) return;
+    want.forEach(function (p) { panelsRoot.appendChild(p); });
+  }
+
   // Notes always ride last, after however many task lists exist.
   function rebuildPanelIndex() {
     PANEL_IDS = [];
@@ -15661,6 +15731,14 @@
       tint: tintFor("cal", "teal"),
       themed: !!tintFor("cal", null)
     };
+    // pinned cards to the ends
+    var pins = loadPins();
+    var tops = pins.top.filter(function (id) { return PANEL_META[id]; });
+    var bots = pins.bottom.filter(function (id) { return PANEL_META[id]; });
+    PANEL_IDS = tops.concat(PANEL_IDS.filter(function (id) {
+      return tops.indexOf(id) === -1 && bots.indexOf(id) === -1;
+    }), bots);
+    orderPanels();
   }
   rebuildPanelIndex();
 
@@ -17695,6 +17773,7 @@
         var t = tint(meta.tint);
         card.style.setProperty("--ca", t.a);
         card.style.setProperty("--cb", t.b);
+        if (pinOf(id)) card.classList.add("pinned");   // 1.8: wears the bookmark
         // The order is the stacking, and it never changes: a later card is
         // always in front of an earlier one. Cards slide; they never jump
         // over each other.
@@ -19708,7 +19787,7 @@
   }
 
   function renderFan(activeId) {
-    var sig = PANEL_IDS.join(",");
+    var sig = PANEL_IDS.join(",") + "/" + pinsSignature();
     var first = fanBuilt === "";
     if (sig !== fanBuilt) { deck.build(); fanBuilt = sig; }
     refreshFanText();
@@ -20069,6 +20148,34 @@
         openTintSheet(id);
       });
       tile.appendChild(sw);
+      // 1.8: pin to the top or the bottom; a pinned card wears the bookmark
+      var pinned = pinOf(id);
+      if (pinned) tile.classList.add("pinned");
+      if (meta.custom) tile.classList.add("can-remove");
+      var pb = el("button", "pt-pin");
+      pb.setAttribute("aria-label", pinned ? (pinned === "top" ? "Pinned to the top" : "Pinned to the bottom") : "Pin");
+      pb.title = pinned ? (pinned === "top" ? "Pinned to the top" : "Pinned to the bottom") : "Pin";
+      pb.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = tile.querySelector(".pt-pinmenu");
+        [].forEach.call(grid.querySelectorAll(".pt-pinmenu"), function (m) { m.remove(); });
+        if (open) return;
+        var menu = el("div", "pt-pinmenu");
+        [["top", "Pin to top"], ["bottom", "Pin to bottom"], ["", "Unpin"]].forEach(function (o) {
+          if (o[0] === "" && !pinned) return;
+          var b = el("button", o[0] === pinned ? "on" : "", o[1]);
+          b.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            setPin(id, o[0]);
+            flashStatus(o[0] === "top" ? T("Pinned to the top.") : o[0] === "bottom" ? T("Pinned to the bottom.") : T("Unpinned."));
+            openCardPicker();          // drawn again, in the new order
+          });
+          menu.appendChild(b);
+        });
+        menu.addEventListener("click", function (ev) { ev.stopPropagation(); });
+        tile.appendChild(menu);
+      });
+      tile.appendChild(pb);
       if (!FIXED_NAMES[id]) {
         var rn = el("button", "pt-rename", "Rename");
         rn.setAttribute("aria-label", "Rename " + meta.title);

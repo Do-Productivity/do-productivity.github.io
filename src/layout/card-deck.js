@@ -810,6 +810,7 @@
         var t = tint(meta.tint);
         card.style.setProperty("--ca", t.a);
         card.style.setProperty("--cb", t.b);
+        if (pinOf(id)) card.classList.add("pinned");   // 1.8: wears the bookmark
         // The order is the stacking, and it never changes: a later card is
         // always in front of an earlier one. Cards slide; they never jump
         // over each other.

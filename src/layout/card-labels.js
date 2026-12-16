@@ -74,7 +74,7 @@
   }
 
   function renderFan(activeId) {
-    var sig = PANEL_IDS.join(",");
+    var sig = PANEL_IDS.join(",") + "/" + pinsSignature();
     var first = fanBuilt === "";
     if (sig !== fanBuilt) { deck.build(); fanBuilt = sig; }
     refreshFanText();

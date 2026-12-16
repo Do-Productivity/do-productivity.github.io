@@ -22,6 +22,45 @@
   var PANEL_IDS = [];
   var PANEL_META = {};
 
+  // ── Pinned lists (1.8) ───────────────────────────────────
+  // Any card can be pinned to the top or the bottom of the deck (and of the
+  // columns), and a pinned card wears a burgundy bookmark (Ahmed, 16 Dec
+  // 2026). The newest pin to the top goes first, the newest to the bottom
+  // goes last. Kept on this device, like the cards style.
+  var PINS_KEY = "dia_todo_pins_v1";
+  function loadPins() {
+    function ids(a) { return Array.isArray(a) ? a.filter(function (s) { return typeof s === "string"; }) : []; }
+    try {
+      var v = JSON.parse(localStorage.getItem(PINS_KEY) || "{}") || {};
+      return { top: ids(v.top), bottom: ids(v.bottom) };
+    } catch (e) { return { top: [], bottom: [] }; }
+  }
+  function pinOf(id) {
+    var p = loadPins();
+    return p.top.indexOf(id) >= 0 ? "top" : p.bottom.indexOf(id) >= 0 ? "bottom" : "";
+  }
+  function pinsSignature() { var p = loadPins(); return p.top.join(",") + "|" + p.bottom.join(","); }
+  function setPin(id, where) {
+    var p = loadPins();
+    p.top = p.top.filter(function (x) { return x !== id; });
+    p.bottom = p.bottom.filter(function (x) { return x !== id; });
+    if (where === "top") p.top.unshift(id);
+    else if (where === "bottom") p.bottom.push(id);
+    try { localStorage.setItem(PINS_KEY, JSON.stringify(p)); } catch (e) {}
+    var cur = localStorage.getItem(MTAB_KEY) || PANEL_IDS[0];
+    rebuildPanelIndex();
+    setMobileTab(cur);                 // the deck is dealt again in the new order
+  }
+  // The columns follow the same order. Panels are only moved when they are
+  // out of order: moving one loses its scroll and anything focused in it.
+  function orderPanels() {
+    if (!panelsRoot) return;
+    var now = [].filter.call(panelsRoot.children, function (n) { return n.classList && n.classList.contains("panel"); });
+    var want = PANEL_IDS.map(panelEl).filter(Boolean);
+    if (now.length === want.length && now.every(function (n, i) { return n === want[i]; })) return;
+    want.forEach(function (p) { panelsRoot.appendChild(p); });
+  }
+
   // Notes always ride last, after however many task lists exist.
   function rebuildPanelIndex() {
     PANEL_IDS = [];
@@ -63,6 +102,14 @@
       tint: tintFor("cal", "teal"),
       themed: !!tintFor("cal", null)
     };
+    // pinned cards to the ends
+    var pins = loadPins();
+    var tops = pins.top.filter(function (id) { return PANEL_META[id]; });
+    var bots = pins.bottom.filter(function (id) { return PANEL_META[id]; });
+    PANEL_IDS = tops.concat(PANEL_IDS.filter(function (id) {
+      return tops.indexOf(id) === -1 && bots.indexOf(id) === -1;
+    }), bots);
+    orderPanels();
   }
   rebuildPanelIndex();
 

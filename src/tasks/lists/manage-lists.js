@@ -309,6 +309,34 @@
         openTintSheet(id);
       });
       tile.appendChild(sw);
+      // 1.8: pin to the top or the bottom; a pinned card wears the bookmark
+      var pinned = pinOf(id);
+      if (pinned) tile.classList.add("pinned");
+      if (meta.custom) tile.classList.add("can-remove");
+      var pb = el("button", "pt-pin");
+      pb.setAttribute("aria-label", pinned ? (pinned === "top" ? "Pinned to the top" : "Pinned to the bottom") : "Pin");
+      pb.title = pinned ? (pinned === "top" ? "Pinned to the top" : "Pinned to the bottom") : "Pin";
+      pb.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var open = tile.querySelector(".pt-pinmenu");
+        [].forEach.call(grid.querySelectorAll(".pt-pinmenu"), function (m) { m.remove(); });
+        if (open) return;
+        var menu = el("div", "pt-pinmenu");
+        [["top", "Pin to top"], ["bottom", "Pin to bottom"], ["", "Unpin"]].forEach(function (o) {
+          if (o[0] === "" && !pinned) return;
+          var b = el("button", o[0] === pinned ? "on" : "", o[1]);
+          b.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            setPin(id, o[0]);
+            flashStatus(o[0] === "top" ? T("Pinned to the top.") : o[0] === "bottom" ? T("Pinned to the bottom.") : T("Unpinned."));
+            openCardPicker();          // drawn again, in the new order
+          });
+          menu.appendChild(b);
+        });
+        menu.addEventListener("click", function (ev) { ev.stopPropagation(); });
+        tile.appendChild(menu);
+      });
+      tile.appendChild(pb);
       if (!FIXED_NAMES[id]) {
         var rn = el("button", "pt-rename", "Rename");
         rn.setAttribute("aria-label", "Rename " + meta.title);

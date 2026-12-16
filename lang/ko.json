@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "할 일 하나에 사진은 6장까지 넣을 수 있어요.",
 "Add a picture to this task": "이 할 일에 사진 추가",
 "Hidden notes & codes": "숨겨진 메모와 코드",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "나 말고는 아무도 볼 수 없어요. 코드, 번호, 메모를 여기에 보관하세요."
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "나 말고는 아무도 볼 수 없어요. 코드, 번호, 메모를 여기에 보관하세요.",
+"Pin": "고정",
+"Pin to top": "맨 위에 고정",
+"Pin to bottom": "맨 아래에 고정",
+"Unpin": "고정 해제",
+"Pinned to the top": "맨 위에 고정됨",
+"Pinned to the bottom": "맨 아래에 고정됨",
+"Pinned to the top.": "맨 위에 고정했어요.",
+"Pinned to the bottom.": "맨 아래에 고정했어요.",
+"Unpinned.": "고정을 해제했어요."
 }

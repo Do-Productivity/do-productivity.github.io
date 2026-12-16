@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "Eine Aufgabe fasst sechs Bilder.",
 "Add a picture to this task": "Bild zu dieser Aufgabe hinzufügen",
 "Hidden notes & codes": "Versteckte Notizen & Codes",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "Vor allen verborgen außer dir. Bewahre hier Codes, Nummern und Notizen auf."
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "Vor allen verborgen außer dir. Bewahre hier Codes, Nummern und Notizen auf.",
+"Pin": "Anheften",
+"Pin to top": "Oben anheften",
+"Pin to bottom": "Unten anheften",
+"Unpin": "Lösen",
+"Pinned to the top": "Oben angeheftet",
+"Pinned to the bottom": "Unten angeheftet",
+"Pinned to the top.": "Oben angeheftet.",
+"Pinned to the bottom.": "Unten angeheftet.",
+"Unpinned.": "Gelöst."
 }

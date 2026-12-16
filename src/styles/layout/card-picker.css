@@ -214,3 +214,34 @@
     #tint-swatches > * { flex: none; } }
   /* only a phone has cards to put it on */
   @media (min-width: 601px) { .card-photo, #style-photo { display: none; } }
+
+  /* 1.8: pin a card to the top or the bottom. The button is a small
+     bookmark, burgundy once pinned, like the one the card then wears. */
+  .pt-pin {
+    position: absolute; top: 4px; right: 4px;
+    width: 26px; height: 26px; padding: 0; border: none; background: transparent;
+    cursor: pointer; display: flex; align-items: flex-start; justify-content: center;
+  }
+  .picker-tile.can-remove .pt-pin { right: 30px; }
+  .pt-pin::before {
+    content: ""; width: 11px; height: 16px; margin-top: 3px;
+    background: var(--ink-faint); opacity: .55;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  }
+  .pt-pin:hover::before { opacity: .9; }
+  .picker-tile.pinned .pt-pin::before { background: #7d1f30; opacity: 1; }
+  .pt-pinmenu {
+    position: absolute; top: 30px; right: 6px; z-index: 5;
+    display: flex; flex-direction: column; min-width: 140px;
+    background: var(--card); border: 1px solid var(--rule); border-radius: 11px;
+    box-shadow: 0 10px 24px -8px rgba(var(--shade-rgb), .45);
+    overflow: hidden;
+  }
+  .pt-pinmenu button {
+    border: none; background: transparent; cursor: pointer; text-align: left;
+    padding: 10px 13px; font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--ink);
+  }
+  .pt-pinmenu button + button { border-top: 1px solid var(--rule); }
+  .pt-pinmenu button.on { color: #7d1f30; }
+  .pt-pinmenu button.on::after { content: "  \2713"; }

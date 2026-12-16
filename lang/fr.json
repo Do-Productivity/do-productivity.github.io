@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "Une tâche peut contenir six images.",
 "Add a picture to this task": "Ajouter une image à cette tâche",
 "Hidden notes & codes": "Notes et codes cachés",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "Caché à tous sauf à vous. Gardez ici codes, numéros et notes."
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "Caché à tous sauf à vous. Gardez ici codes, numéros et notes.",
+"Pin": "Épingler",
+"Pin to top": "Épingler en haut",
+"Pin to bottom": "Épingler en bas",
+"Unpin": "Désépingler",
+"Pinned to the top": "Épinglée en haut",
+"Pinned to the bottom": "Épinglée en bas",
+"Pinned to the top.": "Épinglée en haut.",
+"Pinned to the bottom.": "Épinglée en bas.",
+"Unpinned.": "Désépinglée."
 }

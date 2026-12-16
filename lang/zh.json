@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "一个任务最多可放 6 张图片。",
 "Add a picture to this task": "给这个任务添加图片",
 "Hidden notes & codes": "隐藏的笔记和密码",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "除你之外对所有人隐藏。把密码、号码和笔记放在这里。"
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "除你之外对所有人隐藏。把密码、号码和笔记放在这里。",
+"Pin": "置顶",
+"Pin to top": "固定在顶部",
+"Pin to bottom": "固定在底部",
+"Unpin": "取消固定",
+"Pinned to the top": "已固定在顶部",
+"Pinned to the bottom": "已固定在底部",
+"Pinned to the top.": "已固定在顶部。",
+"Pinned to the bottom.": "已固定在底部。",
+"Unpinned.": "已取消固定。"
 }

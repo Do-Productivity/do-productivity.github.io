@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "تتسع المهمة الواحدة لست صور.",
 "Add a picture to this task": "أضف صورة إلى هذه المهمة",
 "Hidden notes & codes": "ملاحظات ورموز مخفية",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "مخفية عن الجميع إلا أنت. احفظ هنا الرموز والأرقام والملاحظات."
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "مخفية عن الجميع إلا أنت. احفظ هنا الرموز والأرقام والملاحظات.",
+"Pin": "تثبيت",
+"Pin to top": "تثبيت في الأعلى",
+"Pin to bottom": "تثبيت في الأسفل",
+"Unpin": "إلغاء التثبيت",
+"Pinned to the top": "مثبتة في الأعلى",
+"Pinned to the bottom": "مثبتة في الأسفل",
+"Pinned to the top.": "تم التثبيت في الأعلى.",
+"Pinned to the bottom.": "تم التثبيت في الأسفل.",
+"Unpinned.": "تم إلغاء التثبيت."
 }

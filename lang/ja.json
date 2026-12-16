@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "1つのタスクに画像は6枚まで入ります。",
 "Add a picture to this task": "このタスクに画像を追加",
 "Hidden notes & codes": "隠したメモとコード",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "あなた以外には見えません。コード、番号、メモをここに保管しましょう。"
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "あなた以外には見えません。コード、番号、メモをここに保管しましょう。",
+"Pin": "固定",
+"Pin to top": "一番上に固定",
+"Pin to bottom": "一番下に固定",
+"Unpin": "固定を解除",
+"Pinned to the top": "一番上に固定中",
+"Pinned to the bottom": "一番下に固定中",
+"Pinned to the top.": "一番上に固定しました。",
+"Pinned to the bottom.": "一番下に固定しました。",
+"Unpinned.": "固定を解除しました。"
 }

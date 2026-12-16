@@ -365,11 +365,11 @@
     .fan-card.personal { --ca: #d4694f; --cb: #ab3a26; }
     .fan-card.business { --ca: #4d82a8; --cb: #2b5472; }
     .fan-card.notes    { --ca: #5fa675; --cb: #376d46; }
-    /* 1.8: Private, Scheduled tasks and Calendar are not lists, and say so
-       with a burgundy bookmark hanging from the top edge, the way a ribbon
-       hangs out of a book (Ahmed, 16 Dec 2026). It hangs in the corner,
-       under the arrow, so no name is ever covered. */
-    .fan-card.private::before, .fan-card.runs::before, .fan-card.cal::before {
+    /* 1.8: a pinned card (to the top or the bottom) wears a burgundy
+       bookmark hanging from its top edge, the way a ribbon hangs out of a
+       book (Ahmed, 16 Dec 2026). It hangs in the corner, under the arrow,
+       so no name is ever covered. */
+    .fan-card.pinned::before {
       content: ""; position: absolute; z-index: 1; top: 0; right: 8px;
       width: 30px; height: 60px;
       background: linear-gradient(180deg, #5a1420 0%, #7d1f30 18%, #7d1f30 100%);
@@ -377,11 +377,11 @@
       pointer-events: none;
     }
     /* the arrow sits on the bookmark */
-    .fan-card.private .fan-grip::before, .fan-card.runs .fan-grip::before, .fan-card.cal .fan-grip::before { border-color: #f6efe2; }
+    .fan-card.pinned .fan-grip::before { border-color: #f6efe2; }
     /* the count bubble of the spread Stack steps left of it */
-    .fan-card.private .fc-peek, .fan-card.runs .fc-peek, .fan-card.cal .fc-peek { right: 48px; }
+    .fan-card.pinned .fc-peek { right: 48px; }
     /* on the edge of a card waiting at the side, the name starts below it */
-    .fan-card.private .fc-back b, .fan-card.runs .fc-back b, .fan-card.cal .fc-back b { top: 68px; }
+    .fan-card.pinned .fc-back b { top: 68px; }
     /* Stack: the cards behind show only their tops, where a bookmark is a
        row of blobs, so there only the front card wears it until the deck
        is spread out. */

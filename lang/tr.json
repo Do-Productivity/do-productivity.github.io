@@ -1902,5 +1902,14 @@
 "Six pictures fit on one task.": "Bir göreve altı resim sığar.",
 "Add a picture to this task": "Bu göreve resim ekle",
 "Hidden notes & codes": "Gizli notlar ve kodlar",
-"Hidden from everyone but you. Keep codes, numbers and notes here.": "Senden başka herkesten gizli. Kodları, numaraları ve notları burada sakla."
+"Hidden from everyone but you. Keep codes, numbers and notes here.": "Senden başka herkesten gizli. Kodları, numaraları ve notları burada sakla.",
+"Pin": "Sabitle",
+"Pin to top": "En üste sabitle",
+"Pin to bottom": "En alta sabitle",
+"Unpin": "Sabitlemeyi kaldır",
+"Pinned to the top": "En üste sabitlendi",
+"Pinned to the bottom": "En alta sabitlendi",
+"Pinned to the top.": "En üste sabitlendi.",
+"Pinned to the bottom.": "En alta sabitlendi.",
+"Unpinned.": "Sabitleme kaldırıldı."
 }
