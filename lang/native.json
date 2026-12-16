@@ -4,7 +4,8 @@
    "NSMicrophoneUsageDescription": "يستمع Do. فقط بعد أن تضغط على زر الميكروفون، ويتوقف عندما تتوقف عن الكلام، ليحوّل ما تقوله إلى مهمة. يتحوّل الصوت إلى كلمات على هذا الـ iPhone ولا يُسجَّل ولا يُحفظ ولا يُرسل إلى أي مكان أبدًا.",
    "NSSpeechRecognitionUsageDescription": "يحوّل Do. ما تقوله إلى مهمة، ويطلب من iPhone أن يقوم بذلك على الجهاز نفسه. في Do. لا يُرسل صوتك ولا كلماتك إلى Apple ولا إلى أي جهة أخرى.",
    "NSCalendarsFullAccessUsageDescription": "يعرض Do. اجتماعاتك بجانب مهامك، فيصبح التقويم يومك كله لا نصفه. إذا فعّلت عرض اجتماعاتي على أجهزتي الأخرى، فإنها تنتقل أيضًا داخل المزامنة المشفّرة، التي لا تستطيع قراءتها إلا أجهزتك. وإذا فعّلت إضافة مهامي ذات المواعيد إلى Apple Calendar، فإن Do. يكتبها في تقويم خاص به باسم Do. ولا يغيّر أي تقويم آخر أبدًا.",
-   "NSUserTrackingUsageDescription": "اسمح بذلك ليعرف Do. أي إعلان أوصلك إليه، إن وُجد، حتى ننفق أقل على الإعلانات التي لا تفيد. قوائمك ومهامك وملاحظاتك ليست جزءًا من هذا أبدًا: تبقى مشفّرة ولا يستطيع أحد غيرك قراءتها."
+   "NSUserTrackingUsageDescription": "اسمح بذلك ليعرف Do. أي إعلان أوصلك إليه، إن وُجد، حتى ننفق أقل على الإعلانات التي لا تفيد. قوائمك ومهامك وملاحظاتك ليست جزءًا من هذا أبدًا: تبقى مشفّرة ولا يستطيع أحد غيرك قراءتها.",
+   "NSFaceIDUsageDescription": "يستخدم Do. بصمة الوجه Face ID لفتح الملاحظات التي تقفلها. يتحقق الـ iPhone من وجهك ولا يخبر Do. إلا بنعم أو لا."
   },
   "widget": {
    "Personal": "شخصي",
@@ -200,7 +201,8 @@
    "NSMicrophoneUsageDescription": "Do. solo escucha después de que toques el botón del micrófono, y se detiene cuando haces una pausa, para convertir lo que dices en una tarea. El sonido se convierte en palabras en este iPhone y nunca se graba, se guarda ni se envía a ninguna parte.",
    "NSSpeechRecognitionUsageDescription": "Do. convierte lo que dices en una tarea y le pide a tu iPhone que lo haga en el propio dispositivo. En Do., tu voz y tus palabras no se envían a Apple ni a nadie más.",
    "NSCalendarsFullAccessUsageDescription": "Do. muestra tus reuniones junto a tus tareas, para que el Calendario sea todo tu día y no solo la mitad. Si activas Mostrar mis reuniones en mis otros dispositivos, también viajan dentro de tu sincronización cifrada, que solo pueden leer tus dispositivos. Si activas Añadir mis tareas con fecha a Apple Calendar, Do. las escribe en un calendario propio llamado Do. y nunca modifica ningún otro calendario.",
-   "NSUserTrackingUsageDescription": "Permítelo para que Do. sepa qué anuncio te trajo aquí, si fue alguno, y así gastemos menos en anuncios que no ayudan. Tus listas, tareas y notas nunca forman parte de esto: siguen cifradas y nadie más puede leerlas."
+   "NSUserTrackingUsageDescription": "Permítelo para que Do. sepa qué anuncio te trajo aquí, si fue alguno, y así gastemos menos en anuncios que no ayudan. Tus listas, tareas y notas nunca forman parte de esto: siguen cifradas y nadie más puede leerlas.",
+   "NSFaceIDUsageDescription": "Do. usa Face ID para abrir las notas que bloqueas. Tu iPhone comprueba tu cara y solo le dice a Do. sí o no."
   },
   "widget": {
    "Personal": "Personal",
@@ -396,7 +398,8 @@
    "NSMicrophoneUsageDescription": "Do. n’écoute qu’après que vous avez touché le bouton du microphone, et s’arrête quand vous faites une pause, pour transformer ce que vous dites en tâche. Le son est converti en mots sur cet iPhone et n’est jamais enregistré, conservé ni envoyé nulle part.",
    "NSSpeechRecognitionUsageDescription": "Do. transforme ce que vous dites en tâche, et demande à votre iPhone de le faire sur l’appareil lui-même. Dans Do., votre voix et vos mots ne sont envoyés ni à Apple ni à personne d’autre.",
    "NSCalendarsFullAccessUsageDescription": "Do. affiche vos réunions à côté de vos tâches, pour que le Calendrier soit toute votre journée et non la moitié. Si vous activez Afficher mes réunions sur mes autres appareils, elles voyagent aussi dans votre synchronisation chiffrée, que seuls vos appareils peuvent lire. Si vous activez Ajouter mes tâches datées à Apple Calendar, Do. les écrit dans un calendrier à lui appelé Do. et ne modifie jamais aucun autre calendrier.",
-   "NSUserTrackingUsageDescription": "Autorise-le pour que Do. sache quelle publicité t’a amené ici, s’il y en a une, afin de dépenser moins pour les publicités inutiles. Tes listes, tâches et notes n’en font jamais partie : elles restent chiffrées et personne d’autre ne peut les lire."
+   "NSUserTrackingUsageDescription": "Autorise-le pour que Do. sache quelle publicité t’a amené ici, s’il y en a une, afin de dépenser moins pour les publicités inutiles. Tes listes, tâches et notes n’en font jamais partie : elles restent chiffrées et personne d’autre ne peut les lire.",
+   "NSFaceIDUsageDescription": "Do. utilise Face ID pour ouvrir les notes que vous verrouillez. Votre iPhone vérifie votre visage et indique seulement oui ou non à Do."
   },
   "widget": {
    "Personal": "Perso",
@@ -592,7 +595,8 @@
    "NSMicrophoneUsageDescription": "Do. hört erst zu, nachdem du auf die Mikrofon-Taste getippt hast, und hört auf, wenn du eine Pause machst, um das, was du sagst, in eine Aufgabe umzuwandeln. Der Ton wird auf diesem iPhone in Wörter umgewandelt und nie aufgenommen, gespeichert oder irgendwohin gesendet.",
    "NSSpeechRecognitionUsageDescription": "Do. wandelt das, was du sagst, in eine Aufgabe um und bittet dein iPhone, das direkt auf dem Gerät zu tun. In Do. werden deine Stimme und deine Worte weder an Apple noch an sonst jemanden gesendet.",
    "NSCalendarsFullAccessUsageDescription": "Do. zeigt deine Termine neben deinen Aufgaben, damit der Kalender deinen ganzen Tag zeigt und nicht nur die Hälfte. Wenn du Meine Termine auf meinen anderen Geräten zeigen aktivierst, reisen sie außerdem innerhalb deiner verschlüsselten Synchronisierung, die nur deine Geräte lesen können. Wenn du Meine Aufgaben mit Datum zu Apple Calendar hinzufügen aktivierst, schreibt Do. sie in einen eigenen Kalender namens Do. und ändert nie einen anderen Kalender.",
-   "NSUserTrackingUsageDescription": "Erlaube das, damit Do. weiß, welche Anzeige dich hergebracht hat, falls es eine war, und wir weniger für Anzeigen ausgeben, die nichts bringen. Deine Listen, Aufgaben und Notizen sind nie Teil davon: Sie bleiben verschlüsselt und niemand sonst kann sie lesen."
+   "NSUserTrackingUsageDescription": "Erlaube das, damit Do. weiß, welche Anzeige dich hergebracht hat, falls es eine war, und wir weniger für Anzeigen ausgeben, die nichts bringen. Deine Listen, Aufgaben und Notizen sind nie Teil davon: Sie bleiben verschlüsselt und niemand sonst kann sie lesen.",
+   "NSFaceIDUsageDescription": "Do. nutzt Face ID, um die Notizen zu öffnen, die du sperrst. Dein iPhone prüft dein Gesicht und sagt Do. nur Ja oder Nein."
   },
   "widget": {
    "Personal": "Privat",
@@ -788,7 +792,8 @@
    "NSMicrophoneUsageDescription": "O Do. só escuta depois que você toca no botão do microfone, e para quando você faz uma pausa, para transformar o que você diz em uma tarefa. O som é transformado em palavras neste iPhone e nunca é gravado, guardado nem enviado para lugar nenhum.",
    "NSSpeechRecognitionUsageDescription": "O Do. transforma o que você diz em uma tarefa e pede ao seu iPhone que faça isso no próprio aparelho. No Do., sua voz e suas palavras não são enviadas à Apple nem a mais ninguém.",
    "NSCalendarsFullAccessUsageDescription": "O Do. mostra suas reuniões ao lado das suas tarefas, para que o Calendário seja o seu dia inteiro e não só metade dele. Se você ativar Mostrar minhas reuniões nos meus outros aparelhos, elas também viajam dentro da sua sincronização criptografada, que só os seus aparelhos conseguem ler. Se você ativar Adicionar minhas tarefas com data ao Calendário da Apple, o Do. as grava em um calendário próprio chamado Do. e nunca altera nenhum outro calendário.",
-   "NSUserTrackingUsageDescription": "Permita para que o Do. saiba qual anúncio trouxe você até aqui, se houver, e assim gastemos menos com anúncios que não ajudam. Suas listas, tarefas e notas nunca fazem parte disso: continuam criptografadas e ninguém mais pode lê-las."
+   "NSUserTrackingUsageDescription": "Permita para que o Do. saiba qual anúncio trouxe você até aqui, se houver, e assim gastemos menos com anúncios que não ajudam. Suas listas, tarefas e notas nunca fazem parte disso: continuam criptografadas e ninguém mais pode lê-las.",
+   "NSFaceIDUsageDescription": "O Do. usa o Face ID para abrir as notas que você bloqueia. Seu iPhone verifica seu rosto e só diz sim ou não ao Do."
   },
   "widget": {
    "Personal": "Pessoal",
@@ -984,7 +989,8 @@
    "NSMicrophoneUsageDescription": "Do. ascolta solo dopo che tocchi il pulsante del microfono, e si ferma quando fai una pausa, per trasformare ciò che dici in un’attività. L’audio viene trasformato in parole su questo iPhone e non viene mai registrato, conservato né inviato da nessuna parte.",
    "NSSpeechRecognitionUsageDescription": "Do. trasforma ciò che dici in un’attività e chiede al tuo iPhone di farlo sul dispositivo stesso. In Do. la tua voce e le tue parole non vengono inviate ad Apple né a nessun altro.",
    "NSCalendarsFullAccessUsageDescription": "Do. mostra le tue riunioni accanto alle tue attività, così il Calendario è tutta la tua giornata e non solo metà. Se attivi Mostra le mie riunioni sugli altri dispositivi, viaggiano anche dentro la tua sincronizzazione cifrata, che solo i tuoi dispositivi possono leggere. Se attivi Aggiungi le mie attività con data ad Apple Calendar, Do. le scrive in un calendario tutto suo chiamato Do. e non modifica mai nessun altro calendario.",
-   "NSUserTrackingUsageDescription": "Consenti per far sapere a Do. quale annuncio ti ha portato qui, se ce n’è uno, così spendiamo meno in annunci che non servono. Le tue liste, attività e note non ne fanno mai parte: restano cifrate e nessun altro può leggerle."
+   "NSUserTrackingUsageDescription": "Consenti per far sapere a Do. quale annuncio ti ha portato qui, se ce n’è uno, così spendiamo meno in annunci che non servono. Le tue liste, attività e note non ne fanno mai parte: restano cifrate e nessun altro può leggerle.",
+   "NSFaceIDUsageDescription": "Do. usa Face ID per aprire le note che blocchi. Il tuo iPhone controlla il tuo volto e dice a Do. solo sì o no."
   },
   "widget": {
    "Personal": "Personale",
@@ -1180,7 +1186,8 @@
    "NSMicrophoneUsageDescription": "Do.は、マイクボタンをタップしたあとだけ聞き取り、話を止めると停止して、あなたの話した内容をタスクに変えます。音声はこのiPhone上で言葉に変換され、録音も保存も、どこかへの送信も一切されません。",
    "NSSpeechRecognitionUsageDescription": "Do.は、あなたの話した内容をタスクに変えます。その処理はiPhone自体で行うよう依頼します。Do.では、あなたの声も言葉も、Appleにもほかの誰にも送信されません。",
    "NSCalendarsFullAccessUsageDescription": "Do.は、予定をタスクと並べて表示するので、カレンダーが1日の半分ではなく1日全体になります。「他のデバイスに自分の予定を表示」をオンにすると、予定はあなたのデバイスだけが読める暗号化された同期の中でも運ばれます。「日付のあるタスクをApple Calendarに追加」をオンにすると、Do.は「Do.」という専用のカレンダーにそれらを書き込み、ほかのカレンダーは一切変更しません。",
-   "NSUserTrackingUsageDescription": "許可すると、どの広告からDo.に来たかがわかり、役に立たない広告への出費を減らせます。リスト、タスク、メモは一切含まれません。暗号化されたままで、ほかの誰にも読めません。"
+   "NSUserTrackingUsageDescription": "許可すると、どの広告からDo.に来たかがわかり、役に立たない広告への出費を減らせます。リスト、タスク、メモは一切含まれません。暗号化されたままで、ほかの誰にも読めません。",
+   "NSFaceIDUsageDescription": "Do.はロックしたメモを開くためにFace IDを使います。顔の確認はiPhoneが行い、Do.には「はい」か「いいえ」だけが伝えられます。"
   },
   "widget": {
    "Personal": "個人",
@@ -1376,7 +1383,8 @@
    "NSMicrophoneUsageDescription": "Do.는 마이크 버튼을 탭한 뒤에만 듣고, 말을 멈추면 멈춰서 말씀하신 내용을 할 일로 바꿔요. 소리는 이 iPhone 안에서 글자로 바뀌며, 녹음되거나 보관되거나 어디로도 전송되지 않아요.",
    "NSSpeechRecognitionUsageDescription": "Do.는 말씀하신 내용을 할 일로 바꾸고, iPhone에 기기 안에서 처리하도록 요청해요. Do.에서는 목소리와 말이 Apple이나 다른 누구에게도 전송되지 않아요.",
    "NSCalendarsFullAccessUsageDescription": "Do.는 회의를 할 일 옆에 보여줘서 캘린더가 하루의 절반이 아니라 하루 전체가 되게 해요. 다른 기기에 내 일정 표시를 켜면 회의가 내 기기만 읽을 수 있는 암호화된 동기화 안에서도 이동해요. 내 날짜 있는 할 일을 Apple Calendar에 추가를 켜면 Do.는 그 할 일을 Do.라는 자체 캘린더에 기록하고 다른 캘린더는 절대 변경하지 않아요.",
-   "NSUserTrackingUsageDescription": "허용하면 Do.가 어떤 광고를 통해 오셨는지 알 수 있어, 도움이 되지 않는 광고에 쓰는 비용을 줄일 수 있습니다. 목록, 할 일, 메모는 절대 포함되지 않으며 암호화된 상태로 남아 다른 누구도 읽을 수 없습니다."
+   "NSUserTrackingUsageDescription": "허용하면 Do.가 어떤 광고를 통해 오셨는지 알 수 있어, 도움이 되지 않는 광고에 쓰는 비용을 줄일 수 있습니다. 목록, 할 일, 메모는 절대 포함되지 않으며 암호화된 상태로 남아 다른 누구도 읽을 수 없습니다.",
+   "NSFaceIDUsageDescription": "Do.는 잠근 메모를 열 때 Face ID를 사용합니다. 얼굴 확인은 iPhone이 하며 Do.에는 예 또는 아니요만 알려 줍니다."
   },
   "widget": {
    "Personal": "개인",
@@ -1572,7 +1580,8 @@
    "NSMicrophoneUsageDescription": "Do. 只会在你点按麦克风按钮之后才开始聆听，并在你停顿时停止，以便把你说的话变成任务。声音在这台 iPhone 上转换成文字，绝不会被录制、保存或发送到任何地方。",
    "NSSpeechRecognitionUsageDescription": "Do. 会把你说的话变成任务，并请你的 iPhone 在设备本机上完成。在 Do. 中，你的声音和你的话不会发送给 Apple 或任何其他人。",
    "NSCalendarsFullAccessUsageDescription": "Do. 把你的会议和任务显示在一起，让日历成为你的完整一天，而不只是一半。如果你开启“在我的其他设备上显示我的会议”，会议还会通过你的加密同步传送，只有你的设备能读取。如果你开启“把我带日期的任务添加到 Apple 日历”，Do. 会把它们写入它自己的名为 Do. 的日历，绝不会更改任何其他日历。",
-   "NSUserTrackingUsageDescription": "允许后，Do. 能知道你是通过哪个广告来到这里的（如果有），这样我们就能减少在无效广告上的花费。你的列表、任务和笔记绝不包含在内：它们始终加密，其他人无法读取。"
+   "NSUserTrackingUsageDescription": "允许后，Do. 能知道你是通过哪个广告来到这里的（如果有），这样我们就能减少在无效广告上的花费。你的列表、任务和笔记绝不包含在内：它们始终加密，其他人无法读取。",
+   "NSFaceIDUsageDescription": "Do. 使用面容 ID 打开你锁定的备注。由你的 iPhone 识别你的面容，只告诉 Do. 是或否。"
   },
   "widget": {
    "Personal": "个人",
@@ -1768,7 +1777,8 @@
    "NSMicrophoneUsageDescription": "Do. yalnızca mikrofon düğmesine dokunduktan sonra dinler ve durakladığında durur; söylediklerini göreve çevirir. Ses bu iPhone'da kelimelere dönüştürülür ve hiçbir yere kaydedilmez, saklanmaz ya da gönderilmez.",
    "NSSpeechRecognitionUsageDescription": "Do. söylediklerini göreve çevirir ve iPhone'undan bunu cihazın kendisinde yapmasını ister. Do.'da sesin ve sözlerin Apple'a da başka hiç kimseye de gönderilmez.",
    "NSCalendarsFullAccessUsageDescription": "Do. toplantılarını görevlerinin yanında gösterir; böylece Takvim günün yarısı değil, tamamı olur. Toplantılarımı diğer cihazlarımda göster'i açarsan toplantıların, yalnızca cihazlarının okuyabildiği şifreli senkronizasyonun içinde de yol alır. Tarihli görevlerimi Apple Calendar'a ekle'yi açarsan Do. onları Do. adlı kendi takvimine yazar ve başka hiçbir takvimi asla değiştirmez.",
-   "NSUserTrackingUsageDescription": "Buna izin verirsen Do. seni buraya hangi reklamın getirdiğini öğrenir, böylece işe yaramayan reklamlara daha az harcarız. Listelerin, görevlerin ve notların asla buna dahil değildir: şifreli kalır ve başka kimse okuyamaz."
+   "NSUserTrackingUsageDescription": "Buna izin verirsen Do. seni buraya hangi reklamın getirdiğini öğrenir, böylece işe yaramayan reklamlara daha az harcarız. Listelerin, görevlerin ve notların asla buna dahil değildir: şifreli kalır ve başka kimse okuyamaz.",
+   "NSFaceIDUsageDescription": "Do., kilitlediğin notları açmak için Face ID kullanır. Yüzünü iPhone’un kontrol eder ve Do.’ya yalnızca evet ya da hayır der."
   },
   "widget": {
    "Personal": "Kişisel",

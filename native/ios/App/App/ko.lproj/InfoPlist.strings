@@ -1,6 +1,7 @@
 /* made by build-lang.py from lang/native.json */
 "NSCalendarsFullAccessUsageDescription" = "Do.는 회의를 할 일 옆에 보여줘서 캘린더가 하루의 절반이 아니라 하루 전체가 되게 해요. 다른 기기에 내 일정 표시를 켜면 회의가 내 기기만 읽을 수 있는 암호화된 동기화 안에서도 이동해요. 내 날짜 있는 할 일을 Apple Calendar에 추가를 켜면 Do.는 그 할 일을 Do.라는 자체 캘린더에 기록하고 다른 캘린더는 절대 변경하지 않아요.";
 "NSCalendarsUsageDescription" = "Do.는 회의를 할 일 옆에 보여줘서 캘린더가 하루의 절반이 아니라 하루 전체가 되게 해요. 다른 기기에 내 일정 표시를 켜면 회의가 내 기기만 읽을 수 있는 암호화된 동기화 안에서도 이동해요. 내 날짜 있는 할 일을 Apple Calendar에 추가를 켜면 Do.는 그 할 일을 Do.라는 자체 캘린더에 기록하고 다른 캘린더는 절대 변경하지 않아요.";
+"NSFaceIDUsageDescription" = "Do.는 잠근 메모를 열 때 Face ID를 사용합니다. 얼굴 확인은 iPhone이 하며 Do.에는 예 또는 아니요만 알려 줍니다.";
 "NSMicrophoneUsageDescription" = "Do.는 마이크 버튼을 탭한 뒤에만 듣고, 말을 멈추면 멈춰서 말씀하신 내용을 할 일로 바꿔요. 소리는 이 iPhone 안에서 글자로 바뀌며, 녹음되거나 보관되거나 어디로도 전송되지 않아요.";
 "NSSpeechRecognitionUsageDescription" = "Do.는 말씀하신 내용을 할 일로 바꾸고, iPhone에 기기 안에서 처리하도록 요청해요. Do.에서는 목소리와 말이 Apple이나 다른 누구에게도 전송되지 않아요.";
 "NSUserTrackingUsageDescription" = "허용하면 Do.가 어떤 광고를 통해 오셨는지 알 수 있어, 도움이 되지 않는 광고에 쓰는 비용을 줄일 수 있습니다. 목록, 할 일, 메모는 절대 포함되지 않으며 암호화된 상태로 남아 다른 누구도 읽을 수 없습니다.";

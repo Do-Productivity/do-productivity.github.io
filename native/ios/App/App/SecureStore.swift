@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import Security
+import LocalAuthentication
 
 /// The few things in Do. that are worth stealing — the GitHub sync token,
 /// the cloud session and its refresh token, the calendar feed token, the
@@ -33,7 +34,9 @@ public class SecureStorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudSet", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "cloudRemove", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "cloudRemove", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unlock", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lockKind", returnType: CAPPluginReturnPromise)
     ]
 
     static let service = "io.github.do-productivity.do.secrets"
@@ -174,4 +177,44 @@ public class SecureStorePlugin: CAPPlugin, CAPBridgedPlugin {
         if status == errSecSuccess || status == errSecItemNotFound { call.resolve() }
         else { call.reject("Keychain delete failed (\(status))") }
     }
+
+    // MARK: Locked notes (1.8)
+
+    /// Asks the person, through iOS, to prove it is them: Face ID (or Touch
+    /// ID, or Optic ID), and the phone's own passcode when that fails. iOS
+    /// does all of it; this only hears yes or no. Answers { ok, why } with
+    /// why "nopasscode" when the phone has no passcode at all, so nothing
+    /// could be locked safely, or "no" for a cancel or a failure.
+    @objc func unlock(_ call: CAPPluginCall) {
+        let context = LAContext()
+        if let cancel = call.getString("cancel"), !cancel.isEmpty { context.localizedCancelTitle = cancel }
+        var problem: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &problem) else {
+            let noPasscode = (problem?.code == LAError.passcodeNotSet.rawValue)
+            call.resolve(["ok": false, "why": noPasscode ? "nopasscode" : "unavailable"])
+            return
+        }
+        let reason = String((call.getString("reason") ?? "Open your locked notes").prefix(120))
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
+            DispatchQueue.main.async { call.resolve(["ok": ok, "why": ok ? "" : "no"]) }
+        }
+    }
+
+    /// Which way this phone proves it is its owner, for the button's words.
+    @objc func lockKind(_ call: CAPPluginCall) {
+        let context = LAContext()
+        var problem: NSError?
+        let any = context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &problem)
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        var kind = any ? "passcode" : "none"
+        switch context.biometryType {
+        case .faceID: kind = "face"
+        case .touchID: kind = "touch"
+        default:
+            if #available(iOS 17.0, *), context.biometryType == .opticID { kind = "optic" }
+        }
+        if !any { kind = "none" }
+        call.resolve(["kind": kind])
+    }
+
 }
