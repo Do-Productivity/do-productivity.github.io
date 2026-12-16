@@ -1879,5 +1879,7 @@
 "Open picture": "画像を開く",
 "Add a picture to this note": "このメモに画像を追加",
 "Pictures in notes come with a plan.": "メモの画像はプランに含まれます。",
-"Remove picture": "画像を削除"
+"Remove picture": "画像を削除",
+"Added to Notes from another app.": "ほかのアプリからメモに追加しました。",
+"{n} notes added from other apps.": "ほかのアプリから {n} 件のメモを追加しました。"
 }

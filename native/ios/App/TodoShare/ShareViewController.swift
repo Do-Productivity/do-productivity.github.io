@@ -3,6 +3,7 @@ import SwiftUI
 import JavaScriptCore
 import UserNotifications
 import UniformTypeIdentifiers
+import ImageIO
 
 /// "Share, Do.": a task from words highlighted in another app (1.7).
 ///
@@ -20,14 +21,14 @@ final class ShareViewController: UIViewController {
         case "light": overrideUserInterfaceStyle = .light
         default: break
         }
-        model.finish = { [weak self] added in
+        let finish: (Bool) -> Void = { [weak self] added in
             guard let context = self?.extensionContext else { return }
             if added { context.completeRequest(returningItems: nil) }
             else { context.cancelRequest(withError: CocoaError(.userCancelled)) }
         }
         // Only as tall as the card, so the chat stays in sight above it. Where
         // iOS keeps the sheet full, the paper fills it.
-        model.tall = { [weak self] height in
+        let tall: (CGFloat) -> Void = { [weak self] height in
             guard let self = self else { return }
             self.preferredContentSize = CGSize(width: 0, height: height)
             guard let sheet = self.sheetPresentationController else { return }
@@ -36,14 +37,29 @@ final class ShareViewController: UIViewController {
                 sheet.prefersGrabberVisible = true
             }
         }
-        let host = UIHostingController(rootView: ShareCard(model: model))
+        let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
+        let host: UIViewController
+        if SharedPictures.has(items) {
+            // a photo or a screenshot: a note with its pictures (1.8)
+            let pictures = PictureModel()
+            pictures.finish = finish
+            pictures.tall = tall
+            host = UIHostingController(rootView: PictureCard(model: pictures))
+            Task { @MainActor in
+                pictures.text = await SharedWords.read(items)
+                pictures.take(await SharedPictures.read(items))
+            }
+        } else {
+            model.finish = finish
+            model.tall = tall
+            host = UIHostingController(rootView: ShareCard(model: model))
+            Task { @MainActor in model.take(await SharedWords.read(items)) }
+        }
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(host.view)
         host.didMove(toParent: self)
-        let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
-        Task { @MainActor in model.take(await SharedWords.read(items)) }
     }
 }
 
@@ -75,6 +91,114 @@ enum SharedWords {
         // one task, so one line of it
         let line = parts.joined(separator: " ").split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
         return String(line.prefix(2000))
+    }
+}
+
+/// Pictures shared into Notes (1.8). Each is made small here, a JPEG no
+/// longer than 2000 pixels with nothing the camera wrote into it (where,
+/// when), and only that small copy is kept, so six photos stay well inside
+/// what a share card may use.
+enum SharedPictures {
+    static let most = 6
+
+    struct Pic {
+        let jpeg: Data
+        let thumb: UIImage
+    }
+
+    static func has(_ items: [NSExtensionItem]) -> Bool {
+        items.contains { ($0.attachments ?? []).contains { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) } }
+    }
+
+    static func read(_ items: [NSExtensionItem]) async -> [Pic] {
+        var out: [Pic] = []
+        for item in items {
+            for p in item.attachments ?? [] where p.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
+                if out.count >= most { return out }
+                if let pic = await small(p) { out.append(pic) }
+            }
+        }
+        return out
+    }
+
+    private static func small(_ p: NSItemProvider) async -> Pic? {
+        guard let got = try? await p.loadItem(forTypeIdentifier: UTType.image.identifier) else { return nil }
+        var source: CGImageSource?
+        if let u = got as? URL { source = CGImageSourceCreateWithURL(u as CFURL, nil) }
+        else if let d = got as? Data { source = CGImageSourceCreateWithData(d as CFData, nil) }
+        else if let im = got as? UIImage, let d = im.jpegData(compressionQuality: 0.95) {
+            source = CGImageSourceCreateWithData(d as CFData, nil)
+        }
+        guard let s = source, let big = shrink(s, 2000),
+              let jpeg = UIImage(cgImage: big).jpegData(compressionQuality: 0.88),
+              let thumb = shrink(s, 300) else { return nil }
+        return Pic(jpeg: jpeg, thumb: UIImage(cgImage: thumb))
+    }
+
+    private static func shrink(_ s: CGImageSource, _ long: Int) -> CGImage? {
+        let how: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                                    kCGImageSourceCreateThumbnailWithTransform: true,
+                                    kCGImageSourceThumbnailMaxPixelSize: long,
+                                    kCGImageSourceShouldCacheImmediately: true]
+        return CGImageSourceCreateThumbnailAtIndex(s, 0, how as CFDictionary)
+    }
+}
+
+@MainActor
+final class PictureModel: ObservableObject {
+    @Published var pics: [SharedPictures.Pic] = []
+    @Published var text = ""
+    @Published var ready = false
+    @Published var added = false
+    @Published var problem = ""
+    /// Pictures in notes come with a plan. The app leaves whether they do for
+    /// this person; before it has said, it decides when it takes them.
+    let allowed: Bool
+    var finish: (Bool) -> Void = { _ in }
+    var tall: (CGFloat) -> Void = { _ in }
+
+    init() {
+        let raw = UserDefaults(suiteName: SharedIn.group)?.string(forKey: "widgetData") ?? "{}"
+        let data = (try? JSONSerialization.jsonObject(with: Data(raw.utf8))) as? [String: Any] ?? [:]
+        allowed = data["pics"] as? Bool ?? true
+    }
+
+    func take(_ got: [SharedPictures.Pic]) {
+        pics = got
+        ready = true
+        if got.isEmpty { problem = WL.t("That picture could not be read.") }
+    }
+
+    var canAdd: Bool { ready && allowed && !added && !pics.isEmpty }
+
+    func add() {
+        guard canAdd else { return }
+        let now = (Date().timeIntervalSince1970 * 1000).rounded(.down)
+        let tail = String((0..<4).map { _ in "0123456789abcdefghijklmnopqrstuvwxyz".randomElement()! })
+        let id = "n" + String(Int64(now), radix: 36) + tail
+        var names: [String] = []
+        for (i, p) in pics.enumerated() {
+            let name = id + "-" + String(i) + ".jpg"
+            guard SharedIn.keep(p.jpeg, as: name) else {
+                names.forEach(SharedIn.forget)
+                problem = WL.t("It could not be kept. Open Do. once, then try again.")
+                return
+            }
+            names.append(name)
+        }
+        let words = text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        let item: [String: Any] = ["id": id, "kind": "pic", "text": String(words.prefix(2000)), "pics": names, "at": now]
+        guard SharedIn.add(item) else {
+            names.forEach(SharedIn.forget)
+            problem = WL.t("It could not be kept. Open Do. once, then try again.")
+            return
+        }
+        added = true
+        UIAccessibility.post(notification: .announcement, argument: WL.t("Added to Notes"))
+        Task {
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            finish(true)
+        }
     }
 }
 
@@ -407,6 +531,80 @@ struct ShareCard: View {
         .opacity(model.canAdd || model.added ? 1 : 0.45)
         .padding(.top, 20)
         .accessibilityIdentifier("share-add")
+    }
+}
+
+struct PictureCard: View {
+    @ObservedObject var model: PictureModel
+    @FocusState private var typing: Bool
+
+    private func serif(_ size: CGFloat, _ weight: Font.Weight = .regular, _ like: Font.TextStyle = .body) -> Font {
+        .custom("Iowan Old Style", size: size, relativeTo: like).weight(weight)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack {
+                    (Text("Do").foregroundColor(Ink.ink) + Text(".").foregroundColor(Ink.red)).font(serif(24, .bold, .title2))
+                    HStack {
+                        Button(WL.t("Cancel")) { model.finish(false) }
+                            .foregroundStyle(Ink.soft).frame(minHeight: 44)
+                        Spacer()
+                    }
+                }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(model.pics.indices, id: \.self) { i in
+                            Image(uiImage: model.pics[i].thumb).resizable().scaledToFill()
+                                .frame(width: 96, height: 96)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Ink.rule))
+                                .accessibilityLabel(WL.t("Picture"))
+                        }
+                        if !model.ready { ProgressView().frame(width: 96, height: 96) }
+                    }
+                }
+                .padding(.top, 8)
+                TextField(WL.t("What is this picture about?"), text: $model.text, axis: .vertical)
+                    .focused($typing)
+                    .lineLimit(1...4)
+                    .font(serif(19)).foregroundStyle(Ink.ink).tint(Ink.red)
+                    .submitLabel(.done)
+                    .onSubmit { typing = false }
+                    .padding(14)
+                    .background(Ink.card, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.rule))
+                    .padding(.top, 14)
+                    .accessibilityIdentifier("share-pic-text")
+                if !model.allowed || !model.problem.isEmpty {
+                    Text(model.allowed ? model.problem : WL.t("Pictures in notes come with a plan."))
+                        .font(.footnote).foregroundStyle(Ink.red).padding(.top, 10)
+                        .accessibilityIdentifier("share-problem")
+                }
+                Text(WL.t("Kept on this iPhone only."))
+                    .font(.footnote).foregroundStyle(Ink.soft).padding(.top, 10)
+                Button { typing = false; model.add() } label: {
+                    Text(model.added ? WL.t("Added to Notes") : WL.t("Add to Notes"))
+                        .font(.headline).foregroundStyle(.white).lineLimit(1)
+                        .frame(maxWidth: .infinity).padding(.vertical, 15)
+                        .background(model.added ? Ink.green : Ink.fill, in: RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(.plain)
+                .disabled(!model.canAdd)
+                .opacity(model.canAdd || model.added ? 1 : 0.45)
+                .padding(.top, 20)
+                .accessibilityIdentifier("share-add")
+            }
+            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
+            .frame(maxWidth: 520).frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { model.tall($0) }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        .background(Ink.paper.ignoresSafeArea())
+        .environment(\.layoutDirection, WL.code == "ar" ? .rightToLeft : .leftToRight)
+        .environment(\.locale, WL.locale)
     }
 }
 

@@ -6,6 +6,8 @@
 "A to Z" = "名前順";
 "Add a day and time" = "日時を追加";
 "Add task" = "タスクを追加";
+"Add to Notes" = "メモに追加";
+"Added to Notes" = "メモに追加しました";
 "Added to {list}" = "{list}に追加しました";
 "Adding to this list needs a plan. Personal is free." = "このリストへの追加にはプランが必要です。「個人」は無料です。";
 "All calendars" = "すべてのカレンダー";
@@ -62,6 +64,7 @@
 "It includes everything in the personal plan, so there is nothing more here to buy." = "個人プランの内容もすべて含まれているので、ここで追加で購入するものはありません。";
 "Just me" = "自分だけ";
 "Just {price} a month" = "月あたりわずか{price}";
+"Kept on this iPhone only." = "このiPhoneにのみ保存されます。";
 "Later" = "このあと";
 "Later today" = "今日このあと";
 "List" = "リスト";
@@ -93,6 +96,8 @@
 "Overdue and today" = "期限切れと今日";
 "People use more lists for" = "こんなリストを作っています";
 "Personal" = "個人";
+"Picture" = "画像";
+"Pictures in notes come with a plan." = "メモの画像はプランに含まれます。";
 "Plan" = "プラン";
 "Privacy Policy" = "プライバシーポリシー";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "紹介コード{code}が適用されています。下から登録すると、無料の1か月分がすぐにDo.に表示されます。";
@@ -120,6 +125,7 @@
 "Team, monthly" = "チーム・月額";
 "Team, yearly" = "チーム・年額";
 "Terms of Use" = "利用規約";
+"That picture could not be read." = "画像を読み込めませんでした。";
 "The Business list only." = "「仕事」リストのみ。";
 "The Personal list only." = "「個人」リストのみ。";
 "The Q4 launch" = "第4四半期のローンチ";
@@ -148,6 +154,7 @@
 "Water bill every 3 months" = "水道代は3か月ごと";
 "What is left of today, from your calendar and your lists." = "今日の残り（カレンダーとリストから）。";
 "What is next on your calendar beside the lists you choose." = "カレンダーの次の予定と、選んだリストを並べて表示します。";
+"What is this picture about?" = "この画像について";
 "What needs doing?" = "やることは？";
 "When" = "日時";
 "Who picks up Emma" = "エマのお迎えは誰";

@@ -1879,5 +1879,7 @@
 "Open picture": "افتح الصورة",
 "Add a picture to this note": "أضف صورة إلى هذه الملاحظة",
 "Pictures in notes come with a plan.": "الصور في الملاحظات متاحة مع الاشتراك.",
-"Remove picture": "أزل الصورة"
+"Remove picture": "أزل الصورة",
+"Added to Notes from another app.": "أُضيفت إلى الملاحظات من تطبيق آخر.",
+"{n} notes added from other apps.": "أُضيفت {n} ملاحظات من تطبيقات أخرى."
 }

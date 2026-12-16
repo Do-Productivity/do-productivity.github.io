@@ -6,6 +6,8 @@
 "A to Z" = "A'dan Z'ye";
 "Add a day and time" = "Gün ve saat ekle";
 "Add task" = "Görevi ekle";
+"Add to Notes" = "Notlar'a ekle";
+"Added to Notes" = "Notlar'a eklendi";
 "Added to {list}" = "{list} listesine eklendi";
 "Adding to this list needs a plan. Personal is free." = "Bu listeye eklemek için plan gerekir. Kişisel ücretsizdir.";
 "All calendars" = "Tüm takvimler";
@@ -62,6 +64,7 @@
 "It includes everything in the personal plan, so there is nothing more here to buy." = "Kişisel plandaki her şeyi içerir, bu yüzden burada satın alınacak başka bir şey yok.";
 "Just me" = "Sadece ben";
 "Just {price} a month" = "Ayda yalnızca {price}";
+"Kept on this iPhone only." = "Yalnızca bu iPhone'da saklanır.";
 "Later" = "Sonra";
 "Later today" = "Bugün daha sonra";
 "List" = "Liste";
@@ -93,6 +96,8 @@
 "Overdue and today" = "Gecikenler ve bugün";
 "People use more lists for" = "İnsanlar daha fazla listeyi şunlar için kullanıyor";
 "Personal" = "Kişisel";
+"Picture" = "Resim";
+"Pictures in notes come with a plan." = "Notlardaki resimler bir planla birlikte gelir.";
 "Privacy Policy" = "Gizlilik Politikası";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "{code} tavsiye kodu uygulandı. Aşağıdan abone ol, ücretsiz ayın hemen ardından Do.’da görünür.";
 "Reminders, widgets, notes, calendar" = "Hatırlatıcılar, widget’lar, notlar, takvim";
@@ -119,6 +124,7 @@
 "Team, monthly" = "Ekip, aylık";
 "Team, yearly" = "Ekip, yıllık";
 "Terms of Use" = "Kullanım Koşulları";
+"That picture could not be read." = "Resim okunamadı.";
 "The Business list only." = "Yalnızca İş listesi.";
 "The Personal list only." = "Yalnızca Kişisel liste.";
 "The Q4 launch" = "4. çeyrek lansmanı";
@@ -147,6 +153,7 @@
 "Water bill every 3 months" = "3 ayda bir su faturası";
 "What is left of today, from your calendar and your lists." = "Bugünden kalanlar; takviminden ve listelerinden.";
 "What is next on your calendar beside the lists you choose." = "Takvimindeki sıradaki iş, seçtiğin listelerin yanında.";
+"What is this picture about?" = "Bu resim ne hakkında?";
 "What needs doing?" = "Ne yapılacak?";
 "When" = "Ne zaman";
 "Who picks up Emma" = "Emma’yı kim alacak";

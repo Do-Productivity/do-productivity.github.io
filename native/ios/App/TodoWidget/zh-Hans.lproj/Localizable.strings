@@ -6,6 +6,8 @@
 "A to Z" = "按字母顺序";
 "Add a day and time" = "添加日期和时间";
 "Add task" = "添加任务";
+"Add to Notes" = "添加到备注";
+"Added to Notes" = "已添加到备注";
 "Added to {list}" = "已添加到{list}";
 "Adding to this list needs a plan. Personal is free." = "添加到此列表需要方案。“个人”是免费的。";
 "All calendars" = "所有日历";
@@ -62,6 +64,7 @@
 "It includes everything in the personal plan, so there is nothing more here to buy." = "它包含个人方案的全部内容，因此这里没有更多需要购买的内容。";
 "Just me" = "只有我";
 "Just {price} a month" = "每月仅需 {price}";
+"Kept on this iPhone only." = "仅保存在这台 iPhone 上。";
 "Later" = "稍后";
 "Later today" = "今天稍后";
 "List" = "列表";
@@ -93,6 +96,8 @@
 "Overdue and today" = "逾期和今天";
 "People use more lists for" = "大家还会建这些列表";
 "Personal" = "个人";
+"Picture" = "图片";
+"Pictures in notes come with a plan." = "备注中的图片需要订阅方案。";
 "Plan" = "方案";
 "Privacy Policy" = "隐私政策";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "已使用推荐码 {code}。在下方订阅后，你的免费一个月会立刻出现在 Do. 中。";
@@ -120,6 +125,7 @@
 "Team, monthly" = "团队，按月";
 "Team, yearly" = "团队，按年";
 "Terms of Use" = "使用条款";
+"That picture could not be read." = "无法读取这张图片。";
 "The Business list only." = "仅“商务”列表。";
 "The Personal list only." = "仅“个人”列表。";
 "The Q4 launch" = "第四季度发布";
@@ -148,6 +154,7 @@
 "Water bill every 3 months" = "每 3 个月交水费";
 "What is left of today, from your calendar and your lists." = "今天还剩什么，来自你的日历和列表。";
 "What is next on your calendar beside the lists you choose." = "日历上的下一项，与你选择的列表并排显示。";
+"What is this picture about?" = "这张图片是关于什么的？";
 "What needs doing?" = "要做什么？";
 "When" = "时间";
 "Who picks up Emma" = "谁去接艾玛";

@@ -97,6 +97,8 @@
       room: function (noteId) { return MAX_ON_NOTE - (have[noteId] || []).length; },
       pick: pick,
       fromFile: fromFile,
+      // one shared into Notes from another app (1.8), already small
+      fromData: function (b64, then) { shrink("data:image/jpeg;base64," + b64, then); },
       add: function (noteId, pics, then) {
         var list = (have[noteId] || []).concat(pics).slice(0, MAX_ON_NOTE);
         var was = have[noteId];

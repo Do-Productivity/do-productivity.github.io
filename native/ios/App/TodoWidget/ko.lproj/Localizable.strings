@@ -6,6 +6,8 @@
 "A to Z" = "가나다순";
 "Add a day and time" = "날짜와 시간 추가";
 "Add task" = "할 일 추가";
+"Add to Notes" = "메모에 추가";
+"Added to Notes" = "메모에 추가됨";
 "Added to {list}" = "{list}에 추가됨";
 "Adding to this list needs a plan. Personal is free." = "이 목록에 추가하려면 요금제가 필요합니다. 개인 목록은 무료입니다.";
 "All calendars" = "모든 캘린더";
@@ -62,6 +64,7 @@
 "It includes everything in the personal plan, so there is nothing more here to buy." = "개인 플랜의 모든 것이 포함되어 있어서, 여기서 더 살 것이 없어요.";
 "Just me" = "나만";
 "Just {price} a month" = "월 {price}에 불과";
+"Kept on this iPhone only." = "이 iPhone에만 보관됩니다.";
 "Later" = "나중에";
 "Later today" = "오늘 이따가";
 "List" = "목록";
@@ -93,6 +96,8 @@
 "Overdue and today" = "기한 지남 및 오늘";
 "People use more lists for" = "이런 목록을 더 만들어요";
 "Personal" = "개인";
+"Picture" = "사진";
+"Pictures in notes come with a plan." = "메모 속 사진은 플랜에 포함되어 있습니다.";
 "Plan" = "플랜";
 "Privacy Policy" = "개인정보 처리방침";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "추천 코드 {code}가 적용됐어요. 아래에서 구독하면 바로 Do.에 무료 한 달이 나타나요.";
@@ -120,6 +125,7 @@
 "Team, monthly" = "팀, 월간";
 "Team, yearly" = "팀, 연간";
 "Terms of Use" = "이용 약관";
+"That picture could not be read." = "사진을 읽을 수 없습니다.";
 "The Business list only." = "업무 목록만.";
 "The Personal list only." = "개인 목록만.";
 "The Q4 launch" = "4분기 출시";
@@ -148,6 +154,7 @@
 "Water bill every 3 months" = "3개월마다 수도 요금";
 "What is left of today, from your calendar and your lists." = "캘린더와 목록에서 가져온 오늘 남은 일.";
 "What is next on your calendar beside the lists you choose." = "선택한 목록 옆에 캘린더의 다음 일정을 보여 줍니다.";
+"What is this picture about?" = "이 사진은 무엇에 관한 건가요?";
 "What needs doing?" = "무엇을 해야 하나요?";
 "When" = "언제";
 "Who picks up Emma" = "엠마 데리러 갈 사람";

@@ -224,7 +224,9 @@
       var payload = { build: BUILD, at: now, lists: [], today: 0, overdue: 0,
                       events: [], days: [],
                       // for the card that takes tasks from other apps (1.7)
-                      remind: !remindersMuted() };
+                      remind: !remindersMuted(),
+                      // pictures shared into Notes come with a plan (1.8)
+                      pics: !(typeof membership === "object" && membership && membership.entitled === false) };
 
       // The calendar goes to the widget too, so a lock screen can answer
       // "what is next" without the app being opened. Seven days of it, so

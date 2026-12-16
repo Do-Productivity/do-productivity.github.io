@@ -6,6 +6,8 @@
 "A to Z" = "Dalla A alla Z";
 "Add a day and time" = "Aggiungi giorno e ora";
 "Add task" = "Aggiungi attività";
+"Add to Notes" = "Aggiungi alle note";
+"Added to Notes" = "Aggiunta alle note";
 "Added to {list}" = "Aggiunta a {list}";
 "Adding to this list needs a plan. Personal is free." = "Per aggiungere a questa lista serve un piano. Personale è gratis.";
 "All calendars" = "Tutti i calendari";
@@ -62,6 +64,7 @@
 "It includes everything in the personal plan, so there is nothing more here to buy." = "Include tutto ciò che c’è nel piano personale, quindi qui non c’è altro da comprare.";
 "Just me" = "Solo io";
 "Just {price} a month" = "Solo {price} al mese";
+"Kept on this iPhone only." = "Conservata solo su questo iPhone.";
 "Later" = "Dopo";
 "Later today" = "Più tardi oggi";
 "List" = "Lista";
@@ -93,6 +96,8 @@
 "Overdue and today" = "In ritardo e di oggi";
 "People use more lists for" = "Le persone usano più liste per";
 "Personal" = "Personale";
+"Picture" = "Immagine";
+"Pictures in notes come with a plan." = "Le immagini nelle note sono incluse in un abbonamento.";
 "Plan" = "Piano";
 "Privacy Policy" = "Informativa sulla privacy";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "Codice di presentazione {code} applicato. Abbonati qui sotto e il tuo mese gratis compare in Do. subito dopo.";
@@ -120,6 +125,7 @@
 "Team, monthly" = "Team, mensile";
 "Team, yearly" = "Team, annuale";
 "Terms of Use" = "Condizioni d’uso";
+"That picture could not be read." = "Impossibile leggere l’immagine.";
 "The Business list only." = "Solo la lista Lavoro.";
 "The Personal list only." = "Solo la lista Personale.";
 "The Q4 launch" = "Il lancio del Q4";
@@ -148,6 +154,7 @@
 "Water bill every 3 months" = "Bolletta dell’acqua ogni 3 mesi";
 "What is left of today, from your calendar and your lists." = "Ciò che resta di oggi, dal tuo calendario e dalle tue liste.";
 "What is next on your calendar beside the lists you choose." = "Il prossimo impegno nel calendario accanto alle liste che scegli.";
+"What is this picture about?" = "Di cosa parla questa immagine?";
 "What needs doing?" = "Cosa c’è da fare?";
 "When" = "Quando";
 "Who picks up Emma" = "Chi va a prendere Emma";

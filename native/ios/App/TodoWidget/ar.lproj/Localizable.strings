@@ -6,6 +6,8 @@
 "A to Z" = "أبجديًا";
 "Add a day and time" = "إضافة يوم ووقت";
 "Add task" = "إضافة المهمة";
+"Add to Notes" = "أضف إلى الملاحظات";
+"Added to Notes" = "أُضيفت إلى الملاحظات";
 "Added to {list}" = "أُضيفت إلى {list}";
 "Adding to this list needs a plan. Personal is free." = "الإضافة إلى هذه القائمة تحتاج إلى خطة. قائمة شخصي مجانية.";
 "All calendars" = "كل التقويمات";
@@ -62,6 +64,7 @@
 "It includes everything in the personal plan, so there is nothing more here to buy." = "تشمل كل ما في الخطة الشخصية، فلا شيء آخر هنا للشراء.";
 "Just me" = "لي وحدي";
 "Just {price} a month" = "{price} فقط في الشهر";
+"Kept on this iPhone only." = "تُحفظ على هذا الـ iPhone فقط.";
 "Later" = "لاحقًا";
 "Later today" = "لاحقًا اليوم";
 "List" = "القائمة";
@@ -93,6 +96,8 @@
 "Overdue and today" = "المتأخرة واليوم";
 "People use more lists for" = "يستخدم الناس قوائم أكثر لـ";
 "Personal" = "شخصي";
+"Picture" = "صورة";
+"Pictures in notes come with a plan." = "الصور في الملاحظات متاحة مع الاشتراك.";
 "Plan" = "الخطة";
 "Privacy Policy" = "سياسة الخصوصية";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "طُبّق رمز الإحالة {code}. اشترك أدناه وسيظهر شهرك المجاني في Do. مباشرة بعد ذلك.";
@@ -120,6 +125,7 @@
 "Team, monthly" = "الفريق، شهريًا";
 "Team, yearly" = "الفريق، سنويًا";
 "Terms of Use" = "شروط الاستخدام";
+"That picture could not be read." = "تعذّرت قراءة هذه الصورة.";
 "The Business list only." = "قائمة «عمل» فقط.";
 "The Personal list only." = "قائمة «شخصي» فقط.";
 "The Q4 launch" = "إطلاق الربع الرابع";
@@ -148,6 +154,7 @@
 "Water bill every 3 months" = "فاتورة المياه كل 3 أشهر";
 "What is left of today, from your calendar and your lists." = "ما تبقّى من اليوم، من تقويمك وقوائمك.";
 "What is next on your calendar beside the lists you choose." = "ما هو التالي في تقويمك بجانب القوائم التي تختارها.";
+"What is this picture about?" = "عمّ تتحدث هذه الصورة؟";
 "What needs doing?" = "ما الذي يجب إنجازه؟";
 "When" = "متى";
 "Who picks up Emma" = "من يُحضر إيما";

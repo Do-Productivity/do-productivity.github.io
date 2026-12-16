@@ -6,6 +6,8 @@
 "A to Z" = "De A à Z";
 "Add a day and time" = "Ajouter un jour et une heure";
 "Add task" = "Ajouter la tâche";
+"Add to Notes" = "Ajouter aux notes";
+"Added to Notes" = "Ajouté aux notes";
 "Added to {list}" = "Ajoutée à {list}";
 "Adding to this list needs a plan. Personal is free." = "Ajouter à cette liste demande une formule. Perso est gratuit.";
 "All calendars" = "Tous les calendriers";
@@ -62,6 +64,7 @@
 "It includes everything in the personal plan, so there is nothing more here to buy." = "Elle comprend tout ce qu’offre la formule perso, il n’y a donc rien de plus à acheter ici.";
 "Just me" = "Juste moi";
 "Just {price} a month" = "Seulement {price} par mois";
+"Kept on this iPhone only." = "Gardé sur cet iPhone uniquement.";
 "Later" = "Plus tard";
 "Later today" = "Plus tard aujourd'hui";
 "List" = "Liste";
@@ -93,6 +96,8 @@
 "Overdue and today" = "En retard et aujourd'hui";
 "People use more lists for" = "On utilise plus de listes pour";
 "Personal" = "Perso";
+"Picture" = "Image";
+"Pictures in notes come with a plan." = "Les images dans les notes sont incluses dans un abonnement.";
 "Plan" = "Formule";
 "Privacy Policy" = "Politique de confidentialité";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "Code de parrainage {code} appliqué. Abonnez-vous ci-dessous et votre mois offert apparaît dans Do. juste après.";
@@ -120,6 +125,7 @@
 "Team, monthly" = "Équipe, mensuel";
 "Team, yearly" = "Équipe, annuel";
 "Terms of Use" = "Conditions d’utilisation";
+"That picture could not be read." = "Impossible de lire cette image.";
 "The Business list only." = "La liste Travail uniquement.";
 "The Personal list only." = "La liste Perso uniquement.";
 "The Q4 launch" = "Le lancement du T4";
@@ -148,6 +154,7 @@
 "Water bill every 3 months" = "Facture d’eau tous les 3 mois";
 "What is left of today, from your calendar and your lists." = "Ce qui reste d’aujourd’hui, d’après votre calendrier et vos listes.";
 "What is next on your calendar beside the lists you choose." = "Ce qui suit dans votre calendrier, à côté des listes de votre choix.";
+"What is this picture about?" = "De quoi parle cette image ?";
 "What needs doing?" = "Que faut-il faire ?";
 "When" = "Quand";
 "Who picks up Emma" = "Qui va chercher Emma";

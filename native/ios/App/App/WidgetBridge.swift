@@ -36,7 +36,8 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "ticks", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearTicks", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shared", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "clearShared", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "clearShared", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sharedPicture", returnType: CAPPluginReturnPromise)
     ]
 
     // MARK: Tasks shared from other apps (1.7)
@@ -64,6 +65,15 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func shared(_ call: CAPPluginCall) {
         call.resolve(["value": SharedIn.text()])
+    }
+
+    /// One picture shared into Notes (1.8), as the page asks for it by name.
+    @objc func sharedPicture(_ call: CAPPluginCall) {
+        guard let data = SharedIn.picture(call.getString("name") ?? "") else {
+            call.reject("missing")
+            return
+        }
+        call.resolve(["data": data.base64EncodedString()])
     }
 
     /// Takes away the ones that are safely in a list, and only those.

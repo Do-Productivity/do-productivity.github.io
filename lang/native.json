@@ -193,7 +193,14 @@
    "It could not be kept. Open Do. once, then try again.": "تعذّر الحفظ. افتح Do. مرة ثم حاول مجددًا.",
    "No day or time": "بلا يوم أو وقت",
    "What needs doing?": "ما الذي يجب إنجازه؟",
-   "When": "متى"
+   "When": "متى",
+   "Add to Notes": "أضف إلى الملاحظات",
+   "Added to Notes": "أُضيفت إلى الملاحظات",
+   "What is this picture about?": "عمّ تتحدث هذه الصورة؟",
+   "Kept on this iPhone only.": "تُحفظ على هذا الـ iPhone فقط.",
+   "Pictures in notes come with a plan.": "الصور في الملاحظات متاحة مع الاشتراك.",
+   "That picture could not be read.": "تعذّرت قراءة هذه الصورة.",
+   "Picture": "صورة"
   }
  },
  "es": {
@@ -390,7 +397,14 @@
    "It could not be kept. Open Do. once, then try again.": "No se pudo guardar. Abre Do. una vez e inténtalo de nuevo.",
    "No day or time": "Sin día ni hora",
    "What needs doing?": "¿Qué hay que hacer?",
-   "When": "Cuándo"
+   "When": "Cuándo",
+   "Add to Notes": "Añadir a Notas",
+   "Added to Notes": "Añadido a Notas",
+   "What is this picture about?": "¿De qué trata esta imagen?",
+   "Kept on this iPhone only.": "Se guarda solo en este iPhone.",
+   "Pictures in notes come with a plan.": "Las imágenes en las notas están incluidas en un plan.",
+   "That picture could not be read.": "No se pudo leer la imagen.",
+   "Picture": "Imagen"
   }
  },
  "fr": {
@@ -587,7 +601,14 @@
    "It could not be kept. Open Do. once, then try again.": "Impossible de la garder. Ouvrez Do. une fois, puis réessayez.",
    "No day or time": "Sans jour ni heure",
    "What needs doing?": "Que faut-il faire ?",
-   "When": "Quand"
+   "When": "Quand",
+   "Add to Notes": "Ajouter aux notes",
+   "Added to Notes": "Ajouté aux notes",
+   "What is this picture about?": "De quoi parle cette image ?",
+   "Kept on this iPhone only.": "Gardé sur cet iPhone uniquement.",
+   "Pictures in notes come with a plan.": "Les images dans les notes sont incluses dans un abonnement.",
+   "That picture could not be read.": "Impossible de lire cette image.",
+   "Picture": "Image"
   }
  },
  "de": {
@@ -784,7 +805,14 @@
    "It could not be kept. Open Do. once, then try again.": "Es konnte nicht gespeichert werden. Öffnen Sie Do. einmal und versuchen Sie es erneut.",
    "No day or time": "Ohne Tag und Uhrzeit",
    "What needs doing?": "Was ist zu tun?",
-   "When": "Wann"
+   "When": "Wann",
+   "Add to Notes": "Zu Notizen hinzufügen",
+   "Added to Notes": "Zu Notizen hinzugefügt",
+   "What is this picture about?": "Worum geht es auf diesem Bild?",
+   "Kept on this iPhone only.": "Nur auf diesem iPhone gespeichert.",
+   "Pictures in notes come with a plan.": "Bilder in Notizen gehören zu einem Abo.",
+   "That picture could not be read.": "Das Bild konnte nicht gelesen werden.",
+   "Picture": "Bild"
   }
  },
  "pt": {
@@ -981,7 +1009,14 @@
    "It could not be kept. Open Do. once, then try again.": "Não foi possível salvar. Abra o Do. uma vez e tente de novo.",
    "No day or time": "Sem dia ou hora",
    "What needs doing?": "O que precisa ser feito?",
-   "When": "Quando"
+   "When": "Quando",
+   "Add to Notes": "Adicionar às notas",
+   "Added to Notes": "Adicionado às notas",
+   "What is this picture about?": "Sobre o que é esta imagem?",
+   "Kept on this iPhone only.": "Guardado somente neste iPhone.",
+   "Pictures in notes come with a plan.": "Imagens nas notas fazem parte de um plano.",
+   "That picture could not be read.": "Não foi possível ler a imagem.",
+   "Picture": "Imagem"
   }
  },
  "it": {
@@ -1178,7 +1213,14 @@
    "It could not be kept. Open Do. once, then try again.": "Non è stato possibile salvarla. Apri Do. una volta e riprova.",
    "No day or time": "Senza giorno né ora",
    "What needs doing?": "Cosa c’è da fare?",
-   "When": "Quando"
+   "When": "Quando",
+   "Add to Notes": "Aggiungi alle note",
+   "Added to Notes": "Aggiunta alle note",
+   "What is this picture about?": "Di cosa parla questa immagine?",
+   "Kept on this iPhone only.": "Conservata solo su questo iPhone.",
+   "Pictures in notes come with a plan.": "Le immagini nelle note sono incluse in un abbonamento.",
+   "That picture could not be read.": "Impossibile leggere l’immagine.",
+   "Picture": "Immagine"
   }
  },
  "ja": {
@@ -1375,7 +1417,14 @@
    "It could not be kept. Open Do. once, then try again.": "保存できませんでした。Do. を一度開いてから、もう一度お試しください。",
    "No day or time": "日時なし",
    "What needs doing?": "やることは？",
-   "When": "日時"
+   "When": "日時",
+   "Add to Notes": "メモに追加",
+   "Added to Notes": "メモに追加しました",
+   "What is this picture about?": "この画像について",
+   "Kept on this iPhone only.": "このiPhoneにのみ保存されます。",
+   "Pictures in notes come with a plan.": "メモの画像はプランに含まれます。",
+   "That picture could not be read.": "画像を読み込めませんでした。",
+   "Picture": "画像"
   }
  },
  "ko": {
@@ -1572,7 +1621,14 @@
    "It could not be kept. Open Do. once, then try again.": "저장하지 못했습니다. Do.를 한 번 연 다음 다시 시도하세요.",
    "No day or time": "날짜와 시간 없음",
    "What needs doing?": "무엇을 해야 하나요?",
-   "When": "언제"
+   "When": "언제",
+   "Add to Notes": "메모에 추가",
+   "Added to Notes": "메모에 추가됨",
+   "What is this picture about?": "이 사진은 무엇에 관한 건가요?",
+   "Kept on this iPhone only.": "이 iPhone에만 보관됩니다.",
+   "Pictures in notes come with a plan.": "메모 속 사진은 플랜에 포함되어 있습니다.",
+   "That picture could not be read.": "사진을 읽을 수 없습니다.",
+   "Picture": "사진"
   }
  },
  "zh": {
@@ -1769,7 +1825,14 @@
    "It could not be kept. Open Do. once, then try again.": "未能保存。请先打开一次 Do.，然后重试。",
    "No day or time": "无日期和时间",
    "What needs doing?": "要做什么？",
-   "When": "时间"
+   "When": "时间",
+   "Add to Notes": "添加到备注",
+   "Added to Notes": "已添加到备注",
+   "What is this picture about?": "这张图片是关于什么的？",
+   "Kept on this iPhone only.": "仅保存在这台 iPhone 上。",
+   "Pictures in notes come with a plan.": "备注中的图片需要订阅方案。",
+   "That picture could not be read.": "无法读取这张图片。",
+   "Picture": "图片"
   }
  },
  "tr": {
@@ -1966,7 +2029,14 @@
    "It could not be kept. Open Do. once, then try again.": "Kaydedilemedi. Do. uygulamasını bir kez açıp yeniden deneyin.",
    "No day or time": "Gün veya saat yok",
    "What needs doing?": "Ne yapılacak?",
-   "When": "Ne zaman"
+   "When": "Ne zaman",
+   "Add to Notes": "Notlar'a ekle",
+   "Added to Notes": "Notlar'a eklendi",
+   "What is this picture about?": "Bu resim ne hakkında?",
+   "Kept on this iPhone only.": "Yalnızca bu iPhone'da saklanır.",
+   "Pictures in notes come with a plan.": "Notlardaki resimler bir planla birlikte gelir.",
+   "That picture could not be read.": "Resim okunamadı.",
+   "Picture": "Resim"
   }
  }
 }

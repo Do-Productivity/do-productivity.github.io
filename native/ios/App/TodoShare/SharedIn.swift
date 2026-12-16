@@ -40,6 +40,43 @@ enum SharedIn {
 
     static func remove(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        write(all().filter { !ids.contains($0["id"] as? String ?? "") })
+        let (gone, kept) = all().reduce(into: ([[String: Any]](), [[String: Any]]())) { r, item in
+            if ids.contains(item["id"] as? String ?? "") { r.0.append(item) } else { r.1.append(item) }
+        }
+        write(kept)
+        // a picture that is safely on its note is not kept twice
+        for item in gone { for name in item["pics"] as? [String] ?? [] { forget(name) } }
+    }
+
+    // MARK: Pictures shared into Notes (1.8)
+    //
+    // Too big for the queue itself: each one is a small JPEG in the App
+    // Group's own folder, named in its queue item, until the page has it.
+
+    private static var pictures: URL? {
+        guard let box = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else { return nil }
+        let dir = box.appendingPathComponent("SharedPictures", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    /// Only a plain name the card made: never a path out of the folder.
+    private static func file(_ name: String) -> URL? {
+        guard !name.isEmpty, !name.contains("/"), !name.hasPrefix(".") else { return nil }
+        return pictures?.appendingPathComponent(name)
+    }
+
+    static func keep(_ jpeg: Data, as name: String) -> Bool {
+        guard let url = file(name) else { return false }
+        return (try? jpeg.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])) != nil
+    }
+
+    static func picture(_ name: String) -> Data? {
+        guard let url = file(name) else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
+    static func forget(_ name: String) {
+        if let url = file(name) { try? FileManager.default.removeItem(at: url) }
     }
 }

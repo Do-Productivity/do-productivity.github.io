@@ -1879,5 +1879,7 @@
 "Open picture": "Bild öffnen",
 "Add a picture to this note": "Dieser Notiz ein Bild hinzufügen",
 "Pictures in notes come with a plan.": "Bilder in Notizen gehören zu einem Abo.",
-"Remove picture": "Bild entfernen"
+"Remove picture": "Bild entfernen",
+"Added to Notes from another app.": "Aus einer anderen App zu den Notizen hinzugefügt.",
+"{n} notes added from other apps.": "{n} Notizen aus anderen Apps hinzugefügt."
 }

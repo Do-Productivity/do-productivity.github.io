@@ -41,6 +41,41 @@
       });
     }
 
+    // A picture shared into Notes (1.8): a note of its own, on no task
+    // ("+ link to a task" is under it), with the words typed on the card or
+    // "Picture". It keeps the card's id, so one handed over twice is one note.
+    // Answers whether it may be taken out of the App Group.
+    function takePicture(k) {
+      if (!Array.isArray(k.pics) || typeof notePics !== "object") return Promise.resolve(true);
+      if (loadNotes().some(function (n) { return n.id === k.id; })) return Promise.resolve(true);
+      var got = [], chain = Promise.resolve();
+      k.pics.slice(0, 6).forEach(function (name) {
+        chain = chain.then(function () {
+          return Promise.resolve(Widget.sharedPicture({ name: String(name) })).then(function (r) {
+            return new Promise(function (done) {
+              if (!r || !r.data) { done(); return; }
+              notePics.fromData(r.data, function (pic) { if (pic) got.push(pic); done(); });
+            });
+          }, function () { /* gone: the rest still come */ });
+        });
+      });
+      return chain.then(function () {
+        var text = String(k.text || "").replace(/\s+/g, " ").trim().slice(0, 2000);
+        if (!text && !got.length) return true;          // nothing left to keep
+        var at = typeof k.at === "number" ? k.at : Date.now();
+        var all = loadNotes();
+        all.push({ text: text || T("Picture"), id: k.id, created: at, mt: at });
+        persistNotes(all);
+        if (!got.length) return true;
+        return new Promise(function (done) {
+          notePics.add(k.id, got, function (ok) {
+            if (!ok) flashStatus(T("The picture could not be kept on this iPhone."));
+            done(true);
+          });
+        });
+      });
+    }
+
     var busy = false, again = false;
     function takeShared() {
       if (!Widget || !Widget.shared || !Widget.clearShared) return Promise.resolve(0);
@@ -52,7 +87,7 @@
         if (!Array.isArray(items) || !items.length) return 0;
         var safe = [], added = 0, into = null, moved = false;
         items.forEach(function (k) {
-          if (!k || typeof k.id !== "string" || typeof k.text !== "string" || !k.text.trim()) return;
+          if (!k || k.kind === "pic" || typeof k.id !== "string" || typeof k.text !== "string" || !k.text.trim()) return;
           try {
             if (already(k.id)) { safe.push(k.id); return; }
             var l = listFor(k.l);
@@ -74,7 +109,25 @@
             : added === 1 ? TF("Added to “{list}” from another app.", { list: into.title })
             : TF("{n} tasks added from other apps.", { n: added }));
         }
-        return safe.length ? Promise.resolve(Widget.clearShared({ ids: safe })).then(function () { return added; }) : added;
+        var pics = items.filter(function (k) { return k && k.kind === "pic" && typeof k.id === "string"; });
+        var notes = 0, chain = Promise.resolve();
+        pics.forEach(function (k) {
+          chain = chain.then(function () {
+            return takePicture(k).then(function (ok) {
+              if (ok) { safe.push(k.id); notes++; }
+            }, function (e) {
+              errRecord("native", "a shared picture was not added: " + (e && e.message), "sharedIn");
+            });
+          });
+        });
+        return chain.then(function () {
+          if (notes) {
+            if (typeof refreshNotesUI === "function") refreshNotesUI();
+            flashStatus(notes === 1 ? T("Added to Notes from another app.")
+              : TF("{n} notes added from other apps.", { n: notes }));
+          }
+          return safe.length ? Promise.resolve(Widget.clearShared({ ids: safe })).then(function () { return added + notes; }) : added + notes;
+        });
       }).catch(function (e) {
         errRecord("native", "shared tasks could not be read: " + (e && e.message), "sharedIn");
         return 0;

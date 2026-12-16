@@ -1879,5 +1879,7 @@
 "Open picture": "Resmi aç",
 "Add a picture to this note": "Bu nota resim ekle",
 "Pictures in notes come with a plan.": "Notlardaki resimler bir planla birlikte gelir.",
-"Remove picture": "Resmi kaldır"
+"Remove picture": "Resmi kaldır",
+"Added to Notes from another app.": "Başka bir uygulamadan Notlar'a eklendi.",
+"{n} notes added from other apps.": "Başka uygulamalardan {n} not eklendi."
 }
