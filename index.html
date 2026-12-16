@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mxsJ0LQcwuxdiDRcfmGBbW3yO/eNCydiAcNBW+f1GcI=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mGftRW9I62oRcAZEuyDgjXh8RHIRKY8nCXnfUchVjXs=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -10190,7 +10190,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1424";
+  var BUILD = "2026-12-16-1428";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -23613,7 +23613,7 @@
   // for again, and the old copy's addresses are deleted with it.
   var TEAMPUSH_KEY = "dia_todo_teampush_v1";
   var teamPushBridge = NATIVE ? plug("PushBridge") : null;
-  var teamPushKeysSent = null, teamPushBusy = false;
+  var teamPushKeysSent = null, teamPushBusy = false, teamPushFresh = false;
   function teamPushState() {
     var st = null;
     try { st = JSON.parse(localStorage.getItem(TEAMPUSH_KEY) || "null"); } catch (e) {}
@@ -23660,6 +23660,20 @@
     if (sig !== teamPushKeysSent) {
       teamPushKeysSent = sig;
       Promise.resolve(teamPushBridge.keys({ items: items })).catch(function () { teamPushKeysSent = null; });
+    }
+    // Once each launch, the address is asked of iOS before anything is
+    // compared with it (1.8). iOS hands out a new one after Do. is reinstalled
+    // or an iPhone is restored onto a new phone, while the old one is still
+    // saved here: every list would look registered under an address that no
+    // longer reaches this phone, and its notifications would quietly stop.
+    // A new address makes every list "missing" below, and the old ones
+    // "stale", so this same round moves them over. Only once there is an
+    // address already, so this never asks for permission by itself.
+    if (!teamPushFresh && teamPushState().token && teamPushWanted() && live.length) {
+      teamPushFresh = true;
+      teamPushBusy = true;
+      return teamPushAddress().then(function () { teamPushBusy = false; return teamPushRound(); },
+                                    function () { teamPushBusy = false; });
     }
     var st = teamPushState(), want = teamPushWanted() ? live : [];
     var wantS = {}; want.forEach(function (s) { wantS[s.s] = s; });

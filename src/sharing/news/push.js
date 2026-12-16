@@ -16,7 +16,7 @@
   // for again, and the old copy's addresses are deleted with it.
   var TEAMPUSH_KEY = "dia_todo_teampush_v1";
   var teamPushBridge = NATIVE ? plug("PushBridge") : null;
-  var teamPushKeysSent = null, teamPushBusy = false;
+  var teamPushKeysSent = null, teamPushBusy = false, teamPushFresh = false;
   function teamPushState() {
     var st = null;
     try { st = JSON.parse(localStorage.getItem(TEAMPUSH_KEY) || "null"); } catch (e) {}
@@ -63,6 +63,20 @@
     if (sig !== teamPushKeysSent) {
       teamPushKeysSent = sig;
       Promise.resolve(teamPushBridge.keys({ items: items })).catch(function () { teamPushKeysSent = null; });
+    }
+    // Once each launch, the address is asked of iOS before anything is
+    // compared with it (1.8). iOS hands out a new one after Do. is reinstalled
+    // or an iPhone is restored onto a new phone, while the old one is still
+    // saved here: every list would look registered under an address that no
+    // longer reaches this phone, and its notifications would quietly stop.
+    // A new address makes every list "missing" below, and the old ones
+    // "stale", so this same round moves them over. Only once there is an
+    // address already, so this never asks for permission by itself.
+    if (!teamPushFresh && teamPushState().token && teamPushWanted() && live.length) {
+      teamPushFresh = true;
+      teamPushBusy = true;
+      return teamPushAddress().then(function () { teamPushBusy = false; return teamPushRound(); },
+                                    function () { teamPushBusy = false; });
     }
     var st = teamPushState(), want = teamPushWanted() ? live : [];
     var wantS = {}; want.forEach(function (s) { wantS[s.s] = s; });
