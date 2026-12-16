@@ -38,7 +38,6 @@
       out.forEach(function (r) { if (r.id) taskText[r.id] = r.text; });
 
       loadNotes().forEach(function (n) {
-        if (n.locked) return;      // 1.8: a locked note is never found by its words
         out.push({
           kind: "note", text: n.text, id: n.id, listId: "notes", listTitle: builtinName("notes").title,
           state: n.deleted ? "deleted" : (n.done ? "done" : "open"),

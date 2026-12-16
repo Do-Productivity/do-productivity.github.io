@@ -21,6 +21,7 @@ styles/today/today.css                             # the Today screen
 styles/tasks/due-dates.css                         # due dates on a task, the date picker, the buttons on a task row
 styles/calendar/calendar.css                       # the calendar: week strip, day and week views, an opened event, the hour grid
 styles/notes/notes.css                             # notes
+styles/private/private.css                         # Private (1.8)
 styles/tasks/completed-and-footer.css              # the Completed drawer, recently deleted, the foot of a list
 styles/layout/card-picker.css                      # the All Lists card picker
 styles/sheets/sheets-and-share-a-copy.css          # pop-up sheets in general, share a copy, the rating line
@@ -66,6 +67,7 @@ app/self-update.js                                 # the build id and self-updat
 app/error-dot.js                                   # the error dot and the version line
 app/rating.js                                      # asking for a rating
 notes/notes.js                                     # notes
+private/private.js                                 # Private (1.8): the card behind Face ID
 tasks/scheduled/column.js                          # the Scheduled column
 tasks/scheduled/repeating.js                       # repeating scheduled tasks (1.5): their rows, the sheet that adds or changes one, how it has gone
 calendar/events/reading.js                         # reading the calendar

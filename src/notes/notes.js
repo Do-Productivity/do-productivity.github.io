@@ -19,7 +19,6 @@
         if (n.byTask) note.byTask = true;
       }
       if (typeof n.mt === "number") note.mt = n.mt;
-      if (n.locked) note.locked = true;          // 1.8: opens with Face ID
       if (n.deleted) {
         note.deleted = true;
         if (typeof n.deletedAt === "number") note.deletedAt = n.deletedAt;
@@ -44,92 +43,6 @@
     return loadNotes().filter(function (n) { return !n.deleted; });
   }
 
-  // ── Locked notes (1.8) ───────────────────────────────────
-  // A note can be locked: on screen it says only "Locked note" under its
-  // task, and its words show after Face ID (or the phone's passcode, which
-  // iOS offers when Face ID fails). The words are opened by the iPhone
-  // itself; Do. never sees a face or a passcode, only "yes" or "no".
-  //
-  // What the lock is, stated exactly: it keeps the words off the screen for
-  // somebody holding the person's unlocked phone. The note travels in sync
-  // like any other, encrypted, so the person's other devices still have it;
-  // the web shows it locked, because a browser has no Face ID to ask.
-  //
-  // Locked notes are left out of search, of share a copy, and of anything
-  // shown outside the Notes column. Locking one needs a plan; opening and
-  // taking the lock off never do, so nobody is ever shut out of their own
-  // words. Everything opened closes again when Do. leaves the screen.
-  var notesUnlocked = false;
-  var noteLockKind = "";               // "face", "touch", "optic", "passcode" or "none", once asked
-  function noteLocker() {
-    var s = NATIVE ? plug("SecureStore") : null;
-    return s && typeof s.unlock === "function" ? s : null;
-  }
-  function noteIsHidden(n) { return !!(n && n.locked && !notesUnlocked); }
-  function noteOpenLabel() {
-    return noteLockKind === "touch" ? "Open with Touch ID"
-         : noteLockKind === "optic" ? "Open with Optic ID"
-         : noteLockKind === "face" ? "Open with Face ID" : "Open with passcode";
-  }
-  (function () {
-    var s = noteLocker();
-    if (s && typeof s.lockKind === "function") {
-      s.lockKind().then(function (r) {
-        noteLockKind = (r && r.kind) || "";
-        if (typeof refreshNotesUI === "function") refreshNotesUI();
-      }, function () {});
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden && notesUnlocked) { notesUnlocked = false; refreshNotesUI(); }
-    });
-  })();
-  // Face ID, then `then`. Nothing happens on a no: the person chose it.
-  function openLockedNotes(then) {
-    if (notesUnlocked) { if (then) then(); return; }
-    var s = noteLocker();
-    if (!s) { flashStatus("Locked notes open in Do. on your iPhone."); return; }
-    s.unlock({ reason: T("Open your locked notes"), cancel: T("Cancel") }).then(function (r) {
-      if (r && r.ok) {
-        notesUnlocked = true;
-        refreshNotesUI();
-        if (then) then();
-      } else if (r && r.why === "nopasscode") {
-        flashStatus("Locked notes need a passcode on this iPhone. Set one in Settings › Face ID & Passcode.");
-      }
-    }, function () {});
-  }
-  function closeLockedNotes() {
-    if (!notesUnlocked) return;
-    notesUnlocked = false;
-    refreshNotesUI();
-  }
-  // Lock or unlock one note. Locking asks for Face ID first, which also
-  // proves this iPhone can open it again.
-  function setNoteLocked(noteId, lock) {
-    function apply() {
-      var all = loadNotes();
-      all.forEach(function (n) {
-        if (n.id !== noteId) return;
-        if (lock) n.locked = true; else delete n.locked;
-        n.mt = Date.now();
-      });
-      persistNotes(all);
-      refreshNotesUI();
-      flashStatus(lock ? "Note locked." : "Lock taken off.");
-    }
-    if (lock && !mayLockNotes()) return;
-    openLockedNotes(apply);
-  }
-  function mayLockNotes() {
-    if (!noteLocker()) { flashStatus("Locked notes open in Do. on your iPhone."); return false; }
-    if (typeof membership === "object" && membership && !membership.entitled) {
-      flashStatus("Locking notes comes with a plan.");
-      if (typeof showPlans === "function") showPlans("personal", "lock");
-      return false;
-    }
-    return true;
-  }
-
   // Ticking a task ticks the notes hanging off it — they describe work that
   // is now finished. The reverse is deliberately not true: a note is a
   // detail of the task, so finishing one says nothing about the task itself.
@@ -143,7 +56,6 @@
     var changed = false;
     all.forEach(function (n) {
       if (n.deleted || n.taskId !== taskId) return;
-      if (n.locked) return;          // 1.8: a locked note (a code, a password) outlives its task
       if (done) {
         if (n.done) return;          // already finished on its own — leave it
         n.done = true;
@@ -227,20 +139,6 @@
     filter.appendChild(filterClear);
     panel.appendChild(filter);
 
-    // 1.8: how many notes are locked, and the one button that opens or
-    // closes them all
-    var lockBar = el("div", "note-lockbar");
-    var lockBarIcon = el("span", "note-lockbar-icon", "\uD83D\uDD12");
-    var lockBarText = el("span", "note-lockbar-text", "");
-    var lockBarBtn = el("button", "note-lockbar-btn", "");
-    lockBar.appendChild(lockBarIcon);
-    lockBar.appendChild(lockBarText);
-    lockBar.appendChild(lockBarBtn);
-    lockBarBtn.addEventListener("click", function () {
-      if (notesUnlocked) closeLockedNotes(); else openLockedNotes();
-    });
-    panel.appendChild(lockBar);
-
     var compose = el("div", "note-compose");
     var input = el("textarea", "note-input");
     input.placeholder = "Write a note… each line becomes its own check point";
@@ -249,31 +147,7 @@
     var composeRow = el("div", "note-compose-row");
     var select = el("select", "note-link-select");
     var addBtn = el("button", "note-add-btn", "Add");
-    // 1.8: the notes about to be added are locked as they are added
-    var lockNew = false;
-    var lockNewBtn = el("button", "note-locknew", "🔒");
-    lockNewBtn.title = "Lock the notes you add";
-    lockNewBtn.setAttribute("aria-label", "Lock the notes you add");
-    lockNewBtn.setAttribute("aria-pressed", "false");
-    function showLockNew() {
-      if (typeof syncComposeState === "function" && lockNewBtn.isConnected) syncComposeState();
-      lockNewBtn.classList.toggle("on", lockNew);
-      lockNewBtn.setAttribute("aria-pressed", lockNew ? "true" : "false");
-      lockNewBtn.textContent = lockNew ? "🔒" : "🔓";
-    }
-    lockNewBtn.addEventListener("click", function () {
-      if (lockNew) { lockNew = false; showLockNew(); return; }
-      if (!mayLockNotes()) return;
-      openLockedNotes(function () {
-        lockNew = true;
-        showLockNew();
-        flashStatus("The notes you add now will be locked.");
-      });
-    });
-    showLockNew();
-    lockNewBtn.style.display = noteLocker() ? "" : "none";
     composeRow.appendChild(select);
-    composeRow.appendChild(lockNewBtn);
     composeRow.appendChild(addBtn);
     compose.appendChild(composeRow);
     var composeHint = el("div", "note-hint");
@@ -338,8 +212,7 @@
       var all = loadNotes();
       var now = Date.now();
       all.forEach(function (n) {
-        // 1.8: a locked note is never thrown away by a sweep, only one at a time
-        if (n.done && !n.deleted && !n.locked) { n.deleted = true; n.deletedAt = now; n.mt = now; }
+        if (n.done && !n.deleted) { n.deleted = true; n.deletedAt = now; n.mt = now; }
       });
       persistNotes(all);
       refreshNotesUI();
@@ -371,17 +244,16 @@
 
     function syncComposeState(taskCount) {
       var has = taskCount === undefined ? openTasks().length : taskCount;
-      // 1.8: a locked note needs no task; it can live in Notes alone
-      var ready = !!select.value || lockNew;
+      var ready = !!select.value;
       addBtn.disabled = !ready;
       select.disabled = !has;
-      input.disabled = !has && !lockNew;
-      input.placeholder = (has || lockNew)
+      input.disabled = !has;
+      input.placeholder = has
         ? "Write a note… each line becomes its own check point"
         : "Add a task first — every note hangs off one";
-      composeHint.textContent = lockNew
-        ? (select.value ? "Locked, under this task." : "Locked. A task is optional: without one it stays only in Notes.")
-        : (has && !ready) ? "Pick the task this note belongs to." : "";
+      composeHint.textContent = (has && !ready)
+        ? "Pick the task this note belongs to."
+        : "";
     }
 
     function startEdit(note, textNode) {
@@ -488,14 +360,10 @@
           row.classList.add("fresh");
         }
 
-        var hidden = noteIsHidden(note);
-        if (note.locked) row.classList.add(hidden ? "locked" : "locked-open");
-
         var circle = el("button", "note-circle");
         circle.title = note.deleted ? "Restore note"
                                     : (note.done ? "Mark as not done" : "Mark as done");
         circle.addEventListener("click", function () {
-          if (hidden) { openLockedNotes(); return; }   // nothing changes unseen
           var all = loadNotes();
           all.forEach(function (n) {
             if (n.id !== note.id) return;
@@ -513,22 +381,12 @@
         row.appendChild(circle);
 
         var body = el("div", "note-body");
-        if (hidden) {
-          // the words are not on the page at all until Face ID says yes
-          var shut = el("button", "note-lockedline");
-          shut.appendChild(el("span", "note-lockedline-icon", "\uD83D\uDD12"));
-          shut.appendChild(el("span", null, "Locked note"));
-          shut.title = noteLocker() ? noteOpenLabel() : "Locked notes open in Do. on your iPhone.";
-          shut.addEventListener("click", function () { openLockedNotes(); });
-          body.appendChild(shut);
-        } else {
-          var textNode = el("div", "note-text", note.text);
-          if (!note.done) {
-            textNode.title = "Click to edit";
-            textNode.addEventListener("click", function () { startEdit(note, textNode); });
-          }
-          body.appendChild(textNode);
+        var textNode = el("div", "note-text", note.text);
+        if (!note.done) {
+          textNode.title = "Click to edit";
+          textNode.addEventListener("click", function () { startEdit(note, textNode); });
         }
+        body.appendChild(textNode);
 
         var foot = el("div", "note-foot");
         if (note.taskId) {
@@ -547,24 +405,16 @@
         foot.appendChild(el("span", "note-date",
           note.done && note.doneAt ? "Done " + formatDateTime(note.doneAt)
                                    : formatDateTime(note.created)));
-        if (!note.deleted && !note.locked) {
+        if (!note.deleted) {
           var shareNote = el("button", "note-sharebtn", "Share");
           shareNote.title = "Send someone a copy of this note";
           shareNote.addEventListener("click", function () { openShareSheet({ kind: "note", id: note.id }); });
           foot.appendChild(shareNote);
         }
-        // 1.8: Lock, or take the lock off (only once it is open)
-        if (!note.deleted && noteLocker() && !hidden) {
-          var lockBtn = el("button", "note-sharebtn note-lockbtn", note.locked ? "Remove lock" : "Lock");
-          lockBtn.title = note.locked ? "Take the lock off this note" : "Lock this note";
-          lockBtn.addEventListener("click", function () { setNoteLocked(note.id, !note.locked); });
-          foot.appendChild(lockBtn);
-        }
         body.appendChild(foot);
         row.appendChild(body);
 
         if (note.deleted) return row;   // nothing to delete twice
-        if (hidden) return row;         // nor anything thrown away unseen
 
         var del = el("button", "task-delete", "×");
         del.title = "Delete note";
@@ -592,7 +442,7 @@
         var groups = [];
         var index = {};
         openNotes.forEach(function (n) {
-          var key = n.taskId || (n.locked ? "__locked" : "__none");
+          var key = n.taskId || "__none";
           if (!index[key]) {
             index[key] = { key: key, task: n.taskId ? taskById(n.taskId) : null, notes: [] };
             groups.push(index[key]);
@@ -601,18 +451,17 @@
         });
         // linked groups first, unlinked last
         groups.sort(function (a, b) {
-          // 1.8: then the locked notes that hang off no task
-          var rank = function (k) { return k === "__none" ? 2 : k === "__locked" ? 1 : 0; };
-          return rank(a.key) - rank(b.key);
+          if (a.key === "__none") return 1;
+          if (b.key === "__none") return -1;
+          return 0;
         });
 
         groups.forEach(function (g) {
-          var cls = (g.key === "__none" || g.key === "__locked") ? "none" : (g.task ? g.task.list : "none");
+          var cls = g.key === "__none" ? "none" : (g.task ? g.task.list : "none");
           var head = el("li", "note-group-head " + cls);
           head.appendChild(el("span", "gbar"));
           head.appendChild(el("span", null,
             g.key === "__none" ? "Not linked"
-              : g.key === "__locked" ? "Locked"
                                : (g.task ? g.task.text.slice(0, 38) : "Task closed or removed")));
           head.appendChild(el("span", "gcount", g.notes.length + " open"));
           if (g.task) {
@@ -643,17 +492,6 @@
       trashSection.style.display = deletedNotes.length === 0 && !trashOpen ? "none" : "";
 
       var all = liveNotes();
-      var lockedCount = all.filter(function (n) { return n.locked; }).length;
-      lockBar.classList.toggle("on", lockedCount > 0);
-      lockBar.classList.toggle("open", notesUnlocked);
-      lockBarIcon.textContent = notesUnlocked ? "\uD83D\uDD13" : "\uD83D\uDD12";
-      lockBarText.textContent = notesUnlocked ? "Locked notes are open"
-        : (lockedCount === 1 ? "1 locked note" : lockedCount + " locked notes");
-      lockBarBtn.textContent = notesUnlocked ? "Lock now" : (noteLocker() ? noteOpenLabel() : "Opens on your iPhone");
-      lockBarBtn.disabled = !notesUnlocked && !noteLocker();
-      if (lockNew && !notesUnlocked) { lockNew = false; showLockNew(); }
-      lockNewBtn.style.display = noteLocker() ? "" : "none";
-
       var openCount = all.filter(function (n) { return !n.done; }).length;
       countLabel.textContent = openCount + (openCount === 1 ? " note" : " notes");
       var tabCount = document.getElementById("tab-count-notes");
@@ -682,7 +520,7 @@
         .map(function (l) { return l.replace(BULLET, "").replace(/^\s*[-*\u2022]\s*/, "").trim(); })
         .filter(function (l) { return l.length > 0; });
       if (lines.length === 0) { input.focus(); return; }
-      if (!select.value && !lockNew) {        // nothing to hang it off — don't lose it
+      if (!select.value) {        // nothing to hang it off — don't lose it
         composeHint.textContent = "Pick the task this note belongs to.";
         select.focus();
         return;
@@ -695,15 +533,13 @@
       lines.forEach(function (text, i) {
         // count down so the list keeps the order they were pasted in
         var stamp = now + (lines.length - 1 - i);
-        var made = {
+        all.push({
           text: text,
           id: "n" + stamp.toString(36) + Math.random().toString(36).slice(2, 6),
           created: stamp,
-          mt: stamp
-        };
-        if (linkTo) made.taskId = linkTo;
-        if (lockNew) made.locked = true;
-        all.push(made);
+          mt: stamp,
+          taskId: linkTo
+        });
       });
       persistNotes(all);
       input.value = "";

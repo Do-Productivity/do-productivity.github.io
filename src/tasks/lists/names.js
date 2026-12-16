@@ -10,6 +10,7 @@
     personal: ["Personal", "Life & Home"],
     business: ["Business", "Work & Projects"],
     notes: ["Notes", "Context & detail"],
+    private: ["Private", "Only opens for you"],
     runs: ["Scheduled tasks", "Repeating tasks"],
     cal: ["Calendar", "When it all lands"]
   };

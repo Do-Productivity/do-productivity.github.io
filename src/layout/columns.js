@@ -6,6 +6,8 @@
     panelsRoot.appendChild(createPanel(config));
   });
   panelsRoot.appendChild(createNotesPanel());
+  // Private (1.8): only where Face ID or the passcode can open it
+  if (privateShown()) panelsRoot.appendChild(createPrivatePanel());
   // The column only exists once there is something to put in it: an empty
   // fourth panel is a column of nothing on a screen where width is scarce.
   // Always present: it is where a scheduled task is made, so hiding it until
@@ -41,6 +43,13 @@
       tint: tintFor("notes", "green"),
       themed: !!tintFor("notes", null)
     };
+    if (privateShown()) {
+      PANEL_IDS.push("private");
+      PANEL_META["private"] = {
+        title: builtinName("private").title, sub: builtinName("private").sub.toUpperCase(), unit: "inside",
+        tint: tintFor("private", "violet"), themed: true
+      };
+    }
     PANEL_IDS.push("runs");
     PANEL_META.runs = {
       title: builtinName("runs").title, sub: builtinName("runs").sub.toUpperCase(), unit: "to do",
@@ -242,6 +251,7 @@
   function hideableLists() {
     var out = taskLists().map(function (l) { return { id: l.id, title: l.title }; });
     out.push({ id: "notes", title: builtinName("notes").title });
+    if (privateShown()) out.push({ id: "private", title: builtinName("private").title });
     return out;
   }
   function listHidden(id) {

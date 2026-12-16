@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Capacitor
 import Security
 import LocalAuthentication
@@ -36,7 +37,8 @@ public class SecureStorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cloudSet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cloudRemove", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "unlock", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "lockKind", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "lockKind", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shield", returnType: CAPPluginReturnPromise)
     ]
 
     static let service = "io.github.do-productivity.do.secrets"
@@ -215,6 +217,55 @@ public class SecureStorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
         if !any { kind = "none" }
         call.resolve(["kind": kind])
+    }
+
+    // ── Private (1.8): cover the app-switcher picture while it is open ──
+    // iOS takes a picture of the app as it leaves the screen and shows it in
+    // the app switcher. While Private is open that picture would show what
+    // is in it, so a plain cover goes over the window as Do. stops being
+    // active, and comes off when it is active again.
+    private var shieldOn = false
+    private var cover: UIView?
+    private var watching = false
+
+    @objc func shield(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            self.shieldOn = on
+            if !self.watching {
+                self.watching = true
+                let nc = NotificationCenter.default
+                nc.addObserver(self, selector: #selector(self.willResign), name: UIApplication.willResignActiveNotification, object: nil)
+                nc.addObserver(self, selector: #selector(self.didBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
+            }
+            // turning it off never lifts a cover that is up: only coming back does,
+            // so shutting Private on the way out cannot uncover the picture
+            call.resolve()
+        }
+    }
+
+    @objc private func willResign() {
+        guard shieldOn, cover == nil, let window = bridge?.viewController?.view.window else { return }
+        let v = UIView(frame: window.bounds)
+        v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        v.backgroundColor = UIColor(red: 0.97, green: 0.95, blue: 0.91, alpha: 1)
+        let mark = UILabel()
+        mark.text = "Do."
+        mark.font = UIFont(name: "Georgia-Bold", size: 44) ?? UIFont.boldSystemFont(ofSize: 44)
+        mark.textColor = UIColor(red: 0.17, green: 0.16, blue: 0.14, alpha: 1)
+        mark.sizeToFit()
+        mark.center = CGPoint(x: v.bounds.midX, y: v.bounds.midY)
+        mark.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleTopMargin, .flexibleBottomMargin]
+        v.addSubview(mark)
+        window.addSubview(v)
+        cover = v
+    }
+
+    @objc private func didBecomeActive() { removeCover() }
+
+    private func removeCover() {
+        cover?.removeFromSuperview()
+        cover = nil
     }
 
 }

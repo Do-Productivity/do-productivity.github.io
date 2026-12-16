@@ -178,7 +178,7 @@
         return unseal(keys.enc, j.blob).then(function (text) {
           if (!vaultIs(v)) return;
           var doc = JSON.parse(text);
-          var weHaveMore = mergeRemoteIntoLocal(doc);
+          var weHaveMore = mergeRemoteIntoLocal(doc, true);
           if (adoptMember(doc)) weHaveMore = true;
           if (adoptMeetings(doc)) weHaveMore = true;
           syncState.vaultAt = j.at;
@@ -209,7 +209,7 @@
         // this one last looked.
         return unseal(keys.enc, j.blob).then(function (text) {
           var theirs = JSON.parse(text);
-          mergeRemoteIntoLocal(theirs);
+          mergeRemoteIntoLocal(theirs, true);
           adoptMember(theirs);
           adoptMeetings(theirs);
           return true;

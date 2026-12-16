@@ -32,12 +32,12 @@
   var L10N = (LANG_PACK && LANG_PACK.s) || null;
   var L10N_PAT = {}, L10N_PAT_ANY = [];
   var L10N_MINE = ".task-text, .today-text, .team-name, .run-step-text, .run-name, .rep-name, .pc-text, .pc-note, .pc-name, " +
-                  ".note-text, .copy-text, .cal-wtext, .cal-text, .cal-calname, .ev-title, .ev-where, " +
+                  ".note-text, .copy-text, .pv-title, .pv-line-text, .pv-gone-title, .cal-wtext, .cal-text, .cal-calname, .ev-title, .ev-where, " +
                   "input, textarea, script, style, svg, [translate=no], [contenteditable=true]";
   var L10N_TITLES = ".panel-title, .fc-title, .deck-title, .pt-title, .panel-subtitle";
   // the app's own words that can sit where people's words do
   var L10N_ALWAYS = { "(no title)": 1, "Someone": 1, "Shared list": 1 };
-  var L10N_OURS = { "Notes": 1, "Scheduled tasks": 1, "Calendar": 1, "Today": 1, "All Lists": 1, "Lists": 1, "Search": 1 };
+  var L10N_OURS = { "Notes": 1, "Private": 1, "Scheduled tasks": 1, "Calendar": 1, "Today": 1, "All Lists": 1, "Lists": 1, "Search": 1 };
 
   function l10nNorm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
   (function compile() {

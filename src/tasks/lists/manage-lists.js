@@ -22,6 +22,7 @@
     });
     var nt = tintFor("notes", null);
     applyPanelTint(document.querySelector(".panel.notes"), nt || "green", !!nt);
+    applyPanelTint(document.querySelector(".panel.private"), tintFor("private", "violet"), true);
     applyPanelTint(document.querySelector(".panel.runs"), tintFor("runs", "amber"), true);
     applyPanelTint(document.querySelector(".panel.cal"), tintFor("cal", "teal"), true);
     if (!fanRoot) return;
@@ -169,7 +170,7 @@
     if (e.key !== NAMES_KEY && e.key !== CUSTOM_KEY) return;
     // only a rename: a list added or removed there is not drawn here yet
     var ids = taskLists().map(function (l) { return l.id; }).join(",");
-    var drawn = PANEL_IDS.filter(function (id) { return id !== "notes" && id !== "runs" && id !== "cal"; }).join(",");
+    var drawn = PANEL_IDS.filter(function (id) { return id !== "notes" && id !== "private" && id !== "runs" && id !== "cal"; }).join(",");
     if (ids !== drawn) return;
     if (namesSignature() !== paintedNames && document.querySelector(".panel")) repaintNames();
   });

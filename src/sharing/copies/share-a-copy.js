@@ -19,8 +19,7 @@
   function copyOfList(listId, withDone) {
     var l = taskLists().filter(function (x) { return x.id === listId; })[0];
     if (!l) return null;
-    // a locked note (1.8) never leaves in a copy: a copy is plain words in a message
-    var notes = loadNotes().filter(function (n) { return !n.deleted && !n.locked && n.taskId && (withDone || !n.done); });
+    var notes = loadNotes().filter(function (n) { return !n.deleted && n.taskId && (withDone || !n.done); });
     var tasks = loadTasks(l.storageKey).filter(function (t) { return !t.deleted && (withDone || !t.done); });
     tasks = tasks.filter(function (t) { return !t.done; }).concat(tasks.filter(function (t) { return t.done; }));
     return {
@@ -42,7 +41,7 @@
     };
   }
   function copyOfNote(noteId) {
-    var n = loadNotes().filter(function (x) { return x.id === noteId && !x.deleted && !x.locked; })[0];
+    var n = loadNotes().filter(function (x) { return x.id === noteId && !x.deleted; })[0];
     return n ? { k: "note", text: n.text } : null;
   }
   // How many open and done, for the line under the heading.

@@ -1,0 +1,174 @@
+  /* ── Private (1.8) ───────────────────────── */
+  /* Shut: one lock, one line, one button. Open: the things inside. */
+  .panel.private .pv-body { display: none; }
+  .panel.private.is-open .pv-body { display: block; }
+  .panel.private.is-open .pv-shut { display: none; }
+
+  .pv-shut {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 34px 12px 30px;
+  }
+  .pv-shut-icon { font-size: 34px; line-height: 1; }
+  .pv-shut-line { font-family: var(--serif); font-size: 16px; color: var(--ink-soft); }
+  .pv-shut-note { font-family: var(--sans); font-size: 11.5px; color: var(--ink-faint); }
+  .pv-open-btn {
+    min-height: 44px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--ink);
+    border: none;
+    border-radius: 22px;
+    padding: 0 22px;
+    cursor: pointer;
+  }
+
+  .pv-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 10px;
+    padding: 8px 10px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    background: var(--hover);
+    border-radius: 8px;
+  }
+  .pv-bar-text { flex: 1 1 auto; min-width: 8em; }
+  .pv-lock-btn {
+    flex: none;
+    margin-inline-start: auto;
+    min-height: 36px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+
+  .pv-add-btn {
+    width: 100%;
+    min-height: 42px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--tint);
+    background: var(--card);
+    border: 1.5px dashed var(--tint);
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .pv-add-btn.hidden { display: none; }
+
+  .pv-form { display: none; margin-bottom: 12px; }
+  .pv-form.on { display: block; }
+  .pv-name, .pv-lines {
+    display: block;
+    width: 100%;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    padding: 10px 12px;
+    outline: none;
+    font-size: 16px;            /* 16px or more: iOS does not zoom in */
+  }
+  .pv-name { font-family: var(--serif); font-weight: 700; margin-bottom: 7px; }
+  .pv-lines { font-family: var(--sans); line-height: 1.5; resize: vertical; min-height: 92px; }
+  .pv-name:focus, .pv-lines:focus { border-color: var(--tint); }
+  .pv-name::placeholder, .pv-lines::placeholder { color: var(--ink-faint); font-style: italic; font-weight: 400; }
+  .pv-form-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .pv-cancel, .pv-save {
+    min-height: 38px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  .pv-cancel { color: var(--ink-soft); background: none; border: 1px solid var(--rule); }
+  .pv-save { color: #fff; background: var(--tint); border: none; }
+  .pv-save:disabled { opacity: .4; cursor: not-allowed; }
+
+  .pv-list { list-style: none; margin: 0; padding: 0; }
+  .pv-item {
+    padding: 12px 0 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pv-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+  }
+  .pv-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 0;
+  }
+  .pv-line-text {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .pv-copy {
+    flex: none;
+    min-width: 58px;
+    min-height: 32px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--tint);
+    background: var(--tint-soft);
+    border: none;
+    border-radius: 16px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+  .pv-copy.copied { color: #fff; background: var(--tint); }
+  .pv-foot { display: flex; gap: 16px; margin-top: 6px; }
+  .pv-edit, .pv-del, .pv-restore {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    padding: 4px 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .pv-empty {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-faint);
+    padding: 10px 2px;
+  }
+  .pv-empty:empty { display: none; }
+  .pv-gone { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .pv-gone-title { font-family: var(--sans); font-size: 13px; color: var(--ink-faint); }
+  .panel.private .trash .completed-list { display: none; }
+  .panel.private .trash.open .completed-list { display: block; }

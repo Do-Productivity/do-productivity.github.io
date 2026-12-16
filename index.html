@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3e375wHXKGePVzooQ9fbJgAwgy388Au8CVmMjmVh/SM=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zpaC5r3DcZIMZJzlDoFnKz710342pxqkEP32mjs/sTs=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -2102,10 +2102,39 @@
     white-space: nowrap;
   }
 
+  /* ── Private (1.8) ───────────────────────── */
+  /* Shut: one lock, one line, one button. Open: the things inside. */
+  .panel.private .pv-body { display: none; }
+  .panel.private.is-open .pv-body { display: block; }
+  .panel.private.is-open .pv-shut { display: none; }
 
-  /* ── Locked notes (1.8) ── */
-  .note-lockbar {
-    display: none;
+  .pv-shut {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 34px 12px 30px;
+  }
+  .pv-shut-icon { font-size: 34px; line-height: 1; }
+  .pv-shut-line { font-family: var(--serif); font-size: 16px; color: var(--ink-soft); }
+  .pv-shut-note { font-family: var(--sans); font-size: 11.5px; color: var(--ink-faint); }
+  .pv-open-btn {
+    min-height: 44px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--ink);
+    border: none;
+    border-radius: 22px;
+    padding: 0 22px;
+    cursor: pointer;
+  }
+
+  .pv-bar {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin: 4px 0 10px;
@@ -2116,55 +2145,137 @@
     background: var(--hover);
     border-radius: 8px;
   }
-  .note-lockbar.on { display: flex; flex-wrap: wrap; }
-  .note-lockbar-text { flex: 1 1 auto; min-width: 7em; }
-  .note-lockbar-btn {
+  .pv-bar-text { flex: 1 1 auto; min-width: 8em; }
+  .pv-lock-btn {
     flex: none;
     margin-inline-start: auto;
     min-height: 36px;
     font-family: var(--sans);
     font-size: 12px;
     font-weight: 700;
-    color: #fff;
-    background: var(--ink);
-    border: none;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--rule);
     border-radius: 18px;
     padding: 0 14px;
     cursor: pointer;
   }
-  .note-lockbar.open .note-lockbar-btn { color: var(--ink); background: var(--card); border: 1px solid var(--rule); }
-  .note-lockbar-btn:disabled { opacity: .5; cursor: default; }
-  .note-locknew {
-    flex: none;
-    width: 40px;
-    height: 36px;
-    font-size: 16px;
-    line-height: 1;
+
+  .pv-add-btn {
+    width: 100%;
+    min-height: 42px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--tint);
     background: var(--card);
-    border: 1px solid var(--rule);
-    border-radius: 4px;
+    border: 1.5px dashed var(--tint);
+    border-radius: 6px;
     cursor: pointer;
-    filter: grayscale(1);
-    opacity: .7;
+    margin-bottom: 10px;
   }
-  .note-locknew.on { filter: none; opacity: 1; border-color: var(--ink); }
-  .note-lockedline {
-    display: inline-flex;
+  .pv-add-btn.hidden { display: none; }
+
+  .pv-form { display: none; margin-bottom: 12px; }
+  .pv-form.on { display: block; }
+  .pv-name, .pv-lines {
+    display: block;
+    width: 100%;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    padding: 10px 12px;
+    outline: none;
+    font-size: 16px;            /* 16px or more: iOS does not zoom in */
+  }
+  .pv-name { font-family: var(--serif); font-weight: 700; margin-bottom: 7px; }
+  .pv-lines { font-family: var(--sans); line-height: 1.5; resize: vertical; min-height: 92px; }
+  .pv-name:focus, .pv-lines:focus { border-color: var(--tint); }
+  .pv-name::placeholder, .pv-lines::placeholder { color: var(--ink-faint); font-style: italic; font-weight: 400; }
+  .pv-form-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .pv-cancel, .pv-save {
+    min-height: 38px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 4px;
+    padding: 0 16px;
+    cursor: pointer;
+  }
+  .pv-cancel { color: var(--ink-soft); background: none; border: 1px solid var(--rule); }
+  .pv-save { color: #fff; background: var(--tint); border: none; }
+  .pv-save:disabled { opacity: .4; cursor: not-allowed; }
+
+  .pv-list { list-style: none; margin: 0; padding: 0; }
+  .pv-item {
+    padding: 12px 0 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pv-title {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+  }
+  .pv-line {
+    display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
+    padding: 3px 0;
+  }
+  .pv-line-text {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .pv-copy {
+    flex: none;
+    min-width: 58px;
     min-height: 32px;
     font-family: var(--sans);
-    font-size: 14px;
-    font-style: italic;
-    color: var(--ink-soft);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--tint);
+    background: var(--tint-soft);
+    border: none;
+    border-radius: 16px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+  .pv-copy.copied { color: #fff; background: var(--tint); }
+  .pv-foot { display: flex; gap: 16px; margin-top: 6px; }
+  .pv-edit, .pv-del, .pv-restore {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    color: var(--ink-faint);
     background: none;
     border: none;
-    padding: 0;
+    padding: 4px 0;
+    text-decoration: underline;
     cursor: pointer;
-    text-align: start;
   }
-  .note-row.locked .note-circle { opacity: .45; }
-  .note-row.locked-open .note-text::before { content: "\1F513  "; font-style: normal; }
+  .pv-empty {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-faint);
+    padding: 10px 2px;
+  }
+  .pv-empty:empty { display: none; }
+  .pv-gone { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .pv-gone-title { font-family: var(--sans); font-size: 13px; color: var(--ink-faint); }
+  .panel.private .trash .completed-list { display: none; }
+  .panel.private .trash.open .completed-list { display: block; }
   /* ── Completed drawer ────────────────────── */
   .completed-section { margin-top: 14px; }
   .completed-toggle {
@@ -5649,12 +5760,12 @@
   var L10N = (LANG_PACK && LANG_PACK.s) || null;
   var L10N_PAT = {}, L10N_PAT_ANY = [];
   var L10N_MINE = ".task-text, .today-text, .team-name, .run-step-text, .run-name, .rep-name, .pc-text, .pc-note, .pc-name, " +
-                  ".note-text, .copy-text, .cal-wtext, .cal-text, .cal-calname, .ev-title, .ev-where, " +
+                  ".note-text, .copy-text, .pv-title, .pv-line-text, .pv-gone-title, .cal-wtext, .cal-text, .cal-calname, .ev-title, .ev-where, " +
                   "input, textarea, script, style, svg, [translate=no], [contenteditable=true]";
   var L10N_TITLES = ".panel-title, .fc-title, .deck-title, .pt-title, .panel-subtitle";
   // the app's own words that can sit where people's words do
   var L10N_ALWAYS = { "(no title)": 1, "Someone": 1, "Shared list": 1 };
-  var L10N_OURS = { "Notes": 1, "Scheduled tasks": 1, "Calendar": 1, "Today": 1, "All Lists": 1, "Lists": 1, "Search": 1 };
+  var L10N_OURS = { "Notes": 1, "Private": 1, "Scheduled tasks": 1, "Calendar": 1, "Today": 1, "All Lists": 1, "Lists": 1, "Search": 1 };
 
   function l10nNorm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
   (function compile() {
@@ -5913,7 +6024,7 @@
     var KEYS = ["dia_todo_sync_v1", "dia_todo_cloud_session_v1",
                 "dia_todo_feed_token", "dia_todo_ms_v1", "dia_todo_vault_v1", "dia_todo_shared_v1",
                 "dia_todo_member_v1", "dia_todo_team_pending_v1",
-                "dia_todo_install_v1", "dia_todo_owner_numbers_v1"];
+                "dia_todo_install_v1", "dia_todo_owner_numbers_v1", "dia_todo_private_v1"];
     var store = plug("SecureStore");
     var vault = {};
     var ready = !store;
@@ -5977,6 +6088,7 @@
     return {
       getItem: getItem, setItem: setItem, removeItem: removeItem,
       whenReady: whenReady,
+      isReady: function () { return ready; },
       where: function () { return !store ? "browser" : (refused ? "partly" : "keychain"); }
     };
   })();
@@ -6338,6 +6450,7 @@
     personal: ["Personal", "Life & Home"],
     business: ["Business", "Work & Projects"],
     notes: ["Notes", "Context & detail"],
+    private: ["Private", "Only opens for you"],
     runs: ["Scheduled tasks", "Repeating tasks"],
     cal: ["Calendar", "When it all lands"]
   };
@@ -9995,7 +10108,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1253";
+  var BUILD = "2026-12-16-1325";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -10271,7 +10384,6 @@
         if (n.byTask) note.byTask = true;
       }
       if (typeof n.mt === "number") note.mt = n.mt;
-      if (n.locked) note.locked = true;          // 1.8: opens with Face ID
       if (n.deleted) {
         note.deleted = true;
         if (typeof n.deletedAt === "number") note.deletedAt = n.deletedAt;
@@ -10296,92 +10408,6 @@
     return loadNotes().filter(function (n) { return !n.deleted; });
   }
 
-  // ── Locked notes (1.8) ───────────────────────────────────
-  // A note can be locked: on screen it says only "Locked note" under its
-  // task, and its words show after Face ID (or the phone's passcode, which
-  // iOS offers when Face ID fails). The words are opened by the iPhone
-  // itself; Do. never sees a face or a passcode, only "yes" or "no".
-  //
-  // What the lock is, stated exactly: it keeps the words off the screen for
-  // somebody holding the person's unlocked phone. The note travels in sync
-  // like any other, encrypted, so the person's other devices still have it;
-  // the web shows it locked, because a browser has no Face ID to ask.
-  //
-  // Locked notes are left out of search, of share a copy, and of anything
-  // shown outside the Notes column. Locking one needs a plan; opening and
-  // taking the lock off never do, so nobody is ever shut out of their own
-  // words. Everything opened closes again when Do. leaves the screen.
-  var notesUnlocked = false;
-  var noteLockKind = "";               // "face", "touch", "optic", "passcode" or "none", once asked
-  function noteLocker() {
-    var s = NATIVE ? plug("SecureStore") : null;
-    return s && typeof s.unlock === "function" ? s : null;
-  }
-  function noteIsHidden(n) { return !!(n && n.locked && !notesUnlocked); }
-  function noteOpenLabel() {
-    return noteLockKind === "touch" ? "Open with Touch ID"
-         : noteLockKind === "optic" ? "Open with Optic ID"
-         : noteLockKind === "face" ? "Open with Face ID" : "Open with passcode";
-  }
-  (function () {
-    var s = noteLocker();
-    if (s && typeof s.lockKind === "function") {
-      s.lockKind().then(function (r) {
-        noteLockKind = (r && r.kind) || "";
-        if (typeof refreshNotesUI === "function") refreshNotesUI();
-      }, function () {});
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden && notesUnlocked) { notesUnlocked = false; refreshNotesUI(); }
-    });
-  })();
-  // Face ID, then `then`. Nothing happens on a no: the person chose it.
-  function openLockedNotes(then) {
-    if (notesUnlocked) { if (then) then(); return; }
-    var s = noteLocker();
-    if (!s) { flashStatus("Locked notes open in Do. on your iPhone."); return; }
-    s.unlock({ reason: T("Open your locked notes"), cancel: T("Cancel") }).then(function (r) {
-      if (r && r.ok) {
-        notesUnlocked = true;
-        refreshNotesUI();
-        if (then) then();
-      } else if (r && r.why === "nopasscode") {
-        flashStatus("Locked notes need a passcode on this iPhone. Set one in Settings › Face ID & Passcode.");
-      }
-    }, function () {});
-  }
-  function closeLockedNotes() {
-    if (!notesUnlocked) return;
-    notesUnlocked = false;
-    refreshNotesUI();
-  }
-  // Lock or unlock one note. Locking asks for Face ID first, which also
-  // proves this iPhone can open it again.
-  function setNoteLocked(noteId, lock) {
-    function apply() {
-      var all = loadNotes();
-      all.forEach(function (n) {
-        if (n.id !== noteId) return;
-        if (lock) n.locked = true; else delete n.locked;
-        n.mt = Date.now();
-      });
-      persistNotes(all);
-      refreshNotesUI();
-      flashStatus(lock ? "Note locked." : "Lock taken off.");
-    }
-    if (lock && !mayLockNotes()) return;
-    openLockedNotes(apply);
-  }
-  function mayLockNotes() {
-    if (!noteLocker()) { flashStatus("Locked notes open in Do. on your iPhone."); return false; }
-    if (typeof membership === "object" && membership && !membership.entitled) {
-      flashStatus("Locking notes comes with a plan.");
-      if (typeof showPlans === "function") showPlans("personal", "lock");
-      return false;
-    }
-    return true;
-  }
-
   // Ticking a task ticks the notes hanging off it — they describe work that
   // is now finished. The reverse is deliberately not true: a note is a
   // detail of the task, so finishing one says nothing about the task itself.
@@ -10395,7 +10421,6 @@
     var changed = false;
     all.forEach(function (n) {
       if (n.deleted || n.taskId !== taskId) return;
-      if (n.locked) return;          // 1.8: a locked note (a code, a password) outlives its task
       if (done) {
         if (n.done) return;          // already finished on its own — leave it
         n.done = true;
@@ -10479,20 +10504,6 @@
     filter.appendChild(filterClear);
     panel.appendChild(filter);
 
-    // 1.8: how many notes are locked, and the one button that opens or
-    // closes them all
-    var lockBar = el("div", "note-lockbar");
-    var lockBarIcon = el("span", "note-lockbar-icon", "\uD83D\uDD12");
-    var lockBarText = el("span", "note-lockbar-text", "");
-    var lockBarBtn = el("button", "note-lockbar-btn", "");
-    lockBar.appendChild(lockBarIcon);
-    lockBar.appendChild(lockBarText);
-    lockBar.appendChild(lockBarBtn);
-    lockBarBtn.addEventListener("click", function () {
-      if (notesUnlocked) closeLockedNotes(); else openLockedNotes();
-    });
-    panel.appendChild(lockBar);
-
     var compose = el("div", "note-compose");
     var input = el("textarea", "note-input");
     input.placeholder = "Write a note… each line becomes its own check point";
@@ -10501,31 +10512,7 @@
     var composeRow = el("div", "note-compose-row");
     var select = el("select", "note-link-select");
     var addBtn = el("button", "note-add-btn", "Add");
-    // 1.8: the notes about to be added are locked as they are added
-    var lockNew = false;
-    var lockNewBtn = el("button", "note-locknew", "🔒");
-    lockNewBtn.title = "Lock the notes you add";
-    lockNewBtn.setAttribute("aria-label", "Lock the notes you add");
-    lockNewBtn.setAttribute("aria-pressed", "false");
-    function showLockNew() {
-      if (typeof syncComposeState === "function" && lockNewBtn.isConnected) syncComposeState();
-      lockNewBtn.classList.toggle("on", lockNew);
-      lockNewBtn.setAttribute("aria-pressed", lockNew ? "true" : "false");
-      lockNewBtn.textContent = lockNew ? "🔒" : "🔓";
-    }
-    lockNewBtn.addEventListener("click", function () {
-      if (lockNew) { lockNew = false; showLockNew(); return; }
-      if (!mayLockNotes()) return;
-      openLockedNotes(function () {
-        lockNew = true;
-        showLockNew();
-        flashStatus("The notes you add now will be locked.");
-      });
-    });
-    showLockNew();
-    lockNewBtn.style.display = noteLocker() ? "" : "none";
     composeRow.appendChild(select);
-    composeRow.appendChild(lockNewBtn);
     composeRow.appendChild(addBtn);
     compose.appendChild(composeRow);
     var composeHint = el("div", "note-hint");
@@ -10590,8 +10577,7 @@
       var all = loadNotes();
       var now = Date.now();
       all.forEach(function (n) {
-        // 1.8: a locked note is never thrown away by a sweep, only one at a time
-        if (n.done && !n.deleted && !n.locked) { n.deleted = true; n.deletedAt = now; n.mt = now; }
+        if (n.done && !n.deleted) { n.deleted = true; n.deletedAt = now; n.mt = now; }
       });
       persistNotes(all);
       refreshNotesUI();
@@ -10623,17 +10609,16 @@
 
     function syncComposeState(taskCount) {
       var has = taskCount === undefined ? openTasks().length : taskCount;
-      // 1.8: a locked note needs no task; it can live in Notes alone
-      var ready = !!select.value || lockNew;
+      var ready = !!select.value;
       addBtn.disabled = !ready;
       select.disabled = !has;
-      input.disabled = !has && !lockNew;
-      input.placeholder = (has || lockNew)
+      input.disabled = !has;
+      input.placeholder = has
         ? "Write a note… each line becomes its own check point"
         : "Add a task first — every note hangs off one";
-      composeHint.textContent = lockNew
-        ? (select.value ? "Locked, under this task." : "Locked. A task is optional: without one it stays only in Notes.")
-        : (has && !ready) ? "Pick the task this note belongs to." : "";
+      composeHint.textContent = (has && !ready)
+        ? "Pick the task this note belongs to."
+        : "";
     }
 
     function startEdit(note, textNode) {
@@ -10740,14 +10725,10 @@
           row.classList.add("fresh");
         }
 
-        var hidden = noteIsHidden(note);
-        if (note.locked) row.classList.add(hidden ? "locked" : "locked-open");
-
         var circle = el("button", "note-circle");
         circle.title = note.deleted ? "Restore note"
                                     : (note.done ? "Mark as not done" : "Mark as done");
         circle.addEventListener("click", function () {
-          if (hidden) { openLockedNotes(); return; }   // nothing changes unseen
           var all = loadNotes();
           all.forEach(function (n) {
             if (n.id !== note.id) return;
@@ -10765,22 +10746,12 @@
         row.appendChild(circle);
 
         var body = el("div", "note-body");
-        if (hidden) {
-          // the words are not on the page at all until Face ID says yes
-          var shut = el("button", "note-lockedline");
-          shut.appendChild(el("span", "note-lockedline-icon", "\uD83D\uDD12"));
-          shut.appendChild(el("span", null, "Locked note"));
-          shut.title = noteLocker() ? noteOpenLabel() : "Locked notes open in Do. on your iPhone.";
-          shut.addEventListener("click", function () { openLockedNotes(); });
-          body.appendChild(shut);
-        } else {
-          var textNode = el("div", "note-text", note.text);
-          if (!note.done) {
-            textNode.title = "Click to edit";
-            textNode.addEventListener("click", function () { startEdit(note, textNode); });
-          }
-          body.appendChild(textNode);
+        var textNode = el("div", "note-text", note.text);
+        if (!note.done) {
+          textNode.title = "Click to edit";
+          textNode.addEventListener("click", function () { startEdit(note, textNode); });
         }
+        body.appendChild(textNode);
 
         var foot = el("div", "note-foot");
         if (note.taskId) {
@@ -10799,24 +10770,16 @@
         foot.appendChild(el("span", "note-date",
           note.done && note.doneAt ? "Done " + formatDateTime(note.doneAt)
                                    : formatDateTime(note.created)));
-        if (!note.deleted && !note.locked) {
+        if (!note.deleted) {
           var shareNote = el("button", "note-sharebtn", "Share");
           shareNote.title = "Send someone a copy of this note";
           shareNote.addEventListener("click", function () { openShareSheet({ kind: "note", id: note.id }); });
           foot.appendChild(shareNote);
         }
-        // 1.8: Lock, or take the lock off (only once it is open)
-        if (!note.deleted && noteLocker() && !hidden) {
-          var lockBtn = el("button", "note-sharebtn note-lockbtn", note.locked ? "Remove lock" : "Lock");
-          lockBtn.title = note.locked ? "Take the lock off this note" : "Lock this note";
-          lockBtn.addEventListener("click", function () { setNoteLocked(note.id, !note.locked); });
-          foot.appendChild(lockBtn);
-        }
         body.appendChild(foot);
         row.appendChild(body);
 
         if (note.deleted) return row;   // nothing to delete twice
-        if (hidden) return row;         // nor anything thrown away unseen
 
         var del = el("button", "task-delete", "×");
         del.title = "Delete note";
@@ -10844,7 +10807,7 @@
         var groups = [];
         var index = {};
         openNotes.forEach(function (n) {
-          var key = n.taskId || (n.locked ? "__locked" : "__none");
+          var key = n.taskId || "__none";
           if (!index[key]) {
             index[key] = { key: key, task: n.taskId ? taskById(n.taskId) : null, notes: [] };
             groups.push(index[key]);
@@ -10853,18 +10816,17 @@
         });
         // linked groups first, unlinked last
         groups.sort(function (a, b) {
-          // 1.8: then the locked notes that hang off no task
-          var rank = function (k) { return k === "__none" ? 2 : k === "__locked" ? 1 : 0; };
-          return rank(a.key) - rank(b.key);
+          if (a.key === "__none") return 1;
+          if (b.key === "__none") return -1;
+          return 0;
         });
 
         groups.forEach(function (g) {
-          var cls = (g.key === "__none" || g.key === "__locked") ? "none" : (g.task ? g.task.list : "none");
+          var cls = g.key === "__none" ? "none" : (g.task ? g.task.list : "none");
           var head = el("li", "note-group-head " + cls);
           head.appendChild(el("span", "gbar"));
           head.appendChild(el("span", null,
             g.key === "__none" ? "Not linked"
-              : g.key === "__locked" ? "Locked"
                                : (g.task ? g.task.text.slice(0, 38) : "Task closed or removed")));
           head.appendChild(el("span", "gcount", g.notes.length + " open"));
           if (g.task) {
@@ -10895,17 +10857,6 @@
       trashSection.style.display = deletedNotes.length === 0 && !trashOpen ? "none" : "";
 
       var all = liveNotes();
-      var lockedCount = all.filter(function (n) { return n.locked; }).length;
-      lockBar.classList.toggle("on", lockedCount > 0);
-      lockBar.classList.toggle("open", notesUnlocked);
-      lockBarIcon.textContent = notesUnlocked ? "\uD83D\uDD13" : "\uD83D\uDD12";
-      lockBarText.textContent = notesUnlocked ? "Locked notes are open"
-        : (lockedCount === 1 ? "1 locked note" : lockedCount + " locked notes");
-      lockBarBtn.textContent = notesUnlocked ? "Lock now" : (noteLocker() ? noteOpenLabel() : "Opens on your iPhone");
-      lockBarBtn.disabled = !notesUnlocked && !noteLocker();
-      if (lockNew && !notesUnlocked) { lockNew = false; showLockNew(); }
-      lockNewBtn.style.display = noteLocker() ? "" : "none";
-
       var openCount = all.filter(function (n) { return !n.done; }).length;
       countLabel.textContent = openCount + (openCount === 1 ? " note" : " notes");
       var tabCount = document.getElementById("tab-count-notes");
@@ -10934,7 +10885,7 @@
         .map(function (l) { return l.replace(BULLET, "").replace(/^\s*[-*\u2022]\s*/, "").trim(); })
         .filter(function (l) { return l.length > 0; });
       if (lines.length === 0) { input.focus(); return; }
-      if (!select.value && !lockNew) {        // nothing to hang it off — don't lose it
+      if (!select.value) {        // nothing to hang it off — don't lose it
         composeHint.textContent = "Pick the task this note belongs to.";
         select.focus();
         return;
@@ -10947,15 +10898,13 @@
       lines.forEach(function (text, i) {
         // count down so the list keeps the order they were pasted in
         var stamp = now + (lines.length - 1 - i);
-        var made = {
+        all.push({
           text: text,
           id: "n" + stamp.toString(36) + Math.random().toString(36).slice(2, 6),
           created: stamp,
-          mt: stamp
-        };
-        if (linkTo) made.taskId = linkTo;
-        if (lockNew) made.locked = true;
-        all.push(made);
+          mt: stamp,
+          taskId: linkTo
+        });
       });
       persistNotes(all);
       input.value = "";
@@ -10979,6 +10928,343 @@
     return panel;
   }
 
+  // ── Private (1.8) ────────────────────────────────────────
+  // A card of its own for the things that are nobody else's business: the
+  // Wi-Fi password, a door code, a locker number, a thought. The whole card
+  // is shut until Face ID (or Touch ID, or the phone's passcode) says yes,
+  // and it shuts again the moment Do. is left. Closed, it shows nothing:
+  // not a name, not a line.
+  //
+  // Each thing has a name and any number of lines under it; every line has
+  // its own Copy button, because the reason to open it is usually to paste
+  // something somewhere else.
+  //
+  // Where it lives: in the iPhone's Keychain (secrets.js), so it is not in a
+  // plain phone backup, and in the sealed copy that syncs, never in the
+  // older GitHub copy. Never in search, widgets, Today, shared lists or a
+  // copy sent to someone. Only on the iPhone: the web cannot ask Face ID,
+  // so it does not show the card at all.
+  //
+  // Adding comes with a plan. Opening, copying, editing and deleting never
+  // do: nobody is ever shut out of what they already kept here.
+  var PRIVATE_KEY = "dia_todo_private_v1";
+  var privateOpen = false;
+  var privateKind = "";                // "face", "touch", "optic", "passcode" or "none", once asked
+  var privateReloaders = [];
+
+  function privateLocker() {
+    var s = NATIVE ? plug("SecureStore") : null;
+    return s && typeof s.unlock === "function" ? s : null;
+  }
+  // The card is only drawn where it can be opened.
+  function privateShown() { return !!privateLocker(); }
+
+  function normalizePrivate(parsed) {
+    if (!Array.isArray(parsed)) return [];
+    var purgeBefore = Date.now() - 30 * 24 * 3600 * 1000;
+    return parsed.filter(function (p) {
+      return p && typeof p.id === "string" && p.id && typeof p.title === "string";
+    }).map(function (p) {
+      var o = { id: p.id, title: p.title.slice(0, 120), body: typeof p.body === "string" ? p.body.slice(0, 4000) : "" };
+      o.created = typeof p.created === "number" ? p.created : Date.now();
+      if (typeof p.mt === "number") o.mt = p.mt;
+      if (p.deleted) { o.deleted = true; if (typeof p.deletedAt === "number") o.deletedAt = p.deletedAt; }
+      return o;
+    }).filter(function (p) {
+      return !(p.deleted && p.deletedAt && p.deletedAt < purgeBefore);
+    });
+  }
+  function loadPrivate() {
+    try { return normalizePrivate(JSON.parse(secrets.getItem(PRIVATE_KEY) || "[]")); }
+    catch (e) { return []; }
+  }
+  function persistPrivate(items) {
+    secrets.setItem(PRIVATE_KEY, JSON.stringify(items));
+    scheduleSyncPush();
+  }
+  function livePrivate() { return loadPrivate().filter(function (p) { return !p.deleted; }); }
+
+  function refreshPrivateUI() {
+    privateReloaders.forEach(function (fn) { fn(); });
+    if (typeof refreshFanText === "function" && document.getElementById("card-fan")) {
+      try { refreshFanText(); } catch (e) {}
+    }
+  }
+  function privateOpenLabel() {
+    return privateKind === "touch" ? "Open with Touch ID"
+         : privateKind === "optic" ? "Open with Optic ID"
+         : privateKind === "face" ? "Open with Face ID" : "Open with passcode";
+  }
+  // While it is open, the app switcher's picture of Do. is covered, so the
+  // lines cannot be read over someone's shoulder from there.
+  function privateShield(on) {
+    var s = privateLocker();
+    if (s && typeof s.shield === "function") {
+      try { var p = s.shield({ on: !!on }); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+  }
+  function closePrivate() {
+    if (!privateOpen) return;
+    privateOpen = false;
+    privateShield(false);
+    refreshPrivateUI();
+  }
+  function openPrivate(then) {
+    if (privateOpen) { if (then) then(); return; }
+    var s = privateLocker();
+    if (!s) return;
+    s.unlock({ reason: T("Open Private"), cancel: T("Cancel") }).then(function (r) {
+      if (r && r.ok) {
+        privateOpen = true;
+        privateShield(true);
+        refreshPrivateUI();
+        if (then) then();
+      } else if (r && r.why === "nopasscode") {
+        flashStatus("Private needs a passcode on this iPhone. Set one in Settings › Face ID & Passcode.");
+      }
+    }, function () {});
+  }
+  function mayAddPrivate() {
+    if (typeof membership === "object" && membership && !membership.entitled) {
+      flashStatus("Private comes with a plan.");
+      if (typeof showPlans === "function") showPlans("personal", "private");
+      return false;
+    }
+    return true;
+  }
+  (function () {
+    var s = privateLocker();
+    if (!s) return;
+    if (typeof s.lockKind === "function") {
+      s.lockKind().then(function (r) { privateKind = (r && r.kind) || ""; refreshPrivateUI(); }, function () {});
+    }
+    // Leaving Do. shuts it. Coming back asks again.
+    document.addEventListener("visibilitychange", function () { if (document.hidden) closePrivate(); });
+  })();
+
+  function copyLine(text, btn) {
+    function done() {
+      btn.textContent = T("Copied");
+      btn.classList.add("copied");
+      setTimeout(function () { btn.textContent = T("Copy"); btn.classList.remove("copied"); }, 1400);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        return;
+      }
+    } catch (e) {}
+    fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  }
+
+  function createPrivatePanel() {
+    var ptint = tintFor("private", "violet");
+    var panel = el("section", "panel private themed");
+    panel.style.setProperty("--tint", tint(ptint).solid);
+    panel.style.setProperty("--tint-soft", softTint(tint(ptint).solid));
+
+    var header = el("div", "panel-header");
+    var title = el("h2", "panel-title", builtinName("private").title);
+    title.appendChild(el("span", "dot", "."));
+    var headCount = el("span", "panel-count", "0");
+    title.appendChild(headCount);
+    header.appendChild(title);
+    header.appendChild(el("div", "panel-subtitle", builtinName("private").sub));
+    header.appendChild(el("div", "panel-peek"));
+    header.appendChild(el("div", "divider"));
+    panel.appendChild(header);
+
+    // ── shut ──
+    var shut = el("div", "pv-shut");
+    shut.appendChild(el("div", "pv-shut-icon", "🔒"));
+    var shutLine = el("div", "pv-shut-line", "");
+    shut.appendChild(shutLine);
+    var shutBtn = el("button", "pv-open-btn", "");
+    shut.appendChild(shutBtn);
+    shut.appendChild(el("div", "pv-shut-note", "Shuts again when you leave Do."));
+    panel.appendChild(shut);
+    shutBtn.addEventListener("click", function () { openPrivate(); });
+
+    // ── open ──
+    var body = el("div", "pv-body");
+    var bar = el("div", "pv-bar");
+    bar.appendChild(el("span", "pv-bar-icon", "🔓"));
+    bar.appendChild(el("span", "pv-bar-text", "Open. Shuts when you leave Do."));
+    var lockBtn = el("button", "pv-lock-btn", "Lock now");
+    bar.appendChild(lockBtn);
+    body.appendChild(bar);
+    lockBtn.addEventListener("click", closePrivate);
+
+    var addBtn = el("button", "pv-add-btn", "+ Add to Private");
+    body.appendChild(addBtn);
+    var form = buildForm(null);
+    body.appendChild(form.node);
+    addBtn.addEventListener("click", function () {
+      if (!mayAddPrivate()) return;
+      form.show(null);
+    });
+
+    var list = el("ul", "pv-list");
+    body.appendChild(list);
+    var empty = el("div", "pv-empty", "");
+    body.appendChild(empty);
+
+    var trashOpen = false;
+    var trashSection = el("div", "completed-section trash");
+    var trashToggle = el("button", "completed-toggle");
+    trashToggle.appendChild(el("span", "arrow", "▶"));
+    trashToggle.appendChild(el("span", null, "Recently deleted"));
+    var trashBadge = el("span", "count-badge", "0");
+    trashToggle.appendChild(trashBadge);
+    trashSection.appendChild(trashToggle);
+    var trashList = el("ul", "completed-list");
+    trashSection.appendChild(trashList);
+    body.appendChild(trashSection);
+    trashToggle.addEventListener("click", function () { trashOpen = !trashOpen; render(); });
+    panel.appendChild(body);
+
+    // Name + lines, for a new thing or one being changed.
+    function buildForm(item) {
+      var node = el("div", "pv-form");
+      var name = el("input", "pv-name");
+      name.type = "text"; name.maxLength = 120;
+      name.placeholder = "Name, e.g. Home Wi-Fi";
+      name.setAttribute("autocomplete", "off");
+      var lines = el("textarea", "pv-lines");
+      lines.rows = 4;
+      lines.placeholder = "Details. Each line gets its own Copy button.";
+      lines.setAttribute("autocomplete", "off");
+      lines.setAttribute("autocorrect", "off");
+      lines.setAttribute("autocapitalize", "off");
+      lines.setAttribute("spellcheck", "false");
+      var row = el("div", "pv-form-row");
+      var cancel = el("button", "pv-cancel", "Cancel");
+      var save = el("button", "pv-save", "Save");
+      row.appendChild(cancel); row.appendChild(save);
+      node.appendChild(name); node.appendChild(lines); node.appendChild(row);
+      var editing = null;
+      function hide() { node.classList.remove("on"); addBtn.classList.remove("hidden"); editing = null; }
+      function show(it) {
+        editing = it;
+        name.value = it ? it.title : "";
+        lines.value = it ? it.body : "";
+        node.classList.add("on");
+        if (!it) addBtn.classList.add("hidden");
+        name.focus();
+      }
+      function sync() { save.disabled = !name.value.trim(); }
+      name.addEventListener("input", sync);
+      cancel.addEventListener("click", hide);
+      save.addEventListener("click", function () {
+        var t = name.value.trim();
+        if (!t || !privateOpen) return;
+        var all = loadPrivate(), now = Date.now();
+        var b = lines.value.replace(/\s+$/, "");
+        if (editing) {
+          all.forEach(function (p) { if (p.id === editing.id) { p.title = t; p.body = b; p.mt = now; } });
+        } else {
+          all.unshift({ id: "p" + now.toString(36) + Math.random().toString(36).slice(2, 6),
+                        title: t, body: b, created: now, mt: now });
+        }
+        persistPrivate(all);
+        hide();
+        render();
+        flashStatus(editing ? "Saved." : "Kept in Private.");
+      });
+      var api = { node: node, show: function (it) { show(it); sync(); }, hide: hide };
+      return api;
+    }
+
+    function itemRow(it) {
+      var li = el("li", "pv-item");
+      li.appendChild(el("div", "pv-title", it.title));
+      li.lastChild.setAttribute("dir", "auto");
+      var shown = it.body.split("\n").filter(function (l) { return l.trim(); });
+      shown.forEach(function (line) {
+        var r = el("div", "pv-line");
+        var txt = el("span", "pv-line-text", line);
+        txt.setAttribute("dir", "auto");
+        r.appendChild(txt);
+        var cb = el("button", "pv-copy", "Copy");
+        // "Password: blue-river-42" copies just the password; a web address
+        // (no space after its colon) is copied whole
+        var m = line.match(/^\s*[^:\/]{1,30}:\s+(\S.*)$/);
+        var value = m ? m[1] : line;
+        cb.addEventListener("click", function () { copyLine(value, cb); });
+        r.appendChild(cb);
+        li.appendChild(r);
+      });
+      var foot = el("div", "pv-foot");
+      var edit = el("button", "pv-edit", "Edit");
+      var del = el("button", "pv-del", "Delete");
+      foot.appendChild(edit); foot.appendChild(del);
+      li.appendChild(foot);
+      edit.addEventListener("click", function () {
+        var f = buildForm(it);
+        li.replaceWith(f.node);
+        f.show(it);
+        f.node.querySelector(".pv-cancel").addEventListener("click", function () { render(); });
+      });
+      del.addEventListener("click", function () {
+        var all = loadPrivate(), now = Date.now();
+        all.forEach(function (p) { if (p.id === it.id) { p.deleted = true; p.deletedAt = now; p.mt = now; } });
+        persistPrivate(all);
+        render();
+        flashStatus("Moved to Recently deleted.");
+      });
+      return li;
+    }
+
+    function render() {
+      var all = loadPrivate();
+      var live = all.filter(function (p) { return !p.deleted; });
+      var gone = all.filter(function (p) { return p.deleted; });
+      headCount.textContent = String(live.length);
+      panel.classList.toggle("is-open", privateOpen);
+      shutLine.textContent = live.length === 0 ? T("Nothing kept here yet.")
+        : live.length === 1 ? T("1 thing kept here.") : TF("{n} things kept here.", { n: live.length });
+      shutBtn.textContent = T(privateOpenLabel());
+      if (!privateOpen) {
+        // closed: nothing of what is inside is left on the page
+        list.textContent = ""; trashList.textContent = "";
+        form.hide();
+        return;
+      }
+      list.textContent = "";
+      live.forEach(function (it) { list.appendChild(itemRow(it)); });
+      empty.textContent = live.length ? "" : T("Keep a code, a password or anything just for you. Only you can open it.");
+      trashBadge.textContent = String(gone.length);
+      trashSection.style.display = gone.length ? "" : "none";
+      trashSection.classList.toggle("open", trashOpen);
+      trashList.textContent = "";
+      if (trashOpen) {
+        gone.forEach(function (it) {
+          var li = el("li", "pv-gone");
+          li.appendChild(el("span", "pv-gone-title", it.title));
+          var back = el("button", "pv-restore", "Put back");
+          back.addEventListener("click", function () {
+            var a = loadPrivate();
+            a.forEach(function (p) { if (p.id === it.id) { delete p.deleted; delete p.deletedAt; p.mt = Date.now(); } });
+            persistPrivate(a);
+            render();
+          });
+          li.appendChild(back);
+          trashList.appendChild(li);
+        });
+      }
+    }
+    privateReloaders.push(render);
+    secrets.whenReady(render);
+    return panel;
+  }
   // Runs made before this existed wrote their steps into Notes. Lift them
   // out: the run keeps its state, and the notes that were never notes are
   // withdrawn from the notebook they should not have been in.
@@ -14752,6 +15038,8 @@
     panelsRoot.appendChild(createPanel(config));
   });
   panelsRoot.appendChild(createNotesPanel());
+  // Private (1.8): only where Face ID or the passcode can open it
+  if (privateShown()) panelsRoot.appendChild(createPrivatePanel());
   // The column only exists once there is something to put in it: an empty
   // fourth panel is a column of nothing on a screen where width is scarce.
   // Always present: it is where a scheduled task is made, so hiding it until
@@ -14787,6 +15075,13 @@
       tint: tintFor("notes", "green"),
       themed: !!tintFor("notes", null)
     };
+    if (privateShown()) {
+      PANEL_IDS.push("private");
+      PANEL_META["private"] = {
+        title: builtinName("private").title, sub: builtinName("private").sub.toUpperCase(), unit: "inside",
+        tint: tintFor("private", "violet"), themed: true
+      };
+    }
     PANEL_IDS.push("runs");
     PANEL_META.runs = {
       title: builtinName("runs").title, sub: builtinName("runs").sub.toUpperCase(), unit: "to do",
@@ -14988,6 +15283,7 @@
   function hideableLists() {
     var out = taskLists().map(function (l) { return { id: l.id, title: l.title }; });
     out.push({ id: "notes", title: builtinName("notes").title });
+    if (privateShown()) out.push({ id: "private", title: builtinName("private").title });
     return out;
   }
   function listHidden(id) {
@@ -15160,7 +15456,6 @@
       out.forEach(function (r) { if (r.id) taskText[r.id] = r.text; });
 
       loadNotes().forEach(function (n) {
-        if (n.locked) return;      // 1.8: a locked note is never found by its words
         out.push({
           kind: "note", text: n.text, id: n.id, listId: "notes", listTitle: builtinName("notes").title,
           state: n.deleted ? "deleted" : (n.done ? "done" : "open"),
@@ -18732,6 +19027,8 @@
       var next = nextUpToday();
       if (next) return next;
     }
+    // Private says whether it is shut, not what is in it (1.8)
+    if (id === "private") return privateOpen ? "Open" : "Locked";
     return panelCount(id) + " " + PANEL_META[id].unit;
   }
 
@@ -18872,6 +19169,7 @@
     });
     var nt = tintFor("notes", null);
     applyPanelTint(document.querySelector(".panel.notes"), nt || "green", !!nt);
+    applyPanelTint(document.querySelector(".panel.private"), tintFor("private", "violet"), true);
     applyPanelTint(document.querySelector(".panel.runs"), tintFor("runs", "amber"), true);
     applyPanelTint(document.querySelector(".panel.cal"), tintFor("cal", "teal"), true);
     if (!fanRoot) return;
@@ -19019,7 +19317,7 @@
     if (e.key !== NAMES_KEY && e.key !== CUSTOM_KEY) return;
     // only a rename: a list added or removed there is not drawn here yet
     var ids = taskLists().map(function (l) { return l.id; }).join(",");
-    var drawn = PANEL_IDS.filter(function (id) { return id !== "notes" && id !== "runs" && id !== "cal"; }).join(",");
+    var drawn = PANEL_IDS.filter(function (id) { return id !== "notes" && id !== "private" && id !== "runs" && id !== "cal"; }).join(",");
     if (ids !== drawn) return;
     if (namesSignature() !== paintedNames && document.querySelector(".panel")) repaintNames();
   });
@@ -19398,8 +19696,7 @@
   function copyOfList(listId, withDone) {
     var l = taskLists().filter(function (x) { return x.id === listId; })[0];
     if (!l) return null;
-    // a locked note (1.8) never leaves in a copy: a copy is plain words in a message
-    var notes = loadNotes().filter(function (n) { return !n.deleted && !n.locked && n.taskId && (withDone || !n.done); });
+    var notes = loadNotes().filter(function (n) { return !n.deleted && n.taskId && (withDone || !n.done); });
     var tasks = loadTasks(l.storageKey).filter(function (t) { return !t.deleted && (withDone || !t.done); });
     tasks = tasks.filter(function (t) { return !t.done; }).concat(tasks.filter(function (t) { return t.done; }));
     return {
@@ -19421,7 +19718,7 @@
     };
   }
   function copyOfNote(noteId) {
-    var n = loadNotes().filter(function (x) { return x.id === noteId && !x.deleted && !x.locked; })[0];
+    var n = loadNotes().filter(function (x) { return x.id === noteId && !x.deleted; })[0];
     return n ? { k: "note", text: n.text } : null;
   }
   // How many open and done, for the line under the heading.
@@ -20644,7 +20941,7 @@
         return unseal(keys.enc, j.blob).then(function (text) {
           if (!vaultIs(v)) return;
           var doc = JSON.parse(text);
-          var weHaveMore = mergeRemoteIntoLocal(doc);
+          var weHaveMore = mergeRemoteIntoLocal(doc, true);
           if (adoptMember(doc)) weHaveMore = true;
           if (adoptMeetings(doc)) weHaveMore = true;
           syncState.vaultAt = j.at;
@@ -20675,7 +20972,7 @@
         // this one last looked.
         return unseal(keys.enc, j.blob).then(function (text) {
           var theirs = JSON.parse(text);
-          mergeRemoteIntoLocal(theirs);
+          mergeRemoteIntoLocal(theirs, true);
           adoptMember(theirs);
           adoptMeetings(theirs);
           return true;
@@ -24295,6 +24592,9 @@
     // The tasks of a shared list are not here: they live in its own copy.
     var shared = teamShares();
     if (shared.length) doc.shared = shared;
+    // Private (1.8): only ever in the sealed copy, like the meetings
+    var priv = loadPrivate();
+    if (priv.length) doc.priv = priv;
     return doc;
   }
 
@@ -24312,7 +24612,7 @@
   // Returns true when this device contributed something the remote lacked,
   // i.e. there is a reason to upload. Without that check two open devices
   // would push to each other forever, since every upload restamps updatedAt.
-  function mergeRemoteIntoLocal(remoteDoc) {
+  function mergeRemoteIntoLocal(remoteDoc, sealed) {
     // List definitions merge first: a list made on another device has to exist
     // here before its tasks have anywhere to land.
     // shared lists first: one that arrives needs its place before anything else is read
@@ -24347,10 +24647,24 @@
     var remoteNames = mergeNames({}, (remoteDoc.names && typeof remoteDoc.names === "object") ? remoteDoc.names : {});
     var mergedNames = mergeNames(loadNames(), remoteNames);
 
+    // Private (1.8) travels only in the sealed copy; an older app that
+    // wrote the copy without it is not a reason to forget it here
+    var privMore = false;
+    if (sealed && secrets.isReady()) {
+      var remotePriv = normalizePrivate(remoteDoc.priv || []);
+      var localPriv = loadPrivate();
+      var mergedPriv = mergeTaskLists(localPriv, remotePriv);
+      if (JSON.stringify(mergedPriv) !== JSON.stringify(localPriv)) {
+        secrets.setItem(PRIVATE_KEY, JSON.stringify(mergedPriv));
+        if (typeof refreshPrivateUI === "function") refreshPrivateUI();
+      }
+      privMore = JSON.stringify(mergedPriv) !== JSON.stringify(remotePriv);
+    }
+
     applySyncDoc({ lists: merged, notes: mergedNotes, customLists: mergedCustom,
                    tints: mergedTints, runs: mergedRuns, names: mergedNames });
     teamReloadIfWanted();
-    return teamMore ||
+    return teamMore || privMore ||
            JSON.stringify(merged) !== JSON.stringify(remoteLists) ||
            JSON.stringify(mergedNotes) !== JSON.stringify(remoteNotes) ||
            JSON.stringify(mergedCustom) !== JSON.stringify(remoteCustom) ||

@@ -6,6 +6,8 @@
       var next = nextUpToday();
       if (next) return next;
     }
+    // Private says whether it is shut, not what is in it (1.8)
+    if (id === "private") return privateOpen ? "Open" : "Locked";
     return panelCount(id) + " " + PANEL_META[id].unit;
   }
 

@@ -104,6 +104,9 @@
     // The tasks of a shared list are not here: they live in its own copy.
     var shared = teamShares();
     if (shared.length) doc.shared = shared;
+    // Private (1.8): only ever in the sealed copy, like the meetings
+    var priv = loadPrivate();
+    if (priv.length) doc.priv = priv;
     return doc;
   }
 
@@ -121,7 +124,7 @@
   // Returns true when this device contributed something the remote lacked,
   // i.e. there is a reason to upload. Without that check two open devices
   // would push to each other forever, since every upload restamps updatedAt.
-  function mergeRemoteIntoLocal(remoteDoc) {
+  function mergeRemoteIntoLocal(remoteDoc, sealed) {
     // List definitions merge first: a list made on another device has to exist
     // here before its tasks have anywhere to land.
     // shared lists first: one that arrives needs its place before anything else is read
@@ -156,10 +159,24 @@
     var remoteNames = mergeNames({}, (remoteDoc.names && typeof remoteDoc.names === "object") ? remoteDoc.names : {});
     var mergedNames = mergeNames(loadNames(), remoteNames);
 
+    // Private (1.8) travels only in the sealed copy; an older app that
+    // wrote the copy without it is not a reason to forget it here
+    var privMore = false;
+    if (sealed && secrets.isReady()) {
+      var remotePriv = normalizePrivate(remoteDoc.priv || []);
+      var localPriv = loadPrivate();
+      var mergedPriv = mergeTaskLists(localPriv, remotePriv);
+      if (JSON.stringify(mergedPriv) !== JSON.stringify(localPriv)) {
+        secrets.setItem(PRIVATE_KEY, JSON.stringify(mergedPriv));
+        if (typeof refreshPrivateUI === "function") refreshPrivateUI();
+      }
+      privMore = JSON.stringify(mergedPriv) !== JSON.stringify(remotePriv);
+    }
+
     applySyncDoc({ lists: merged, notes: mergedNotes, customLists: mergedCustom,
                    tints: mergedTints, runs: mergedRuns, names: mergedNames });
     teamReloadIfWanted();
-    return teamMore ||
+    return teamMore || privMore ||
            JSON.stringify(merged) !== JSON.stringify(remoteLists) ||
            JSON.stringify(mergedNotes) !== JSON.stringify(remoteNotes) ||
            JSON.stringify(mergedCustom) !== JSON.stringify(remoteCustom) ||

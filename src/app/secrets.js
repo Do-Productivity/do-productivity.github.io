@@ -25,7 +25,7 @@
     var KEYS = ["dia_todo_sync_v1", "dia_todo_cloud_session_v1",
                 "dia_todo_feed_token", "dia_todo_ms_v1", "dia_todo_vault_v1", "dia_todo_shared_v1",
                 "dia_todo_member_v1", "dia_todo_team_pending_v1",
-                "dia_todo_install_v1", "dia_todo_owner_numbers_v1"];
+                "dia_todo_install_v1", "dia_todo_owner_numbers_v1", "dia_todo_private_v1"];
     var store = plug("SecureStore");
     var vault = {};
     var ready = !store;
@@ -89,6 +89,7 @@
     return {
       getItem: getItem, setItem: setItem, removeItem: removeItem,
       whenReady: whenReady,
+      isReady: function () { return ready; },
       where: function () { return !store ? "browser" : (refused ? "partly" : "keychain"); }
     };
   })();
