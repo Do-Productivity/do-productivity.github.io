@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4gkUUfE6/Lp2fSGaVc0mzjbb9Y3oj/05h+xmjldnU/w=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OSQoRqvbriAiSyc8/UnI1R6X8aaUQTNY3Faod2TZRNE=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -836,6 +836,7 @@
     background: none; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .rep-end-date { margin: 10px 0 0 28px; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; font: 600 15px var(--sans); background: var(--card); color: var(--ink); }
+  .rep-once-date { margin: 2px 0 0; }   /* 1.8: Once, its day, under On */
   .rep-count { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0 28px; }
   .rep-count .rep-falls { margin: 0; }
   .rep-step { min-width: 40px; min-height: 36px; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); font: 700 18px/1 var(--sans); cursor: pointer; }
@@ -7805,6 +7806,8 @@
       if (typeof w.closedAt === "number") out.closedAt = w.closedAt;
       if (w.kind === "rep") normalizeRepeating(w, out);
       if (typeof w.mt === "number") out.mt = w.mt;
+      // 1.8: the list task it was moved from, so that list does not show it as deleted
+      if (typeof w.from === "string" && w.from) out.from = w.from.slice(0, 80);
       if (w.deleted) {
         out.deleted = true;
         if (typeof w.deletedAt === "number") out.deletedAt = w.deletedAt;
@@ -8269,6 +8272,10 @@
     };
     var out = {};
     var until = end && end.until, count = end && end.count;
+    // 1.8: once, on one day. Kept as "every year on that day, from that day,
+    // after 1 time", which every version of Do. already reads as one time,
+    // so a phone or the web still on 1.7 shows it right and never repeats it.
+    if (end && end.once) { w.since = repAtOf(end.once + " 00:00"); until = end.once; count = 1; }
     if (count && !until) until = repUntilForCount(cleanEvery(every), w.since, count);
     normalizeRepeating({ every: every, times: times, miss: miss, since: w.since, log: {}, until: until, count: count }, out);
     w.every = out.every; w.times = out.times; w.miss = out.miss;
@@ -8315,6 +8322,16 @@
       case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
     }
     return "";
+  }
+  // 1.8: a scheduled task that happens once (see newRepeating)
+  function isOnce(w) {
+    return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
+  }
+  // "Once, on Wed 3 Mar 2027", or how often it comes back
+  function ruleLabel(w) {
+    if (!isOnce(w)) return everyLabel(w.every);
+    var d = new Date(repAtOf(w.until + " 12:00"));
+    return TF("Once, on {1}", { 1: WEEKDAY_SHORT[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() });
   }
   function timesLabel(times) {
     return times.map(clock12).join(" and ");
@@ -9527,6 +9544,10 @@
     var gone = {}, any = false, out = {};
     tasks.forEach(function (t) { if (t.deleted && t.id) { gone[t.id] = t.mt || 0; any = true; } });
     if (!any) return out;
+    // 1.8: or moved to Scheduled tasks, which notes where it came from
+    loadScheduled().forEach(function (w) {
+      if (w.from && Object.prototype.hasOwnProperty.call(gone, w.from)) out[w.from] = true;
+    });
     taskLists().forEach(function (l) {
       if (l.id === listId) return;
       loadTasks(l.storageKey).forEach(function (t) {
@@ -9558,9 +9579,11 @@
 
   // The button beside a task. The list of lists is the phone's own picker,
   // laid invisibly over the arrow, as it is for who a task is for.
+  // 1.8: and Scheduled tasks, last, for a task that belongs on one day ahead
+  // rather than in the list every day ("@scheduled", see sendToScheduled)
+  var MOVE_TO_SCHEDULED = "@scheduled";
   function moveButton(listId, onPick) {
     var lists = taskLists().filter(function (l) { return l.id !== listId; });
-    if (!lists.length) return null;
     var wrap = el("label", "task-movebtn");
     wrap.title = "Move to another list";
     wrap.innerHTML = '<svg class="task-move-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13M11 7l5 5-5 5M21 5v14"/></svg>';
@@ -9576,6 +9599,9 @@
       o.setAttribute("translate", "no");         // the person's own words
       sel.appendChild(o);
     });
+    var sched = el("option", null, T("Scheduled tasks"));
+    sched.value = MOVE_TO_SCHEDULED;
+    sel.appendChild(sched);
     sel.addEventListener("change", function () {
       var id = sel.value;
       sel.value = "";
@@ -9964,6 +9990,31 @@
       render();
       flashStatus(TF("Moved to \u201c{list}\u201d.", { list: to.title }));
     }
+    // 1.8: to Scheduled tasks. The sheet opens with its name, its day and its
+    // time, set to Once; the task leaves this list only when Add is pressed.
+    function sendToScheduled(id) {
+      var task = tasks.filter(function (t) { return t.id === id && !t.done && !t.deleted; })[0];
+      if (!task || !mayAdd("runs")) { render(); return; }
+      var opts = { once: true, from: task.id, added: function () {
+        var t = tasks.filter(function (x) { return x.id === id && !x.deleted; })[0];
+        if (!t) return;
+        t.deleted = true;
+        t.deletedAt = Date.now();
+        t.mt = Math.max(Date.now(), (t.mt || 0) + 1);
+        outlook(t);                    // its calendar entry goes; the scheduled one has its own
+        persist();
+        render();
+        // where it went, in sight: the column is put back if it was put away
+        if (!onPhone() && !runsShown()) { localStorage.setItem(RUNS_KEY, "1"); applyRunsVisibility(); }
+        flashStatus(TF("Moved to \u201c{list}\u201d.", { list: T("Scheduled tasks") }));
+      } };
+      if (task.due) {
+        var d = new Date(task.due);
+        opts.date = repKeyOf(task.due).slice(0, 10);
+        opts.time = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+      openRepEditor(null, task.text, opts);
+    }
     panelMoves[config.id] = {
       take: function (task) {
         var before = tasks, at = -1;
@@ -10274,7 +10325,9 @@
           picBtn.addEventListener("click", function () { addPicTo(task); });
           actions.appendChild(picBtn);
         }
-        var moveBtn = moveButton(config.id, function (toId) { sendTo(task.id, toId); });
+        var moveBtn = moveButton(config.id, function (toId) {
+          if (toId === MOVE_TO_SCHEDULED) sendToScheduled(task.id); else sendTo(task.id, toId);
+        });
         if (moveBtn) actions.appendChild(moveBtn);
       }
 
@@ -10463,7 +10516,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-1342";
+  var BUILD = "2026-12-17-1349";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -12049,7 +12102,7 @@
     var newRow = el("div", "add-row");
     var newInput = el("input", "add-input");
     newInput.type = "text";
-    newInput.placeholder = "New repeating task\u2026";
+    newInput.placeholder = "New scheduled task\u2026";   // 1.8: once or repeating
     var newBtn = el("button", "add-btn", "Add");
     newRow.appendChild(newInput);
     newRow.appendChild(newBtn);
@@ -12291,7 +12344,7 @@
       var todo = drawRepeating(body, reps, now);
       if (!open.length && !reps.length) {
         body.appendChild(el("div", "empty-state visible",
-          "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 and tick it each time."));
+          "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 or one thing on a day ahead, and tick it when it comes."));
       }
       if (open.length && reps.length) body.appendChild(el("div", "rep-sec", "With steps"));
       open.forEach(function (w) { body.appendChild(card(w, false)); });
@@ -12323,6 +12376,7 @@
   // [chip, unit, n, words]: every 2 weeks and every 3 or 6 months are
   // every week and every month with a step (see cleanEvery in data.js).
   var REP_OFTEN = [
+    ["once", "once", 0, "Once"],   // 1.8: one day, not again (isOnce in data.js)
     ["day", "day", 0, "Every day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
     ["week", "week", 0, "Every week"], ["week2", "week", 2, "Every 2 weeks"],
     ["month", "month", 0, "Every month"], ["month3", "month", 3, "Every 3 months"], ["month6", "month", 6, "Every 6 months"],
@@ -12368,17 +12422,27 @@
     renderToday();
   }
 
-  // Adding one (w is null) or changing one.
-  function openRepEditor(w, name) {
+  // Adding one (w is null) or changing one. opts (1.8), for a task moved here
+  // from a list: { once, date "YYYY-MM-DD", time "HH:MM", added(newOne) }.
+  function openRepEditor(w, name, opts) {
+    opts = opts || {};
     var s = repSheet("rep-edit");
     var editing = !!w;
     var every = cleanEvery(w ? w.every : { unit: "day" });
-    var times = w ? w.times.slice() : [defaultRepTime()];
+    var times = w ? w.times.slice() : [opts.time || defaultRepTime()];
     var miss = w ? w.miss : "skip", missTouched = editing;
+    // once, on one day (1.8): no later than about two years ahead, as far as
+    // the column looks for what is coming up
+    var once = w ? isOnce(w) : !!opts.once;
+    var onceDate = w && once ? w.until : (opts.date || repKeyOf(Date.now() + 864e5).slice(0, 10));
+    var onceMax = repKeyOf(Date.now() + 760 * 864e5).slice(0, 10);
+    if (once && !editing) miss = "keep";
     // how it ends: never, on a day, or after a number of times
-    var endKind = w && w.until ? (w.count ? "count" : "date") : "never";
-    var endDate = w && w.until ? w.until : "";
-    var endCount = w && w.count ? w.count : 12;
+    // (a Once has no end of its own to keep: turned into a repeat, it starts at Never)
+    var wasOnce = isOnce(w);
+    var endKind = w && w.until && !wasOnce ? (w.count ? "count" : "date") : "never";
+    var endDate = w && w.until && !wasOnce ? w.until : "";
+    var endCount = w && w.count && !wasOnce ? w.count : 12;
 
     s.sheet.appendChild(el("h2", null, editing ? "Change it" : "New scheduled task"));
 
@@ -12400,11 +12464,13 @@
     var timeBox = el("div", "rep-times");
     s.sheet.appendChild(timeBox);
 
-    s.sheet.appendChild(el("div", "rep-lab", "If I don’t tick it"));
+    var missLab = el("div", "rep-lab", "If I don’t tick it");
+    s.sheet.appendChild(missLab);
     var missBox = el("div", "rep-miss");
     s.sheet.appendChild(missBox);
 
-    s.sheet.appendChild(el("div", "rep-lab", "Ends"));
+    var endLab = el("div", "rep-lab", "Ends");
+    s.sheet.appendChild(endLab);
     var endBox = el("div", "rep-miss rep-ends");
     s.sheet.appendChild(endBox);
 
@@ -12423,11 +12489,18 @@
     function drawOften() {
       often.textContent = "";
       REP_OFTEN.forEach(function (o) {
-        var on = oftenKey(every) === o[0];
+        var on = once ? o[0] === "once" : oftenKey(every) === o[0];
         var b = el("button", "rep-chip" + (on ? " on" : ""), o[3]);
         b.type = "button";
         b.setAttribute("aria-pressed", on ? "true" : "false");
         b.addEventListener("click", function () {
+          if (o[0] === "once") {
+            once = true;
+            if (!missTouched) miss = "keep";
+            drawOften(); drawOn(); drawMiss(); drawEnd();
+            return;
+          }
+          once = false;
           var was = every;
           var month = was.unit === "year" || was.n ? was.month : new Date().getMonth();
           every = cleanEvery({ unit: o[1], n: o[2], days: was.days, day: was.day, month: month, wk0: was.wk0 });
@@ -12458,6 +12531,18 @@
 
     function drawOn() {
       onBox.textContent = "";
+      if (once) {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var day = el("input", "rep-end-date rep-once-date");
+        day.type = "date";
+        day.value = onceDate;
+        day.min = repKeyOf(Date.now()).slice(0, 10);
+        day.max = onceMax;
+        day.setAttribute("aria-label", "On");
+        day.addEventListener("change", function () { if (day.value) onceDate = day.value; });
+        onBox.appendChild(day);
+        return;
+      }
       if (every.unit === "days" || every.unit === "week") {
         onBox.appendChild(el("div", "rep-lab", every.unit === "week" ? "On" : "On these days"));
         var row = el("div", "rep-week");
@@ -12545,6 +12630,9 @@
 
     function drawEnd() {
       endBox.textContent = "";
+      // once has no end to choose: it is its own last time
+      endLab.style.display = endBox.style.display = once ? "none" : "";
+      if (once) return;
       var since = w ? w.since : new Date().setHours(0, 0, 0, 0);
       [["never", "Never", "It keeps coming back. Right for rent and medication."],
        ["date", "On a date", ""],
@@ -12637,6 +12725,9 @@
 
     function drawMiss() {
       missBox.textContent = "";
+      // once has no next time to wait for: it stays until it is ticked
+      missLab.style.display = missBox.style.display = once ? "none" : "";
+      if (once) { miss = "keep"; return; }
       [["keep", "Keep it until I do", "It waits in Late until you tick it. Right for rent and bills."],
        ["skip", "Let it go and wait for next time", "It is counted as missed. Right for medication."]].forEach(function (o) {
         var b = el("button", "rep-opt" + (miss === o[0] ? " on" : ""));
@@ -12661,10 +12752,29 @@
       if (dateBox && dateBox.value) endDate = dateBox.value;
       var end = endKind === "date" && endDate ? { until: endDate }
               : endKind === "count" ? { count: endCount } : null;
+      if (once) {
+        var oneBox = onBox.querySelector(".rep-once-date");
+        if (oneBox && oneBox.value) onceDate = oneBox.value;
+        if (!/^\d{4}-\d\d-\d\d$/.test(onceDate || "") || onceDate > onceMax) { if (oneBox) oneBox.focus(); return; }
+        var od = new Date(repAtOf(onceDate + " 12:00"));
+        every = { unit: "year", month: od.getMonth(), day: od.getDate() };
+        end = { once: onceDate };
+      }
       if (editing) {
         withScheduled(w.id, function (ws) {
           ws.name = text;
           ws.every = cleanEvery(every);
+          if (once) {
+            ws.times = cleanTimes(times);
+            if (!ws.times.length) ws.times = ["09:00"];
+            ws.miss = miss;
+            ws.since = repAtOf(onceDate + " 00:00");
+            ws.until = onceDate; ws.count = 1;
+            ws.mt = Date.now();
+            return;
+          }
+          // was once, now repeats: counted from today again
+          if (isOnce(w)) ws.since = Math.min(ws.since, new Date().setHours(0, 0, 0, 0));
           ws.times = cleanTimes(times);
           if (!ws.times.length) ws.times = ["09:00"];
           ws.miss = miss;
@@ -12679,9 +12789,12 @@
       } else {
         if (!mayAdd("runs")) return;
         var all = loadScheduled();
-        all.push(newRepeating(text, every, times, miss, end));
+        var made = newRepeating(text, every, times, miss, end);
+        if (opts.from) made.from = opts.from;
+        all.push(made);
         saveScheduled(all);
         repSaved();
+        if (opts.added) opts.added(made);
       }
       s.shut();
     });
@@ -12719,7 +12832,7 @@
     var s = repSheet("rep-hist");
     s.sheet.appendChild(el("h2", null, w.name));
     var endSay = repEnded(w, now) ? "Ended" : repEndLabel(w, now);
-    s.sheet.appendChild(el("p", "rep-hist-sub", everyLabel(w.every) + " · " + timesLabel(w.times) + (endSay ? " · " + endSay : "")));
+    s.sheet.appendChild(el("p", "rep-hist-sub", ruleLabel(w) + " · " + timesLabel(w.times) + (endSay ? " · " + endSay : "")));
 
     // three weeks, Monday first, ending with this one
     var monday = new Date(now); monday.setHours(0, 0, 0, 0);
@@ -12855,7 +12968,7 @@
     // each half on its own: "Ended {1}" would otherwise swallow the whole line, the count in English
     meta.appendChild(el("span", "rep-ok", TF("Ended {1}", { 1: last.getDate() + " " + MONTHS[last.getMonth()] }) + " \u00b7 " +
       TF("{n} of {m} done", { n: done, m: hist.length })));
-    meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    meta.appendChild(el("span", "rep-chip-s", ruleLabel(w)));
     main.appendChild(meta);
     row.appendChild(main);
     return row;
@@ -12863,7 +12976,7 @@
 
   // "11 of 12 left", "Until 27 Mar", or near the end "Ends Wed 16 Dec · 6 days left"
   function repEndLabel(w, now) {
-    if (!w.until) return "";
+    if (!w.until || isOnce(w)) return "";
     var left = repDaysLeft(w, now);
     if (w.count) return TF("{n} of {m} left", { n: left, m: w.count });
     var end = repAtOf(w.until + " 12:00");
@@ -12907,7 +13020,7 @@
     } else {
       meta.appendChild(el("span", "rep-when", dayName(r.at, now) + " · " + clockOf(r.at)));
     }
-    meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    meta.appendChild(el("span", "rep-chip-s", ruleLabel(w)));
     var endsSay = repEndLabel(w, now);
     if (endsSay) meta.appendChild(el("span", "rep-chip-s rep-ends-s", endsSay));
     if (w.miss === "keep" && !r.done) {
@@ -16795,7 +16908,7 @@
     });
     meta.appendChild(tag);
 
-    if (item.repKey) meta.appendChild(el("span", null, "\u21bb " + everyLabel(item.sched.every)));
+    if (item.repKey) meta.appendChild(el("span", null, (isOnce(item.sched) ? "" : "\u21bb ") + ruleLabel(item.sched)));
     else if (item.sched) {
       meta.appendChild(el("span", null,
         wsProgress(item.sched) + "/" + item.sched.steps.length + " steps"));
@@ -27727,7 +27840,7 @@
               id: nid(i.id),
               badge: base + k + 1,
               title: i.text,
-              body: T(everyLabel(i.rep.every)) + " \u00b7 " + clockOf(i.due),
+              body: T(ruleLabel(i.rep)) + " \u00b7 " + clockOf(i.due),
               actionTypeId: REP_ACTIONS,
               schedule: { at: new Date(i.due), allowWhileIdle: true },
               extra: { listId: i.listId, taskId: i.id, schedId: i.rep.id, repKey: i.repKey }
@@ -28021,7 +28134,7 @@
         // the coming week of repeating ones, each time its own entry
         repDueBetween(Date.now() - 864e5, Date.now() + 8 * 864e5).forEach(function (r) {
           out.push({ id: "r:" + r.w.id + "@" + r.key, title: "To do: " + r.w.name, due: r.at,
-                     notes: "From Do. \u00b7 " + everyLabel(r.w.every) });
+                     notes: "From Do. \u00b7 " + ruleLabel(r.w) });
         });
       } catch (e) {
         errRecord("native", "could not read tasks for the calendar: " + e.message, "calendarItems");

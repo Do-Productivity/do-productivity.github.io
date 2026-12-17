@@ -378,6 +378,31 @@
       render();
       flashStatus(TF("Moved to \u201c{list}\u201d.", { list: to.title }));
     }
+    // 1.8: to Scheduled tasks. The sheet opens with its name, its day and its
+    // time, set to Once; the task leaves this list only when Add is pressed.
+    function sendToScheduled(id) {
+      var task = tasks.filter(function (t) { return t.id === id && !t.done && !t.deleted; })[0];
+      if (!task || !mayAdd("runs")) { render(); return; }
+      var opts = { once: true, from: task.id, added: function () {
+        var t = tasks.filter(function (x) { return x.id === id && !x.deleted; })[0];
+        if (!t) return;
+        t.deleted = true;
+        t.deletedAt = Date.now();
+        t.mt = Math.max(Date.now(), (t.mt || 0) + 1);
+        outlook(t);                    // its calendar entry goes; the scheduled one has its own
+        persist();
+        render();
+        // where it went, in sight: the column is put back if it was put away
+        if (!onPhone() && !runsShown()) { localStorage.setItem(RUNS_KEY, "1"); applyRunsVisibility(); }
+        flashStatus(TF("Moved to \u201c{list}\u201d.", { list: T("Scheduled tasks") }));
+      } };
+      if (task.due) {
+        var d = new Date(task.due);
+        opts.date = repKeyOf(task.due).slice(0, 10);
+        opts.time = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+      openRepEditor(null, task.text, opts);
+    }
     panelMoves[config.id] = {
       take: function (task) {
         var before = tasks, at = -1;
@@ -688,7 +713,9 @@
           picBtn.addEventListener("click", function () { addPicTo(task); });
           actions.appendChild(picBtn);
         }
-        var moveBtn = moveButton(config.id, function (toId) { sendTo(task.id, toId); });
+        var moveBtn = moveButton(config.id, function (toId) {
+          if (toId === MOVE_TO_SCHEDULED) sendToScheduled(task.id); else sendTo(task.id, toId);
+        });
         if (moveBtn) actions.appendChild(moveBtn);
       }
 

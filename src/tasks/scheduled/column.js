@@ -111,7 +111,7 @@
     var newRow = el("div", "add-row");
     var newInput = el("input", "add-input");
     newInput.type = "text";
-    newInput.placeholder = "New repeating task\u2026";
+    newInput.placeholder = "New scheduled task\u2026";   // 1.8: once or repeating
     var newBtn = el("button", "add-btn", "Add");
     newRow.appendChild(newInput);
     newRow.appendChild(newBtn);
@@ -353,7 +353,7 @@
       var todo = drawRepeating(body, reps, now);
       if (!open.length && !reps.length) {
         body.appendChild(el("div", "empty-state visible",
-          "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 and tick it each time."));
+          "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 or one thing on a day ahead, and tick it when it comes."));
       }
       if (open.length && reps.length) body.appendChild(el("div", "rep-sec", "With steps"));
       open.forEach(function (w) { body.appendChild(card(w, false)); });

@@ -18,6 +18,10 @@
     var gone = {}, any = false, out = {};
     tasks.forEach(function (t) { if (t.deleted && t.id) { gone[t.id] = t.mt || 0; any = true; } });
     if (!any) return out;
+    // 1.8: or moved to Scheduled tasks, which notes where it came from
+    loadScheduled().forEach(function (w) {
+      if (w.from && Object.prototype.hasOwnProperty.call(gone, w.from)) out[w.from] = true;
+    });
     taskLists().forEach(function (l) {
       if (l.id === listId) return;
       loadTasks(l.storageKey).forEach(function (t) {
@@ -49,9 +53,11 @@
 
   // The button beside a task. The list of lists is the phone's own picker,
   // laid invisibly over the arrow, as it is for who a task is for.
+  // 1.8: and Scheduled tasks, last, for a task that belongs on one day ahead
+  // rather than in the list every day ("@scheduled", see sendToScheduled)
+  var MOVE_TO_SCHEDULED = "@scheduled";
   function moveButton(listId, onPick) {
     var lists = taskLists().filter(function (l) { return l.id !== listId; });
-    if (!lists.length) return null;
     var wrap = el("label", "task-movebtn");
     wrap.title = "Move to another list";
     wrap.innerHTML = '<svg class="task-move-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13M11 7l5 5-5 5M21 5v14"/></svg>';
@@ -67,6 +73,9 @@
       o.setAttribute("translate", "no");         // the person's own words
       sel.appendChild(o);
     });
+    var sched = el("option", null, T("Scheduled tasks"));
+    sched.value = MOVE_TO_SCHEDULED;
+    sel.appendChild(sched);
     sel.addEventListener("change", function () {
       var id = sel.value;
       sel.value = "";

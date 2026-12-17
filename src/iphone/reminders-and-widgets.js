@@ -145,7 +145,7 @@
               id: nid(i.id),
               badge: base + k + 1,
               title: i.text,
-              body: T(everyLabel(i.rep.every)) + " \u00b7 " + clockOf(i.due),
+              body: T(ruleLabel(i.rep)) + " \u00b7 " + clockOf(i.due),
               actionTypeId: REP_ACTIONS,
               schedule: { at: new Date(i.due), allowWhileIdle: true },
               extra: { listId: i.listId, taskId: i.id, schedId: i.rep.id, repKey: i.repKey }
@@ -439,7 +439,7 @@
         // the coming week of repeating ones, each time its own entry
         repDueBetween(Date.now() - 864e5, Date.now() + 8 * 864e5).forEach(function (r) {
           out.push({ id: "r:" + r.w.id + "@" + r.key, title: "To do: " + r.w.name, due: r.at,
-                     notes: "From Do. \u00b7 " + everyLabel(r.w.every) });
+                     notes: "From Do. \u00b7 " + ruleLabel(r.w) });
         });
       } catch (e) {
         errRecord("native", "could not read tasks for the calendar: " + e.message, "calendarItems");

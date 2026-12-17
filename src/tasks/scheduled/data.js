@@ -35,6 +35,8 @@
       if (typeof w.closedAt === "number") out.closedAt = w.closedAt;
       if (w.kind === "rep") normalizeRepeating(w, out);
       if (typeof w.mt === "number") out.mt = w.mt;
+      // 1.8: the list task it was moved from, so that list does not show it as deleted
+      if (typeof w.from === "string" && w.from) out.from = w.from.slice(0, 80);
       if (w.deleted) {
         out.deleted = true;
         if (typeof w.deletedAt === "number") out.deletedAt = w.deletedAt;
@@ -499,6 +501,10 @@
     };
     var out = {};
     var until = end && end.until, count = end && end.count;
+    // 1.8: once, on one day. Kept as "every year on that day, from that day,
+    // after 1 time", which every version of Do. already reads as one time,
+    // so a phone or the web still on 1.7 shows it right and never repeats it.
+    if (end && end.once) { w.since = repAtOf(end.once + " 00:00"); until = end.once; count = 1; }
     if (count && !until) until = repUntilForCount(cleanEvery(every), w.since, count);
     normalizeRepeating({ every: every, times: times, miss: miss, since: w.since, log: {}, until: until, count: count }, out);
     w.every = out.every; w.times = out.times; w.miss = out.miss;
@@ -545,6 +551,16 @@
       case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
     }
     return "";
+  }
+  // 1.8: a scheduled task that happens once (see newRepeating)
+  function isOnce(w) {
+    return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
+  }
+  // "Once, on Wed 3 Mar 2027", or how often it comes back
+  function ruleLabel(w) {
+    if (!isOnce(w)) return everyLabel(w.every);
+    var d = new Date(repAtOf(w.until + " 12:00"));
+    return TF("Once, on {1}", { 1: WEEKDAY_SHORT[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() });
   }
   function timesLabel(times) {
     return times.map(clock12).join(" and ");

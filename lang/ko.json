@@ -1922,5 +1922,9 @@
 "Your cards, in your order": "카드를 원하는 순서대로",
 "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is.": "<b>카드를 길게 눌러</b> 목록을 정리하세요. 위아래로 끌고, <b>책갈피</b>를 탭하면 지금 자리에 고정돼요.",
 "Put your lists in order": "목록 순서 정하기",
-"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>카드를 길게 누르면</b> 목록을 원하는 순서로 끌어 놓을 수 있어요. 거기서 <b>책갈피</b>를 탭하면 그 자리에 고정돼요."
+"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>카드를 길게 누르면</b> 목록을 원하는 순서로 끌어 놓을 수 있어요. 거기서 <b>책갈피</b>를 탭하면 그 자리에 고정돼요.",
+"Once": "한 번",
+"Once, on {1}": "{1}에 한 번",
+"New scheduled task…": "새 예약된 할 일…",
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "아직 아무것도 없어요. 약 먹기, 월세, 운동처럼 반복해서 하는 일이나 앞으로 있을 날의 한 가지 일을 추가하고, 그때가 되면 체크하세요."
 }

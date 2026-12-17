@@ -1922,5 +1922,9 @@
 "Your cards, in your order": "カードを好きな順番に",
 "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is.": "<b>カードを長押し</b>してリストを並べ替えましょう。上下にドラッグし、<b>しおり</b>をタップすると今の位置に固定できます。",
 "Put your lists in order": "リストを並べ替える",
-"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>カードを長押し</b>すると、リストを好きな順番にドラッグできます。そこで<b>しおり</b>をタップすると、その位置に固定されます。"
+"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>カードを長押し</b>すると、リストを好きな順番にドラッグできます。そこで<b>しおり</b>をタップすると、その位置に固定されます。",
+"Once": "1回だけ",
+"Once, on {1}": "{1}に1回",
+"New scheduled task…": "新しい定期タスク…",
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "まだ何もありません。薬、家賃、ジムなど、くり返しすることや、先の日に一度だけすることを追加して、その日が来たらチェックしましょう。"
 }

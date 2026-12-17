@@ -5,6 +5,7 @@
   // [chip, unit, n, words]: every 2 weeks and every 3 or 6 months are
   // every week and every month with a step (see cleanEvery in data.js).
   var REP_OFTEN = [
+    ["once", "once", 0, "Once"],   // 1.8: one day, not again (isOnce in data.js)
     ["day", "day", 0, "Every day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
     ["week", "week", 0, "Every week"], ["week2", "week", 2, "Every 2 weeks"],
     ["month", "month", 0, "Every month"], ["month3", "month", 3, "Every 3 months"], ["month6", "month", 6, "Every 6 months"],
@@ -50,17 +51,27 @@
     renderToday();
   }
 
-  // Adding one (w is null) or changing one.
-  function openRepEditor(w, name) {
+  // Adding one (w is null) or changing one. opts (1.8), for a task moved here
+  // from a list: { once, date "YYYY-MM-DD", time "HH:MM", added(newOne) }.
+  function openRepEditor(w, name, opts) {
+    opts = opts || {};
     var s = repSheet("rep-edit");
     var editing = !!w;
     var every = cleanEvery(w ? w.every : { unit: "day" });
-    var times = w ? w.times.slice() : [defaultRepTime()];
+    var times = w ? w.times.slice() : [opts.time || defaultRepTime()];
     var miss = w ? w.miss : "skip", missTouched = editing;
+    // once, on one day (1.8): no later than about two years ahead, as far as
+    // the column looks for what is coming up
+    var once = w ? isOnce(w) : !!opts.once;
+    var onceDate = w && once ? w.until : (opts.date || repKeyOf(Date.now() + 864e5).slice(0, 10));
+    var onceMax = repKeyOf(Date.now() + 760 * 864e5).slice(0, 10);
+    if (once && !editing) miss = "keep";
     // how it ends: never, on a day, or after a number of times
-    var endKind = w && w.until ? (w.count ? "count" : "date") : "never";
-    var endDate = w && w.until ? w.until : "";
-    var endCount = w && w.count ? w.count : 12;
+    // (a Once has no end of its own to keep: turned into a repeat, it starts at Never)
+    var wasOnce = isOnce(w);
+    var endKind = w && w.until && !wasOnce ? (w.count ? "count" : "date") : "never";
+    var endDate = w && w.until && !wasOnce ? w.until : "";
+    var endCount = w && w.count && !wasOnce ? w.count : 12;
 
     s.sheet.appendChild(el("h2", null, editing ? "Change it" : "New scheduled task"));
 
@@ -82,11 +93,13 @@
     var timeBox = el("div", "rep-times");
     s.sheet.appendChild(timeBox);
 
-    s.sheet.appendChild(el("div", "rep-lab", "If I don’t tick it"));
+    var missLab = el("div", "rep-lab", "If I don’t tick it");
+    s.sheet.appendChild(missLab);
     var missBox = el("div", "rep-miss");
     s.sheet.appendChild(missBox);
 
-    s.sheet.appendChild(el("div", "rep-lab", "Ends"));
+    var endLab = el("div", "rep-lab", "Ends");
+    s.sheet.appendChild(endLab);
     var endBox = el("div", "rep-miss rep-ends");
     s.sheet.appendChild(endBox);
 
@@ -105,11 +118,18 @@
     function drawOften() {
       often.textContent = "";
       REP_OFTEN.forEach(function (o) {
-        var on = oftenKey(every) === o[0];
+        var on = once ? o[0] === "once" : oftenKey(every) === o[0];
         var b = el("button", "rep-chip" + (on ? " on" : ""), o[3]);
         b.type = "button";
         b.setAttribute("aria-pressed", on ? "true" : "false");
         b.addEventListener("click", function () {
+          if (o[0] === "once") {
+            once = true;
+            if (!missTouched) miss = "keep";
+            drawOften(); drawOn(); drawMiss(); drawEnd();
+            return;
+          }
+          once = false;
           var was = every;
           var month = was.unit === "year" || was.n ? was.month : new Date().getMonth();
           every = cleanEvery({ unit: o[1], n: o[2], days: was.days, day: was.day, month: month, wk0: was.wk0 });
@@ -140,6 +160,18 @@
 
     function drawOn() {
       onBox.textContent = "";
+      if (once) {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var day = el("input", "rep-end-date rep-once-date");
+        day.type = "date";
+        day.value = onceDate;
+        day.min = repKeyOf(Date.now()).slice(0, 10);
+        day.max = onceMax;
+        day.setAttribute("aria-label", "On");
+        day.addEventListener("change", function () { if (day.value) onceDate = day.value; });
+        onBox.appendChild(day);
+        return;
+      }
       if (every.unit === "days" || every.unit === "week") {
         onBox.appendChild(el("div", "rep-lab", every.unit === "week" ? "On" : "On these days"));
         var row = el("div", "rep-week");
@@ -227,6 +259,9 @@
 
     function drawEnd() {
       endBox.textContent = "";
+      // once has no end to choose: it is its own last time
+      endLab.style.display = endBox.style.display = once ? "none" : "";
+      if (once) return;
       var since = w ? w.since : new Date().setHours(0, 0, 0, 0);
       [["never", "Never", "It keeps coming back. Right for rent and medication."],
        ["date", "On a date", ""],
@@ -319,6 +354,9 @@
 
     function drawMiss() {
       missBox.textContent = "";
+      // once has no next time to wait for: it stays until it is ticked
+      missLab.style.display = missBox.style.display = once ? "none" : "";
+      if (once) { miss = "keep"; return; }
       [["keep", "Keep it until I do", "It waits in Late until you tick it. Right for rent and bills."],
        ["skip", "Let it go and wait for next time", "It is counted as missed. Right for medication."]].forEach(function (o) {
         var b = el("button", "rep-opt" + (miss === o[0] ? " on" : ""));
@@ -343,10 +381,29 @@
       if (dateBox && dateBox.value) endDate = dateBox.value;
       var end = endKind === "date" && endDate ? { until: endDate }
               : endKind === "count" ? { count: endCount } : null;
+      if (once) {
+        var oneBox = onBox.querySelector(".rep-once-date");
+        if (oneBox && oneBox.value) onceDate = oneBox.value;
+        if (!/^\d{4}-\d\d-\d\d$/.test(onceDate || "") || onceDate > onceMax) { if (oneBox) oneBox.focus(); return; }
+        var od = new Date(repAtOf(onceDate + " 12:00"));
+        every = { unit: "year", month: od.getMonth(), day: od.getDate() };
+        end = { once: onceDate };
+      }
       if (editing) {
         withScheduled(w.id, function (ws) {
           ws.name = text;
           ws.every = cleanEvery(every);
+          if (once) {
+            ws.times = cleanTimes(times);
+            if (!ws.times.length) ws.times = ["09:00"];
+            ws.miss = miss;
+            ws.since = repAtOf(onceDate + " 00:00");
+            ws.until = onceDate; ws.count = 1;
+            ws.mt = Date.now();
+            return;
+          }
+          // was once, now repeats: counted from today again
+          if (isOnce(w)) ws.since = Math.min(ws.since, new Date().setHours(0, 0, 0, 0));
           ws.times = cleanTimes(times);
           if (!ws.times.length) ws.times = ["09:00"];
           ws.miss = miss;
@@ -361,9 +418,12 @@
       } else {
         if (!mayAdd("runs")) return;
         var all = loadScheduled();
-        all.push(newRepeating(text, every, times, miss, end));
+        var made = newRepeating(text, every, times, miss, end);
+        if (opts.from) made.from = opts.from;
+        all.push(made);
         saveScheduled(all);
         repSaved();
+        if (opts.added) opts.added(made);
       }
       s.shut();
     });
@@ -401,7 +461,7 @@
     var s = repSheet("rep-hist");
     s.sheet.appendChild(el("h2", null, w.name));
     var endSay = repEnded(w, now) ? "Ended" : repEndLabel(w, now);
-    s.sheet.appendChild(el("p", "rep-hist-sub", everyLabel(w.every) + " · " + timesLabel(w.times) + (endSay ? " · " + endSay : "")));
+    s.sheet.appendChild(el("p", "rep-hist-sub", ruleLabel(w) + " · " + timesLabel(w.times) + (endSay ? " · " + endSay : "")));
 
     // three weeks, Monday first, ending with this one
     var monday = new Date(now); monday.setHours(0, 0, 0, 0);
@@ -537,7 +597,7 @@
     // each half on its own: "Ended {1}" would otherwise swallow the whole line, the count in English
     meta.appendChild(el("span", "rep-ok", TF("Ended {1}", { 1: last.getDate() + " " + MONTHS[last.getMonth()] }) + " \u00b7 " +
       TF("{n} of {m} done", { n: done, m: hist.length })));
-    meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    meta.appendChild(el("span", "rep-chip-s", ruleLabel(w)));
     main.appendChild(meta);
     row.appendChild(main);
     return row;
@@ -545,7 +605,7 @@
 
   // "11 of 12 left", "Until 27 Mar", or near the end "Ends Wed 16 Dec · 6 days left"
   function repEndLabel(w, now) {
-    if (!w.until) return "";
+    if (!w.until || isOnce(w)) return "";
     var left = repDaysLeft(w, now);
     if (w.count) return TF("{n} of {m} left", { n: left, m: w.count });
     var end = repAtOf(w.until + " 12:00");
@@ -589,7 +649,7 @@
     } else {
       meta.appendChild(el("span", "rep-when", dayName(r.at, now) + " · " + clockOf(r.at)));
     }
-    meta.appendChild(el("span", "rep-chip-s", everyLabel(w.every)));
+    meta.appendChild(el("span", "rep-chip-s", ruleLabel(w)));
     var endsSay = repEndLabel(w, now);
     if (endsSay) meta.appendChild(el("span", "rep-chip-s rep-ends-s", endsSay));
     if (w.miss === "keep" && !r.done) {

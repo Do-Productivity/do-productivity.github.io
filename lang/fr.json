@@ -1922,5 +1922,9 @@
 "Your cards, in your order": "Vos cartes, dans l’ordre que vous voulez",
 "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is.": "<b>Maintenez une carte</b> pour ranger vos listes : faites-en glisser une vers le haut ou le bas, et touchez son <b>marque-page</b> pour l’épingler là où elle est.",
 "Put your lists in order": "Rangez vos listes",
-"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>Maintenez une carte</b> pour mettre vos listes dans l’ordre que vous aimez. Touchez-y son <b>marque-page</b> pour l’épingler à sa place."
+"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>Maintenez une carte</b> pour mettre vos listes dans l’ordre que vous aimez. Touchez-y son <b>marque-page</b> pour l’épingler à sa place.",
+"Once": "Une fois",
+"Once, on {1}": "Une fois, le {1}",
+"New scheduled task…": "Nouvelle tâche planifiée…",
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Rien ici pour l’instant. Ajoutez ce que vous faites encore et encore — vos médicaments, le loyer, la salle de sport — ou une chose pour un jour à venir, et cochez-la le moment venu."
 }

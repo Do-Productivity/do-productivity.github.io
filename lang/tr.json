@@ -1922,5 +1922,9 @@
 "Your cards, in your order": "Kartların, senin sıranla",
 "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is.": "Listelerini düzenlemek için <b>bir karta basılı tut</b>: birini yukarı veya aşağı sürükle ve olduğu yere sabitlemek için <b>yer imine</b> dokun.",
 "Put your lists in order": "Listelerini sırala",
-"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "Listelerini istediğin sıraya sürüklemek için <b>bir karta basılı tut</b>. Orada yerine sabitlemek için <b>yer imine</b> dokun."
+"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "Listelerini istediğin sıraya sürüklemek için <b>bir karta basılı tut</b>. Orada yerine sabitlemek için <b>yer imine</b> dokun.",
+"Once": "Bir kez",
+"Once, on {1}": "Bir kez, {1}",
+"New scheduled task…": "Yeni zamanlanmış görev…",
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Burada henüz bir şey yok. Tekrar tekrar yaptığın bir şey ekle — ilacın, kira, spor salonu — ya da ileriki bir gün için tek bir şey, ve zamanı gelince işaretle."
 }

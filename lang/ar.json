@@ -1922,5 +1922,9 @@
 "Your cards, in your order": "بطاقاتك، بالترتيب الذي تريده",
 "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is.": "<b>اضغط مطولاً على بطاقة</b> لترتيب قوائمك: اسحب واحدة لأعلى أو لأسفل، واضغط على <b>علامتها</b> لتثبيتها في مكانها.",
 "Put your lists in order": "رتّب قوائمك",
-"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>اضغط مطولاً على بطاقة</b> لتسحب قوائمك إلى الترتيب الذي تحبه. اضغط هناك على <b>علامتها</b> لتثبيتها في مكانها."
+"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>اضغط مطولاً على بطاقة</b> لتسحب قوائمك إلى الترتيب الذي تحبه. اضغط هناك على <b>علامتها</b> لتثبيتها في مكانها.",
+"Once": "مرة واحدة",
+"Once, on {1}": "مرة واحدة، في {1}",
+"New scheduled task…": "مهمة مجدولة جديدة…",
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "لا شيء هنا بعد. أضف شيئًا تفعله مرارًا — دواءك أو الإيجار أو النادي — أو أمرًا واحدًا في يوم قادم، وضع علامة عليه حين يحين."
 }

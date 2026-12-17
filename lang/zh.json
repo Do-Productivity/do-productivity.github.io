@@ -1922,5 +1922,9 @@
 "Your cards, in your order": "卡片，按你的顺序",
 "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is.": "<b>按住一张卡片</b>即可排列你的列表：上下拖动，轻点它的<b>书签</b>就能把它固定在当前位置。",
 "Put your lists in order": "排列你的列表",
-"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>按住一张卡片</b>，把列表拖成你喜欢的顺序。在那里轻点它的<b>书签</b>，即可将它固定在原位。"
+"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>按住一张卡片</b>，把列表拖成你喜欢的顺序。在那里轻点它的<b>书签</b>，即可将它固定在原位。",
+"Once": "一次",
+"Once, on {1}": "一次，{1}",
+"New scheduled task…": "新的定期任务…",
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "这里还没有内容。添加你需要反复做的事——吃药、交房租、去健身——或将来某一天要做的一件事，到时候勾选即可。"
 }

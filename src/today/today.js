@@ -140,7 +140,7 @@
     });
     meta.appendChild(tag);
 
-    if (item.repKey) meta.appendChild(el("span", null, "\u21bb " + everyLabel(item.sched.every)));
+    if (item.repKey) meta.appendChild(el("span", null, (isOnce(item.sched) ? "" : "\u21bb ") + ruleLabel(item.sched)));
     else if (item.sched) {
       meta.appendChild(el("span", null,
         wsProgress(item.sched) + "/" + item.sched.steps.length + " steps"));
