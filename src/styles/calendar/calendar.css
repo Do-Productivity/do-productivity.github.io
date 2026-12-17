@@ -492,6 +492,15 @@
   .cal-mday.on .cal-mnum { color: var(--paper); }
   .cal-mday.on.today .cal-mnum { color: var(--today-on); }
   .cal-mday.on .cal-sdots i { background: var(--paper); opacity: .7; }
+  /* 1.8: Week starts on Sunday | Monday */
+  .cal-wstart { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .cal-wstart-lab { font-family: var(--sans); font-size: 11px; font-weight: 600; color: var(--ink-soft); margin-inline-end: 2px; }
+  .cal-wstart-btn {
+    font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--ink-soft);
+    background: none; border: 1px solid rgba(var(--ink-rgb), .18); padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-wstart-btn.on { color: var(--paper); background: var(--ink); border-color: var(--ink); }
   .cal-mtoday {
     display: block; margin: 8px auto 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
     color: #fff; background: var(--tint, var(--red)); border: none; padding: 7px 16px; border-radius: 999px; cursor: pointer;

@@ -915,14 +915,14 @@ struct MonthGlance: View {
     }
 
     private var weekDays: [Date] {
-        let cal = Calendar.current
+        let cal = WeekStart.calendar()
         let start = cal.dateInterval(of: .weekOfYear, for: now)?.start ?? cal.startOfDay(for: now)
         return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
     }
 
     /// The month as weeks, each day as a date (nil before the first and after the last).
     private var weeks: [[Date?]] {
-        let cal = Calendar.current
+        let cal = WeekStart.calendar()
         guard let month = cal.dateInterval(of: .month, for: now),
               let count = cal.range(of: .day, in: .month, for: now)?.count else { return [] }
         let lead = (cal.component(.weekday, from: month.start) - cal.firstWeekday + 7) % 7

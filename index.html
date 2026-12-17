@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xLU4k5kT4+IHNnCxUkt8Ujb8nmaJLUZ7cscYnMPlx14=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iysl6zFLvbs63T1QXWo2a+kEj1R+KBw0/+5MrLbCh+M=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -1732,6 +1732,15 @@
   .cal-mday.on .cal-mnum { color: var(--paper); }
   .cal-mday.on.today .cal-mnum { color: var(--today-on); }
   .cal-mday.on .cal-sdots i { background: var(--paper); opacity: .7; }
+  /* 1.8: Week starts on Sunday | Monday */
+  .cal-wstart { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .cal-wstart-lab { font-family: var(--sans); font-size: 11px; font-weight: 600; color: var(--ink-soft); margin-inline-end: 2px; }
+  .cal-wstart-btn {
+    font-family: var(--sans); font-size: 11px; font-weight: 700; color: var(--ink-soft);
+    background: none; border: 1px solid rgba(var(--ink-rgb), .18); padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-wstart-btn.on { color: var(--paper); background: var(--ink); border-color: var(--ink); }
   .cal-mtoday {
     display: block; margin: 8px auto 0; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .6px;
     color: #fff; background: var(--tint, var(--red)); border: none; padding: 7px 16px; border-radius: 999px; cursor: pointer;
@@ -2448,6 +2457,16 @@
     -webkit-overflow-scrolling: touch;
   }
   .completed-section { min-height: 0; }
+  /* 1.8: tasks further off than the next 7 days, folded under the list */
+  .later-list { list-style: none; display: none; }
+  .later-section.open .later-list {
+    display: block;
+    max-height: min(42vh, 380px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .later-section + .later-section { margin-top: 0; }
   .completed-section .empty-state { display: none; padding: 12px 2px 16px; }
   .completed-section.open .empty-state.visible { display: block; }
 
@@ -9852,6 +9871,26 @@
     var activeList = el("ul", "task-list");
     panel.appendChild(activeList);
 
+    // 1.8: the list is the next 7 days (and what has no date, or is late);
+    // what is further off waits, folded, below it: later this month, and later
+    function makeFold(label, kind) {
+      var f = { open: false, sec: el("div", "completed-section later-section " + kind) };
+      var tg = el("button", "completed-toggle");
+      tg.type = "button";
+      tg.appendChild(el("span", "arrow", "\u25b6"));
+      tg.appendChild(el("span", null, label));
+      f.badge = el("span", "count-badge", "0");
+      tg.appendChild(f.badge);
+      f.sec.appendChild(tg);
+      f.ul = el("ul", "later-list");
+      f.sec.appendChild(f.ul);
+      panel.appendChild(f.sec);
+      tg.addEventListener("click", function () { f.open = !f.open; render(); });
+      return f;
+    }
+    var monthFold = makeFold("Later this month", "month"), laterFold = makeFold("Later", "far");
+    var bucketWas = null, lastAddedId = null;
+
     // Completed drawer
     var completedSection = el("div", "completed-section");
     var toggle = el("button", "completed-toggle");
@@ -9944,6 +9983,7 @@
       usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
       dueInput.value = "";
+      lastAddedId = task.id;
       smartWaved = "";
       smart = null;
       addLen = null;
@@ -10405,12 +10445,39 @@
         return 0;
       });
 
+      // the next 7 days (today and six more), the rest of this month, later
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      var soonEnd = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7).getTime();
+      var monthEnd = new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime();
+      var soon = [], thisMonth = [], later = [], bucketNow = {};
+      active.forEach(function (t) {
+        var b = !t.due || t.due < soonEnd ? "soon" : t.due < monthEnd ? "month" : "far";
+        (b === "soon" ? soon : b === "month" ? thisMonth : later).push(t);
+        bucketNow[t.id] = b;
+        // a task given a date further off (typed, or changed here) opens the fold it went into
+        if (b !== "soon" && bucketWas && (bucketWas[t.id] === "soon" || (!bucketWas[t.id] && t.id === lastAddedId))) {
+          (b === "month" ? monthFold : laterFold).open = true;
+        }
+      });
+      bucketWas = bucketNow;
+      lastAddedId = null;
+
       activeList.textContent = "";
-      if (active.length === 0) {
-        activeList.appendChild(el("li", "empty-state", mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above."));
+      if (soon.length === 0) {
+        activeList.appendChild(el("li", "empty-state", active.length ? "Nothing in the next 7 days."
+          : mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above."));
       } else {
-        active.forEach(function (task) { activeList.appendChild(buildRow(task)); });
+        soon.forEach(function (task) { activeList.appendChild(buildRow(task)); });
       }
+      [[monthFold, thisMonth], [laterFold, later]].forEach(function (p) {
+        var f = p[0], rows = p[1];
+        f.ul.textContent = "";
+        rows.forEach(function (task) { f.ul.appendChild(buildRow(task)); });
+        f.badge.textContent = String(rows.length);
+        if (!rows.length) f.open = false;
+        f.sec.classList.toggle("open", f.open);
+        f.sec.style.display = rows.length ? "" : "none";
+      });
 
       completedList.textContent = "";
       completed.forEach(function (task) { completedList.appendChild(buildRow(task)); });
@@ -10524,7 +10591,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-1416";
+  var BUILD = "2026-12-17-1447";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -14108,6 +14175,22 @@
 
   var msFetching = {};
 
+  // 1.8: the day a week starts on, Sunday (as in Egypt) or Monday (as in
+  // much of the world). Until chosen, it follows the phone's region: Monday
+  // where weeks start on Monday, Sunday everywhere else.
+  var WEEKSTART_KEY = "dia_todo_weekstart_v1";
+  function weekStartDay() {
+    var v = null;
+    try { v = localStorage.getItem(WEEKSTART_KEY); } catch (e) {}
+    if (v === "0" || v === "1") return +v;
+    try {
+      var loc = new Intl.Locale(navigator.language || "en-US");
+      var wi = typeof loc.getWeekInfo === "function" ? loc.getWeekInfo() : loc.weekInfo;
+      if (wi && wi.firstDay === 1) return 1;
+    } catch (e) {}
+    return 0;
+  }
+
   function createCalendarPanel() {
     var cTint = tintFor("cal", "teal");
     var panel = el("section", "panel cal" + (cTint ? " themed" : ""));
@@ -15080,7 +15163,7 @@
     function startOfWeek(ts) {
       var d = new Date(ts);
       d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() - d.getDay());      // weeks start Sunday here
+      d.setDate(d.getDate() - ((d.getDay() - weekStartDay() + 7) % 7));   // Sunday or Monday, as chosen (1.8)
       return d.getTime();
     }
 
@@ -15535,6 +15618,23 @@
         }
       }
       month.appendChild(grid);
+      // 1.8: which day the weeks start on, here and in the week view and the widget
+      var ws0 = weekStartDay(), wsRow = el("div", "cal-wstart");
+      wsRow.appendChild(el("span", "cal-wstart-lab", "Week starts on"));
+      [0, 1].forEach(function (d) {
+        var ref = new Date(2026, 11, 13 + d);          // a Sunday, then a Monday
+        var b = el("button", "cal-wstart-btn" + (d === ws0 ? " on" : ""), ref.toLocaleDateString(LANG_LOCALE || undefined, { weekday: "long" }));
+        b.type = "button";
+        b.setAttribute("aria-pressed", d === ws0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          try { localStorage.setItem(WEEKSTART_KEY, String(d)); } catch (e) {}
+          paintMonth();
+          render();
+          if (typeof remindersApply === "function") remindersApply();     // the month widget too
+        });
+        wsRow.appendChild(b);
+      });
+      month.appendChild(wsRow);
       if (!isSameDay(day, now) || firstOfMonth(now) !== monthAt) {
         var back = el("button", "cal-mtoday", "Today");
         back.type = "button";
@@ -16624,9 +16724,11 @@
       // toggle re-renders the panel, which detaches this node, and a
       // detached node's closest() is null.
       var trash = sec.classList.contains("trash");
+      // 1.8: or a task further off, folded under Later this month or Later
+      var fold = sec.classList.contains("later-section") ? (sec.classList.contains("month") ? "month" : "far") : "";
       toggle.click();
-      return { listId: listId, trash: trash,
-               label: trash ? "Recently deleted" : "Completed" };
+      return { listId: listId, trash: trash, fold: fold,
+               label: trash ? "Recently deleted" : fold === "month" ? "Later this month" : fold ? "Later" : "Completed" };
     }
 
     // A result takes you somewhere: another list, Today shut, sometimes a
@@ -16659,8 +16761,9 @@
     function closeLastDrawer() {
       if (!lastOpened) return false;
       var p = panelEl(lastOpened.listId);
-      var sec = p && p.querySelector(lastOpened.trash
-        ? ".completed-section.trash" : ".completed-section:not(.trash)");
+      var sec = p && p.querySelector(lastOpened.trash ? ".completed-section.trash"
+        : lastOpened.fold ? ".later-section." + lastOpened.fold
+        : ".completed-section:not(.trash):not(.later-section)");
       showUndo(null);
       if (!sec || !sec.classList.contains("open")) return false;
       var toggle = sec.querySelector(".completed-toggle");
@@ -18982,6 +19085,10 @@
       return { art: "repeat", title: "Once, on a day ahead",
         body: "In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day." };
     }
+    function laterNewsPage() {
+      return { art: "month", title: "The next 7 days first",
+        body: "Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>." };
+    }
     function ipadNewsPage() {
       return { art: "ipad", title: "Do. on iPad",
         body: "Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad." };
@@ -18991,7 +19098,7 @@
         body: "Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>." };
     }
     function newsPages() {
-      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [onceNewsPage(), ipadNewsPage(), more18NewsPage()]);
+      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [laterNewsPage(), onceNewsPage(), ipadNewsPage(), more18NewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 
@@ -28086,6 +28193,7 @@
       // by the lists and calendars the person picked.
       try {
         payload.ahead = widgetAhead(now);
+        payload.weekStart = typeof weekStartDay === "function" ? weekStartDay() : 0;   // 1.8: the month widget's weeks
         payload.calendars = widgetCalendarList(payload);
       } catch (e) {
         payload.ahead = [];

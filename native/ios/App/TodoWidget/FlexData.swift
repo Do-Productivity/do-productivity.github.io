@@ -42,6 +42,22 @@ struct CalSource: Codable, Hashable {
 private struct FlexExtra: Codable {
     let ahead: [AheadDay]?
     let calendars: [CalSource]?
+    /// 1.8: the day weeks start on in the app, 0 Sunday or 1 Monday
+    let weekStart: Int?
+}
+
+/// 1.8: a calendar whose weeks start where the app's do (Sunday or Monday),
+/// or where the iPhone's region says before the app has written it.
+enum WeekStart {
+    static func calendar() -> Calendar {
+        var cal = Calendar.current
+        if let raw = UserDefaults(suiteName: TodoStore.group)?.string(forKey: "widgetData"),
+           let extra = try? JSONDecoder().decode(FlexExtra.self, from: Data(raw.utf8)),
+           let ws = extra.weekStart, ws == 0 || ws == 1 {
+            cal.firstWeekday = ws + 1
+        }
+        return cal
+    }
 }
 
 // ── ticks made on a widget ────────────────────────────────────────────────

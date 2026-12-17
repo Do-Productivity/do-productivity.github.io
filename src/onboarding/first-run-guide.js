@@ -264,6 +264,10 @@
       return { art: "repeat", title: "Once, on a day ahead",
         body: "In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day." };
     }
+    function laterNewsPage() {
+      return { art: "month", title: "The next 7 days first",
+        body: "Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>." };
+    }
     function ipadNewsPage() {
       return { art: "ipad", title: "Do. on iPad",
         body: "Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad." };
@@ -273,7 +277,7 @@
         body: "Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>." };
     }
     function newsPages() {
-      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [onceNewsPage(), ipadNewsPage(), more18NewsPage()]);
+      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [laterNewsPage(), onceNewsPage(), ipadNewsPage(), more18NewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 

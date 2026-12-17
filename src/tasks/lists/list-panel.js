@@ -233,6 +233,26 @@
     var activeList = el("ul", "task-list");
     panel.appendChild(activeList);
 
+    // 1.8: the list is the next 7 days (and what has no date, or is late);
+    // what is further off waits, folded, below it: later this month, and later
+    function makeFold(label, kind) {
+      var f = { open: false, sec: el("div", "completed-section later-section " + kind) };
+      var tg = el("button", "completed-toggle");
+      tg.type = "button";
+      tg.appendChild(el("span", "arrow", "\u25b6"));
+      tg.appendChild(el("span", null, label));
+      f.badge = el("span", "count-badge", "0");
+      tg.appendChild(f.badge);
+      f.sec.appendChild(tg);
+      f.ul = el("ul", "later-list");
+      f.sec.appendChild(f.ul);
+      panel.appendChild(f.sec);
+      tg.addEventListener("click", function () { f.open = !f.open; render(); });
+      return f;
+    }
+    var monthFold = makeFold("Later this month", "month"), laterFold = makeFold("Later", "far");
+    var bucketWas = null, lastAddedId = null;
+
     // Completed drawer
     var completedSection = el("div", "completed-section");
     var toggle = el("button", "completed-toggle");
@@ -325,6 +345,7 @@
       usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
       dueInput.value = "";
+      lastAddedId = task.id;
       smartWaved = "";
       smart = null;
       addLen = null;
@@ -786,12 +807,39 @@
         return 0;
       });
 
+      // the next 7 days (today and six more), the rest of this month, later
+      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      var soonEnd = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7).getTime();
+      var monthEnd = new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime();
+      var soon = [], thisMonth = [], later = [], bucketNow = {};
+      active.forEach(function (t) {
+        var b = !t.due || t.due < soonEnd ? "soon" : t.due < monthEnd ? "month" : "far";
+        (b === "soon" ? soon : b === "month" ? thisMonth : later).push(t);
+        bucketNow[t.id] = b;
+        // a task given a date further off (typed, or changed here) opens the fold it went into
+        if (b !== "soon" && bucketWas && (bucketWas[t.id] === "soon" || (!bucketWas[t.id] && t.id === lastAddedId))) {
+          (b === "month" ? monthFold : laterFold).open = true;
+        }
+      });
+      bucketWas = bucketNow;
+      lastAddedId = null;
+
       activeList.textContent = "";
-      if (active.length === 0) {
-        activeList.appendChild(el("li", "empty-state", mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above."));
+      if (soon.length === 0) {
+        activeList.appendChild(el("li", "empty-state", active.length ? "Nothing in the next 7 days."
+          : mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above."));
       } else {
-        active.forEach(function (task) { activeList.appendChild(buildRow(task)); });
+        soon.forEach(function (task) { activeList.appendChild(buildRow(task)); });
       }
+      [[monthFold, thisMonth], [laterFold, later]].forEach(function (p) {
+        var f = p[0], rows = p[1];
+        f.ul.textContent = "";
+        rows.forEach(function (task) { f.ul.appendChild(buildRow(task)); });
+        f.badge.textContent = String(rows.length);
+        if (!rows.length) f.open = false;
+        f.sec.classList.toggle("open", f.open);
+        f.sec.style.display = rows.length ? "" : "none";
+      });
 
       completedList.textContent = "";
       completed.forEach(function (task) { completedList.appendChild(buildRow(task)); });

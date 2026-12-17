@@ -342,6 +342,7 @@
       // by the lists and calendars the person picked.
       try {
         payload.ahead = widgetAhead(now);
+        payload.weekStart = typeof weekStartDay === "function" ? weekStartDay() : 0;   // 1.8: the month widget's weeks
         payload.calendars = widgetCalendarList(payload);
       } catch (e) {
         payload.ahead = [];

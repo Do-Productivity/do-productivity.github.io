@@ -223,9 +223,11 @@
       // toggle re-renders the panel, which detaches this node, and a
       // detached node's closest() is null.
       var trash = sec.classList.contains("trash");
+      // 1.8: or a task further off, folded under Later this month or Later
+      var fold = sec.classList.contains("later-section") ? (sec.classList.contains("month") ? "month" : "far") : "";
       toggle.click();
-      return { listId: listId, trash: trash,
-               label: trash ? "Recently deleted" : "Completed" };
+      return { listId: listId, trash: trash, fold: fold,
+               label: trash ? "Recently deleted" : fold === "month" ? "Later this month" : fold ? "Later" : "Completed" };
     }
 
     // A result takes you somewhere: another list, Today shut, sometimes a
@@ -258,8 +260,9 @@
     function closeLastDrawer() {
       if (!lastOpened) return false;
       var p = panelEl(lastOpened.listId);
-      var sec = p && p.querySelector(lastOpened.trash
-        ? ".completed-section.trash" : ".completed-section:not(.trash)");
+      var sec = p && p.querySelector(lastOpened.trash ? ".completed-section.trash"
+        : lastOpened.fold ? ".later-section." + lastOpened.fold
+        : ".completed-section:not(.trash):not(.later-section)");
       showUndo(null);
       if (!sec || !sec.classList.contains("open")) return false;
       var toggle = sec.querySelector(".completed-toggle");

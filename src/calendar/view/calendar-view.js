@@ -1,3 +1,19 @@
+  // 1.8: the day a week starts on, Sunday (as in Egypt) or Monday (as in
+  // much of the world). Until chosen, it follows the phone's region: Monday
+  // where weeks start on Monday, Sunday everywhere else.
+  var WEEKSTART_KEY = "dia_todo_weekstart_v1";
+  function weekStartDay() {
+    var v = null;
+    try { v = localStorage.getItem(WEEKSTART_KEY); } catch (e) {}
+    if (v === "0" || v === "1") return +v;
+    try {
+      var loc = new Intl.Locale(navigator.language || "en-US");
+      var wi = typeof loc.getWeekInfo === "function" ? loc.getWeekInfo() : loc.weekInfo;
+      if (wi && wi.firstDay === 1) return 1;
+    } catch (e) {}
+    return 0;
+  }
+
   function createCalendarPanel() {
     var cTint = tintFor("cal", "teal");
     var panel = el("section", "panel cal" + (cTint ? " themed" : ""));
@@ -970,7 +986,7 @@
     function startOfWeek(ts) {
       var d = new Date(ts);
       d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() - d.getDay());      // weeks start Sunday here
+      d.setDate(d.getDate() - ((d.getDay() - weekStartDay() + 7) % 7));   // Sunday or Monday, as chosen (1.8)
       return d.getTime();
     }
 
@@ -1425,6 +1441,23 @@
         }
       }
       month.appendChild(grid);
+      // 1.8: which day the weeks start on, here and in the week view and the widget
+      var ws0 = weekStartDay(), wsRow = el("div", "cal-wstart");
+      wsRow.appendChild(el("span", "cal-wstart-lab", "Week starts on"));
+      [0, 1].forEach(function (d) {
+        var ref = new Date(2026, 11, 13 + d);          // a Sunday, then a Monday
+        var b = el("button", "cal-wstart-btn" + (d === ws0 ? " on" : ""), ref.toLocaleDateString(LANG_LOCALE || undefined, { weekday: "long" }));
+        b.type = "button";
+        b.setAttribute("aria-pressed", d === ws0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          try { localStorage.setItem(WEEKSTART_KEY, String(d)); } catch (e) {}
+          paintMonth();
+          render();
+          if (typeof remindersApply === "function") remindersApply();     // the month widget too
+        });
+        wsRow.appendChild(b);
+      });
+      month.appendChild(wsRow);
       if (!isSameDay(day, now) || firstOfMonth(now) !== monthAt) {
         var back = el("button", "cal-mtoday", "Today");
         back.type = "button";

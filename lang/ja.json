@@ -1928,5 +1928,10 @@
 "New scheduled task…": "新しい定期タスク…",
 "Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "まだ何もありません。薬、家賃、ジムなど、くり返しすることや、先の日に一度だけすることを追加して、その日が来たらチェックしましょう。",
 "Once, on a day ahead": "先の日に1回だけ",
-"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "<b>定期タスク</b>で<b>1回だけ</b>を選ぶと、パスポートの更新のような先の日の用事を入れられます。タスクの<b>矢印</b>をタップして<b>定期タスク</b>を選んでも大丈夫。その日まで、リストの外で待っています。"
+"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "<b>定期タスク</b>で<b>1回だけ</b>を選ぶと、パスポートの更新のような先の日の用事を入れられます。タスクの<b>矢印</b>をタップして<b>定期タスク</b>を選んでも大丈夫。その日まで、リストの外で待っています。",
+"Later this month": "今月のこの先",
+"Nothing in the next 7 days.": "今後7日間の予定はありません。",
+"Week starts on": "週の始まり",
+"The next 7 days first": "まずは今後7日間",
+"Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "リストには<b>今後7日間</b>が表示されるようになりました。それより先のタスクは下の<b>今月のこの先</b>と<b>あとで</b>にたたまれています。タップで開きます。カレンダーでは日付をタップして、週の始まりを<b>日曜日</b>か<b>月曜日</b>から選べます。"
 }

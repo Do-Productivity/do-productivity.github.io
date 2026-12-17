@@ -1928,5 +1928,10 @@
 "New scheduled task…": "新的定期任务…",
 "Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "这里还没有内容。添加你需要反复做的事——吃药、交房租、去健身——或将来某一天要做的一件事，到时候勾选即可。",
 "Once, on a day ahead": "一次，在将来的某一天",
-"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "在<b>定期任务</b>中选择<b>一次</b>，用来安排将来某一天的一件事，比如续办护照。也可以点任务旁的<b>箭头</b>，选择<b>定期任务</b>：它会在那里等着，不占你的清单，直到那一天。"
+"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "在<b>定期任务</b>中选择<b>一次</b>，用来安排将来某一天的一件事，比如续办护照。也可以点任务旁的<b>箭头</b>，选择<b>定期任务</b>：它会在那里等着，不占你的清单，直到那一天。",
+"Later this month": "本月稍后",
+"Nothing in the next 7 days.": "未来 7 天没有任务。",
+"Week starts on": "每周开始于",
+"The next 7 days first": "先看未来 7 天",
+"Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "你的列表现在显示<b>未来 7 天</b>。更远的任务在下方等候，折叠在<b>本月稍后</b>和<b>稍后</b>里：点按即可打开。在日历中点按日期，可以选择每周从<b>星期日</b>还是<b>星期一</b>开始。"
 }
