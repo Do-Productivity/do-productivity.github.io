@@ -832,7 +832,6 @@
 "The bell tells you what changed": "ベルで変更をお知らせ",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "期限のリマインダー、割り当てられたタスク、共有リストの新しいタスク。左にスワイプして削除できます。",
 "Everything else is in the Menu": "そのほかはメニューに",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "「同期」と「リマインダー」は上部のスイッチです。アカウントも登録も不要です。",
 "Widgets": "ウィジェット",
 "See your day without opening it": "開かなくても、今日がわかる",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "ホーム画面またはロック画面を長押しして「編集」をタップし、Do.を追加します。",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "「{1}」に追加しました。",
 "All": "すべて",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "リストと予定タスクは<b>今後7日間</b>から表示されるようになりました。追加欄の下のタブで<b>今月</b>と<b>すべて</b>を見られます。カレンダーでは日付をタップして、週の始まりを<b>日曜日</b>か<b>月曜日</b>から選べます。",
-"Nothing due this month.": "今月が期限のものはありません。"
+"Nothing due this month.": "今月が期限のものはありません。",
+"Reminders, your day, shared lists": "リマインダー、今日の予定、共有リスト",
+"Help and feedback": "ヘルプとフィードバック",
+"How to use Do., rate it, privacy, what’s new": "Do.の使い方、評価、プライバシー、新機能",
+"‹ Membership": "‹ メンバーシップ",
+"‹ Help and feedback": "‹ ヘルプとフィードバック",
+"Add a device": "デバイスを追加",
+"Save my recovery key": "リカバリキーを保存",
+"Add a device, save your recovery key": "デバイスを追加、リカバリキーを保存",
+"Sync on": "同期オン",
+"Sync off": "同期オフ",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "いちばん上に「デバイスとリカバリ」があります。すべてのデバイスで同じリストを、アカウントも登録もなしで。",
+"‹ Notifications": "‹ 通知"
 }

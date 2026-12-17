@@ -832,7 +832,6 @@
 "The bell tells you what changed": "O sino avisa o que mudou",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "Lembretes que venceram, tarefas dadas a você e novas tarefas em listas compartilhadas. Deslize para a esquerda para excluir uma.",
 "Everything else is in the Menu": "Todo o resto está no Menu",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "Sincronizar e Lembretes são interruptores no topo. Sem conta e sem cadastro.",
 "Widgets": "Widgets",
 "See your day without opening it": "Veja seu dia sem abrir o app",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "Mantenha pressionada a Tela de Início ou a Tela Bloqueada, toque em Editar e adicione o Do.",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "Adicionada a “{1}”.",
 "All": "Tudo",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Suas listas e tarefas agendadas agora abrem nos <b>próximos 7 dias</b>. As abas abaixo da caixa de adicionar mostram <b>Este mês</b> e <b>Tudo</b>. E no calendário, toque na data para escolher se sua semana começa no <b>domingo</b> ou na <b>segunda-feira</b>.",
-"Nothing due this month.": "Nada para este mês."
+"Nothing due this month.": "Nada para este mês.",
+"Reminders, your day, shared lists": "Lembretes, seu dia, listas compartilhadas",
+"Help and feedback": "Ajuda e sugestões",
+"How to use Do., rate it, privacy, what’s new": "Como usar o Do., avaliar, privacidade, novidades",
+"‹ Membership": "‹ Assinatura",
+"‹ Help and feedback": "‹ Ajuda e sugestões",
+"Add a device": "Adicionar um aparelho",
+"Save my recovery key": "Salvar minha chave de recuperação",
+"Add a device, save your recovery key": "Adicione um aparelho, salve sua chave de recuperação",
+"Sync on": "Sincronização ligada",
+"Sync off": "Sincronização desligada",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "Aparelhos e recuperação fica no topo: as mesmas listas em todos os seus aparelhos, sem conta e sem cadastro.",
+"‹ Notifications": "‹ Notificações"
 }

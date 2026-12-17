@@ -17,7 +17,7 @@
     ["Share", "Share a list with people", "Tap Share under a list, then Share with people. Send one link; each person asks to join and you tap Let in."],
     ["Who does what", "Give a task to one person or two", "In a shared list, tap For under a task. Tap Mine to see only yours."],
     ["Notifications", "The bell tells you what changed", "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one."],
-    ["Menu", "Everything else is in the Menu", "Sync and Reminders are switches at the top. No account and no sign-up."],
+    ["Menu", "Everything else is in the Menu", "Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up."],
     ["Widgets", "See your day without opening it", "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."],
     ["Your day", "A summary each morning", "At 8 in the morning, what the day holds. At 8 in the evening, what is left, with Move to tomorrow. Change both in Menu › Your day."],
     ["Make it yours", "Your own photo on a card", "Tap the front card, then Cards style. Pick one of four looks, or use a photo: your own, or one of 16 from nature."]

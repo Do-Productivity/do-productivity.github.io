@@ -9,6 +9,10 @@
   //
   // Every step has Back and Next (Ahmed 13 Dec: Next, not Skip, also on the
   // steps that wait for a tap), and the × leaves the tour at any moment.
+  // 1.8 (Ahmed, 17 Dec): for somebody new it is the way in, not a choice:
+  // no Not now, no ×, Escape does nothing; Next on every step, so nobody is
+  // ever stuck. If the app is closed half way, it starts again the next time,
+  // until Finish. Opened again from the Menu, it has its × as before.
   // The steps follow the screen: one card at a time on a phone (the Duo
   // folded too), the lists side by side on the Duo unfolded and on a wide
   // window, the buttons of the round rail down the Duo's side. Only what
@@ -24,7 +28,7 @@
   // left early (tour_finished / tour_skipped).
   var openCoach = (function () {
     var root = null, card, hole, ink, note, live, blockers = [], timer = null;
-    var steps = [], at = 0, from = "first", lastFocus = null, furthest = -1, skipped = false;
+    var steps = [], at = 0, from = "first", lastFocus = null, furthest = -1, skipped = false, mandatory = false;
     var panel = null, baseline = 0, typed = "", lastInput = 0, tickRow = null, ticked = false, sawFan = false, startTab = "";
     var wasPhone = null, lastBox = "", drawnFor = -1, calAsked = null;
 
@@ -231,7 +235,7 @@
       var count = el("span", "coach-count", s.hello ? T("Tour") : TF("Step {n} of {m}", { n: n, m: numbered().length }));
       count.setAttribute("translate", "no");
       top.appendChild(count);
-      top.appendChild(btn("coach-x", "×", function () { leave(); }, "Leave the tour"));
+      if (!mandatory) top.appendChild(btn("coach-x", "×", function () { leave(); }, "Leave the tour"));
       card.appendChild(top);
       var h = el("h2", "coach-title"); h.id = "coach-title"; h.tabIndex = -1;
       h.innerHTML = s.title.indexOf("dot") > 0 ? s.title : s.title + "<span class=\"dot\">.</span>";
@@ -256,7 +260,7 @@
       if (extra.firstChild) card.appendChild(extra);
       var nav = el("div", "coach-nav");
       if (s.hello) {
-        nav.appendChild(btn("coach-text", "Not now", function () { leave(); }));
+        if (!mandatory) nav.appendChild(btn("coach-text", "Not now", function () { leave(); }));
         nav.appendChild(btn("coach-next", "Show me", function () { go(at + 1); }));
       } else {
         var back = btn("coach-text", "Back", function () { go(prevIndex(), -1); });
@@ -518,7 +522,7 @@
     }
     function onKey(e) {
       if (!root || !root.classList.contains("show") || document.querySelector("#film.show")) return;
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); leave(); return; }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!mandatory) leave(); return; }
       var t = e.target;
       if (e.key === "Enter" && t && t.classList && t.classList.contains("add-input")) typed = t.value;
     }
@@ -539,6 +543,7 @@
     }
     function finish() {
       if (root.classList.contains("show")) usageCount("tour_finished", numbered().length, skipped ? 1 : 0);
+      try { localStorage.removeItem("dia_todo_tour_due_v1"); } catch (e) {}
       close();
     }
     function leave() {
@@ -549,6 +554,9 @@
     return function open(why) {
       make();
       from = why || "first";
+      mandatory = from === "first";
+      // somebody new: owed the tour until they reach Finish
+      if (mandatory) { try { localStorage.setItem("dia_todo_tour_due_v1", "1"); } catch (e) {} }
       lastFocus = document.activeElement;
       // a sheet, the picture steps or the Menu would stand over the app being shown
       [].forEach.call(document.querySelectorAll(".modal-overlay.show"), function (m) { m.classList.remove("show"); });

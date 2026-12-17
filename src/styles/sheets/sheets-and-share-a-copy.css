@@ -233,7 +233,8 @@
   .menu-sheet[data-page="member"] .menu-page[data-page="member"],
   .menu-sheet[data-page="founders"] .menu-page[data-page="founders"],
   .menu-sheet[data-page="refer"] .menu-page[data-page="refer"],
-  .menu-sheet[data-page="about"] .menu-page[data-page="about"] { display: block; }
+  .menu-sheet[data-page="about"] .menu-page[data-page="about"],
+  .menu-sheet[data-page="help"] .menu-page[data-page="help"] { display: block; }
   .menu-group { margin: 18px 2px 6px; font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
   .menu-sheet h2 { margin-bottom: 6px; }
   .menu-page .menu-row { margin: 0; border-radius: 0; border-width: 0 0 1px; background: none; padding: 12px 2px; min-height: 54px; gap: 12px; text-decoration: none; }
@@ -247,6 +248,18 @@
 
   /* Appearance (1.5): Auto / Light / Dark, a small segmented switch */
   .menu-page .menu-row.menu-theme { cursor: default; }
+  /* 1.8: Devices and recovery, first in the Menu, as a card of its own */
+  .menu-page .menu-row.menu-key { border: 1.5px solid var(--ink); border-radius: 14px; padding: 14px 14px; margin: 2px 0 14px; background: var(--card); }
+  .menu-page .menu-row.menu-key + .menu-row { border-top: 1px solid var(--rule); }
+  .menu-key-tag { font: 700 11px/1 var(--sans); letter-spacing: .04em; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-faint); white-space: nowrap; }
+  .menu-key-tag:empty { display: none; }
+  .menu-key-tag.on { background: #2f7a4f; border-color: #2f7a4f; color: #fff; }
+  .dev-quick { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 18px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+  .dev-quick .modal-btn { margin: 0; }
+  /* the recovery key, a button to see rather than a fold to find */
+  #recover-box > summary { list-style: none; display: block; margin: 4px 0 0; padding: 13px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); font: 600 15px/1.2 var(--sans); color: var(--ink); text-align: center; cursor: pointer; }
+  #recover-box > summary::-webkit-details-marker { display: none; }
+  #recover-box[open] > summary { margin-bottom: 10px; }
   .theme-seg { display: inline-flex; flex: none; padding: 2px; border-radius: 9px; background: var(--hover); }
   .theme-seg button { border: 0; background: none; color: var(--ink-soft); font: 600 13px/1 var(--sans); padding: 7px 10px; border-radius: 7px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .theme-seg button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .18); }

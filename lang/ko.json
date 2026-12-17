@@ -832,7 +832,6 @@
 "The bell tells you what changed": "종이 바뀐 내용을 알려줘요",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "기한이 된 리마인더, 나에게 지정된 할 일, 공유 목록의 새 할 일. 왼쪽으로 밀어 삭제하세요.",
 "Everything else is in the Menu": "나머지는 모두 메뉴에",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "동기화와 리마인더는 맨 위의 스위치예요. 계정도 가입도 필요 없어요.",
 "Widgets": "위젯",
 "See your day without opening it": "열지 않고도 하루를 확인하세요",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "홈 화면이나 잠금 화면을 길게 누르고 편집을 탭한 다음 Do.를 추가하세요.",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "‘{1}’에 추가했어요.",
 "All": "전체",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "이제 목록과 예약된 할 일이 <b>앞으로 7일</b>부터 보여요. 추가 칸 아래 탭에서 <b>이번 달</b>과 <b>전체</b>를 볼 수 있어요. 캘린더에서는 날짜를 탭해 한 주가 <b>일요일</b>에 시작할지 <b>월요일</b>에 시작할지 고를 수 있어요.",
-"Nothing due this month.": "이번 달에 할 일이 없어요."
+"Nothing due this month.": "이번 달에 할 일이 없어요.",
+"Reminders, your day, shared lists": "리마인더, 나의 하루, 공유 목록",
+"Help and feedback": "도움말 및 의견",
+"How to use Do., rate it, privacy, what’s new": "Do. 사용법, 평가하기, 개인정보, 새로운 기능",
+"‹ Membership": "‹ 멤버십",
+"‹ Help and feedback": "‹ 도움말 및 의견",
+"Add a device": "기기 추가",
+"Save my recovery key": "복구 키 저장",
+"Add a device, save your recovery key": "기기를 추가하고 복구 키를 저장하세요",
+"Sync on": "동기화 켬",
+"Sync off": "동기화 끔",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "맨 위에 ‘기기 및 복구’가 있어요. 계정도 가입도 없이 모든 기기에서 같은 목록을 써요.",
+"‹ Notifications": "‹ 알림"
 }

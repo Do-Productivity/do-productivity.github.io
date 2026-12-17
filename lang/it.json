@@ -832,7 +832,6 @@
 "The bell tells you what changed": "La campanella ti dice cosa è cambiato",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "Promemoria in scadenza, attività assegnate a te e nuove attività nelle liste condivise. Scorri a sinistra per eliminarne una.",
 "Everything else is in the Menu": "Tutto il resto è nel Menu",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "Sincronizzazione e Promemoria sono interruttori in alto. Nessun account e nessuna registrazione.",
 "Widgets": "Widget",
 "See your day without opening it": "Guarda la tua giornata senza aprire l’app",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "Tieni premuta la schermata Home o la schermata di blocco, tocca Modifica e aggiungi Do.",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "Aggiunta a «{1}».",
 "All": "Tutto",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Le tue liste e le attività programmate ora si aprono sui <b>prossimi 7 giorni</b>. Le schede sotto la casella per aggiungere mostrano <b>Questo mese</b> e <b>Tutto</b>. E nel calendario, tocca la data per scegliere se la tua settimana inizia di <b>domenica</b> o di <b>lunedì</b>.",
-"Nothing due this month.": "Niente in scadenza questo mese."
+"Nothing due this month.": "Niente in scadenza questo mese.",
+"Reminders, your day, shared lists": "Promemoria, la tua giornata, liste condivise",
+"Help and feedback": "Aiuto e suggerimenti",
+"How to use Do., rate it, privacy, what’s new": "Come usare Do., valutalo, privacy, novità",
+"‹ Membership": "‹ Abbonamento",
+"‹ Help and feedback": "‹ Aiuto e suggerimenti",
+"Add a device": "Aggiungi un dispositivo",
+"Save my recovery key": "Salva la mia chiave di recupero",
+"Add a device, save your recovery key": "Aggiungi un dispositivo, salva la chiave di recupero",
+"Sync on": "Sincronizzazione attiva",
+"Sync off": "Sincronizzazione disattivata",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "Dispositivi e recupero è in cima: le stesse liste su tutti i tuoi dispositivi, senza account e senza registrazione.",
+"‹ Notifications": "‹ Notifiche"
 }

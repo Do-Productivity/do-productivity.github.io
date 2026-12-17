@@ -34,23 +34,22 @@
     var on = function (id, yes) { var e = document.getElementById(id), v = yes ? "" : "none"; if (e && e.style.display !== v) e.style.display = v; };
     // in the words of the app's language, so the page is not written over again and again (1.5)
     var put = function (e, t) { t = T(t); if (e && e.textContent !== t) e.textContent = t; };
-    var native = NATIVE;
-    var g = document.getElementById("menu-group-device");
-    put(g, native ? "On this iPhone" : "On this device");
-    // sync: a switch while private sync is offered; otherwise its page only
+    // 1.8: Devices and recovery, first and plain: whether sync is on, and the two things to do there
     var syncable = menuShownOn("vault-box") && typeof cloudConfigured === "function" && cloudConfigured();
-    on("menu-sync-row", syncable);
-    var sw = document.getElementById("menu-sync-switch"), active = typeof vaultActive === "function" && vaultActive();
-    if (sw && sw.checked !== !!active) sw.checked = !!active;
-    var sub = document.getElementById("menu-sync-sub");
-    put(sub, active ? "On. Your lists are scrambled before they leave" : "Same lists on all your devices");
-    on("menu-keycloud-row", menuShownOn("keycloud-box"));
-    var dsub = document.getElementById("menu-devices-sub");
-    put(dsub, active ? "Add a device, recovery key" : "Join with a code, recovery key");
+    var active = typeof vaultActive === "function" && vaultActive();
+    put(document.getElementById("menu-devices-sub"), active ? "Add a device, save your recovery key" : "Same lists on all your devices");
+    var tag = document.getElementById("menu-devices-tag");
+    put(tag, !syncable ? "" : active ? "Sync on" : "Sync off");
+    if (tag) tag.classList.toggle("on", !!active);
+    on("dev-quick", syncable && active && menuShownOn("vault-on"));
+    // the switches under Notifications: their heading only when one of them is there
+    on("inbox-set-head", ["remind-row", "menu-go-yourday", "teampush-row", "copyoffer-row"].some(function (id) { var e = document.getElementById(id); return e && e.style.display !== "none"; }));
     // membership, founding seats, referrals: a row only where the section is offered
-    on("menu-go-member", menuShownOn("membership"));
-    on("menu-go-founders", menuShownOn("member-box"));
-    on("menu-go-refer", menuShownOn("referral-box"));
+    var hasFounders = menuShownOn("member-box"), hasRefer = menuShownOn("referral-box");
+    on("menu-go-member", menuShownOn("membership") || hasFounders || hasRefer);
+    on("menu-go-founders", hasFounders);
+    on("menu-go-refer", hasRefer);
+    on("member-more-head", hasFounders || hasRefer);
     var rsub = document.getElementById("menu-refer-sub"), joined = typeof refJoined === "function" ? refJoined() : 0;
     put(rsub, joined === 1 ? "1 friend joined with your code" : joined ? joined + " friends joined with your code" : "A free month for a friend, and one for you");
     var msub = document.getElementById("menu-member-sub");
@@ -81,15 +80,19 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && modal.classList.contains("show") && menuShown !== "root") { e.stopImmediatePropagation(); menuGo("root"); }
     }, true);
-    // The sync switch. On: its page, where this device starts syncing or
-    // joins the others (the switch turns on once it has). Off: asked first.
-    var sw = document.getElementById("menu-sync-switch");
-    sw.addEventListener("change", function () {
-      if (sw.checked) { sw.checked = false; menuGo("devices"); return; }
-      if (!confirm("Stop syncing on this device?\n\nYour lists stay on it, and your other devices keep syncing.")) { sw.checked = true; return; }
-      document.getElementById("vault-stop-btn").click();
-      menuPaint();
+    // 1.8: the two quick buttons in Devices and recovery do what the buttons further down do, and show them
+    function showAt(id) { var e = document.getElementById(id); if (e && e.scrollIntoView) e.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    var dqAdd = document.getElementById("dq-add"), dqKey = document.getElementById("dq-key");
+    // the code when it comes; if it cannot be made, the message that says why
+    if (dqAdd) dqAdd.addEventListener("click", function () {
+      document.getElementById("vault-pair-btn").click();
+      var tries = 0, t = setInterval(function () {
+        var out = document.getElementById("vault-code-out"), msg = document.getElementById("vault-on-msg");
+        if (out && out.style.display !== "none") { clearInterval(t); showAt("vault-code-out"); }
+        else if ((msg && msg.textContent) || ++tries > 40) { clearInterval(t); showAt("vault-on-msg"); }
+      }, 100);
     });
+    if (dqKey) dqKey.addEventListener("click", function () { document.getElementById("recover-save-btn").click(); setTimeout(function () { showAt("recover-save-msg"); }, 60); });
     // what the pages show changes as things load: the main page follows
     var queued = false;
     var inboxUl = document.getElementById("inbox-list");

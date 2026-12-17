@@ -832,7 +832,6 @@
 "The bell tells you what changed": "Zil neyin değiştiğini söyler",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "Vakti gelen hatırlatıcılar, sana verilen görevler ve ortak listelerdeki yeni görevler. Birini silmek için sola kaydır.",
 "Everything else is in the Menu": "Geri kalan her şey Menü'de",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "Eşitleme ve Hatırlatıcılar üstteki anahtarlardır. Hesap yok, kayıt yok.",
 "Widgets": "Widget'lar",
 "See your day without opening it": "Gününü açmadan gör",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "Ana Ekran'ına veya Kilit Ekranı'na basılı tut, Düzenle'ye dokun ve Do.'yu ekle",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "“{1}” altına eklendi.",
 "All": "Tümü",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Listelerin ve planlı görevlerin artık <b>önümüzdeki 7 günle</b> açılıyor. Ekleme kutusunun altındaki sekmeler <b>Bu ay</b> ve <b>Tümü</b> olanları gösterir. Takvimde de tarihe dokunarak haftanın <b>pazar</b> mı yoksa <b>pazartesi</b> mi başlayacağını seç.",
-"Nothing due this month.": "Bu ay yapılacak bir şey yok."
+"Nothing due this month.": "Bu ay yapılacak bir şey yok.",
+"Reminders, your day, shared lists": "Hatırlatıcılar, günün, paylaşılan listeler",
+"Help and feedback": "Yardım ve geri bildirim",
+"How to use Do., rate it, privacy, what’s new": "Do. nasıl kullanılır, puan ver, gizlilik, yenilikler",
+"‹ Membership": "‹ Üyelik",
+"‹ Help and feedback": "‹ Yardım ve geri bildirim",
+"Add a device": "Cihaz ekle",
+"Save my recovery key": "Kurtarma anahtarımı kaydet",
+"Add a device, save your recovery key": "Cihaz ekle, kurtarma anahtarını kaydet",
+"Sync on": "Eşitleme açık",
+"Sync off": "Eşitleme kapalı",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "Cihazlar ve kurtarma en üstte: tüm cihazlarında aynı listeler, hesap ve kayıt olmadan.",
+"‹ Notifications": "‹ Bildirimler"
 }

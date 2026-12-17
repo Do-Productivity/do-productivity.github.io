@@ -832,7 +832,6 @@
 "The bell tells you what changed": "铃铛告诉你有什么变化",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "到期的提醒、分配给你的任务，以及共享列表中的新任务。向左滑动可删除一条。",
 "Everything else is in the Menu": "其余一切都在“菜单”里",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "“同步”和“提醒”是顶部的开关。无需账户，无需注册。",
 "Widgets": "小组件",
 "See your day without opening it": "不用打开就能看到你的一天",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "长按你的主屏幕或锁定屏幕，点按“编辑”，然后添加 Do.。",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "已添加到“{1}”。",
 "All": "全部",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "你的列表和计划任务现在从<b>未来 7 天</b>开始显示。添加框下方的标签可查看<b>本月</b>和<b>全部</b>。在日历中点按日期，可以选择每周从<b>星期日</b>还是<b>星期一</b>开始。",
-"Nothing due this month.": "本月没有到期的任务。"
+"Nothing due this month.": "本月没有到期的任务。",
+"Reminders, your day, shared lists": "提醒、你的一天、共享列表",
+"Help and feedback": "帮助与反馈",
+"How to use Do., rate it, privacy, what’s new": "如何使用 Do.、评分、隐私、新功能",
+"‹ Membership": "‹ 会员资格",
+"‹ Help and feedback": "‹ 帮助与反馈",
+"Add a device": "添加设备",
+"Save my recovery key": "保存我的恢复密钥",
+"Add a device, save your recovery key": "添加设备，保存恢复密钥",
+"Sync on": "同步已开启",
+"Sync off": "同步已关闭",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "“设备与恢复”在最上面：在你所有的设备上使用同样的列表，无需账户，无需注册。",
+"‹ Notifications": "‹ 通知"
 }

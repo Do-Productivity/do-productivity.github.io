@@ -832,7 +832,6 @@
 "The bell tells you what changed": "Die Glocke sagt dir, was sich geändert hat",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "Fällige Erinnerungen, Aufgaben, die dir gegeben wurden, und neue Aufgaben in geteilten Listen. Wische nach links, um eine zu löschen.",
 "Everything else is in the Menu": "Alles andere ist im Menü",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "Sync und Erinnerungen sind Schalter oben. Kein Account und keine Anmeldung.",
 "Widgets": "Widgets",
 "See your day without opening it": "Sieh deinen Tag, ohne die App zu öffnen",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "Halte deinen Home-Bildschirm oder Sperrbildschirm gedrückt, tippe auf „Bearbeiten“ und füge Do. hinzu.",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "Zu „{1}“ hinzugefügt.",
 "All": "Alle",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Deine Listen und geplanten Aufgaben öffnen jetzt mit den <b>nächsten 7 Tagen</b>. Die Tabs unter dem Feld zum Hinzufügen zeigen <b>Diesen Monat</b> und <b>Alle</b>. Und im Kalender tippst du auf das Datum, um zu wählen, ob deine Woche am <b>Sonntag</b> oder <b>Montag</b> beginnt.",
-"Nothing due this month.": "Diesen Monat ist nichts fällig."
+"Nothing due this month.": "Diesen Monat ist nichts fällig.",
+"Reminders, your day, shared lists": "Erinnerungen, dein Tag, geteilte Listen",
+"Help and feedback": "Hilfe und Feedback",
+"How to use Do., rate it, privacy, what’s new": "So nutzt du Do., bewerten, Datenschutz, Neuigkeiten",
+"‹ Membership": "‹ Mitgliedschaft",
+"‹ Help and feedback": "‹ Hilfe und Feedback",
+"Add a device": "Gerät hinzufügen",
+"Save my recovery key": "Wiederherstellungsschlüssel sichern",
+"Add a device, save your recovery key": "Gerät hinzufügen, Wiederherstellungsschlüssel sichern",
+"Sync on": "Sync an",
+"Sync off": "Sync aus",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "Geräte und Wiederherstellung steht ganz oben: dieselben Listen auf allen deinen Geräten, ohne Account und ohne Anmeldung.",
+"‹ Notifications": "‹ Mitteilungen"
 }

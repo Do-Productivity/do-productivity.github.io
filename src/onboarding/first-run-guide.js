@@ -611,6 +611,10 @@
       document.getElementById("sync-modal").classList.remove("show");
       openCoach("replay");
     });
+    // 1.8: the tour was left half way (the app closed): it starts again, until Finish
+    var due = null;
+    try { due = localStorage.getItem("dia_todo_tour_due_v1"); } catch (e) {}
+    if (due && !COPY_AT_LAUNCH) { setTimeout(function () { openCoach("first"); }, 0); return; }
     var seen = null;
     try { seen = localStorage.getItem(GUIDE_KEY); } catch (e) { return; }
     if (seen) return;
@@ -619,18 +623,11 @@
     // would not tell).
     if (!FIRST_VISIT) { try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {} return; }
     if (COPY_AT_LAUNCH) return;
-    // 13 Dec (Ahmed): somebody new first sees the steps with pictures; when
-    // they close them, the tour's welcome follows (a friend's code, "Show me"
-    // in the app, or Not now). Once only: a later first-visit start goes
-    // straight to the welcome.
-    var STEPS_KEY = "dia_todo_steps_first_v1", stepsSeen = null;
-    try { stepsSeen = localStorage.getItem(STEPS_KEY); } catch (e) {}
+    // 1.8 (Ahmed, 17 Dec): somebody new goes straight into the tour over the
+    // app ("Show me"), and through it to Finish. The steps with pictures are
+    // only in the Menu (Help and feedback › How to use Do.), to look at or skip.
     // once the lists are on the page: the tour points at them
-    setTimeout(function () {
-      if (stepsSeen || typeof openTutorial !== "function") { openCoach("first"); return; }
-      try { localStorage.setItem(STEPS_KEY, "1"); } catch (e) {}
-      openTutorial(0, function () { openCoach("first"); });
-    }, 0);
+    setTimeout(function () { openCoach("first"); }, 0);
   })();
 
   // What is new, once, for somebody who had Do. before this version. A

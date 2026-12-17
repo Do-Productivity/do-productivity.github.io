@@ -41,28 +41,14 @@
     <div class="modal-top"><button class="modal-x" id="sync-modal-x" aria-label="Close">&times;</button></div>
     <section class="menu-page" data-page="root" id="menu-root">
       <h2>Menu</h2>
-      <div class="menu-group" id="menu-group-device">On this iPhone</div>
-      <label class="menu-row menu-switch" id="menu-sync-row" for="menu-sync-switch"><span>Sync across devices<small class="menu-sub" id="menu-sync-sub">Same lists everywhere</small></span><input type="checkbox" class="switch" id="menu-sync-switch" role="switch"></label>
-      <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
-      <label class="menu-row menu-switch" id="copyoffer-row" for="copyoffer-switch" style="display:none"><span>Offer what I copied<small class="menu-sub">A button to add text you copied in another app</small></span><input type="checkbox" class="switch" id="copyoffer-switch" role="switch" checked></label>
-      <button class="menu-row menu-go" type="button" id="menu-go-yourday" data-go="yourday" style="display:none"><span>Your day<small class="menu-sub" id="yourday-sub">Morning summary and evening check</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <label class="menu-row menu-switch" id="teampush-row" for="teampush-switch" style="display:none"><span>Shared list news<small class="menu-sub">A notification when someone adds a task</small></span><input type="checkbox" class="switch" id="teampush-switch" role="switch" checked></label>
-      <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch" style="display:none"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
-      <p class="modal-hint" id="keycloud-msg" role="status"></p>
-      <p class="modal-hint" id="remind-msg" role="status"></p>
+      <!-- 1.8 (17 Dec): seven rows. Devices and recovery first, as a card of its own; the switches are on the pages they belong to -->
+      <button class="menu-row menu-go menu-key" type="button" id="menu-go-devices" data-go="devices"><span>Devices and recovery<small class="menu-sub" id="menu-devices-sub"></small></span><span class="menu-row-end"><span class="menu-key-tag" id="menu-devices-tag"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications<small class="menu-sub">Reminders, your day, shared lists</small></span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <div class="menu-row menu-theme" id="theme-row"><span>Appearance<small class="menu-sub" id="theme-sub">Follows your iPhone</small></span><span class="theme-seg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme-pick="auto">Auto</button><button type="button" role="radio" data-theme-pick="light">Light</button><button type="button" role="radio" data-theme-pick="dark">Dark</button></span></div>
       <label class="menu-row menu-lang" id="lang-row" for="lang-pick"><span>Language<small class="menu-sub" id="lang-sub"></small></span><select class="lang-pick" id="lang-pick" aria-label="Language"></select></label>
-      <div class="menu-group">More</div>
-      <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications</span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-join" data-go="join"><span>Join a shared list</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-devices" data-go="devices"><span>Devices and recovery<small class="menu-sub" id="menu-devices-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-member" data-go="member"><span>Membership<small class="menu-sub" id="menu-member-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Give &amp; get<small class="menu-sub" id="menu-refer-sub">A free month for a friend, and one for you</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
-      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">16 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-tellus" data-go="tellus"><span>Tell us what would help<small class="menu-sub">One line to the person who makes Do.</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-help" data-go="help"><span>Help and feedback<small class="menu-sub">How to use Do., rate it, privacy, what&rsquo;s new</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
     </section>
     <section class="menu-page" data-page="inbox">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
@@ -70,9 +56,15 @@
       <ul class="inbox-list" id="inbox-list"></ul>
       <p class="modal-hint" id="inbox-empty">No notifications. Someone asking to join your list, a task given to you, and new tasks in a shared list show up here.</p>
       <p class="modal-hint" id="inbox-msg" role="status"></p>
+      <div class="menu-group" id="inbox-set-head">Settings</div>
+      <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
+      <p class="modal-hint" id="remind-msg" role="status"></p>
+      <button class="menu-row menu-go" type="button" id="menu-go-yourday" data-go="yourday" style="display:none"><span>Your day<small class="menu-sub" id="yourday-sub">Morning summary and evening check</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <label class="menu-row menu-switch" id="teampush-row" for="teampush-switch" style="display:none"><span>Shared list news<small class="menu-sub">A notification when someone adds a task</small></span><input type="checkbox" class="switch" id="teampush-switch" role="switch" checked></label>
+      <label class="menu-row menu-switch" id="copyoffer-row" for="copyoffer-switch" style="display:none"><span>Offer what I copied<small class="menu-sub">A button to add text you copied in another app</small></span><input type="checkbox" class="switch" id="copyoffer-switch" role="switch" checked></label>
     </section>
     <section class="menu-page" data-page="yourday">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="inbox">&lsaquo; Notifications</button>
       <h2>Your day</h2>
       <p class="modal-hint">Two notifications a day, made on this iPhone from what is in Do. Nothing leaves the phone.</p>
       <div class="menu-group">Every morning</div>
@@ -88,7 +80,7 @@
       <div class="yd-preview" id="yd-preview"></div>
     </section>
     <section class="menu-page" data-page="tellus">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="help">&lsaquo; Help and feedback</button>
       <h2>Tell us what would help</h2>
       <p class="modal-hint">What would make you open Do. every day? One line is plenty. It goes straight to the person who makes Do.</p>
       <div class="menu-group" id="tu-picks-head">Quick picks</div>
@@ -145,6 +137,10 @@
     <section class="menu-page" data-page="devices">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
       <h2>Devices and recovery</h2>
+      <div class="dev-quick" id="dev-quick" style="display:none">
+        <button class="modal-btn primary" type="button" id="dq-add">Add a device</button>
+        <button class="modal-btn" type="button" id="dq-key">Save my recovery key</button>
+      </div>
       <div id="cloud-account">
       
       <div id="vault-box">
@@ -208,6 +204,8 @@
           <button class="modal-btn" id="recover-copy-btn">Copy the key for a password manager</button>
           <p class="modal-hint" id="recover-save-msg" role="status"></p>
           <div id="keycloud-box" style="display:none">
+            <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
+            <p class="modal-hint" id="keycloud-msg" role="status"></p>
             
             <p class="modal-hint">With this on, a new iPhone signed in to your Apple Account can bring your lists back by itself. Apple carries the key between your own devices, end-to-end encrypted. It is off unless you turn it on, and turning it off removes the key from iCloud Keychain.</p>
             
@@ -377,9 +375,12 @@
       <button class="modal-btn quiet" id="member-restore-btn">Restore purchases</button>
       <p class="modal-hint">Payment is taken by Apple. Do. never asks for a card and never sees one. Whatever happens, your lists stay yours to read and export.</p>
     </div>
+      <div class="menu-group" id="member-more-head">More</div>
+      <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Give &amp; get<small class="menu-sub" id="menu-refer-sub">A free month for a friend, and one for you</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
     </section>
     <section class="menu-page" data-page="founders">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="member">&lsaquo; Membership</button>
       <h2>Founding members</h2>
       <div id="member-box" style="display:none">
         
@@ -425,7 +426,7 @@
       </div>
     </section>
     <section class="menu-page" data-page="refer">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="member">&lsaquo; Membership</button>
       <h2>Give &amp; get</h2>
       <div id="referral-box" style="display:none">
         
@@ -478,8 +479,16 @@
         </details>
       </div>
     </section>
-    <section class="menu-page" data-page="about">
+    <section class="menu-page" data-page="help">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Help and feedback</h2>
+      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">16 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-tellus" data-go="tellus"><span>Tell us what would help<small class="menu-sub">One line to the person who makes Do.</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
+      <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+    </section>
+    <section class="menu-page" data-page="about">
+      <button class="menu-back" type="button" data-go="help">&lsaquo; Help and feedback</button>
       <h2>Privacy, tour, what&rsquo;s new</h2>
       <details class="modal-details" id="cloud-leaves" open>
         <summary>What leaves this device</summary>

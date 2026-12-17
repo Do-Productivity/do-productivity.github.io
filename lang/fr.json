@@ -832,7 +832,6 @@
 "The bell tells you what changed": "La cloche vous dit ce qui a changé",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "Les rappels arrivés à échéance, les tâches qu’on vous confie et les nouvelles tâches des listes partagées. Balayez vers la gauche pour en supprimer une.",
 "Everything else is in the Menu": "Tout le reste est dans le Menu",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "Synchronisation et Rappels sont des interrupteurs en haut. Sans compte ni inscription.",
 "Widgets": "Widgets",
 "See your day without opening it": "Voyez votre journée sans ouvrir l’app",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "Maintenez le doigt sur votre écran d’accueil ou votre écran verrouillé, touchez Modifier, et ajoutez Do.",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "Ajoutée à « {1} ».",
 "All": "Tout",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Vos listes et vos tâches programmées s’ouvrent maintenant sur les <b>7 prochains jours</b>. Les onglets sous la case d’ajout affichent <b>Ce mois-ci</b> et <b>Tout</b>. Et dans le calendrier, touchez la date pour choisir si votre semaine commence le <b>dimanche</b> ou le <b>lundi</b>.",
-"Nothing due this month.": "Rien de prévu ce mois-ci."
+"Nothing due this month.": "Rien de prévu ce mois-ci.",
+"Reminders, your day, shared lists": "Rappels, votre journée, listes partagées",
+"Help and feedback": "Aide et avis",
+"How to use Do., rate it, privacy, what’s new": "Utiliser Do., le noter, confidentialité, nouveautés",
+"‹ Membership": "‹ Abonnement",
+"‹ Help and feedback": "‹ Aide et avis",
+"Add a device": "Ajouter un appareil",
+"Save my recovery key": "Enregistrer ma clé de récupération",
+"Add a device, save your recovery key": "Ajoutez un appareil, enregistrez votre clé de récupération",
+"Sync on": "Synchro activée",
+"Sync off": "Synchro désactivée",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "Appareils et récupération est tout en haut : les mêmes listes sur tous vos appareils, sans compte ni inscription.",
+"‹ Notifications": "‹ Notifications"
 }

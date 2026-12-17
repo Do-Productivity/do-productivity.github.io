@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-atJ2GfMoCVFMBQM1pOMbsSU0CIrMBqYivijrDtT3iwg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NE1bPmHzGkNzcd/m5joJ2LJ7tXtriCw+Dte7LBklLok=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -3054,7 +3054,8 @@
   .menu-sheet[data-page="member"] .menu-page[data-page="member"],
   .menu-sheet[data-page="founders"] .menu-page[data-page="founders"],
   .menu-sheet[data-page="refer"] .menu-page[data-page="refer"],
-  .menu-sheet[data-page="about"] .menu-page[data-page="about"] { display: block; }
+  .menu-sheet[data-page="about"] .menu-page[data-page="about"],
+  .menu-sheet[data-page="help"] .menu-page[data-page="help"] { display: block; }
   .menu-group { margin: 18px 2px 6px; font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
   .menu-sheet h2 { margin-bottom: 6px; }
   .menu-page .menu-row { margin: 0; border-radius: 0; border-width: 0 0 1px; background: none; padding: 12px 2px; min-height: 54px; gap: 12px; text-decoration: none; }
@@ -3068,6 +3069,18 @@
 
   /* Appearance (1.5): Auto / Light / Dark, a small segmented switch */
   .menu-page .menu-row.menu-theme { cursor: default; }
+  /* 1.8: Devices and recovery, first in the Menu, as a card of its own */
+  .menu-page .menu-row.menu-key { border: 1.5px solid var(--ink); border-radius: 14px; padding: 14px 14px; margin: 2px 0 14px; background: var(--card); }
+  .menu-page .menu-row.menu-key + .menu-row { border-top: 1px solid var(--rule); }
+  .menu-key-tag { font: 700 11px/1 var(--sans); letter-spacing: .04em; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-faint); white-space: nowrap; }
+  .menu-key-tag:empty { display: none; }
+  .menu-key-tag.on { background: #2f7a4f; border-color: #2f7a4f; color: #fff; }
+  .dev-quick { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 18px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+  .dev-quick .modal-btn { margin: 0; }
+  /* the recovery key, a button to see rather than a fold to find */
+  #recover-box > summary { list-style: none; display: block; margin: 4px 0 0; padding: 13px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); font: 600 15px/1.2 var(--sans); color: var(--ink); text-align: center; cursor: pointer; }
+  #recover-box > summary::-webkit-details-marker { display: none; }
+  #recover-box[open] > summary { margin-bottom: 10px; }
   .theme-seg { display: inline-flex; flex: none; padding: 2px; border-radius: 9px; background: var(--hover); }
   .theme-seg button { border: 0; background: none; color: var(--ink-soft); font: 600 13px/1 var(--sans); padding: 7px 10px; border-radius: 7px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .theme-seg button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .18); }
@@ -5245,28 +5258,14 @@
     <div class="modal-top"><button class="modal-x" id="sync-modal-x" aria-label="Close">&times;</button></div>
     <section class="menu-page" data-page="root" id="menu-root">
       <h2>Menu</h2>
-      <div class="menu-group" id="menu-group-device">On this iPhone</div>
-      <label class="menu-row menu-switch" id="menu-sync-row" for="menu-sync-switch"><span>Sync across devices<small class="menu-sub" id="menu-sync-sub">Same lists everywhere</small></span><input type="checkbox" class="switch" id="menu-sync-switch" role="switch"></label>
-      <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
-      <label class="menu-row menu-switch" id="copyoffer-row" for="copyoffer-switch" style="display:none"><span>Offer what I copied<small class="menu-sub">A button to add text you copied in another app</small></span><input type="checkbox" class="switch" id="copyoffer-switch" role="switch" checked></label>
-      <button class="menu-row menu-go" type="button" id="menu-go-yourday" data-go="yourday" style="display:none"><span>Your day<small class="menu-sub" id="yourday-sub">Morning summary and evening check</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <label class="menu-row menu-switch" id="teampush-row" for="teampush-switch" style="display:none"><span>Shared list news<small class="menu-sub">A notification when someone adds a task</small></span><input type="checkbox" class="switch" id="teampush-switch" role="switch" checked></label>
-      <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch" style="display:none"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
-      <p class="modal-hint" id="keycloud-msg" role="status"></p>
-      <p class="modal-hint" id="remind-msg" role="status"></p>
+      <!-- 1.8 (17 Dec): seven rows. Devices and recovery first, as a card of its own; the switches are on the pages they belong to -->
+      <button class="menu-row menu-go menu-key" type="button" id="menu-go-devices" data-go="devices"><span>Devices and recovery<small class="menu-sub" id="menu-devices-sub"></small></span><span class="menu-row-end"><span class="menu-key-tag" id="menu-devices-tag"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications<small class="menu-sub">Reminders, your day, shared lists</small></span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <div class="menu-row menu-theme" id="theme-row"><span>Appearance<small class="menu-sub" id="theme-sub">Follows your iPhone</small></span><span class="theme-seg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme-pick="auto">Auto</button><button type="button" role="radio" data-theme-pick="light">Light</button><button type="button" role="radio" data-theme-pick="dark">Dark</button></span></div>
       <label class="menu-row menu-lang" id="lang-row" for="lang-pick"><span>Language<small class="menu-sub" id="lang-sub"></small></span><select class="lang-pick" id="lang-pick" aria-label="Language"></select></label>
-      <div class="menu-group">More</div>
-      <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications</span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-join" data-go="join"><span>Join a shared list</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-devices" data-go="devices"><span>Devices and recovery<small class="menu-sub" id="menu-devices-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-member" data-go="member"><span>Membership<small class="menu-sub" id="menu-member-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Give &amp; get<small class="menu-sub" id="menu-refer-sub">A free month for a friend, and one for you</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
-      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">16 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-tellus" data-go="tellus"><span>Tell us what would help<small class="menu-sub">One line to the person who makes Do.</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
-      <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-help" data-go="help"><span>Help and feedback<small class="menu-sub">How to use Do., rate it, privacy, what&rsquo;s new</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
     </section>
     <section class="menu-page" data-page="inbox">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
@@ -5274,9 +5273,15 @@
       <ul class="inbox-list" id="inbox-list"></ul>
       <p class="modal-hint" id="inbox-empty">No notifications. Someone asking to join your list, a task given to you, and new tasks in a shared list show up here.</p>
       <p class="modal-hint" id="inbox-msg" role="status"></p>
+      <div class="menu-group" id="inbox-set-head">Settings</div>
+      <label class="menu-row menu-switch" id="remind-row" for="remind-switch" style="display:none"><span>Reminders<small class="menu-sub" id="remind-sub">Ring when a task is due</small></span><input type="checkbox" class="switch" id="remind-switch" role="switch"></label>
+      <p class="modal-hint" id="remind-msg" role="status"></p>
+      <button class="menu-row menu-go" type="button" id="menu-go-yourday" data-go="yourday" style="display:none"><span>Your day<small class="menu-sub" id="yourday-sub">Morning summary and evening check</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <label class="menu-row menu-switch" id="teampush-row" for="teampush-switch" style="display:none"><span>Shared list news<small class="menu-sub">A notification when someone adds a task</small></span><input type="checkbox" class="switch" id="teampush-switch" role="switch" checked></label>
+      <label class="menu-row menu-switch" id="copyoffer-row" for="copyoffer-switch" style="display:none"><span>Offer what I copied<small class="menu-sub">A button to add text you copied in another app</small></span><input type="checkbox" class="switch" id="copyoffer-switch" role="switch" checked></label>
     </section>
     <section class="menu-page" data-page="yourday">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="inbox">&lsaquo; Notifications</button>
       <h2>Your day</h2>
       <p class="modal-hint">Two notifications a day, made on this iPhone from what is in Do. Nothing leaves the phone.</p>
       <div class="menu-group">Every morning</div>
@@ -5292,7 +5297,7 @@
       <div class="yd-preview" id="yd-preview"></div>
     </section>
     <section class="menu-page" data-page="tellus">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="help">&lsaquo; Help and feedback</button>
       <h2>Tell us what would help</h2>
       <p class="modal-hint">What would make you open Do. every day? One line is plenty. It goes straight to the person who makes Do.</p>
       <div class="menu-group" id="tu-picks-head">Quick picks</div>
@@ -5349,6 +5354,10 @@
     <section class="menu-page" data-page="devices">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
       <h2>Devices and recovery</h2>
+      <div class="dev-quick" id="dev-quick" style="display:none">
+        <button class="modal-btn primary" type="button" id="dq-add">Add a device</button>
+        <button class="modal-btn" type="button" id="dq-key">Save my recovery key</button>
+      </div>
       <div id="cloud-account">
       
       <div id="vault-box">
@@ -5412,6 +5421,8 @@
           <button class="modal-btn" id="recover-copy-btn">Copy the key for a password manager</button>
           <p class="modal-hint" id="recover-save-msg" role="status"></p>
           <div id="keycloud-box" style="display:none">
+            <label class="menu-row menu-switch" id="menu-keycloud-row" for="keycloud-switch"><span>Key in iCloud Keychain<small class="menu-sub">A new iPhone finds your lists</small></span><input type="checkbox" class="switch" id="keycloud-switch" role="switch"></label>
+            <p class="modal-hint" id="keycloud-msg" role="status"></p>
             
             <p class="modal-hint">With this on, a new iPhone signed in to your Apple Account can bring your lists back by itself. Apple carries the key between your own devices, end-to-end encrypted. It is off unless you turn it on, and turning it off removes the key from iCloud Keychain.</p>
             
@@ -5581,9 +5592,12 @@
       <button class="modal-btn quiet" id="member-restore-btn">Restore purchases</button>
       <p class="modal-hint">Payment is taken by Apple. Do. never asks for a card and never sees one. Whatever happens, your lists stay yours to read and export.</p>
     </div>
+      <div class="menu-group" id="member-more-head">More</div>
+      <button class="menu-row menu-go" type="button" id="menu-go-founders" data-go="founders"><span>Founding members<small class="menu-sub" id="menu-founders-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-refer" data-go="refer"><span>Give &amp; get<small class="menu-sub" id="menu-refer-sub">A free month for a friend, and one for you</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
     </section>
     <section class="menu-page" data-page="founders">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="member">&lsaquo; Membership</button>
       <h2>Founding members</h2>
       <div id="member-box" style="display:none">
         
@@ -5629,7 +5643,7 @@
       </div>
     </section>
     <section class="menu-page" data-page="refer">
-      <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <button class="menu-back" type="button" data-go="member">&lsaquo; Membership</button>
       <h2>Give &amp; get</h2>
       <div id="referral-box" style="display:none">
         
@@ -5682,8 +5696,16 @@
         </details>
       </div>
     </section>
-    <section class="menu-page" data-page="about">
+    <section class="menu-page" data-page="help">
       <button class="menu-back" type="button" data-go="root">&lsaquo; Menu</button>
+      <h2>Help and feedback</h2>
+      <button class="menu-row" type="button" id="menu-tutorial"><span>How to use Do.<small class="menu-sub">16 short steps, with pictures</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <button class="menu-row menu-go" type="button" id="menu-go-tellus" data-go="tellus"><span>Tell us what would help<small class="menu-sub">One line to the person who makes Do.</small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+      <a class="rate-row menu-row" id="rate-row" href="https://apps.apple.com/app/id6834582863?action=write-review" target="_blank" rel="noopener noreferrer"><span class="rate-label">Rate Do. on the App Store <span class="rate-star" aria-hidden="true">&#9733;</span></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></a>
+      <button class="menu-row menu-go" type="button" id="menu-go-about" data-go="about"><span>Privacy, tour, what&rsquo;s new</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
+    </section>
+    <section class="menu-page" data-page="about">
+      <button class="menu-back" type="button" data-go="help">&lsaquo; Help and feedback</button>
       <h2>Privacy, tour, what&rsquo;s new</h2>
       <details class="modal-details" id="cloud-leaves" open>
         <summary>What leaves this device</summary>
@@ -10647,7 +10669,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-1541";
+  var BUILD = "2026-12-17-1632";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -19536,6 +19558,10 @@
       document.getElementById("sync-modal").classList.remove("show");
       openCoach("replay");
     });
+    // 1.8: the tour was left half way (the app closed): it starts again, until Finish
+    var due = null;
+    try { due = localStorage.getItem("dia_todo_tour_due_v1"); } catch (e) {}
+    if (due && !COPY_AT_LAUNCH) { setTimeout(function () { openCoach("first"); }, 0); return; }
     var seen = null;
     try { seen = localStorage.getItem(GUIDE_KEY); } catch (e) { return; }
     if (seen) return;
@@ -19544,18 +19570,11 @@
     // would not tell).
     if (!FIRST_VISIT) { try { localStorage.setItem(GUIDE_KEY, "1"); } catch (e) {} return; }
     if (COPY_AT_LAUNCH) return;
-    // 13 Dec (Ahmed): somebody new first sees the steps with pictures; when
-    // they close them, the tour's welcome follows (a friend's code, "Show me"
-    // in the app, or Not now). Once only: a later first-visit start goes
-    // straight to the welcome.
-    var STEPS_KEY = "dia_todo_steps_first_v1", stepsSeen = null;
-    try { stepsSeen = localStorage.getItem(STEPS_KEY); } catch (e) {}
+    // 1.8 (Ahmed, 17 Dec): somebody new goes straight into the tour over the
+    // app ("Show me"), and through it to Finish. The steps with pictures are
+    // only in the Menu (Help and feedback › How to use Do.), to look at or skip.
     // once the lists are on the page: the tour points at them
-    setTimeout(function () {
-      if (stepsSeen || typeof openTutorial !== "function") { openCoach("first"); return; }
-      try { localStorage.setItem(STEPS_KEY, "1"); } catch (e) {}
-      openTutorial(0, function () { openCoach("first"); });
-    }, 0);
+    setTimeout(function () { openCoach("first"); }, 0);
   })();
 
   // What is new, once, for somebody who had Do. before this version. A
@@ -19603,7 +19622,7 @@
     ["Share", "Share a list with people", "Tap Share under a list, then Share with people. Send one link; each person asks to join and you tap Let in."],
     ["Who does what", "Give a task to one person or two", "In a shared list, tap For under a task. Tap Mine to see only yours."],
     ["Notifications", "The bell tells you what changed", "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one."],
-    ["Menu", "Everything else is in the Menu", "Sync and Reminders are switches at the top. No account and no sign-up."],
+    ["Menu", "Everything else is in the Menu", "Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up."],
     ["Widgets", "See your day without opening it", "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."],
     ["Your day", "A summary each morning", "At 8 in the morning, what the day holds. At 8 in the evening, what is left, with Move to tomorrow. Change both in Menu › Your day."],
     ["Make it yours", "Your own photo on a card", "Tap the front card, then Cards style. Pick one of four looks, or use a photo: your own, or one of 16 from nature."]
@@ -19722,6 +19741,10 @@
   //
   // Every step has Back and Next (Ahmed 13 Dec: Next, not Skip, also on the
   // steps that wait for a tap), and the × leaves the tour at any moment.
+  // 1.8 (Ahmed, 17 Dec): for somebody new it is the way in, not a choice:
+  // no Not now, no ×, Escape does nothing; Next on every step, so nobody is
+  // ever stuck. If the app is closed half way, it starts again the next time,
+  // until Finish. Opened again from the Menu, it has its × as before.
   // The steps follow the screen: one card at a time on a phone (the Duo
   // folded too), the lists side by side on the Duo unfolded and on a wide
   // window, the buttons of the round rail down the Duo's side. Only what
@@ -19737,7 +19760,7 @@
   // left early (tour_finished / tour_skipped).
   var openCoach = (function () {
     var root = null, card, hole, ink, note, live, blockers = [], timer = null;
-    var steps = [], at = 0, from = "first", lastFocus = null, furthest = -1, skipped = false;
+    var steps = [], at = 0, from = "first", lastFocus = null, furthest = -1, skipped = false, mandatory = false;
     var panel = null, baseline = 0, typed = "", lastInput = 0, tickRow = null, ticked = false, sawFan = false, startTab = "";
     var wasPhone = null, lastBox = "", drawnFor = -1, calAsked = null;
 
@@ -19944,7 +19967,7 @@
       var count = el("span", "coach-count", s.hello ? T("Tour") : TF("Step {n} of {m}", { n: n, m: numbered().length }));
       count.setAttribute("translate", "no");
       top.appendChild(count);
-      top.appendChild(btn("coach-x", "×", function () { leave(); }, "Leave the tour"));
+      if (!mandatory) top.appendChild(btn("coach-x", "×", function () { leave(); }, "Leave the tour"));
       card.appendChild(top);
       var h = el("h2", "coach-title"); h.id = "coach-title"; h.tabIndex = -1;
       h.innerHTML = s.title.indexOf("dot") > 0 ? s.title : s.title + "<span class=\"dot\">.</span>";
@@ -19969,7 +19992,7 @@
       if (extra.firstChild) card.appendChild(extra);
       var nav = el("div", "coach-nav");
       if (s.hello) {
-        nav.appendChild(btn("coach-text", "Not now", function () { leave(); }));
+        if (!mandatory) nav.appendChild(btn("coach-text", "Not now", function () { leave(); }));
         nav.appendChild(btn("coach-next", "Show me", function () { go(at + 1); }));
       } else {
         var back = btn("coach-text", "Back", function () { go(prevIndex(), -1); });
@@ -20231,7 +20254,7 @@
     }
     function onKey(e) {
       if (!root || !root.classList.contains("show") || document.querySelector("#film.show")) return;
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); leave(); return; }
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!mandatory) leave(); return; }
       var t = e.target;
       if (e.key === "Enter" && t && t.classList && t.classList.contains("add-input")) typed = t.value;
     }
@@ -20252,6 +20275,7 @@
     }
     function finish() {
       if (root.classList.contains("show")) usageCount("tour_finished", numbered().length, skipped ? 1 : 0);
+      try { localStorage.removeItem("dia_todo_tour_due_v1"); } catch (e) {}
       close();
     }
     function leave() {
@@ -20262,6 +20286,9 @@
     return function open(why) {
       make();
       from = why || "first";
+      mandatory = from === "first";
+      // somebody new: owed the tour until they reach Finish
+      if (mandatory) { try { localStorage.setItem("dia_todo_tour_due_v1", "1"); } catch (e) {} }
       lastFocus = document.activeElement;
       // a sheet, the picture steps or the Menu would stand over the app being shown
       [].forEach.call(document.querySelectorAll(".modal-overlay.show"), function (m) { m.classList.remove("show"); });
@@ -26969,23 +26996,22 @@
     var on = function (id, yes) { var e = document.getElementById(id), v = yes ? "" : "none"; if (e && e.style.display !== v) e.style.display = v; };
     // in the words of the app's language, so the page is not written over again and again (1.5)
     var put = function (e, t) { t = T(t); if (e && e.textContent !== t) e.textContent = t; };
-    var native = NATIVE;
-    var g = document.getElementById("menu-group-device");
-    put(g, native ? "On this iPhone" : "On this device");
-    // sync: a switch while private sync is offered; otherwise its page only
+    // 1.8: Devices and recovery, first and plain: whether sync is on, and the two things to do there
     var syncable = menuShownOn("vault-box") && typeof cloudConfigured === "function" && cloudConfigured();
-    on("menu-sync-row", syncable);
-    var sw = document.getElementById("menu-sync-switch"), active = typeof vaultActive === "function" && vaultActive();
-    if (sw && sw.checked !== !!active) sw.checked = !!active;
-    var sub = document.getElementById("menu-sync-sub");
-    put(sub, active ? "On. Your lists are scrambled before they leave" : "Same lists on all your devices");
-    on("menu-keycloud-row", menuShownOn("keycloud-box"));
-    var dsub = document.getElementById("menu-devices-sub");
-    put(dsub, active ? "Add a device, recovery key" : "Join with a code, recovery key");
+    var active = typeof vaultActive === "function" && vaultActive();
+    put(document.getElementById("menu-devices-sub"), active ? "Add a device, save your recovery key" : "Same lists on all your devices");
+    var tag = document.getElementById("menu-devices-tag");
+    put(tag, !syncable ? "" : active ? "Sync on" : "Sync off");
+    if (tag) tag.classList.toggle("on", !!active);
+    on("dev-quick", syncable && active && menuShownOn("vault-on"));
+    // the switches under Notifications: their heading only when one of them is there
+    on("inbox-set-head", ["remind-row", "menu-go-yourday", "teampush-row", "copyoffer-row"].some(function (id) { var e = document.getElementById(id); return e && e.style.display !== "none"; }));
     // membership, founding seats, referrals: a row only where the section is offered
-    on("menu-go-member", menuShownOn("membership"));
-    on("menu-go-founders", menuShownOn("member-box"));
-    on("menu-go-refer", menuShownOn("referral-box"));
+    var hasFounders = menuShownOn("member-box"), hasRefer = menuShownOn("referral-box");
+    on("menu-go-member", menuShownOn("membership") || hasFounders || hasRefer);
+    on("menu-go-founders", hasFounders);
+    on("menu-go-refer", hasRefer);
+    on("member-more-head", hasFounders || hasRefer);
     var rsub = document.getElementById("menu-refer-sub"), joined = typeof refJoined === "function" ? refJoined() : 0;
     put(rsub, joined === 1 ? "1 friend joined with your code" : joined ? joined + " friends joined with your code" : "A free month for a friend, and one for you");
     var msub = document.getElementById("menu-member-sub");
@@ -27016,15 +27042,19 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && modal.classList.contains("show") && menuShown !== "root") { e.stopImmediatePropagation(); menuGo("root"); }
     }, true);
-    // The sync switch. On: its page, where this device starts syncing or
-    // joins the others (the switch turns on once it has). Off: asked first.
-    var sw = document.getElementById("menu-sync-switch");
-    sw.addEventListener("change", function () {
-      if (sw.checked) { sw.checked = false; menuGo("devices"); return; }
-      if (!confirm("Stop syncing on this device?\n\nYour lists stay on it, and your other devices keep syncing.")) { sw.checked = true; return; }
-      document.getElementById("vault-stop-btn").click();
-      menuPaint();
+    // 1.8: the two quick buttons in Devices and recovery do what the buttons further down do, and show them
+    function showAt(id) { var e = document.getElementById(id); if (e && e.scrollIntoView) e.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    var dqAdd = document.getElementById("dq-add"), dqKey = document.getElementById("dq-key");
+    // the code when it comes; if it cannot be made, the message that says why
+    if (dqAdd) dqAdd.addEventListener("click", function () {
+      document.getElementById("vault-pair-btn").click();
+      var tries = 0, t = setInterval(function () {
+        var out = document.getElementById("vault-code-out"), msg = document.getElementById("vault-on-msg");
+        if (out && out.style.display !== "none") { clearInterval(t); showAt("vault-code-out"); }
+        else if ((msg && msg.textContent) || ++tries > 40) { clearInterval(t); showAt("vault-on-msg"); }
+      }, 100);
     });
+    if (dqKey) dqKey.addEventListener("click", function () { document.getElementById("recover-save-btn").click(); setTimeout(function () { showAt("recover-save-msg"); }, 60); });
     // what the pages show changes as things load: the main page follows
     var queued = false;
     var inboxUl = document.getElementById("inbox-list");

@@ -832,7 +832,6 @@
 "The bell tells you what changed": "الجرس يخبرك بما تغيّر",
 "Reminders that are due, tasks given to you and new tasks in shared lists. Swipe left to delete one.": "التذكيرات المستحقة، والمهام المسندة إليك، والمهام الجديدة في القوائم المشتركة. اسحب لليسار لحذف واحد.",
 "Everything else is in the Menu": "كل شيء آخر في القائمة",
-"Sync and Reminders are switches at the top. No account and no sign-up.": "المزامنة والتذكيرات مفاتيح في الأعلى. بلا حساب وبلا تسجيل.",
 "Widgets": "الويدجت",
 "See your day without opening it": "شاهد يومك دون فتح التطبيق",
 "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do.": "اضغط مطولًا على الشاشة الرئيسية أو شاشة القفل، ثم اضغط «تعديل»، وأضف Do.",
@@ -1938,5 +1937,17 @@
 "Added to “{1}”.": "أُضيفت إلى «{1}».",
 "All": "الكل",
 "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "قوائمك، والمهام المجدولة، تفتح الآن على <b>الأيام السبعة القادمة</b>. تعرض علامات التبويب أسفل خانة إضافة المهمة <b>هذا الشهر</b> و<b>الكل</b>. وفي التقويم، اضغط على التاريخ لتختار هل يبدأ أسبوعك يوم <b>الأحد</b> أم <b>الاثنين</b>.",
-"Nothing due this month.": "لا شيء مستحق هذا الشهر."
+"Nothing due this month.": "لا شيء مستحق هذا الشهر.",
+"Reminders, your day, shared lists": "التذكيرات، يومك، القوائم المشتركة",
+"Help and feedback": "المساعدة والملاحظات",
+"How to use Do., rate it, privacy, what’s new": "طريقة استخدام Do.، قيّمه، الخصوصية، الجديد",
+"‹ Membership": "‹ العضوية",
+"‹ Help and feedback": "‹ المساعدة والملاحظات",
+"Add a device": "إضافة جهاز",
+"Save my recovery key": "حفظ مفتاح الاسترداد",
+"Add a device, save your recovery key": "أضف جهازًا، واحفظ مفتاح الاسترداد",
+"Sync on": "المزامنة مفعّلة",
+"Sync off": "المزامنة متوقفة",
+"Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "«الأجهزة والاسترداد» في الأعلى: القوائم نفسها على كل أجهزتك، دون حساب ودون تسجيل.",
+"‹ Notifications": "‹ الإشعارات"
 }
