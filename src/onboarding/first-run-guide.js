@@ -258,6 +258,12 @@
       return { art: "cards", title: "Your cards, in your order",
         body: "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is." };
     }
+    // 1.8 (17 Dec): a scheduled task that happens once, and moving a task there (Ahmed:
+    // "I don't want to have it every day on my Personal card")
+    function onceNewsPage() {
+      return { art: "repeat", title: "Once, on a day ahead",
+        body: "In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day." };
+    }
     function ipadNewsPage() {
       return { art: "ipad", title: "Do. on iPad",
         body: "Do. now runs on <b>iPad</b> too, with your lists side by side. Get it from the App Store on your iPad." };
@@ -267,7 +273,7 @@
         body: "Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>." };
     }
     function newsPages() {
-      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [ipadNewsPage(), more18NewsPage()]);
+      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [onceNewsPage(), ipadNewsPage(), more18NewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 

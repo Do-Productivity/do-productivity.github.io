@@ -1926,5 +1926,7 @@
 "Once": "1回だけ",
 "Once, on {1}": "{1}に1回",
 "New scheduled task…": "新しい定期タスク…",
-"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "まだ何もありません。薬、家賃、ジムなど、くり返しすることや、先の日に一度だけすることを追加して、その日が来たらチェックしましょう。"
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "まだ何もありません。薬、家賃、ジムなど、くり返しすることや、先の日に一度だけすることを追加して、その日が来たらチェックしましょう。",
+"Once, on a day ahead": "先の日に1回だけ",
+"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "<b>定期タスク</b>で<b>1回だけ</b>を選ぶと、パスポートの更新のような先の日の用事を入れられます。タスクの<b>矢印</b>をタップして<b>定期タスク</b>を選んでも大丈夫。その日まで、リストの外で待っています。"
 }

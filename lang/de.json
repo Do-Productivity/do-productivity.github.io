@@ -1926,5 +1926,7 @@
 "Once": "Einmal",
 "Once, on {1}": "Einmal, am {1}",
 "New scheduled task…": "Neue geplante Aufgabe …",
-"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Hier ist noch nichts. Füge etwas hinzu, das du immer wieder tust — deine Medikamente, die Miete, das Fitnessstudio — oder etwas Einmaliges an einem späteren Tag, und hake es ab, wenn es so weit ist."
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Hier ist noch nichts. Füge etwas hinzu, das du immer wieder tust — deine Medikamente, die Miete, das Fitnessstudio — oder etwas Einmaliges an einem späteren Tag, und hake es ab, wenn es so weit ist.",
+"Once, on a day ahead": "Einmal, an einem späteren Tag",
+"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "Wähle in <b>Geplante Aufgaben</b> <b>Einmal</b> für etwas an einem späteren Tag, etwa den Pass zu verlängern. Oder tippe auf den <b>Pfeil</b> bei einer Aufgabe und wähle <b>Geplante Aufgaben</b>: Dort wartet sie, aus deiner Liste heraus, bis ihr Tag kommt."
 }

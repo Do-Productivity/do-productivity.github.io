@@ -1926,5 +1926,7 @@
 "Once": "Bir kez",
 "Once, on {1}": "Bir kez, {1}",
 "New scheduled task…": "Yeni zamanlanmış görev…",
-"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Burada henüz bir şey yok. Tekrar tekrar yaptığın bir şey ekle — ilacın, kira, spor salonu — ya da ileriki bir gün için tek bir şey, ve zamanı gelince işaretle."
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Burada henüz bir şey yok. Tekrar tekrar yaptığın bir şey ekle — ilacın, kira, spor salonu — ya da ileriki bir gün için tek bir şey, ve zamanı gelince işaretle.",
+"Once, on a day ahead": "Bir kez, ileriki bir günde",
+"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "<b>Zamanlanmış görevler</b>de, pasaport yenilemek gibi ileriki bir gündeki tek bir iş için <b>Bir kez</b>i seç. Ya da bir görevin <b>okuna</b> dokunup <b>Zamanlanmış görevler</b>i seç: günü gelene kadar listenin dışında orada bekler."
 }

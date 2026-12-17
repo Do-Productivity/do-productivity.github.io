@@ -1926,5 +1926,7 @@
 "Once": "一次",
 "Once, on {1}": "一次，{1}",
 "New scheduled task…": "新的定期任务…",
-"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "这里还没有内容。添加你需要反复做的事——吃药、交房租、去健身——或将来某一天要做的一件事，到时候勾选即可。"
+"Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "这里还没有内容。添加你需要反复做的事——吃药、交房租、去健身——或将来某一天要做的一件事，到时候勾选即可。",
+"Once, on a day ahead": "一次，在将来的某一天",
+"In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "在<b>定期任务</b>中选择<b>一次</b>，用来安排将来某一天的一件事，比如续办护照。也可以点任务旁的<b>箭头</b>，选择<b>定期任务</b>：它会在那里等着，不占你的清单，直到那一天。"
 }
