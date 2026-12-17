@@ -1929,9 +1929,14 @@
 "Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Aún no hay nada. Añade algo que haces una y otra vez — tu medicación, el alquiler, el gimnasio — o algo para un día más adelante, y márcalo cuando llegue.",
 "Once, on a day ahead": "Una vez, un día más adelante",
 "In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "En <b>Tareas programadas</b>, elige <b>Una vez</b> para algo de un día más adelante, como renovar el pasaporte. O toca la <b>flecha</b> de una tarea y elige <b>Tareas programadas</b>: espera allí, fuera de tu lista, hasta su día.",
-"Later this month": "Más adelante este mes",
 "Nothing in the next 7 days.": "Nada en los próximos 7 días.",
 "Week starts on": "La semana empieza el",
 "The next 7 days first": "Primero, los próximos 7 días",
-"Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Tus listas ahora muestran los <b>próximos 7 días</b>. Las tareas más lejanas esperan abajo, plegadas en <b>Más adelante este mes</b> y <b>Más tarde</b>: toca para abrirlas. Y en el calendario, toca la fecha para elegir si tu semana empieza el <b>domingo</b> o el <b>lunes</b>."
+"Next 7 days": "Próximos 7 días",
+"This month": "Este mes",
+"Now under “{1}”.": "Ahora en «{1}».",
+"Added to “{1}”.": "Añadida a «{1}».",
+"All": "Todo",
+"Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Tus listas y tus tareas programadas ahora se abren en los <b>próximos 7 días</b>. Las pestañas bajo la casilla para añadir muestran <b>Este mes</b> y <b>Todo</b>. Y en el calendario, toca la fecha para elegir si tu semana empieza el <b>domingo</b> o el <b>lunes</b>.",
+"Nothing due this month.": "Nada para este mes."
 }

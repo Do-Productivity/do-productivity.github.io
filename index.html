@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Iysl6zFLvbs63T1QXWo2a+kEj1R+KBw0/+5MrLbCh+M=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-atJ2GfMoCVFMBQM1pOMbsSU0CIrMBqYivijrDtT3iwg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -729,6 +729,20 @@
   .team-mine { display: flex; gap: 6px; margin: 2px 0 8px; }
   .team-mine-btn { min-height: 30px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 999px; background: none; font: 600 11px/1 var(--sans); letter-spacing: .3px; color: var(--ink-soft); cursor: pointer; }
   .team-mine-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  /* 1.8: Everyone | Mine and Next 7 days | This month | Later, on one row under the add box */
+  .list-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 2px 0 8px; }
+  .list-filters .team-mine { margin: 0; }
+  .runs-filters { margin: 2px 0 6px; }
+  .when-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .when-tab { display: inline-flex; align-items: center; gap: 6px; }
+  .when-n:empty { display: none; }
+  .when-n { font-weight: 700; opacity: .6; }
+  .when-tab.on .when-n { opacity: .8; }
+  /* 17 Dec: the chosen tab in burgundy; the others stay clear (Everyone | Mine stays black) */
+  .when-tab.on { background: #7b2335; border-color: #7b2335; color: #fff; }
+  .when-tab.nudge { animation: when-nudge .9s ease 2; }
+  @keyframes when-nudge { 50% { border-color: var(--red); color: var(--red); transform: scale(1.06); } }
+  .task-row.when-off, .rep-row.when-off, .rep-sec.when-off, .when-off { display: none !important; }
   /* a shared list that takes nothing new for now, and why (1.3) */
   .team-paused { margin: 2px 0 10px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 10px; font: 500 12.5px/1.45 var(--sans); color: var(--ink-soft); background: var(--card); }
   .team-paused-text { margin: 0; }
@@ -2457,16 +2471,6 @@
     -webkit-overflow-scrolling: touch;
   }
   .completed-section { min-height: 0; }
-  /* 1.8: tasks further off than the next 7 days, folded under the list */
-  .later-list { list-style: none; display: none; }
-  .later-section.open .later-list {
-    display: block;
-    max-height: min(42vh, 380px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .later-section + .later-section { margin-top: 0; }
   .completed-section .empty-state { display: none; padding: 12px 2px 16px; }
   .completed-section.open .empty-state.visible { display: block; }
 
@@ -7997,6 +8001,72 @@
 
   function isRepeating(w) { return !!w && w.kind === "rep"; }
   // 1.8: a scheduled task that happens once (see newRepeating)
+  // 1.8: tabs that show a list, and Scheduled tasks, by when: the next 7
+  // days (with what is late and what has no date), everything due this
+  // month (the next 7 days among it), or all. Every row is drawn; the ones
+  // not in the tab are put away (.when-off), so search can still find them
+  // and open a tab that shows them.
+  var WHEN_TABS = [["week", "Next 7 days"], ["month", "This month"], ["all", "All"]];
+  // is something due at ts shown under the tab picked?
+  function whenFits(ts, tab, now) {
+    if (!tab || tab === "all") return true;
+    if (tab === "week") return whenOf(ts, now) === "week";
+    if (!ts) return false;
+    var d0 = new Date(now || Date.now());
+    d0.setHours(0, 0, 0, 0);
+    return ts >= d0.getTime() && ts < new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime();
+  }
+  // the first tab that shows it
+  function whenHome(ts, now) {
+    return whenFits(ts, "week", now) ? "week" : whenFits(ts, "month", now) ? "month" : "all";
+  }
+  function whenCount(counts, ts, now) {
+    WHEN_TABS.forEach(function (t) { if (whenFits(ts, t[0], now)) counts[t[0]]++; });
+  }
+  function whenLabel(k) { for (var i = 0; i < WHEN_TABS.length; i++) if (WHEN_TABS[i][0] === k) return WHEN_TABS[i][1]; return k; }
+  function whenOf(ts, now) {
+    if (!ts) return "week";
+    var d0 = new Date(now || Date.now());
+    d0.setHours(0, 0, 0, 0);
+    if (ts < new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7).getTime()) return "week";
+    if (ts < new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime()) return "month";
+    return "later";
+  }
+  function makeWhenTabs(onPick) {
+    var bar = el("div", "when-tabs");
+    bar.setAttribute("role", "tablist");
+    var btns = {};
+    WHEN_TABS.forEach(function (t) {
+      var b = el("button", "team-mine-btn when-tab");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.dataset.when = t[0];
+      b.appendChild(el("span", "when-name", t[1]));
+      var n = el("span", "when-n", "");
+      b.appendChild(n);
+      b.addEventListener("click", function () { onPick(t[0]); });
+      btns[t[0]] = { b: b, n: n };
+      bar.appendChild(b);
+    });
+    return {
+      el: bar,
+      paint: function (cur, counts) {
+        WHEN_TABS.forEach(function (t) {
+          var x = btns[t[0]], on = t[0] === cur;
+          x.b.classList.toggle("on", on);
+          x.b.setAttribute("aria-selected", on ? "true" : "false");
+          x.n.textContent = counts[t[0]] ? String(counts[t[0]]) : "";
+        });
+      },
+      // a task that went to another tab: that tab says so for a moment
+      nudge: function (k) {
+        var b = btns[k] && btns[k].b;
+        if (!b) return;
+        b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge");
+      }
+    };
+  }
+
   function isOnce(w) {
     return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
   }
@@ -9855,7 +9925,14 @@
       b.addEventListener("click", function () { mineOnly = m[0] === "mine"; render(); });
       mineBar.appendChild(b);
     });
-    panel.appendChild(mineBar);
+    // 1.8: beside it, Next 7 days | This month | Later
+    var whenTab = "week", whenWas = null;
+    var whenTabs = makeWhenTabs(function (k) { whenTab = k; render(); });
+    whenTabsOf[config.id] = { get: function () { return whenTab; }, set: function (k) { whenTab = k; render(); } };
+    var filters = el("div", "list-filters");
+    filters.appendChild(mineBar);
+    filters.appendChild(whenTabs.el);
+    panel.appendChild(filters);
     // a shared list that takes nothing new for now says why (1.3), and
     // (1.7) when a plan would open it, has the button to the plans
     var pausedLine = el("div", "team-paused");
@@ -9870,26 +9947,6 @@
     panel.appendChild(pausedLine);
     var activeList = el("ul", "task-list");
     panel.appendChild(activeList);
-
-    // 1.8: the list is the next 7 days (and what has no date, or is late);
-    // what is further off waits, folded, below it: later this month, and later
-    function makeFold(label, kind) {
-      var f = { open: false, sec: el("div", "completed-section later-section " + kind) };
-      var tg = el("button", "completed-toggle");
-      tg.type = "button";
-      tg.appendChild(el("span", "arrow", "\u25b6"));
-      tg.appendChild(el("span", null, label));
-      f.badge = el("span", "count-badge", "0");
-      tg.appendChild(f.badge);
-      f.sec.appendChild(tg);
-      f.ul = el("ul", "later-list");
-      f.sec.appendChild(f.ul);
-      panel.appendChild(f.sec);
-      tg.addEventListener("click", function () { f.open = !f.open; render(); });
-      return f;
-    }
-    var monthFold = makeFold("Later this month", "month"), laterFold = makeFold("Later", "far");
-    var bucketWas = null, lastAddedId = null;
 
     // Completed drawer
     var completedSection = el("div", "completed-section");
@@ -9983,7 +10040,6 @@
       usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
       dueInput.value = "";
-      lastAddedId = task.id;
       smartWaved = "";
       smart = null;
       addLen = null;
@@ -10006,6 +10062,12 @@
           (lengthNote(task) ? ", " + lengthNote(task) : "") +
           (read.rep ? ", " + repLabel(read.rep) : "") +
           " \u2014 read from \u201c" + read.phrase + "\u201d");
+      }
+      // 1.8: it went to another tab: that tab says so
+      var wentTo = whenHome(task.due);
+      if (!whenFits(task.due, whenTab)) {
+        whenTabs.nudge(wentTo);
+        flashStatus(TF("Added to \u201c{1}\u201d.", { 1: T(whenLabel(wentTo)) }));
       }
       if (quiet !== true) addInput.focus();
     }
@@ -10445,38 +10507,32 @@
         return 0;
       });
 
-      // the next 7 days (today and six more), the rest of this month, later
-      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
-      var soonEnd = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7).getTime();
-      var monthEnd = new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime();
-      var soon = [], thisMonth = [], later = [], bucketNow = {};
+      // 1.8: the tab shows the next 7 days, this month, or all; the rest are
+      // drawn too, put away, so search finds them
+      var counts = { week: 0, month: 0, all: 0 }, fitsNow = {}, movedTo = "";
       active.forEach(function (t) {
-        var b = !t.due || t.due < soonEnd ? "soon" : t.due < monthEnd ? "month" : "far";
-        (b === "soon" ? soon : b === "month" ? thisMonth : later).push(t);
-        bucketNow[t.id] = b;
-        // a task given a date further off (typed, or changed here) opens the fold it went into
-        if (b !== "soon" && bucketWas && (bucketWas[t.id] === "soon" || (!bucketWas[t.id] && t.id === lastAddedId))) {
-          (b === "month" ? monthFold : laterFold).open = true;
-        }
+        whenCount(counts, t.due);
+        fitsNow[t.id] = whenFits(t.due, whenTab);
+        // a task given a date this tab does not show (changed here): the tab that does says so
+        if (whenWas && whenWas.tab === whenTab && whenWas.fits[t.id] && !fitsNow[t.id]) movedTo = whenHome(t.due);
       });
-      bucketWas = bucketNow;
-      lastAddedId = null;
+      whenWas = { tab: whenTab, fits: fitsNow };
+      whenTabs.paint(whenTab, counts);
+      whenTabs.el.style.display = active.length || whenTab !== "week" ? "" : "none";
+      filters.style.display = mineBar.style.display === "none" && whenTabs.el.style.display === "none" ? "none" : "";
+      if (movedTo) { whenTabs.nudge(movedTo); flashStatus(TF("Now under \u201c{1}\u201d.", { 1: T(whenLabel(movedTo)) })); }
 
       activeList.textContent = "";
-      if (soon.length === 0) {
-        activeList.appendChild(el("li", "empty-state", active.length ? "Nothing in the next 7 days."
-          : mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above."));
-      } else {
-        soon.forEach(function (task) { activeList.appendChild(buildRow(task)); });
+      if (!counts[whenTab]) {
+        activeList.appendChild(el("li", "empty-state", !active.length
+          ? (mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above.")
+          : whenTab === "week" ? "Nothing in the next 7 days." : "Nothing due this month."));
       }
-      [[monthFold, thisMonth], [laterFold, later]].forEach(function (p) {
-        var f = p[0], rows = p[1];
-        f.ul.textContent = "";
-        rows.forEach(function (task) { f.ul.appendChild(buildRow(task)); });
-        f.badge.textContent = String(rows.length);
-        if (!rows.length) f.open = false;
-        f.sec.classList.toggle("open", f.open);
-        f.sec.style.display = rows.length ? "" : "none";
+      active.forEach(function (task) {
+        var row = buildRow(task);
+        row.dataset.when = whenHome(task.due);
+        if (!fitsNow[task.id]) row.classList.add("when-off");
+        activeList.appendChild(row);
       });
 
       completedList.textContent = "";
@@ -10591,7 +10647,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-1447";
+  var BUILD = "2026-12-17-1541";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -12220,6 +12276,14 @@
     }
     document.addEventListener("do-plan-limit", function (e) { if (e.detail === "runs") drawLimit(true); });
 
+    // 1.8: Next 7 days | This month | Later, as in the lists
+    var whenTab = "week";
+    var whenTabs = makeWhenTabs(function (k) { whenTab = k; render(); });
+    whenTabsOf.runs = { get: function () { return whenTab; }, set: function (k) { whenTab = k; render(); } };
+    var filters = el("div", "list-filters runs-filters");
+    filters.appendChild(whenTabs.el);
+    panel.appendChild(filters);
+
     var body = el("div", "run-list");
     panel.appendChild(body);
 
@@ -12424,13 +12488,30 @@
       closed.sort(function (a, b) { return (b.closedAt || 0) - (a.closedAt || 0); });
 
       body.textContent = "";
-      var todo = drawRepeating(body, reps, now);
+      var counts = { week: 0, month: 0, all: 0 };
+      var todo = drawRepeating(body, reps, now, whenTab, counts);
       if (!open.length && !reps.length) {
         body.appendChild(el("div", "empty-state visible",
           "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 or one thing on a day ahead, and tick it when it comes."));
       }
-      if (open.length && reps.length) body.appendChild(el("div", "rep-sec", "With steps"));
-      open.forEach(function (w) { body.appendChild(card(w, false)); });
+      var stepsIn = open.filter(function (w) { return whenFits(w.dueAt, whenTab, now); }).length;
+      if (open.length && reps.length) body.appendChild(el("div", "rep-sec" + (stepsIn ? "" : " when-off"), "With steps"));
+      open.forEach(function (w) {
+        var c = card(w, false);
+        c.dataset.when = whenHome(w.dueAt, now);
+        whenCount(counts, w.dueAt, now);
+        if (!whenFits(w.dueAt, whenTab, now)) c.classList.add("when-off");
+        body.appendChild(c);
+      });
+      // 1.8: the tabs, once there is something in them
+      var any = open.length || reps.length;
+      whenTabs.paint(whenTab, counts);
+      filters.style.display = any || whenTab !== "week" ? "" : "none";
+      var finishedHere = (whenTab === "week" || whenTab === "all") && body.querySelector(".rep-sec.is-finished");
+      if (any && !counts[whenTab] && !finishedHere) {
+        body.insertBefore(el("div", "empty-state visible", whenTab === "week" ? "Nothing in the next 7 days."
+          : "Nothing due this month."), body.firstChild);
+      }
 
       closedList.textContent = "";
       closed.forEach(function (w) { closedList.appendChild(card(w, true)); });
@@ -12998,7 +13079,9 @@
   }
 
   // The rows in the column. Returns how many are still to do today or late.
-  function drawRepeating(body, reps, now) {
+  // 1.8: with a tab (week, month, later), the rows of the others are drawn
+  // put away, and counts[tab] is filled in.
+  function drawRepeating(body, reps, now, tab, counts) {
     var groups = { late: [], today: [], soon: [] };
     var ended = reps.filter(function (w) { return repEnded(w, now); });
     reps.forEach(function (w) {
@@ -13010,24 +13093,31 @@
       var rows = groups[g[0]];
       if (!rows.length) return;
       rows.sort(function (a, b) { return a.at - b.at || (a.w.name < b.w.name ? -1 : 1); });
-      var head = el("div", "rep-sec" + (g[0] === "late" ? " is-late" : ""));
+      var inTab = rows.filter(function (r) { return whenFits(r.at, tab, now); }).length;
+      var head = el("div", "rep-sec" + (g[0] === "late" ? " is-late" : "") + (inTab ? "" : " when-off"));
       head.appendChild(el("span", null, g[1]));
-      head.appendChild(el("span", null, String(rows.length)));
+      head.appendChild(el("span", null, String(tab ? inTab : rows.length)));
       body.appendChild(head);
       rows.forEach(function (r) {
         if (!r.done && g[0] !== "soon") todo++;
-        body.appendChild(repRow(r, now));
+        var row = repRow(r, now);
+        row.dataset.when = whenHome(r.at, now);
+        if (counts) whenCount(counts, r.at, now);
+        if (!whenFits(r.at, tab, now)) row.classList.add("when-off");
+        body.appendChild(row);
       });
     });
     // the ones that have run their course, newest end first; still there,
     // with how it went, until somebody deletes them
     if (ended.length) {
       ended.sort(function (a, b) { return a.until < b.until ? 1 : a.until > b.until ? -1 : 0; });
-      var head = el("div", "rep-sec is-finished");
+      // with the next 7 days: they are about now, not later
+      var off = tab && tab !== "week" && tab !== "all";
+      var head = el("div", "rep-sec is-finished" + (off ? " when-off" : ""));
       head.appendChild(el("span", null, "Finished"));
       head.appendChild(el("span", null, String(ended.length)));
       body.appendChild(head);
-      ended.forEach(function (w) { body.appendChild(repFinishedRow(w, now)); });
+      ended.forEach(function (w) { var row = repFinishedRow(w, now); row.dataset.when = "week"; if (off) row.classList.add("when-off"); body.appendChild(row); });
     }
     return todo;
   }
@@ -15958,6 +16048,7 @@
     if (app && app.addListener) app.addListener("appStateChange", function (s) { if (s && s.isActive) setTimeout(calGuideCheck, 600); });
   })();
   var panelReloaders = [];
+  var whenTabsOf = {};         // 1.8: by list (and "runs"): { get, set } its Next 7 days | This month | Later tab
   var panelAdders = {};        // by list: puts a task in it as if typed into its add box (tasks by voice, 1.3)
   var panelSyncers = [];
   var panelsRoot = document.getElementById("panels");
@@ -16724,11 +16815,9 @@
       // toggle re-renders the panel, which detaches this node, and a
       // detached node's closest() is null.
       var trash = sec.classList.contains("trash");
-      // 1.8: or a task further off, folded under Later this month or Later
-      var fold = sec.classList.contains("later-section") ? (sec.classList.contains("month") ? "month" : "far") : "";
       toggle.click();
-      return { listId: listId, trash: trash, fold: fold,
-               label: trash ? "Recently deleted" : fold === "month" ? "Later this month" : fold ? "Later" : "Completed" };
+      return { listId: listId, trash: trash,
+               label: trash ? "Recently deleted" : "Completed" };
     }
 
     // A result takes you somewhere: another list, Today shut, sometimes a
@@ -16760,10 +16849,16 @@
 
     function closeLastDrawer() {
       if (!lastOpened) return false;
+      // 1.8: a result in another tab opened that tab; Back goes to the one before
+      if (lastOpened.whenBack) {
+        var tabs = whenTabsOf[lastOpened.listId], was = lastOpened.whenBack;
+        showUndo(null);
+        if (tabs) tabs.set(was);
+        return !!tabs;
+      }
       var p = panelEl(lastOpened.listId);
-      var sec = p && p.querySelector(lastOpened.trash ? ".completed-section.trash"
-        : lastOpened.fold ? ".later-section." + lastOpened.fold
-        : ".completed-section:not(.trash):not(.later-section)");
+      var sec = p && p.querySelector(lastOpened.trash
+        ? ".completed-section.trash" : ".completed-section:not(.trash)");
       showUndo(null);
       if (!sec || !sec.classList.contains("open")) return false;
       var toggle = sec.querySelector(".completed-toggle");
@@ -16825,6 +16920,15 @@
                  : r.kind === "step" ? "step-id" : "sched-id";
         var node = find(panel, attr, r.id);
         if (!node) { flashStatus("Opened " + r.listTitle + " \u2014 the row has moved."); return; }
+        // 1.8: in another tab (This month, Later): that tab opens
+        var offRow = node.closest(".when-off[data-when]") || (node.classList.contains("when-off") ? node : null);
+        if (offRow && whenTabsOf[r.listId]) {
+          var tabs = whenTabsOf[r.listId], was = tabs.get();
+          tabs.set(offRow.dataset.when);
+          showUndo({ listId: r.listId, whenBack: was, label: whenLabel(offRow.dataset.when) });
+          setTimeout(function () { flash(find(panel, attr, r.id)); }, 90);
+          return;
+        }
         var opened = openDrawerFor(node, r.listId);
         if (opened) {
           // the chip says what happened and undoes it; a status line as well
@@ -19087,7 +19191,7 @@
     }
     function laterNewsPage() {
       return { art: "month", title: "The next 7 days first",
-        body: "Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>." };
+        body: "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>." };
     }
     function ipadNewsPage() {
       return { art: "ipad", title: "Do. on iPad",

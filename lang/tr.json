@@ -1929,9 +1929,14 @@
 "Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Burada henüz bir şey yok. Tekrar tekrar yaptığın bir şey ekle — ilacın, kira, spor salonu — ya da ileriki bir gün için tek bir şey, ve zamanı gelince işaretle.",
 "Once, on a day ahead": "Bir kez, ileriki bir günde",
 "In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "<b>Zamanlanmış görevler</b>de, pasaport yenilemek gibi ileriki bir gündeki tek bir iş için <b>Bir kez</b>i seç. Ya da bir görevin <b>okuna</b> dokunup <b>Zamanlanmış görevler</b>i seç: günü gelene kadar listenin dışında orada bekler.",
-"Later this month": "Bu ay daha sonra",
 "Nothing in the next 7 days.": "Önümüzdeki 7 günde bir şey yok.",
 "Week starts on": "Haftanın ilk günü",
 "The next 7 days first": "Önce önümüzdeki 7 gün",
-"Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Listelerin artık <b>önümüzdeki 7 günü</b> gösteriyor. Daha uzaktaki görevler aşağıda, <b>Bu ay daha sonra</b> ve <b>Sonra</b> altında katlanmış bekler: açmak için dokun. Takvimde de tarihe dokunarak haftanın <b>pazar</b> mı yoksa <b>pazartesi</b> mi başlayacağını seç."
+"Next 7 days": "Önümüzdeki 7 gün",
+"This month": "Bu ay",
+"Now under “{1}”.": "Artık “{1}” altında.",
+"Added to “{1}”.": "“{1}” altına eklendi.",
+"All": "Tümü",
+"Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Listelerin ve planlı görevlerin artık <b>önümüzdeki 7 günle</b> açılıyor. Ekleme kutusunun altındaki sekmeler <b>Bu ay</b> ve <b>Tümü</b> olanları gösterir. Takvimde de tarihe dokunarak haftanın <b>pazar</b> mı yoksa <b>pazartesi</b> mi başlayacağını seç.",
+"Nothing due this month.": "Bu ay yapılacak bir şey yok."
 }

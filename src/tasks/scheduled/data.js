@@ -204,6 +204,72 @@
 
   function isRepeating(w) { return !!w && w.kind === "rep"; }
   // 1.8: a scheduled task that happens once (see newRepeating)
+  // 1.8: tabs that show a list, and Scheduled tasks, by when: the next 7
+  // days (with what is late and what has no date), everything due this
+  // month (the next 7 days among it), or all. Every row is drawn; the ones
+  // not in the tab are put away (.when-off), so search can still find them
+  // and open a tab that shows them.
+  var WHEN_TABS = [["week", "Next 7 days"], ["month", "This month"], ["all", "All"]];
+  // is something due at ts shown under the tab picked?
+  function whenFits(ts, tab, now) {
+    if (!tab || tab === "all") return true;
+    if (tab === "week") return whenOf(ts, now) === "week";
+    if (!ts) return false;
+    var d0 = new Date(now || Date.now());
+    d0.setHours(0, 0, 0, 0);
+    return ts >= d0.getTime() && ts < new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime();
+  }
+  // the first tab that shows it
+  function whenHome(ts, now) {
+    return whenFits(ts, "week", now) ? "week" : whenFits(ts, "month", now) ? "month" : "all";
+  }
+  function whenCount(counts, ts, now) {
+    WHEN_TABS.forEach(function (t) { if (whenFits(ts, t[0], now)) counts[t[0]]++; });
+  }
+  function whenLabel(k) { for (var i = 0; i < WHEN_TABS.length; i++) if (WHEN_TABS[i][0] === k) return WHEN_TABS[i][1]; return k; }
+  function whenOf(ts, now) {
+    if (!ts) return "week";
+    var d0 = new Date(now || Date.now());
+    d0.setHours(0, 0, 0, 0);
+    if (ts < new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7).getTime()) return "week";
+    if (ts < new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime()) return "month";
+    return "later";
+  }
+  function makeWhenTabs(onPick) {
+    var bar = el("div", "when-tabs");
+    bar.setAttribute("role", "tablist");
+    var btns = {};
+    WHEN_TABS.forEach(function (t) {
+      var b = el("button", "team-mine-btn when-tab");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.dataset.when = t[0];
+      b.appendChild(el("span", "when-name", t[1]));
+      var n = el("span", "when-n", "");
+      b.appendChild(n);
+      b.addEventListener("click", function () { onPick(t[0]); });
+      btns[t[0]] = { b: b, n: n };
+      bar.appendChild(b);
+    });
+    return {
+      el: bar,
+      paint: function (cur, counts) {
+        WHEN_TABS.forEach(function (t) {
+          var x = btns[t[0]], on = t[0] === cur;
+          x.b.classList.toggle("on", on);
+          x.b.setAttribute("aria-selected", on ? "true" : "false");
+          x.n.textContent = counts[t[0]] ? String(counts[t[0]]) : "";
+        });
+      },
+      // a task that went to another tab: that tab says so for a moment
+      nudge: function (k) {
+        var b = btns[k] && btns[k].b;
+        if (!b) return;
+        b.classList.remove("nudge"); void b.offsetWidth; b.classList.add("nudge");
+      }
+    };
+  }
+
   function isOnce(w) {
     return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
   }

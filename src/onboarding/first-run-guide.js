@@ -266,7 +266,7 @@
     }
     function laterNewsPage() {
       return { art: "month", title: "The next 7 days first",
-        body: "Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>." };
+        body: "Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>." };
     }
     function ipadNewsPage() {
       return { art: "ipad", title: "Do. on iPad",

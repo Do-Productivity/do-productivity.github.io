@@ -50,16 +50,6 @@
     -webkit-overflow-scrolling: touch;
   }
   .completed-section { min-height: 0; }
-  /* 1.8: tasks further off than the next 7 days, folded under the list */
-  .later-list { list-style: none; display: none; }
-  .later-section.open .later-list {
-    display: block;
-    max-height: min(42vh, 380px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .later-section + .later-section { margin-top: 0; }
   .completed-section .empty-state { display: none; padding: 12px 2px 16px; }
   .completed-section.open .empty-state.visible { display: block; }
 

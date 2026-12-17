@@ -544,7 +544,9 @@
   }
 
   // The rows in the column. Returns how many are still to do today or late.
-  function drawRepeating(body, reps, now) {
+  // 1.8: with a tab (week, month, later), the rows of the others are drawn
+  // put away, and counts[tab] is filled in.
+  function drawRepeating(body, reps, now, tab, counts) {
     var groups = { late: [], today: [], soon: [] };
     var ended = reps.filter(function (w) { return repEnded(w, now); });
     reps.forEach(function (w) {
@@ -556,24 +558,31 @@
       var rows = groups[g[0]];
       if (!rows.length) return;
       rows.sort(function (a, b) { return a.at - b.at || (a.w.name < b.w.name ? -1 : 1); });
-      var head = el("div", "rep-sec" + (g[0] === "late" ? " is-late" : ""));
+      var inTab = rows.filter(function (r) { return whenFits(r.at, tab, now); }).length;
+      var head = el("div", "rep-sec" + (g[0] === "late" ? " is-late" : "") + (inTab ? "" : " when-off"));
       head.appendChild(el("span", null, g[1]));
-      head.appendChild(el("span", null, String(rows.length)));
+      head.appendChild(el("span", null, String(tab ? inTab : rows.length)));
       body.appendChild(head);
       rows.forEach(function (r) {
         if (!r.done && g[0] !== "soon") todo++;
-        body.appendChild(repRow(r, now));
+        var row = repRow(r, now);
+        row.dataset.when = whenHome(r.at, now);
+        if (counts) whenCount(counts, r.at, now);
+        if (!whenFits(r.at, tab, now)) row.classList.add("when-off");
+        body.appendChild(row);
       });
     });
     // the ones that have run their course, newest end first; still there,
     // with how it went, until somebody deletes them
     if (ended.length) {
       ended.sort(function (a, b) { return a.until < b.until ? 1 : a.until > b.until ? -1 : 0; });
-      var head = el("div", "rep-sec is-finished");
+      // with the next 7 days: they are about now, not later
+      var off = tab && tab !== "week" && tab !== "all";
+      var head = el("div", "rep-sec is-finished" + (off ? " when-off" : ""));
       head.appendChild(el("span", null, "Finished"));
       head.appendChild(el("span", null, String(ended.length)));
       body.appendChild(head);
-      ended.forEach(function (w) { body.appendChild(repFinishedRow(w, now)); });
+      ended.forEach(function (w) { var row = repFinishedRow(w, now); row.dataset.when = "week"; if (off) row.classList.add("when-off"); body.appendChild(row); });
     }
     return todo;
   }

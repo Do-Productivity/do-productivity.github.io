@@ -146,6 +146,14 @@
     }
     document.addEventListener("do-plan-limit", function (e) { if (e.detail === "runs") drawLimit(true); });
 
+    // 1.8: Next 7 days | This month | Later, as in the lists
+    var whenTab = "week";
+    var whenTabs = makeWhenTabs(function (k) { whenTab = k; render(); });
+    whenTabsOf.runs = { get: function () { return whenTab; }, set: function (k) { whenTab = k; render(); } };
+    var filters = el("div", "list-filters runs-filters");
+    filters.appendChild(whenTabs.el);
+    panel.appendChild(filters);
+
     var body = el("div", "run-list");
     panel.appendChild(body);
 
@@ -350,13 +358,30 @@
       closed.sort(function (a, b) { return (b.closedAt || 0) - (a.closedAt || 0); });
 
       body.textContent = "";
-      var todo = drawRepeating(body, reps, now);
+      var counts = { week: 0, month: 0, all: 0 };
+      var todo = drawRepeating(body, reps, now, whenTab, counts);
       if (!open.length && !reps.length) {
         body.appendChild(el("div", "empty-state visible",
           "Nothing here yet. Add something you do again and again \u2014 your medication, the rent, the gym \u2014 or one thing on a day ahead, and tick it when it comes."));
       }
-      if (open.length && reps.length) body.appendChild(el("div", "rep-sec", "With steps"));
-      open.forEach(function (w) { body.appendChild(card(w, false)); });
+      var stepsIn = open.filter(function (w) { return whenFits(w.dueAt, whenTab, now); }).length;
+      if (open.length && reps.length) body.appendChild(el("div", "rep-sec" + (stepsIn ? "" : " when-off"), "With steps"));
+      open.forEach(function (w) {
+        var c = card(w, false);
+        c.dataset.when = whenHome(w.dueAt, now);
+        whenCount(counts, w.dueAt, now);
+        if (!whenFits(w.dueAt, whenTab, now)) c.classList.add("when-off");
+        body.appendChild(c);
+      });
+      // 1.8: the tabs, once there is something in them
+      var any = open.length || reps.length;
+      whenTabs.paint(whenTab, counts);
+      filters.style.display = any || whenTab !== "week" ? "" : "none";
+      var finishedHere = (whenTab === "week" || whenTab === "all") && body.querySelector(".rep-sec.is-finished");
+      if (any && !counts[whenTab] && !finishedHere) {
+        body.insertBefore(el("div", "empty-state visible", whenTab === "week" ? "Nothing in the next 7 days."
+          : "Nothing due this month."), body.firstChild);
+      }
 
       closedList.textContent = "";
       closed.forEach(function (w) { closedList.appendChild(card(w, true)); });

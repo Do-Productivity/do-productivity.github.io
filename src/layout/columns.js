@@ -1,4 +1,5 @@
   var panelReloaders = [];
+  var whenTabsOf = {};         // 1.8: by list (and "runs"): { get, set } its Next 7 days | This month | Later tab
   var panelAdders = {};        // by list: puts a task in it as if typed into its add box (tasks by voice, 1.3)
   var panelSyncers = [];
   var panelsRoot = document.getElementById("panels");

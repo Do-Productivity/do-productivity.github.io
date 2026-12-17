@@ -1929,9 +1929,14 @@
 "Nothing here yet. Add something you do again and again — your medication, the rent, the gym — or one thing on a day ahead, and tick it when it comes.": "Rien ici pour l’instant. Ajoutez ce que vous faites encore et encore — vos médicaments, le loyer, la salle de sport — ou une chose pour un jour à venir, et cochez-la le moment venu.",
 "Once, on a day ahead": "Une fois, un jour à venir",
 "In <b>Scheduled tasks</b>, choose <b>Once</b> for one thing on a day ahead, like renewing a passport. Or tap the <b>arrow</b> on a task and pick <b>Scheduled tasks</b>: it waits there, out of your list, until its day.": "Dans <b>Tâches planifiées</b>, choisissez <b>Une fois</b> pour une chose prévue un jour à venir, comme renouveler un passeport. Ou touchez la <b>flèche</b> d’une tâche et choisissez <b>Tâches planifiées</b> : elle y attend, hors de votre liste, jusqu’à son jour.",
-"Later this month": "Plus tard ce mois-ci",
 "Nothing in the next 7 days.": "Rien dans les 7 prochains jours.",
 "Week starts on": "La semaine commence le",
 "The next 7 days first": "D’abord les 7 prochains jours",
-"Your lists now show the <b>next 7 days</b>. Tasks further off wait below, folded under <b>Later this month</b> and <b>Later</b>: tap to open. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Vos listes affichent maintenant les <b>7 prochains jours</b>. Les tâches plus lointaines attendent en dessous, repliées sous <b>Plus tard ce mois-ci</b> et <b>Plus tard</b> : touchez pour ouvrir. Et dans le calendrier, touchez la date pour choisir si votre semaine commence le <b>dimanche</b> ou le <b>lundi</b>."
+"Next 7 days": "7 prochains jours",
+"This month": "Ce mois-ci",
+"Now under “{1}”.": "Maintenant dans « {1} ».",
+"Added to “{1}”.": "Ajoutée à « {1} ».",
+"All": "Tout",
+"Your lists, and Scheduled tasks, now open on the <b>next 7 days</b>. The tabs under the box where you add a task show <b>This month</b> and <b>All</b>. And in the calendar, tap the date to choose whether your week starts on <b>Sunday</b> or <b>Monday</b>.": "Vos listes et vos tâches programmées s’ouvrent maintenant sur les <b>7 prochains jours</b>. Les onglets sous la case d’ajout affichent <b>Ce mois-ci</b> et <b>Tout</b>. Et dans le calendrier, touchez la date pour choisir si votre semaine commence le <b>dimanche</b> ou le <b>lundi</b>.",
+"Nothing due this month.": "Rien de prévu ce mois-ci."
 }

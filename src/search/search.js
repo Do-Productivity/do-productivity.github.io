@@ -223,11 +223,9 @@
       // toggle re-renders the panel, which detaches this node, and a
       // detached node's closest() is null.
       var trash = sec.classList.contains("trash");
-      // 1.8: or a task further off, folded under Later this month or Later
-      var fold = sec.classList.contains("later-section") ? (sec.classList.contains("month") ? "month" : "far") : "";
       toggle.click();
-      return { listId: listId, trash: trash, fold: fold,
-               label: trash ? "Recently deleted" : fold === "month" ? "Later this month" : fold ? "Later" : "Completed" };
+      return { listId: listId, trash: trash,
+               label: trash ? "Recently deleted" : "Completed" };
     }
 
     // A result takes you somewhere: another list, Today shut, sometimes a
@@ -259,10 +257,16 @@
 
     function closeLastDrawer() {
       if (!lastOpened) return false;
+      // 1.8: a result in another tab opened that tab; Back goes to the one before
+      if (lastOpened.whenBack) {
+        var tabs = whenTabsOf[lastOpened.listId], was = lastOpened.whenBack;
+        showUndo(null);
+        if (tabs) tabs.set(was);
+        return !!tabs;
+      }
       var p = panelEl(lastOpened.listId);
-      var sec = p && p.querySelector(lastOpened.trash ? ".completed-section.trash"
-        : lastOpened.fold ? ".later-section." + lastOpened.fold
-        : ".completed-section:not(.trash):not(.later-section)");
+      var sec = p && p.querySelector(lastOpened.trash
+        ? ".completed-section.trash" : ".completed-section:not(.trash)");
       showUndo(null);
       if (!sec || !sec.classList.contains("open")) return false;
       var toggle = sec.querySelector(".completed-toggle");
@@ -324,6 +328,15 @@
                  : r.kind === "step" ? "step-id" : "sched-id";
         var node = find(panel, attr, r.id);
         if (!node) { flashStatus("Opened " + r.listTitle + " \u2014 the row has moved."); return; }
+        // 1.8: in another tab (This month, Later): that tab opens
+        var offRow = node.closest(".when-off[data-when]") || (node.classList.contains("when-off") ? node : null);
+        if (offRow && whenTabsOf[r.listId]) {
+          var tabs = whenTabsOf[r.listId], was = tabs.get();
+          tabs.set(offRow.dataset.when);
+          showUndo({ listId: r.listId, whenBack: was, label: whenLabel(offRow.dataset.when) });
+          setTimeout(function () { flash(find(panel, attr, r.id)); }, 90);
+          return;
+        }
         var opened = openDrawerFor(node, r.listId);
         if (opened) {
           // the chip says what happened and undoes it; a status line as well

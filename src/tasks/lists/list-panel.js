@@ -217,7 +217,14 @@
       b.addEventListener("click", function () { mineOnly = m[0] === "mine"; render(); });
       mineBar.appendChild(b);
     });
-    panel.appendChild(mineBar);
+    // 1.8: beside it, Next 7 days | This month | Later
+    var whenTab = "week", whenWas = null;
+    var whenTabs = makeWhenTabs(function (k) { whenTab = k; render(); });
+    whenTabsOf[config.id] = { get: function () { return whenTab; }, set: function (k) { whenTab = k; render(); } };
+    var filters = el("div", "list-filters");
+    filters.appendChild(mineBar);
+    filters.appendChild(whenTabs.el);
+    panel.appendChild(filters);
     // a shared list that takes nothing new for now says why (1.3), and
     // (1.7) when a plan would open it, has the button to the plans
     var pausedLine = el("div", "team-paused");
@@ -232,26 +239,6 @@
     panel.appendChild(pausedLine);
     var activeList = el("ul", "task-list");
     panel.appendChild(activeList);
-
-    // 1.8: the list is the next 7 days (and what has no date, or is late);
-    // what is further off waits, folded, below it: later this month, and later
-    function makeFold(label, kind) {
-      var f = { open: false, sec: el("div", "completed-section later-section " + kind) };
-      var tg = el("button", "completed-toggle");
-      tg.type = "button";
-      tg.appendChild(el("span", "arrow", "\u25b6"));
-      tg.appendChild(el("span", null, label));
-      f.badge = el("span", "count-badge", "0");
-      tg.appendChild(f.badge);
-      f.sec.appendChild(tg);
-      f.ul = el("ul", "later-list");
-      f.sec.appendChild(f.ul);
-      panel.appendChild(f.sec);
-      tg.addEventListener("click", function () { f.open = !f.open; render(); });
-      return f;
-    }
-    var monthFold = makeFold("Later this month", "month"), laterFold = makeFold("Later", "far");
-    var bucketWas = null, lastAddedId = null;
 
     // Completed drawer
     var completedSection = el("div", "completed-section");
@@ -345,7 +332,6 @@
       usageTaskAdded();      // a count of tasks added today, never the task (1.7)
       addInput.value = "";
       dueInput.value = "";
-      lastAddedId = task.id;
       smartWaved = "";
       smart = null;
       addLen = null;
@@ -368,6 +354,12 @@
           (lengthNote(task) ? ", " + lengthNote(task) : "") +
           (read.rep ? ", " + repLabel(read.rep) : "") +
           " \u2014 read from \u201c" + read.phrase + "\u201d");
+      }
+      // 1.8: it went to another tab: that tab says so
+      var wentTo = whenHome(task.due);
+      if (!whenFits(task.due, whenTab)) {
+        whenTabs.nudge(wentTo);
+        flashStatus(TF("Added to \u201c{1}\u201d.", { 1: T(whenLabel(wentTo)) }));
       }
       if (quiet !== true) addInput.focus();
     }
@@ -807,38 +799,32 @@
         return 0;
       });
 
-      // the next 7 days (today and six more), the rest of this month, later
-      var d0 = new Date(); d0.setHours(0, 0, 0, 0);
-      var soonEnd = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7).getTime();
-      var monthEnd = new Date(d0.getFullYear(), d0.getMonth() + 1, 1).getTime();
-      var soon = [], thisMonth = [], later = [], bucketNow = {};
+      // 1.8: the tab shows the next 7 days, this month, or all; the rest are
+      // drawn too, put away, so search finds them
+      var counts = { week: 0, month: 0, all: 0 }, fitsNow = {}, movedTo = "";
       active.forEach(function (t) {
-        var b = !t.due || t.due < soonEnd ? "soon" : t.due < monthEnd ? "month" : "far";
-        (b === "soon" ? soon : b === "month" ? thisMonth : later).push(t);
-        bucketNow[t.id] = b;
-        // a task given a date further off (typed, or changed here) opens the fold it went into
-        if (b !== "soon" && bucketWas && (bucketWas[t.id] === "soon" || (!bucketWas[t.id] && t.id === lastAddedId))) {
-          (b === "month" ? monthFold : laterFold).open = true;
-        }
+        whenCount(counts, t.due);
+        fitsNow[t.id] = whenFits(t.due, whenTab);
+        // a task given a date this tab does not show (changed here): the tab that does says so
+        if (whenWas && whenWas.tab === whenTab && whenWas.fits[t.id] && !fitsNow[t.id]) movedTo = whenHome(t.due);
       });
-      bucketWas = bucketNow;
-      lastAddedId = null;
+      whenWas = { tab: whenTab, fits: fitsNow };
+      whenTabs.paint(whenTab, counts);
+      whenTabs.el.style.display = active.length || whenTab !== "week" ? "" : "none";
+      filters.style.display = mineBar.style.display === "none" && whenTabs.el.style.display === "none" ? "none" : "";
+      if (movedTo) { whenTabs.nudge(movedTo); flashStatus(TF("Now under \u201c{1}\u201d.", { 1: T(whenLabel(movedTo)) })); }
 
       activeList.textContent = "";
-      if (soon.length === 0) {
-        activeList.appendChild(el("li", "empty-state", active.length ? "Nothing in the next 7 days."
-          : mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above."));
-      } else {
-        soon.forEach(function (task) { activeList.appendChild(buildRow(task)); });
+      if (!counts[whenTab]) {
+        activeList.appendChild(el("li", "empty-state", !active.length
+          ? (mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above.")
+          : whenTab === "week" ? "Nothing in the next 7 days." : "Nothing due this month."));
       }
-      [[monthFold, thisMonth], [laterFold, later]].forEach(function (p) {
-        var f = p[0], rows = p[1];
-        f.ul.textContent = "";
-        rows.forEach(function (task) { f.ul.appendChild(buildRow(task)); });
-        f.badge.textContent = String(rows.length);
-        if (!rows.length) f.open = false;
-        f.sec.classList.toggle("open", f.open);
-        f.sec.style.display = rows.length ? "" : "none";
+      active.forEach(function (task) {
+        var row = buildRow(task);
+        row.dataset.when = whenHome(task.due);
+        if (!fitsNow[task.id]) row.classList.add("when-off");
+        activeList.appendChild(row);
       });
 
       completedList.textContent = "";
