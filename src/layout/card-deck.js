@@ -254,7 +254,7 @@
       var w = fanRoot.clientWidth;
       if (!w) { W = 0; return false; }
       W = w;
-      CW = theme === "fan" ? Math.min(Math.round(W * 0.74), 330) : car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
+      CW = theme === "fan" ? Math.min(Math.round(W * 0.74), 330) : car ? Math.min(Math.round(W * 0.84), 372) : Math.min(W, 430);
       X0 = (W - CW) / 2;
       fanRoot.style.setProperty("--deck-w", CW + "px");
       CH = cards[0].el.offsetHeight;
@@ -277,7 +277,7 @@
           STEP = CW * 0.62;
         } else if (theme === "row") {
           // the open one is more than half the width, with a good piece of the next on both sides
-          RS = clamp(W * 0.58, 196, 262) / CW;
+          RS = clamp(W * 0.66, 222, 300) / CW;   // 0.58 / 196-262 until 17 Dec
           STEP = CW * RS + 9;
           fanRoot.style.setProperty("--gs", RS.toFixed(4));
         }

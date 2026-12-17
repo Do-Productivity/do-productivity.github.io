@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGNXxTuPhjtIFuxTjirLXSdAhsb/zfz30tmoS6USkT8=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2YsxUeSwc7VbN76HhuNLJK2Q93gttY23Gv/dUJ7SPIs=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -3919,7 +3919,7 @@
     @media (max-width: 600px) {
       /* the card is only a way to change list here; the list is the point */
       html.has-pill .fan-card,
-      html.has-pill .card-fan.theme-ios27 .fan-card { height: 112px; padding: 14px 16px; }
+      html.has-pill .card-fan.theme-ios27 .fan-card { height: 136px; padding: 15px 17px; } /* 112 until 17 Dec: bigger, Ahmed's ask */
       /* Spread down the screen, the deck's two buttons stand under the
          pill. As a grid they stay at the bottom, where the grid leaves room. */
       html.has-pill .card-fan:not(.theme-ios27) .deck-foot {
@@ -4013,11 +4013,15 @@
        dimming live here — where each card goes is the script's business,
        exactly as it is for the stack. */
     .style-block { display: block; }
+    /* bigger since 17 Dec (Ahmed: the other styles bigger too, like the Fan) */
     .card-fan.theme-ios27 .fan-card {
-      height: clamp(132px, 42vw, 176px);
+      height: clamp(156px, 50vw, 206px);
       border-radius: 22px;
     }
-    .card-fan.theme-ios27 .fc-title { font-size: clamp(22px, 6.4vw, 28px); }
+    .card-fan.theme-ios27 .fc-title { font-size: clamp(24px, 7vw, 31px); }
+    /* the stack, bigger the same day */
+    .card-fan:not(.theme-ios27) .fan-card { height: clamp(140px, 43vw, 180px); }
+    .card-fan:not(.theme-ios27) .fc-title { font-size: clamp(26px, 7.6vw, 33px); }
     .card-fan.theme-ios27 .fc-title,
     .card-fan.theme-ios27 .fc-count { transition: font-size .26s ease, opacity .18s ease; }
     /* in the grid a card is drawn at about two thirds of its size, so what
@@ -4068,10 +4072,10 @@
     .card-fan.theme-row .fan-grip { display: none; }
     /* the row itself, bigger since 14 Dec (Ahmed: "very small"): names and counts as large as on the other styles */
     .card-fan.theme-row:not(.open) .fan-card { padding: calc(13px / var(--gs, .7)) calc(16px / var(--gs, .7)); border-radius: calc(18px / var(--gs, .7)); }
-    .card-fan.theme-row:not(.open) .fc-title { -webkit-line-clamp: 1; font-size: calc(24px / var(--gs, .7)); }
-    .card-fan.theme-row:not(.open) .fc-count { font-size: calc(14px / var(--gs, .7)); }
+    .card-fan.theme-row:not(.open) .fc-title { -webkit-line-clamp: 1; font-size: calc(27px / var(--gs, .7)); }
+    .card-fan.theme-row:not(.open) .fc-count { font-size: calc(15px / var(--gs, .7)); }
     /* the closed Duo's cards are low: in a row they may be taller */
-    @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-row .fan-card { height: 136px; } }
+    @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-row .fan-card { height: 152px; } }
     /* the hand of cards, bigger since 17 Dec (Ahmed: "bigger so to accomodate the writing"):
        three quarters of the page wide (card-deck.js) and tall enough for the name, what it is for and the count */
     .card-fan.theme-fan .fan-card { height: clamp(142px, 43vw, 180px); }
@@ -4951,14 +4955,16 @@
      row trades a thing you read all day for a thing you notice once. */
   @media (max-width: 600px) and (max-height: 720px) {
     .fan-card {
-      height: clamp(98px, 28vw, 124px);
+      height: clamp(112px, 32vw, 142px);
       padding: clamp(11px, 3.4vw, 15px) clamp(13px, 4vw, 18px);
       border-radius: 15px;
     }
-    .fc-title { font-size: clamp(21px, 6vw, 26px); }
-    .card-fan.theme-ios27 .fan-card { height: clamp(104px, 31vw, 132px); border-radius: 18px; }
+    .fc-title { font-size: clamp(23px, 6.6vw, 29px); }
+    .card-fan.theme-ios27 .fan-card { height: clamp(120px, 36vw, 152px); border-radius: 18px; }
+    .card-fan:not(.theme-ios27) .fan-card { height: clamp(118px, 34vw, 148px); }
+    .card-fan:not(.theme-ios27) .fc-title { font-size: clamp(23px, 6.6vw, 29px); }
     .card-fan.theme-fan .fan-card { height: clamp(128px, 38vw, 156px); }
-    .card-fan.theme-ios27 .fc-title { font-size: clamp(20px, 5.6vw, 24px); }
+    .card-fan.theme-ios27 .fc-title { font-size: clamp(22px, 6.2vw, 27px); }
     .card-fan.theme-ios27.open .fc-title { font-size: clamp(27px, 7.8vw, 33px); }
     .fc-sub { margin-top: 3px; }
     .task-row { padding: 11px 0; }
@@ -10446,7 +10452,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-1327";
+  var BUILD = "2026-12-17-1333";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -17372,7 +17378,7 @@
       var w = fanRoot.clientWidth;
       if (!w) { W = 0; return false; }
       W = w;
-      CW = theme === "fan" ? Math.min(Math.round(W * 0.74), 330) : car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
+      CW = theme === "fan" ? Math.min(Math.round(W * 0.74), 330) : car ? Math.min(Math.round(W * 0.84), 372) : Math.min(W, 430);
       X0 = (W - CW) / 2;
       fanRoot.style.setProperty("--deck-w", CW + "px");
       CH = cards[0].el.offsetHeight;
@@ -17395,7 +17401,7 @@
           STEP = CW * 0.62;
         } else if (theme === "row") {
           // the open one is more than half the width, with a good piece of the next on both sides
-          RS = clamp(W * 0.58, 196, 262) / CW;
+          RS = clamp(W * 0.66, 222, 300) / CW;   // 0.58 / 196-262 until 17 Dec
           STEP = CW * RS + 9;
           fanRoot.style.setProperty("--gs", RS.toFixed(4));
         }

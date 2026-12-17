@@ -488,7 +488,7 @@
     @media (max-width: 600px) {
       /* the card is only a way to change list here; the list is the point */
       html.has-pill .fan-card,
-      html.has-pill .card-fan.theme-ios27 .fan-card { height: 112px; padding: 14px 16px; }
+      html.has-pill .card-fan.theme-ios27 .fan-card { height: 136px; padding: 15px 17px; } /* 112 until 17 Dec: bigger, Ahmed's ask */
       /* Spread down the screen, the deck's two buttons stand under the
          pill. As a grid they stay at the bottom, where the grid leaves room. */
       html.has-pill .card-fan:not(.theme-ios27) .deck-foot {
@@ -582,11 +582,15 @@
        dimming live here — where each card goes is the script's business,
        exactly as it is for the stack. */
     .style-block { display: block; }
+    /* bigger since 17 Dec (Ahmed: the other styles bigger too, like the Fan) */
     .card-fan.theme-ios27 .fan-card {
-      height: clamp(132px, 42vw, 176px);
+      height: clamp(156px, 50vw, 206px);
       border-radius: 22px;
     }
-    .card-fan.theme-ios27 .fc-title { font-size: clamp(22px, 6.4vw, 28px); }
+    .card-fan.theme-ios27 .fc-title { font-size: clamp(24px, 7vw, 31px); }
+    /* the stack, bigger the same day */
+    .card-fan:not(.theme-ios27) .fan-card { height: clamp(140px, 43vw, 180px); }
+    .card-fan:not(.theme-ios27) .fc-title { font-size: clamp(26px, 7.6vw, 33px); }
     .card-fan.theme-ios27 .fc-title,
     .card-fan.theme-ios27 .fc-count { transition: font-size .26s ease, opacity .18s ease; }
     /* in the grid a card is drawn at about two thirds of its size, so what
@@ -637,10 +641,10 @@
     .card-fan.theme-row .fan-grip { display: none; }
     /* the row itself, bigger since 14 Dec (Ahmed: "very small"): names and counts as large as on the other styles */
     .card-fan.theme-row:not(.open) .fan-card { padding: calc(13px / var(--gs, .7)) calc(16px / var(--gs, .7)); border-radius: calc(18px / var(--gs, .7)); }
-    .card-fan.theme-row:not(.open) .fc-title { -webkit-line-clamp: 1; font-size: calc(24px / var(--gs, .7)); }
-    .card-fan.theme-row:not(.open) .fc-count { font-size: calc(14px / var(--gs, .7)); }
+    .card-fan.theme-row:not(.open) .fc-title { -webkit-line-clamp: 1; font-size: calc(27px / var(--gs, .7)); }
+    .card-fan.theme-row:not(.open) .fc-count { font-size: calc(15px / var(--gs, .7)); }
     /* the closed Duo's cards are low: in a row they may be taller */
-    @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-row .fan-card { height: 136px; } }
+    @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-row .fan-card { height: 152px; } }
     /* the hand of cards, bigger since 17 Dec (Ahmed: "bigger so to accomodate the writing"):
        three quarters of the page wide (card-deck.js) and tall enough for the name, what it is for and the count */
     .card-fan.theme-fan .fan-card { height: clamp(142px, 43vw, 180px); }
