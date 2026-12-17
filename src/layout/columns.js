@@ -211,10 +211,14 @@
     var gap = parseFloat(cs.columnGap || cs.gap || "") || 12;
     var fit = function (g) { return Math.floor((w - (n - 1) * g) / n); };
     var ideal = fit(gap);
-    if (n > 1 && ideal < 300) {
+    // 320, not 300, since 1.8: the 13-inch iPads held sideways (307px
+    // columns) put "Scheduled tasks." on two lines at the full-size title
+    if (n > 1 && ideal < 320) {
       panelsRoot.classList.add("narrow");
       gap = Math.min(gap, 20); ideal = fit(gap);
-      if (ideal < 240) {
+      // 280, not 240, since 1.8: at 277px (an iPad Pro 11 held sideways)
+      // the narrow step's 27px title pushed "Scheduled tasks." onto two lines
+      if (ideal < 280) {
         panelsRoot.classList.remove("narrow");
         panelsRoot.classList.add("tight");
         gap = Math.min(gap, 14); ideal = fit(gap);
@@ -248,6 +252,31 @@
       if (refit) return;
       refit = requestAnimationFrame(function () { refit = null; fitPanelTracks(); });
     }).observe(panelsRoot, { childList: true });
+    // 1.8: a column that is already there but shown or hidden later (the
+    // page's own classes arrive after the first fit) counts too. On an iPad
+    // Pro 11 held sideways the first fit saw three of the four columns, so
+    // the four kept the large titles and the add box read "What needs d".
+    // Only a change in how many columns show, or in the room they share,
+    // refits; the classes fitPanelTracks sets itself do not start it again.
+    var lastFit = "";
+    var fitSig = function () {
+      return panelsRoot.clientWidth + ":" + [].filter.call(panelsRoot.children, function (p) {
+        return p.classList.contains("panel") && getComputedStyle(p).display !== "none";
+      }).length;
+    };
+    var refitIfChanged = function () {
+      if (refit) return;
+      refit = requestAnimationFrame(function () {
+        refit = null;
+        var s = fitSig();
+        if (s !== lastFit) { lastFit = s; fitPanelTracks(); }
+      });
+    };
+    lastFit = fitSig();
+    var shown = new MutationObserver(refitIfChanged);
+    shown.observe(panelsRoot, { attributes: true, subtree: true, attributeFilter: ["class", "style"] });
+    shown.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    shown.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   }
   // a list added or removed changes which tile is the odd one out
   if (window.MutationObserver) new MutationObserver(function () { applyListVisibility(); }).observe(panelsRoot, { childList: true });

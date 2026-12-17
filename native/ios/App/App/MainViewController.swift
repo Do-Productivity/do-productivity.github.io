@@ -72,7 +72,12 @@ class MainViewController: CAPBridgeViewController {
     private func reportOcclusion(force: Bool) {
         guard let web = webView else { return }
         var reach: CGFloat = 0, depth: CGFloat = 0
-        if #available(iOS 27.1, *) {
+        // The pill is the Duo's (an iPhone). An iPad held sideways reports a
+        // thin strip down its right edge as reserved too (32pt by the whole
+        // height on the 13-inch); taken for the pill, it sent the toolbar into
+        // a column below the bottom of the screen, so Menu could not be reached.
+        let isPad = traitCollection.userInterfaceIdiom == .pad
+        if #available(iOS 27.1, *), !isPad {
             let bounds = web.bounds
             for region in web.reservedRegions(kind: .occlusion) where region.isActive {
                 let frame = region.frame.intersection(bounds)
