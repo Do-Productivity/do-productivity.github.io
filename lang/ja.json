@@ -1915,5 +1915,6 @@
 "Arrange cards": "カードを並べ替え",
 "Arrange & pin": "並べ替えと固定",
 "Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "カードを上下にドラッグして移動します。しおりをタップすると一番上か一番下に固定できます。",
-"Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom.": "カードを長押ししてから上下にドラッグします。しおりをタップすると一番上か一番下に固定できます。"
+"Hold a card, then drag it up or down. Tap its bookmark to pin it where it is.": "カードを長押ししてから上下にドラッグします。しおりをタップすると今の位置に固定できます。",
+"Pinned here": "ここに固定"
 }

@@ -254,7 +254,7 @@
       var w = fanRoot.clientWidth;
       if (!w) { W = 0; return false; }
       W = w;
-      CW = theme === "fan" ? Math.min(Math.round(W * 0.6), 270) : car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
+      CW = theme === "fan" ? Math.min(Math.round(W * 0.74), 330) : car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
       X0 = (W - CW) / 2;
       fanRoot.style.setProperty("--deck-w", CW + "px");
       CH = cards[0].el.offsetHeight;
@@ -1014,7 +1014,7 @@
       press = hit ? hit._id : null;
       if (press !== null) { retarget(); kick(); }
       // 1.8: held still on a card, it opens the Arrange screen: move the
-      // cards, pin one to the top or the bottom (Ahmed, 16 Dec 2026)
+      // cards, pin one where it is (Ahmed, 16 and 17 Dec 2026)
       if (hit) {
         var held = g;
         held.hold = setTimeout(function () {

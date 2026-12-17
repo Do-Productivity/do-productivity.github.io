@@ -641,8 +641,11 @@
     .card-fan.theme-row:not(.open) .fc-count { font-size: calc(14px / var(--gs, .7)); }
     /* the closed Duo's cards are low: in a row they may be taller */
     @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-row .fan-card { height: 136px; } }
-    .card-fan.theme-fan .fan-card { height: clamp(118px, 35vw, 146px); }
-    .card-fan.theme-fan:not(.open) .fc-title { font-size: 25px; }
+    /* the hand of cards, bigger since 17 Dec (Ahmed: "bigger so to accomodate the writing"):
+       three quarters of the page wide (card-deck.js) and tall enough for the name, what it is for and the count */
+    .card-fan.theme-fan .fan-card { height: clamp(142px, 43vw, 180px); }
+    .card-fan.theme-fan:not(.open) .fc-title { font-size: 27px; }
+    @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-fan .fan-card { height: 140px; } }
     .card-fan.theme-ios27 .fc-count { max-width: 100%; }
     .card-fan.theme-fan.open:not(.tight) .fc-title,
     .card-fan.theme-row.open:not(.tight) .fc-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1915,5 +1915,6 @@
 "Arrange cards": "카드 정렬",
 "Arrange & pin": "정렬 및 고정",
 "Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "카드를 위아래로 끌어 옮기세요. 책갈피를 탭하면 맨 위나 맨 아래에 고정돼요.",
-"Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom.": "카드를 길게 누른 다음 위아래로 끌어 보세요. 책갈피를 탭하면 맨 위나 맨 아래에 고정돼요."
+"Hold a card, then drag it up or down. Tap its bookmark to pin it where it is.": "카드를 길게 누른 다음 위아래로 끌어 보세요. 책갈피를 탭하면 지금 자리에 고정돼요.",
+"Pinned here": "여기에 고정됨"
 }

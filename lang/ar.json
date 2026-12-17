@@ -1915,5 +1915,6 @@
 "Arrange cards": "ترتيب البطاقات",
 "Arrange & pin": "ترتيب وتثبيت",
 "Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "اسحب البطاقة لأعلى أو لأسفل لنقلها. اضغط على علامتها لتثبيتها في الأعلى أو الأسفل.",
-"Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom.": "اضغط مطولاً على البطاقة ثم اسحبها لأعلى أو لأسفل. اضغط على علامتها لتثبيتها في الأعلى أو الأسفل."
+"Hold a card, then drag it up or down. Tap its bookmark to pin it where it is.": "اضغط مطولاً على البطاقة ثم اسحبها لأعلى أو لأسفل. اضغط على علامتها لتثبيتها في مكانها.",
+"Pinned here": "مثبتة هنا"
 }

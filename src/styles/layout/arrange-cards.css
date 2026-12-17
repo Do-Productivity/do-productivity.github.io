@@ -53,7 +53,7 @@
   .ar-card.pinned .ar-sub { font-weight: 700; letter-spacing: .6px; opacity: .95; }
   .ar-list.tight .ar-name { font-size: 19px; }
   .ar-list.tight .ar-sub { display: none; }
-  /* the bookmark: a faint outline to tap, burgundy once pinned */
+  /* the bookmark: faint until tapped, burgundy once the card is pinned where it is */
   .ar-pin {
     position: absolute; top: 0; right: 6px; width: 54px; height: 100%;
     border: none; background: transparent; padding: 0; cursor: pointer;
@@ -68,20 +68,5 @@
     width: 26px; height: min(46px, 75%); background: #7d1f30;
     clip-path: none; box-shadow: 0 2px 5px rgba(0, 0, 0, .32);
   }
-  .ar-menu {
-    position: absolute; top: calc(100% - 8px); right: 10px; z-index: 8;
-    display: flex; flex-direction: column; min-width: 170px;
-    background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
-    box-shadow: 0 12px 26px -8px rgba(var(--shade-rgb), .5); overflow: hidden;
-  }
-  .ar-card.menu-open { z-index: 6; }
-  .ar-menu.up { top: auto; bottom: calc(100% - 8px); }
-  .ar-menu button {
-    border: none; background: transparent; cursor: pointer; text-align: left;
-    padding: 13px 15px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink);
-  }
-  .ar-menu button + button { border-top: 1px solid var(--rule); }
-  .ar-menu button.on { color: #7d1f30; }
-  .ar-menu button.on::after { content: "  \2713"; }
   body.arranging { overflow: hidden; }
   .fan-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

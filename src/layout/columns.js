@@ -23,23 +23,62 @@
   var PANEL_META = {};
 
   // ── Pinned lists (1.8) ───────────────────────────────────
-  // Any card can be pinned to the top or the bottom of the deck (and of the
-  // columns), and a pinned card wears a burgundy bookmark (Ahmed, 16 Dec
-  // 2026). Pins are kept in the order they are shown. Kept on this device,
-  // like the cards style. Set in the Arrange screen (arrange-cards.js).
+  // A card is pinned or it is not, and a pinned card stays in the place it
+  // was dragged to: other cards being moved, and lists made or removed
+  // later, go round it (Ahmed, 17 Dec 2026 — before that a pin sent a card
+  // to the top or the bottom). It wears a burgundy bookmark. A place is
+  // kept as how far it is from the top and from the bottom, and counted
+  // from the nearer end, so the first card stays first and the last stays
+  // last when the number of cards changes. Kept on this device, like the
+  // cards style. Set in the Arrange screen (arrange-cards.js).
   var PINS_KEY = "dia_todo_pins_v1";
   function loadPins() {
     function ids(a) { return Array.isArray(a) ? a.filter(function (s) { return typeof s === "string"; }) : []; }
+    var out = { at: {}, top: [], bottom: [] };
     try {
       var v = JSON.parse(localStorage.getItem(PINS_KEY) || "{}") || {};
-      return { top: ids(v.top), bottom: ids(v.bottom) };
-    } catch (e) { return { top: [], bottom: [] }; }
+      if (v.at && typeof v.at === "object") {
+        Object.keys(v.at).forEach(function (id) {
+          var a = v.at[id];
+          if (Array.isArray(a) && a[0] >= 0 && a[1] >= 0) out.at[id] = [Math.floor(a[0]), Math.floor(a[1])];
+        });
+      } else {
+        // pins from before 17 Dec: to the top or the bottom
+        out.top = ids(v.top); out.bottom = ids(v.bottom);
+      }
+    } catch (e) {}
+    return out;
   }
   function pinOf(id) {
     var p = loadPins();
-    return p.top.indexOf(id) >= 0 ? "top" : p.bottom.indexOf(id) >= 0 ? "bottom" : "";
+    return p.at[id] || p.top.indexOf(id) >= 0 || p.bottom.indexOf(id) >= 0 ? "pin" : "";
   }
-  function pinsSignature() { var p = loadPins(); return p.top.join(",") + "|" + p.bottom.join(","); }
+  function pinsSignature() { var p = loadPins(); return JSON.stringify(p.at) + "|" + p.top.join(",") + "|" + p.bottom.join(","); }
+  // Where each pinned card is, for keeping: [from the top, from the bottom].
+  function pinPlaces(ids, pinned) {
+    var at = {}, n = ids.length;
+    ids.forEach(function (id, i) { if (pinned.indexOf(id) >= 0) at[id] = [i, n - 1 - i]; });
+    return at;
+  }
+  // The cards in order, with every pinned one put back in its place and
+  // the others going round them in the order they came.
+  function holdPins(order, at) {
+    var n = order.length, slots = new Array(n), want = [];
+    order.forEach(function (id) {
+      var a = at[id];
+      if (a) want.push({ id: id, i: Math.max(0, Math.min(n - 1, a[1] < a[0] ? n - 1 - a[1] : a[0])) });
+    });
+    want.sort(function (p, q) { return p.i - q.i; });
+    want.forEach(function (w) {
+      var i = w.i;
+      while (i < n && slots[i]) i++;
+      if (i >= n) { i = w.i; while (i >= 0 && slots[i]) i--; }
+      if (i >= 0) slots[i] = w.id;
+    });
+    var rest = order.filter(function (id) { return slots.indexOf(id) < 0; }), k = 0;
+    for (var i = 0; i < n; i++) if (!slots[i]) slots[i] = rest[k++];
+    return slots;
+  }
   // The order the cards were arranged in (1.8), by holding one and dragging.
   // Lists made later are slotted in where they would have come anyway.
   var ORDER_KEY = "dia_todo_order_v1";
@@ -51,10 +90,10 @@
   }
   // Kept the moment it changes; the deck and the columns are only dealt
   // again when the Arrange screen closes, so a drag never waits on them.
-  function storeArrangement(ids, pins) {
+  function storeArrangement(ids, pinned) {
     try {
       localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
-      localStorage.setItem(PINS_KEY, JSON.stringify({ top: pins.top, bottom: pins.bottom }));
+      localStorage.setItem(PINS_KEY, JSON.stringify({ at: pinPlaces(ids, pinned) }));
     } catch (e) {}
   }
   function applyArrangement() {
@@ -126,13 +165,19 @@
       });
       PANEL_IDS = out;
     }
-    // pinned cards to the ends
+    // pinned cards back in their places
     var pins = loadPins();
-    var tops = pins.top.filter(function (id) { return PANEL_META[id]; });
-    var bots = pins.bottom.filter(function (id) { return PANEL_META[id]; });
-    PANEL_IDS = tops.concat(PANEL_IDS.filter(function (id) {
-      return tops.indexOf(id) === -1 && bots.indexOf(id) === -1;
-    }), bots);
+    if (pins.top.length || pins.bottom.length) {
+      // pins from before 17 Dec went to the ends: they are pinned there now
+      var tops = pins.top.filter(function (id) { return PANEL_META[id]; });
+      var bots = pins.bottom.filter(function (id) { return PANEL_META[id]; });
+      PANEL_IDS = tops.concat(PANEL_IDS.filter(function (id) {
+        return tops.indexOf(id) === -1 && bots.indexOf(id) === -1;
+      }), bots);
+      storeArrangement(PANEL_IDS, tops.concat(bots));
+    } else {
+      PANEL_IDS = holdPins(PANEL_IDS, pins.at);
+    }
     orderPanels();
   }
   rebuildPanelIndex();

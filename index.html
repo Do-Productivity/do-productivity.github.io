@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S2IbBVPYVbTsCbpuERfPKUjKyqHcxiMDFoy24/V0mtg=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6FsopRLt8cCmjuYAVfsVq02Nc2Bm3zXeabAv23bdcks=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -2775,7 +2775,7 @@
   .ar-card.pinned .ar-sub { font-weight: 700; letter-spacing: .6px; opacity: .95; }
   .ar-list.tight .ar-name { font-size: 19px; }
   .ar-list.tight .ar-sub { display: none; }
-  /* the bookmark: a faint outline to tap, burgundy once pinned */
+  /* the bookmark: faint until tapped, burgundy once the card is pinned where it is */
   .ar-pin {
     position: absolute; top: 0; right: 6px; width: 54px; height: 100%;
     border: none; background: transparent; padding: 0; cursor: pointer;
@@ -2790,21 +2790,6 @@
     width: 26px; height: min(46px, 75%); background: #7d1f30;
     clip-path: none; box-shadow: 0 2px 5px rgba(0, 0, 0, .32);
   }
-  .ar-menu {
-    position: absolute; top: calc(100% - 8px); right: 10px; z-index: 8;
-    display: flex; flex-direction: column; min-width: 170px;
-    background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
-    box-shadow: 0 12px 26px -8px rgba(var(--shade-rgb), .5); overflow: hidden;
-  }
-  .ar-card.menu-open { z-index: 6; }
-  .ar-menu.up { top: auto; bottom: calc(100% - 8px); }
-  .ar-menu button {
-    border: none; background: transparent; cursor: pointer; text-align: left;
-    padding: 13px 15px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink);
-  }
-  .ar-menu button + button { border-top: 1px solid var(--rule); }
-  .ar-menu button.on { color: #7d1f30; }
-  .ar-menu button.on::after { content: "  \2713"; }
   body.arranging { overflow: hidden; }
   .fan-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   /* ── Export modal ────────────────────────── */
@@ -4087,8 +4072,11 @@
     .card-fan.theme-row:not(.open) .fc-count { font-size: calc(14px / var(--gs, .7)); }
     /* the closed Duo's cards are low: in a row they may be taller */
     @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-row .fan-card { height: 136px; } }
-    .card-fan.theme-fan .fan-card { height: clamp(118px, 35vw, 146px); }
-    .card-fan.theme-fan:not(.open) .fc-title { font-size: 25px; }
+    /* the hand of cards, bigger since 17 Dec (Ahmed: "bigger so to accomodate the writing"):
+       three quarters of the page wide (card-deck.js) and tall enough for the name, what it is for and the count */
+    .card-fan.theme-fan .fan-card { height: clamp(142px, 43vw, 180px); }
+    .card-fan.theme-fan:not(.open) .fc-title { font-size: 27px; }
+    @media (max-width: 600px) { html.has-pill .card-fan.theme-ios27.theme-fan .fan-card { height: 140px; } }
     .card-fan.theme-ios27 .fc-count { max-width: 100%; }
     .card-fan.theme-fan.open:not(.tight) .fc-title,
     .card-fan.theme-row.open:not(.tight) .fc-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4969,6 +4957,7 @@
     }
     .fc-title { font-size: clamp(21px, 6vw, 26px); }
     .card-fan.theme-ios27 .fan-card { height: clamp(104px, 31vw, 132px); border-radius: 18px; }
+    .card-fan.theme-fan .fan-card { height: clamp(128px, 38vw, 156px); }
     .card-fan.theme-ios27 .fc-title { font-size: clamp(20px, 5.6vw, 24px); }
     .card-fan.theme-ios27.open .fc-title { font-size: clamp(27px, 7.8vw, 33px); }
     .fc-sub { margin-top: 3px; }
@@ -10453,7 +10442,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-16-1725";
+  var BUILD = "2026-12-17-1044";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -15716,23 +15705,62 @@
   var PANEL_META = {};
 
   // ── Pinned lists (1.8) ───────────────────────────────────
-  // Any card can be pinned to the top or the bottom of the deck (and of the
-  // columns), and a pinned card wears a burgundy bookmark (Ahmed, 16 Dec
-  // 2026). Pins are kept in the order they are shown. Kept on this device,
-  // like the cards style. Set in the Arrange screen (arrange-cards.js).
+  // A card is pinned or it is not, and a pinned card stays in the place it
+  // was dragged to: other cards being moved, and lists made or removed
+  // later, go round it (Ahmed, 17 Dec 2026 — before that a pin sent a card
+  // to the top or the bottom). It wears a burgundy bookmark. A place is
+  // kept as how far it is from the top and from the bottom, and counted
+  // from the nearer end, so the first card stays first and the last stays
+  // last when the number of cards changes. Kept on this device, like the
+  // cards style. Set in the Arrange screen (arrange-cards.js).
   var PINS_KEY = "dia_todo_pins_v1";
   function loadPins() {
     function ids(a) { return Array.isArray(a) ? a.filter(function (s) { return typeof s === "string"; }) : []; }
+    var out = { at: {}, top: [], bottom: [] };
     try {
       var v = JSON.parse(localStorage.getItem(PINS_KEY) || "{}") || {};
-      return { top: ids(v.top), bottom: ids(v.bottom) };
-    } catch (e) { return { top: [], bottom: [] }; }
+      if (v.at && typeof v.at === "object") {
+        Object.keys(v.at).forEach(function (id) {
+          var a = v.at[id];
+          if (Array.isArray(a) && a[0] >= 0 && a[1] >= 0) out.at[id] = [Math.floor(a[0]), Math.floor(a[1])];
+        });
+      } else {
+        // pins from before 17 Dec: to the top or the bottom
+        out.top = ids(v.top); out.bottom = ids(v.bottom);
+      }
+    } catch (e) {}
+    return out;
   }
   function pinOf(id) {
     var p = loadPins();
-    return p.top.indexOf(id) >= 0 ? "top" : p.bottom.indexOf(id) >= 0 ? "bottom" : "";
+    return p.at[id] || p.top.indexOf(id) >= 0 || p.bottom.indexOf(id) >= 0 ? "pin" : "";
   }
-  function pinsSignature() { var p = loadPins(); return p.top.join(",") + "|" + p.bottom.join(","); }
+  function pinsSignature() { var p = loadPins(); return JSON.stringify(p.at) + "|" + p.top.join(",") + "|" + p.bottom.join(","); }
+  // Where each pinned card is, for keeping: [from the top, from the bottom].
+  function pinPlaces(ids, pinned) {
+    var at = {}, n = ids.length;
+    ids.forEach(function (id, i) { if (pinned.indexOf(id) >= 0) at[id] = [i, n - 1 - i]; });
+    return at;
+  }
+  // The cards in order, with every pinned one put back in its place and
+  // the others going round them in the order they came.
+  function holdPins(order, at) {
+    var n = order.length, slots = new Array(n), want = [];
+    order.forEach(function (id) {
+      var a = at[id];
+      if (a) want.push({ id: id, i: Math.max(0, Math.min(n - 1, a[1] < a[0] ? n - 1 - a[1] : a[0])) });
+    });
+    want.sort(function (p, q) { return p.i - q.i; });
+    want.forEach(function (w) {
+      var i = w.i;
+      while (i < n && slots[i]) i++;
+      if (i >= n) { i = w.i; while (i >= 0 && slots[i]) i--; }
+      if (i >= 0) slots[i] = w.id;
+    });
+    var rest = order.filter(function (id) { return slots.indexOf(id) < 0; }), k = 0;
+    for (var i = 0; i < n; i++) if (!slots[i]) slots[i] = rest[k++];
+    return slots;
+  }
   // The order the cards were arranged in (1.8), by holding one and dragging.
   // Lists made later are slotted in where they would have come anyway.
   var ORDER_KEY = "dia_todo_order_v1";
@@ -15744,10 +15772,10 @@
   }
   // Kept the moment it changes; the deck and the columns are only dealt
   // again when the Arrange screen closes, so a drag never waits on them.
-  function storeArrangement(ids, pins) {
+  function storeArrangement(ids, pinned) {
     try {
       localStorage.setItem(ORDER_KEY, JSON.stringify(ids));
-      localStorage.setItem(PINS_KEY, JSON.stringify({ top: pins.top, bottom: pins.bottom }));
+      localStorage.setItem(PINS_KEY, JSON.stringify({ at: pinPlaces(ids, pinned) }));
     } catch (e) {}
   }
   function applyArrangement() {
@@ -15819,13 +15847,19 @@
       });
       PANEL_IDS = out;
     }
-    // pinned cards to the ends
+    // pinned cards back in their places
     var pins = loadPins();
-    var tops = pins.top.filter(function (id) { return PANEL_META[id]; });
-    var bots = pins.bottom.filter(function (id) { return PANEL_META[id]; });
-    PANEL_IDS = tops.concat(PANEL_IDS.filter(function (id) {
-      return tops.indexOf(id) === -1 && bots.indexOf(id) === -1;
-    }), bots);
+    if (pins.top.length || pins.bottom.length) {
+      // pins from before 17 Dec went to the ends: they are pinned there now
+      var tops = pins.top.filter(function (id) { return PANEL_META[id]; });
+      var bots = pins.bottom.filter(function (id) { return PANEL_META[id]; });
+      PANEL_IDS = tops.concat(PANEL_IDS.filter(function (id) {
+        return tops.indexOf(id) === -1 && bots.indexOf(id) === -1;
+      }), bots);
+      storeArrangement(PANEL_IDS, tops.concat(bots));
+    } else {
+      PANEL_IDS = holdPins(PANEL_IDS, pins.at);
+    }
     orderPanels();
   }
   rebuildPanelIndex();
@@ -17305,7 +17339,7 @@
       var w = fanRoot.clientWidth;
       if (!w) { W = 0; return false; }
       W = w;
-      CW = theme === "fan" ? Math.min(Math.round(W * 0.6), 270) : car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
+      CW = theme === "fan" ? Math.min(Math.round(W * 0.74), 330) : car ? Math.min(Math.round(W * 0.76), 340) : Math.min(W, 430);
       X0 = (W - CW) / 2;
       fanRoot.style.setProperty("--deck-w", CW + "px");
       CH = cards[0].el.offsetHeight;
@@ -18065,7 +18099,7 @@
       press = hit ? hit._id : null;
       if (press !== null) { retarget(); kick(); }
       // 1.8: held still on a card, it opens the Arrange screen: move the
-      // cards, pin one to the top or the bottom (Ahmed, 16 Dec 2026)
+      // cards, pin one where it is (Ahmed, 16 and 17 Dec 2026)
       if (hit) {
         var held = g;
         held.hold = setTimeout(function () {
@@ -20479,8 +20513,10 @@
   // ── Arranging the cards (1.8) ────────────────────────────
   // Hold a card in the deck (or tap "Arrange & pin" in Colours & more) and
   // the cards are laid out one under the other, in their own colours, to be
-  // put in any order and pinned to the top or the bottom with the bookmark
-  // in their corner (Ahmed, 16 Dec 2026). Pinned cards stay at their end.
+  // put in any order by hand. The bookmark in a card's corner pins it, or
+  // lets it go: a pinned card stays in the place it was dragged to, and the
+  // others go round it (Ahmed, 17 Dec 2026: "choose pin or not ... the pin
+  // option pin it to the location the user moves it to").
   //
   // Lessons from his Duo: Done is a wide button at the foot, clear of the
   // screen's edges (unfolded, the status column runs down the right side,
@@ -20500,7 +20536,7 @@
       return n;
     }
     var ids = PANEL_IDS.slice();
-    var pins = loadPins();
+    var pinned = ids.filter(function (id) { return pinOf(id); });
     var dirty = false;
 
     var ov = mk("div", "arrange");
@@ -20510,7 +20546,7 @@
     var ttl = mk("span", "ar-title", "Arrange cards");
     ttl.appendChild(mk("span", "ar-dot", "."));
     head.appendChild(ttl);
-    head.appendChild(mk("div", "ar-hint", "Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom."));
+    head.appendChild(mk("div", "ar-hint", "Hold a card, then drag it up or down. Tap its bookmark to pin it where it is."));
     ov.appendChild(head);
     var list = mk("div", "ar-list");
     ov.appendChild(list);
@@ -20524,23 +20560,34 @@
     void ov.offsetWidth;                 // laid out first, so it fades in
     ov.classList.add("show");
 
-    function pinned(id) { return pins.top.indexOf(id) >= 0 ? "top" : pins.bottom.indexOf(id) >= 0 ? "bottom" : ""; }
-
-    // pinned cards to their ends, the pins kept in the order they are shown
-    function settle() {
-      var tops = ids.filter(function (id) { return pins.top.indexOf(id) >= 0; });
-      var bots = ids.filter(function (id) { return pins.bottom.indexOf(id) >= 0; });
-      ids = tops.concat(ids.filter(function (id) { return tops.indexOf(id) < 0 && bots.indexOf(id) < 0; }), bots);
-      pins = { top: tops, bottom: bots };
-    }
+    function isPinned(id) { return pinned.indexOf(id) >= 0; }
     function keep() {
-      settle();
-      storeArrangement(ids, pins);
+      storeArrangement(ids, pinned);
       dirty = true;
     }
-
-    function closeMenus() {
-      [].forEach.call(list.querySelectorAll(".ar-menu"), function (m) { m.parentNode.classList.remove("menu-open"); m.remove(); });
+    // The order after card `id` is dropped on place `to`. The other pinned
+    // cards keep their places and the rest go round them. A pinned card
+    // dropped on another pinned card's place changes places with it; a card
+    // that is not pinned lands on the free place nearest to where it was let go.
+    function moved(id, to) {
+      var n = ids.length, from = ids.indexOf(id), slots = new Array(n);
+      ids.forEach(function (x, i) { if (x !== id && isPinned(x)) slots[i] = x; });
+      if (slots[to]) {
+        if (isPinned(id)) { slots[from] = slots[to]; slots[to] = null; }
+        else {
+          var best = -1;
+          for (var i = 0; i < n; i++) {
+            if (slots[i]) continue;
+            if (best < 0 || Math.abs(i - to) < Math.abs(best - to) ||
+              (Math.abs(i - to) === Math.abs(best - to) && Math.abs(i - from) < Math.abs(best - from))) best = i;
+          }
+          to = best;
+        }
+      }
+      slots[to] = id;
+      var rest = ids.filter(function (x) { return slots.indexOf(x) < 0; }), k = 0;
+      for (var j = 0; j < n; j++) if (!slots[j]) slots[j] = rest[k++];
+      return slots;
     }
 
     // as tall as fits, so every card can be seen without scrolling
@@ -20558,50 +20605,31 @@
         var meta = PANEL_META[id];
         if (!meta) return;
         var t = tint(meta.tint);
-        var card = mk("div", "ar-card" + (pinned(id) ? " pinned" : ""));
+        var on = isPinned(id);
+        var card = mk("div", "ar-card" + (on ? " pinned" : ""));
         card.style.setProperty("--ca", t.a);
         card.style.setProperty("--cb", t.b);
         card._id = id;
         var name = mk("span", "ar-name", meta.title);
         name.appendChild(mk("span", "ar-ndot", "."));
         card.appendChild(name);
-        var where = pinned(id);
-        card.appendChild(mk("span", "ar-sub", where ? (where === "top" ? "Pinned to the top" : "Pinned to the bottom") : meta.sub));
+        var sub = mk("span", "ar-sub", on ? "Pinned here" : meta.sub);
+        card.appendChild(sub);
         var pb = mk("button", "ar-pin");
-        pb.setAttribute("aria-label", where ? (where === "top" ? "Pinned to the top" : "Pinned to the bottom") : "Pin");
+        pb.setAttribute("aria-label", on ? "Unpin" : "Pin");
+        pb.setAttribute("aria-pressed", on ? "true" : "false");
+        // one tap pins the card where it is, another lets it go
         pb.addEventListener("click", function (e) {
           e.stopPropagation();
-          var had = card.querySelector(".ar-menu");
-          closeMenus();
-          if (had) return;
-          var menu = mk("div", "ar-menu");
-          [["top", "Pin to top"], ["bottom", "Pin to bottom"], ["", "Unpin"]].forEach(function (o) {
-            if (o[0] === "" && !where) return;
-            var b = mk("button", o[0] === where ? "on" : "", o[1]);
-            b.addEventListener("click", function (ev) {
-              ev.stopPropagation();
-              haptic("LIGHT");
-              pins.top = pins.top.filter(function (x) { return x !== id; });
-              pins.bottom = pins.bottom.filter(function (x) { return x !== id; });
-              ids = ids.filter(function (x) { return x !== id; });
-              if (o[0] === "top") { pins.top.unshift(id); ids.unshift(id); }
-              else if (o[0] === "bottom") { pins.bottom.push(id); ids.push(id); }
-              else {
-                // unpinned: it stays near where it was, just past the pinned ones
-                var lastTop = 0;
-                ids.forEach(function (x, i) { if (pins.top.indexOf(x) >= 0) lastTop = i + 1; });
-                ids.splice(lastTop, 0, id);
-              }
-              keep();
-              draw();
-            });
-            menu.appendChild(b);
-          });
-          card.appendChild(menu);
-          card.classList.add("menu-open");     // above the card under it
-          // the menu opens upwards when there is no room under the card
-          var lr = list.getBoundingClientRect(), mr = menu.getBoundingClientRect();
-          if (mr.bottom > lr.bottom) menu.classList.add("up");
+          var now = !isPinned(id);
+          pinned = pinned.filter(function (x) { return x !== id; });
+          if (now) pinned.push(id);
+          haptic(now ? "MEDIUM" : "LIGHT");
+          card.classList.toggle("pinned", now);
+          sub.textContent = now ? "Pinned here" : meta.sub;
+          pb.setAttribute("aria-label", now ? "Unpin" : "Pin");
+          pb.setAttribute("aria-pressed", now ? "true" : "false");
+          keep();
         });
         card.appendChild(pb);
         if (id === focusId) card.classList.add("focus");
@@ -20617,15 +20645,14 @@
     // A touch becomes a drag only after it has been held still for a
     // moment; before that it is the list's to scroll. A mouse drags at once.
     var drag = null, pending = null, raf = 0;
-    function onControl(t) { return t.closest && t.closest(".ar-pin, .ar-menu"); }
+    function onControl(t) { return t.closest && t.closest(".ar-pin"); }
 
     function begin(card, y) {
-      closeMenus();
       var cards = [].slice.call(list.querySelectorAll(".ar-card"));
       var from = cards.indexOf(card);
       if (from < 0) return;
       var slot = cards.length > 1 ? cards[1].offsetTop - cards[0].offsetTop : card.offsetHeight;
-      drag = { card: card, cards: cards, from: from, to: from, y0: y, y: y, slot: slot, scroll0: list.scrollTop };
+      drag = { card: card, cards: cards, from: from, to: from, land: from, after: null, y0: y, y: y, slot: slot, scroll0: list.scrollTop };
       card.classList.add("lifted");
       list.classList.add("dragging");
       haptic("MEDIUM");
@@ -20645,11 +20672,13 @@
       if (to !== drag.to) {
         drag.to = to;
         haptic("LIGHT");
+        // every other card slides to where it would be if this one were let go now
+        var after = moved(drag.card._id, to);
+        drag.after = after;
+        drag.land = after.indexOf(drag.card._id);
         drag.cards.forEach(function (c, i) {
           if (c === drag.card) return;
-          var shift = 0;
-          if (drag.from < to && i > drag.from && i <= to) shift = -drag.slot;
-          if (drag.from > to && i < drag.from && i >= to) shift = drag.slot;
+          var shift = (after.indexOf(c._id) - i) * drag.slot;
           c.style.transform = shift ? "translate3d(0," + shift + "px,0)" : "";
         });
       }
@@ -20663,20 +20692,19 @@
       // it glides into its place, and only then is the list put in order
       d.card.classList.remove("lifted");
       d.card.classList.add("landing");
-      d.card.style.transform = "translate3d(0," + (d.to - d.from) * d.slot + "px,0)";
+      d.card.style.transform = "translate3d(0," + (d.land - d.from) * d.slot + "px,0)";
       setTimeout(function () {
         list.classList.add("still");
         d.cards.forEach(function (c) { c.style.transform = ""; });
         d.card.classList.remove("landing");
         list.classList.remove("dragging");
-        if (d.to !== d.from) {
-          var moving = d.card._id;
-          ids = ids.filter(function (x) { return x !== moving; });
-          ids.splice(d.to, 0, moving);
-          var before = ids.join(",");
+        if (d.after && d.after.join(",") !== ids.join(",")) {
+          ids = d.after;
           keep();
-          if (ids.join(",") !== before) draw();          // it tried to pass a pinned card
-          else list.insertBefore(d.card, list.children[d.to + (d.to > d.from ? 1 : 0)] || null);
+          // the cards themselves are put in the new order, none drawn again
+          ids.forEach(function (id) {
+            for (var i = 0; i < d.cards.length; i++) if (d.cards[i]._id === id) { list.appendChild(d.cards[i]); break; }
+          });
         }
         void list.offsetWidth;
         list.classList.remove("still");
@@ -20686,7 +20714,7 @@
     list.addEventListener("touchstart", function (e) {
       if (drag || e.touches.length > 1 || onControl(e.target)) return;
       var card = e.target.closest && e.target.closest(".ar-card");
-      if (!card) { closeMenus(); return; }
+      if (!card) return;
       var t = e.touches[0];
       pending = { card: card, x: t.clientX, y: t.clientY, timer: setTimeout(function () {
         if (pending) { var p = pending; pending = null; begin(p.card, p.y); }
@@ -20709,7 +20737,7 @@
     list.addEventListener("mousedown", function (e) {
       if (e.button !== 0 || drag || onControl(e.target)) return;
       var card = e.target.closest && e.target.closest(".ar-card");
-      if (!card) { closeMenus(); return; }
+      if (!card) return;
       e.preventDefault();
       var y0 = e.clientY, started = false;
       function mm(ev) {

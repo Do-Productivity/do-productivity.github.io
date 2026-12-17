@@ -1,8 +1,10 @@
   // ── Arranging the cards (1.8) ────────────────────────────
   // Hold a card in the deck (or tap "Arrange & pin" in Colours & more) and
   // the cards are laid out one under the other, in their own colours, to be
-  // put in any order and pinned to the top or the bottom with the bookmark
-  // in their corner (Ahmed, 16 Dec 2026). Pinned cards stay at their end.
+  // put in any order by hand. The bookmark in a card's corner pins it, or
+  // lets it go: a pinned card stays in the place it was dragged to, and the
+  // others go round it (Ahmed, 17 Dec 2026: "choose pin or not ... the pin
+  // option pin it to the location the user moves it to").
   //
   // Lessons from his Duo: Done is a wide button at the foot, clear of the
   // screen's edges (unfolded, the status column runs down the right side,
@@ -22,7 +24,7 @@
       return n;
     }
     var ids = PANEL_IDS.slice();
-    var pins = loadPins();
+    var pinned = ids.filter(function (id) { return pinOf(id); });
     var dirty = false;
 
     var ov = mk("div", "arrange");
@@ -32,7 +34,7 @@
     var ttl = mk("span", "ar-title", "Arrange cards");
     ttl.appendChild(mk("span", "ar-dot", "."));
     head.appendChild(ttl);
-    head.appendChild(mk("div", "ar-hint", "Hold a card, then drag it up or down. Tap its bookmark to pin it to the top or the bottom."));
+    head.appendChild(mk("div", "ar-hint", "Hold a card, then drag it up or down. Tap its bookmark to pin it where it is."));
     ov.appendChild(head);
     var list = mk("div", "ar-list");
     ov.appendChild(list);
@@ -46,23 +48,34 @@
     void ov.offsetWidth;                 // laid out first, so it fades in
     ov.classList.add("show");
 
-    function pinned(id) { return pins.top.indexOf(id) >= 0 ? "top" : pins.bottom.indexOf(id) >= 0 ? "bottom" : ""; }
-
-    // pinned cards to their ends, the pins kept in the order they are shown
-    function settle() {
-      var tops = ids.filter(function (id) { return pins.top.indexOf(id) >= 0; });
-      var bots = ids.filter(function (id) { return pins.bottom.indexOf(id) >= 0; });
-      ids = tops.concat(ids.filter(function (id) { return tops.indexOf(id) < 0 && bots.indexOf(id) < 0; }), bots);
-      pins = { top: tops, bottom: bots };
-    }
+    function isPinned(id) { return pinned.indexOf(id) >= 0; }
     function keep() {
-      settle();
-      storeArrangement(ids, pins);
+      storeArrangement(ids, pinned);
       dirty = true;
     }
-
-    function closeMenus() {
-      [].forEach.call(list.querySelectorAll(".ar-menu"), function (m) { m.parentNode.classList.remove("menu-open"); m.remove(); });
+    // The order after card `id` is dropped on place `to`. The other pinned
+    // cards keep their places and the rest go round them. A pinned card
+    // dropped on another pinned card's place changes places with it; a card
+    // that is not pinned lands on the free place nearest to where it was let go.
+    function moved(id, to) {
+      var n = ids.length, from = ids.indexOf(id), slots = new Array(n);
+      ids.forEach(function (x, i) { if (x !== id && isPinned(x)) slots[i] = x; });
+      if (slots[to]) {
+        if (isPinned(id)) { slots[from] = slots[to]; slots[to] = null; }
+        else {
+          var best = -1;
+          for (var i = 0; i < n; i++) {
+            if (slots[i]) continue;
+            if (best < 0 || Math.abs(i - to) < Math.abs(best - to) ||
+              (Math.abs(i - to) === Math.abs(best - to) && Math.abs(i - from) < Math.abs(best - from))) best = i;
+          }
+          to = best;
+        }
+      }
+      slots[to] = id;
+      var rest = ids.filter(function (x) { return slots.indexOf(x) < 0; }), k = 0;
+      for (var j = 0; j < n; j++) if (!slots[j]) slots[j] = rest[k++];
+      return slots;
     }
 
     // as tall as fits, so every card can be seen without scrolling
@@ -80,50 +93,31 @@
         var meta = PANEL_META[id];
         if (!meta) return;
         var t = tint(meta.tint);
-        var card = mk("div", "ar-card" + (pinned(id) ? " pinned" : ""));
+        var on = isPinned(id);
+        var card = mk("div", "ar-card" + (on ? " pinned" : ""));
         card.style.setProperty("--ca", t.a);
         card.style.setProperty("--cb", t.b);
         card._id = id;
         var name = mk("span", "ar-name", meta.title);
         name.appendChild(mk("span", "ar-ndot", "."));
         card.appendChild(name);
-        var where = pinned(id);
-        card.appendChild(mk("span", "ar-sub", where ? (where === "top" ? "Pinned to the top" : "Pinned to the bottom") : meta.sub));
+        var sub = mk("span", "ar-sub", on ? "Pinned here" : meta.sub);
+        card.appendChild(sub);
         var pb = mk("button", "ar-pin");
-        pb.setAttribute("aria-label", where ? (where === "top" ? "Pinned to the top" : "Pinned to the bottom") : "Pin");
+        pb.setAttribute("aria-label", on ? "Unpin" : "Pin");
+        pb.setAttribute("aria-pressed", on ? "true" : "false");
+        // one tap pins the card where it is, another lets it go
         pb.addEventListener("click", function (e) {
           e.stopPropagation();
-          var had = card.querySelector(".ar-menu");
-          closeMenus();
-          if (had) return;
-          var menu = mk("div", "ar-menu");
-          [["top", "Pin to top"], ["bottom", "Pin to bottom"], ["", "Unpin"]].forEach(function (o) {
-            if (o[0] === "" && !where) return;
-            var b = mk("button", o[0] === where ? "on" : "", o[1]);
-            b.addEventListener("click", function (ev) {
-              ev.stopPropagation();
-              haptic("LIGHT");
-              pins.top = pins.top.filter(function (x) { return x !== id; });
-              pins.bottom = pins.bottom.filter(function (x) { return x !== id; });
-              ids = ids.filter(function (x) { return x !== id; });
-              if (o[0] === "top") { pins.top.unshift(id); ids.unshift(id); }
-              else if (o[0] === "bottom") { pins.bottom.push(id); ids.push(id); }
-              else {
-                // unpinned: it stays near where it was, just past the pinned ones
-                var lastTop = 0;
-                ids.forEach(function (x, i) { if (pins.top.indexOf(x) >= 0) lastTop = i + 1; });
-                ids.splice(lastTop, 0, id);
-              }
-              keep();
-              draw();
-            });
-            menu.appendChild(b);
-          });
-          card.appendChild(menu);
-          card.classList.add("menu-open");     // above the card under it
-          // the menu opens upwards when there is no room under the card
-          var lr = list.getBoundingClientRect(), mr = menu.getBoundingClientRect();
-          if (mr.bottom > lr.bottom) menu.classList.add("up");
+          var now = !isPinned(id);
+          pinned = pinned.filter(function (x) { return x !== id; });
+          if (now) pinned.push(id);
+          haptic(now ? "MEDIUM" : "LIGHT");
+          card.classList.toggle("pinned", now);
+          sub.textContent = now ? "Pinned here" : meta.sub;
+          pb.setAttribute("aria-label", now ? "Unpin" : "Pin");
+          pb.setAttribute("aria-pressed", now ? "true" : "false");
+          keep();
         });
         card.appendChild(pb);
         if (id === focusId) card.classList.add("focus");
@@ -139,15 +133,14 @@
     // A touch becomes a drag only after it has been held still for a
     // moment; before that it is the list's to scroll. A mouse drags at once.
     var drag = null, pending = null, raf = 0;
-    function onControl(t) { return t.closest && t.closest(".ar-pin, .ar-menu"); }
+    function onControl(t) { return t.closest && t.closest(".ar-pin"); }
 
     function begin(card, y) {
-      closeMenus();
       var cards = [].slice.call(list.querySelectorAll(".ar-card"));
       var from = cards.indexOf(card);
       if (from < 0) return;
       var slot = cards.length > 1 ? cards[1].offsetTop - cards[0].offsetTop : card.offsetHeight;
-      drag = { card: card, cards: cards, from: from, to: from, y0: y, y: y, slot: slot, scroll0: list.scrollTop };
+      drag = { card: card, cards: cards, from: from, to: from, land: from, after: null, y0: y, y: y, slot: slot, scroll0: list.scrollTop };
       card.classList.add("lifted");
       list.classList.add("dragging");
       haptic("MEDIUM");
@@ -167,11 +160,13 @@
       if (to !== drag.to) {
         drag.to = to;
         haptic("LIGHT");
+        // every other card slides to where it would be if this one were let go now
+        var after = moved(drag.card._id, to);
+        drag.after = after;
+        drag.land = after.indexOf(drag.card._id);
         drag.cards.forEach(function (c, i) {
           if (c === drag.card) return;
-          var shift = 0;
-          if (drag.from < to && i > drag.from && i <= to) shift = -drag.slot;
-          if (drag.from > to && i < drag.from && i >= to) shift = drag.slot;
+          var shift = (after.indexOf(c._id) - i) * drag.slot;
           c.style.transform = shift ? "translate3d(0," + shift + "px,0)" : "";
         });
       }
@@ -185,20 +180,19 @@
       // it glides into its place, and only then is the list put in order
       d.card.classList.remove("lifted");
       d.card.classList.add("landing");
-      d.card.style.transform = "translate3d(0," + (d.to - d.from) * d.slot + "px,0)";
+      d.card.style.transform = "translate3d(0," + (d.land - d.from) * d.slot + "px,0)";
       setTimeout(function () {
         list.classList.add("still");
         d.cards.forEach(function (c) { c.style.transform = ""; });
         d.card.classList.remove("landing");
         list.classList.remove("dragging");
-        if (d.to !== d.from) {
-          var moving = d.card._id;
-          ids = ids.filter(function (x) { return x !== moving; });
-          ids.splice(d.to, 0, moving);
-          var before = ids.join(",");
+        if (d.after && d.after.join(",") !== ids.join(",")) {
+          ids = d.after;
           keep();
-          if (ids.join(",") !== before) draw();          // it tried to pass a pinned card
-          else list.insertBefore(d.card, list.children[d.to + (d.to > d.from ? 1 : 0)] || null);
+          // the cards themselves are put in the new order, none drawn again
+          ids.forEach(function (id) {
+            for (var i = 0; i < d.cards.length; i++) if (d.cards[i]._id === id) { list.appendChild(d.cards[i]); break; }
+          });
         }
         void list.offsetWidth;
         list.classList.remove("still");
@@ -208,7 +202,7 @@
     list.addEventListener("touchstart", function (e) {
       if (drag || e.touches.length > 1 || onControl(e.target)) return;
       var card = e.target.closest && e.target.closest(".ar-card");
-      if (!card) { closeMenus(); return; }
+      if (!card) return;
       var t = e.touches[0];
       pending = { card: card, x: t.clientX, y: t.clientY, timer: setTimeout(function () {
         if (pending) { var p = pending; pending = null; begin(p.card, p.y); }
@@ -231,7 +225,7 @@
     list.addEventListener("mousedown", function (e) {
       if (e.button !== 0 || drag || onControl(e.target)) return;
       var card = e.target.closest && e.target.closest(".ar-card");
-      if (!card) { closeMenus(); return; }
+      if (!card) return;
       e.preventDefault();
       var y0 = e.clientY, started = false;
       function mm(ev) {

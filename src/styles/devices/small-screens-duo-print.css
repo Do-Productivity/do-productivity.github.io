@@ -66,6 +66,7 @@
     }
     .fc-title { font-size: clamp(21px, 6vw, 26px); }
     .card-fan.theme-ios27 .fan-card { height: clamp(104px, 31vw, 132px); border-radius: 18px; }
+    .card-fan.theme-fan .fan-card { height: clamp(128px, 38vw, 156px); }
     .card-fan.theme-ios27 .fc-title { font-size: clamp(20px, 5.6vw, 24px); }
     .card-fan.theme-ios27.open .fc-title { font-size: clamp(27px, 7.8vw, 33px); }
     .fc-sub { margin-top: 3px; }
