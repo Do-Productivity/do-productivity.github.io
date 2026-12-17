@@ -582,7 +582,7 @@ struct PictureCard: View {
                         .font(.footnote).foregroundStyle(Ink.red).padding(.top, 10)
                         .accessibilityIdentifier("share-problem")
                 }
-                Text(WL.t("Kept on this iPhone only."))
+                Text(WL.t(UIDevice.current.userInterfaceIdiom == .pad ? "Kept on this iPad only." : "Kept on this iPhone only."))
                     .font(.footnote).foregroundStyle(Ink.soft).padding(.top, 10)
                 Button { typing = false; model.add() } label: {
                     Text(model.added ? WL.t("Added to Notes") : WL.t("Add to Notes"))

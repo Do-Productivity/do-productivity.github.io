@@ -66,9 +66,9 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Do. uses Face ID to open Private. Your iPhone or iPad checks your face and only tells Do. yes or no.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Do. listens only after you tap the microphone button, and stops when you pause, to turn what you say into a task. The sound is turned into words on this iPhone and is never recorded, kept or sent anywhere.</string>
+	<string>Do. listens only after you tap the microphone button, and stops when you pause, to turn what you say into a task. The sound is turned into words on this iPhone or iPad and is never recorded, kept or sent anywhere.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Do. turns what you say into a task, and asks your iPhone to do it on the device itself. In Do. your voice and your words are not sent to Apple or to anyone else.</string>
+	<string>Do. turns what you say into a task, and asks your iPhone or iPad to do it on the device itself. In Do. your voice and your words are not sent to Apple or to anyone else.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Allow this to let Do. know which ad, if any, brought you here, so we spend less on ads that do not help. Your lists, tasks and notes are never part of this: they stay encrypted and nobody else can read them.</string>
 	<key>SKAdNetworkItems</key>

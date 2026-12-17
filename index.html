@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fXX10CjB42IGGMtLfE3pmrBjO4N334FZUnuQy9DZjbM=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qu7AcdAWpiFqswALM0r7qfau6FYoqSv8WROrb3dURVA=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -6108,8 +6108,34 @@
       return null;
     } finally { L10N_DEPTH--; }
   }
+  // ── the iPad (1.8) ──
+  // The app's own words were written for the iPhone. On an iPad, in every
+  // language, they say iPad instead: "Pictures stay on this iPad", "iPad
+  // Settings". People's own words are never touched (L10N_MINE), and the
+  // iPhone Duo stays the iPhone Duo. Its web view calls itself a Mac with a
+  // touch screen, so that is how an iPad is told apart.
+  var L10N_IPAD = null;
+  function l10nIPad() {
+    if (L10N_IPAD === null) {
+      var ua = navigator.userAgent || "", app = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      L10N_IPAD = app && (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1));
+    }
+    return L10N_IPAD;
+  }
+  // iPhone has back vowels and ends in a consonant, iPad the other way round:
+  // Turkish endings and Korean particles change with it
+  var L10N_TR = { a: "e", "ı": "i", u: "i", o: "ö" };
+  var L10N_KO = { "이": "가", "을": "를", "은": "는", "과": "와", "으로": "로" };
+  function l10nDevice(t) {
+    if (typeof t !== "string" || t.indexOf("iPhone") < 0 || !l10nIPad()) return t;
+    if (LANG === "tr") t = t.replace(/iPhone(['\u2019])([a-z\u0131\u00fc\u00f6\u00e7\u015f\u011f]+)/g, function (all, q, end) {
+      return "iPad" + q + end.replace(/[a\u0131uo]/g, function (v) { return L10N_TR[v]; }); });
+    if (LANG === "ko") t = t.replace(/iPhone(\uC73C\uB85C|[\uC774\uC744\uC740\uACFC])/g, function (all, p) { return "iPad" + L10N_KO[p]; });
+    return t.replace(/iPhone(?! Duo)/g, "iPad");
+  }
   // The words for a piece of English, or the English when there are none.
-  function T(s) {
+  function T(s) { return l10nDevice(l10nWords(s)); }
+  function l10nWords(s) {
     if (!L10N || s == null) return s;
     var k = l10nNorm(s);
     if (!k) return s;
@@ -6133,7 +6159,7 @@
   // The same with parts filled in: TF("{n} days left", { n: 3 }).
   function TF(s, vals) {
     var out = L10N && typeof L10N[s] === "string" ? L10N[s] : s;
-    return out.replace(/\{(_?[A-Za-z0-9]+)\}/g, function (all, n) { return vals && vals[n] != null ? vals[n] : all; });
+    return l10nDevice(out).replace(/\{(_?[A-Za-z0-9]+)\}/g, function (all, n) { return vals && vals[n] != null ? vals[n] : all; });
   }
 
   // ── translating the page as it is drawn ──
@@ -6182,7 +6208,7 @@
       var inline = true;
       for (var i = 0; i < kids.length; i++) if (!L10N_INLINE.test(kids[i].tagName) || kids[i].children.length || kids[i].id) { inline = false; break; }
       if (inline) {
-        var key = l10nNorm(el.innerHTML), whole = L10N[key];
+        var key = l10nNorm(el.innerHTML), whole = L10N ? l10nDevice(L10N[key]) : (l10nIPad() && key.indexOf("iPhone") >= 0 ? l10nDevice(key) : null);
         if (typeof whole === "string") { if (whole !== key) el.innerHTML = whole; return; }
       }
     }
@@ -6192,7 +6218,7 @@
     }
   }
   function l10nStart() {
-    if (!L10N) return;
+    if (!L10N && !l10nIPad()) return;
     l10nEl(document.body);
     new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
@@ -10669,7 +10695,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-2053";
+  var BUILD = "2026-12-17-2237";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -19859,7 +19885,9 @@
         out.push({ id: "columns", page: "coach_cards", label: "your lists",
           target: function () { var b = $("lists-btn"); return visible(b) ? b : $("panels"); },
           title: "Every list side by side",
-          body: "Your lists stand in columns. <b>Tap a list’s name</b> to rename it, and choose which lists show with this button." });
+          // 1.8: an iPad's lists all fit, so there may be no Lists button to point at
+          body: visible($("lists-btn")) ? "Your lists stand in columns. <b>Tap a list’s name</b> to rename it, and choose which lists show with this button."
+                                       : "Your lists stand in columns. <b>Tap a list’s name</b> to rename it." });
       }
       out.push({ id: "today", page: "coach_today", label: "tap Today",
         target: function () { return $("today-btn"); },
@@ -19889,7 +19917,9 @@
             return visible(p) ? p : visible(c) ? c : null;
           },
           title: "A card only you open",
-          body: "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do." });
+          body: typeof privateKind !== "undefined" && privateKind === "touch"
+            ? "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Touch ID</b> and shuts when you leave Do."
+            : "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do." });
       }
       if (typeof notePics === "object" && notePics.available()) {
         out.push({ id: "pics", page: "coach_pics", label: "add a picture",
@@ -20108,7 +20138,8 @@
         else if (roomBelow >= roomAbove) { GAP = Math.max(10, roomBelow - ch); cy = Math.min(r.b + GAP, A.bottom - ch); }
         else { GAP = Math.max(10, roomAbove - ch); cy = Math.max(A.top, r.t - GAP - ch); below = false; }
         // a wide hole beside the rail (the Duo): the card beside it instead of under it
-        if (r.r - r.l < 90 && r.l > innerWidth * 0.6 && innerWidth > 600) {
+        // (1.8: only on the Duo; an iPad's gift and Menu sit in the bar at the top)
+        if (document.documentElement.classList.contains("has-pill") && r.r - r.l < 90 && r.l > innerWidth * 0.6 && innerWidth > 600) {
           cx = Math.max(A.left, r.l - 60 - cw); below = null;
           // the words sit just above the button; the card under them (or over them), never on them
           note.textContent = s.label ? T(s.label) : "";
@@ -20156,6 +20187,7 @@
       }
       // whatever happened above, the words stay whole on the screen
       var cnx = Math.max(8, Math.min(innerWidth - nw - 8, nx)); sx += cnx - nx; nx = cnx;
+      var cny = Math.max(A.top, Math.min(innerHeight - nh - 8, ny)); sy += cny - ny; ny = cny;
       note.style.left = Math.round(nx) + "px"; note.style.top = Math.round(ny) + "px";
       arrowTo(sx, sy, lp, bend);
       if (drawnFor !== at) {

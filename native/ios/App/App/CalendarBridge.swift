@@ -373,7 +373,7 @@ public class CalendarBridgePlugin: CAPPlugin, CAPBridgedPlugin {
                 "calendar": cal.title,
                 // iOS calls the phone's own account "Default"; people know
                 // it by the name the Calendar app shows.
-                "account": cal.source?.sourceType == .local ? "On My iPhone" : (cal.source?.title ?? "")
+                "account": cal.source?.sourceType == .local ? (UIDevice.current.userInterfaceIdiom == .pad ? "On My iPad" : "On My iPhone") : (cal.source?.title ?? "")
             ])
         } catch {
             store.reset()

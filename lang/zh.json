@@ -1951,5 +1951,7 @@
 "‹ Notifications": "‹ 通知",
 "Tap <b>Menu</b>: it is shorter now. <b>Devices and recovery</b> is at the top, to add a device or save your recovery key in one tap. Help, rating Do. and privacy are under <b>Help and feedback</b>.": "轻点<b>菜单</b>：现在更短了。<b>设备与恢复</b>在最上面，轻点一下即可添加设备或保存恢复密钥。帮助、为 Do. 评分和隐私都在<b>帮助与反馈</b>里。",
 "Tap the <b>picture button</b> by <b>Add</b> in a list or in Notes, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the task or the note. Pictures stay on this iPad.": "在列表或备注中轻点<b>添加</b>旁边的<b>图片按钮</b>，或从任何应用把照片或截屏共享到 <b>Do.</b>。收据、停车位置、说明书的那一页，都直接放在任务或备注上。图片只保留在这台 iPad 上。",
-"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b>, <b>Touch ID</b> or your iPad’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "一张新卡片，用来放大门密码、Wi-Fi 密码、储物柜号码。只有用<b>面容 ID</b>、<b>触控 ID</b>或 iPad 密码才能打开，离开 Do. 后会再次锁上。每一行都有自己的<b>拷贝</b>按钮。"
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b>, <b>Touch ID</b> or your iPad’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "一张新卡片，用来放大门密码、Wi-Fi 密码、储物柜号码。只有用<b>面容 ID</b>、<b>触控 ID</b>或 iPad 密码才能打开，离开 Do. 后会再次锁上。每一行都有自己的<b>拷贝</b>按钮。",
+"Your lists stand in columns. <b>Tap a list’s name</b> to rename it.": "你的列表按列排开。<b>点按列表名称</b>可以重命名。",
+"<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Touch ID</b> and shuts when you leave Do.": "<b>私密</b>用来放大门密码、Wi-Fi 密码、储物柜号码。用<b>触控 ID</b>打开，离开 Do. 时自动锁上。"
 }

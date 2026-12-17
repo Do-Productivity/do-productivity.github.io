@@ -87,8 +87,34 @@
       return null;
     } finally { L10N_DEPTH--; }
   }
+  // ── the iPad (1.8) ──
+  // The app's own words were written for the iPhone. On an iPad, in every
+  // language, they say iPad instead: "Pictures stay on this iPad", "iPad
+  // Settings". People's own words are never touched (L10N_MINE), and the
+  // iPhone Duo stays the iPhone Duo. Its web view calls itself a Mac with a
+  // touch screen, so that is how an iPad is told apart.
+  var L10N_IPAD = null;
+  function l10nIPad() {
+    if (L10N_IPAD === null) {
+      var ua = navigator.userAgent || "", app = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      L10N_IPAD = app && (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1));
+    }
+    return L10N_IPAD;
+  }
+  // iPhone has back vowels and ends in a consonant, iPad the other way round:
+  // Turkish endings and Korean particles change with it
+  var L10N_TR = { a: "e", "ı": "i", u: "i", o: "ö" };
+  var L10N_KO = { "이": "가", "을": "를", "은": "는", "과": "와", "으로": "로" };
+  function l10nDevice(t) {
+    if (typeof t !== "string" || t.indexOf("iPhone") < 0 || !l10nIPad()) return t;
+    if (LANG === "tr") t = t.replace(/iPhone(['\u2019])([a-z\u0131\u00fc\u00f6\u00e7\u015f\u011f]+)/g, function (all, q, end) {
+      return "iPad" + q + end.replace(/[a\u0131uo]/g, function (v) { return L10N_TR[v]; }); });
+    if (LANG === "ko") t = t.replace(/iPhone(\uC73C\uB85C|[\uC774\uC744\uC740\uACFC])/g, function (all, p) { return "iPad" + L10N_KO[p]; });
+    return t.replace(/iPhone(?! Duo)/g, "iPad");
+  }
   // The words for a piece of English, or the English when there are none.
-  function T(s) {
+  function T(s) { return l10nDevice(l10nWords(s)); }
+  function l10nWords(s) {
     if (!L10N || s == null) return s;
     var k = l10nNorm(s);
     if (!k) return s;
@@ -112,7 +138,7 @@
   // The same with parts filled in: TF("{n} days left", { n: 3 }).
   function TF(s, vals) {
     var out = L10N && typeof L10N[s] === "string" ? L10N[s] : s;
-    return out.replace(/\{(_?[A-Za-z0-9]+)\}/g, function (all, n) { return vals && vals[n] != null ? vals[n] : all; });
+    return l10nDevice(out).replace(/\{(_?[A-Za-z0-9]+)\}/g, function (all, n) { return vals && vals[n] != null ? vals[n] : all; });
   }
 
   // ── translating the page as it is drawn ──
@@ -161,7 +187,7 @@
       var inline = true;
       for (var i = 0; i < kids.length; i++) if (!L10N_INLINE.test(kids[i].tagName) || kids[i].children.length || kids[i].id) { inline = false; break; }
       if (inline) {
-        var key = l10nNorm(el.innerHTML), whole = L10N[key];
+        var key = l10nNorm(el.innerHTML), whole = L10N ? l10nDevice(L10N[key]) : (l10nIPad() && key.indexOf("iPhone") >= 0 ? l10nDevice(key) : null);
         if (typeof whole === "string") { if (whole !== key) el.innerHTML = whole; return; }
       }
     }
@@ -171,7 +197,7 @@
     }
   }
   function l10nStart() {
-    if (!L10N) return;
+    if (!L10N && !l10nIPad()) return;
     l10nEl(document.body);
     new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {

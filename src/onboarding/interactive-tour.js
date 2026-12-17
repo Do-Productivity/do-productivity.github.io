@@ -121,7 +121,9 @@
         out.push({ id: "columns", page: "coach_cards", label: "your lists",
           target: function () { var b = $("lists-btn"); return visible(b) ? b : $("panels"); },
           title: "Every list side by side",
-          body: "Your lists stand in columns. <b>Tap a list’s name</b> to rename it, and choose which lists show with this button." });
+          // 1.8: an iPad's lists all fit, so there may be no Lists button to point at
+          body: visible($("lists-btn")) ? "Your lists stand in columns. <b>Tap a list’s name</b> to rename it, and choose which lists show with this button."
+                                       : "Your lists stand in columns. <b>Tap a list’s name</b> to rename it." });
       }
       out.push({ id: "today", page: "coach_today", label: "tap Today",
         target: function () { return $("today-btn"); },
@@ -151,7 +153,9 @@
             return visible(p) ? p : visible(c) ? c : null;
           },
           title: "A card only you open",
-          body: "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do." });
+          body: typeof privateKind !== "undefined" && privateKind === "touch"
+            ? "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Touch ID</b> and shuts when you leave Do."
+            : "<b>Private</b> keeps the gate code, the Wi-Fi password, the locker number. It opens with <b>Face ID</b> and shuts when you leave Do." });
       }
       if (typeof notePics === "object" && notePics.available()) {
         out.push({ id: "pics", page: "coach_pics", label: "add a picture",
@@ -370,7 +374,8 @@
         else if (roomBelow >= roomAbove) { GAP = Math.max(10, roomBelow - ch); cy = Math.min(r.b + GAP, A.bottom - ch); }
         else { GAP = Math.max(10, roomAbove - ch); cy = Math.max(A.top, r.t - GAP - ch); below = false; }
         // a wide hole beside the rail (the Duo): the card beside it instead of under it
-        if (r.r - r.l < 90 && r.l > innerWidth * 0.6 && innerWidth > 600) {
+        // (1.8: only on the Duo; an iPad's gift and Menu sit in the bar at the top)
+        if (document.documentElement.classList.contains("has-pill") && r.r - r.l < 90 && r.l > innerWidth * 0.6 && innerWidth > 600) {
           cx = Math.max(A.left, r.l - 60 - cw); below = null;
           // the words sit just above the button; the card under them (or over them), never on them
           note.textContent = s.label ? T(s.label) : "";
@@ -418,6 +423,7 @@
       }
       // whatever happened above, the words stay whole on the screen
       var cnx = Math.max(8, Math.min(innerWidth - nw - 8, nx)); sx += cnx - nx; nx = cnx;
+      var cny = Math.max(A.top, Math.min(innerHeight - nh - 8, ny)); sy += cny - ny; ny = cny;
       note.style.left = Math.round(nx) + "px"; note.style.top = Math.round(ny) + "px";
       arrowTo(sx, sy, lp, bend);
       if (drawnFor !== at) {
