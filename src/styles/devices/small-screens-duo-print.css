@@ -229,6 +229,17 @@
     }
     .panels::-webkit-scrollbar { display: none; }
     .panels > .panel.span-all { grid-column: 1 / -1; }
+    /* 1.8: the rows of pairs share the height evenly; Scheduled tasks, when
+       it is the odd one out across the bottom, takes a smaller share, so the
+       lists above it show more than two tasks (--tile-rows, columns.js) */
+    .panels { grid-template-rows: repeat(var(--tile-rows, 2), minmax(270px, 1fr)); }
+    .panels:has(> .panel.runs.span-all) { grid-auto-rows: minmax(220px, .55fr); }
+  }
+  /* 1.8: an iPad's tiles are 350-500 points wide, room for a task's buttons
+     side by side, as on the iPhone; stacked, each task took 100 points and a
+     list showed two. Narrower windows (Split View) keep them stacked. */
+  @media (min-width: 740px) and (max-width: 1100px) and (orientation: portrait) {
+    .task-actions { flex-direction: row; gap: 2px; }
   }
   /* The same width lying down has no height for rows: two lists fill the
      screen, and the others follow to the right, a swipe away, with the next

@@ -194,6 +194,7 @@
     // where the lists are tiles two across, an odd one out takes the row
     [].forEach.call(panelsRoot.querySelectorAll(".panel.span-all"), function (p) { p.classList.remove("span-all"); });
     if (n % 2) seen[n - 1].classList.add("span-all");
+    panelsRoot.style.setProperty("--tile-rows", String(Math.max(1, Math.floor(n / 2))));
     if (!n) return;
     var w = panelsRoot.clientWidth;
     if (!w) return;
