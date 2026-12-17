@@ -144,10 +144,9 @@
     var VOICE_PAGE = { art: "voice", title: "Say it, and it is on the list",
       body: "Tap the <b>microphone</b> beside the add box and say the task: <b>“Meeting with Sam tomorrow at 5 pm, in Personal”</b>. Do. shows what it understood before adding it. Your voice is turned into words on your iPhone and is not sent anywhere." };
     function canSpeak() { return typeof voiceBridge === "function" && !!voiceBridge(); }
-    // 1.4: a simpler Menu, notifications, one invitation per list, a task
-    // for two, more colours.
+    // 1.8 (17 Dec): the Menu cut to seven rows, Devices and recovery first
     var MENU_PAGE = { art: "menu", title: "A simpler Menu",
-      body: "Tap <b>Menu</b>: <b>Sync</b> and <b>Reminders</b> are switches at the top, and everything else is one tap away, with <b>‹ Menu</b> to come back." };
+      body: "Tap <b>Menu</b>: it is shorter now. <b>Devices and recovery</b> is at the top, to add a device or save your recovery key in one tap. Help, rating Do. and privacy are under <b>Help and feedback</b>." };
     function bellPage() {
       return { art: "bell", title: "Nothing missed",
         body: "The <b>bell</b> beside Menu holds your notifications: a reminder that is due, a task given to you, new tasks in a shared list, someone asking to join yours." +
@@ -245,13 +244,19 @@
         body: "Tap the <b>arrow</b> beside a task to move it to another list. Wherever the free plan stops, Do. now shows <b>what a plan adds</b>. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>. It goes straight to the person who makes Do." };
     }
     // 1.8: Private and pictures live in the iPhone app; the iPad is news to everybody
+    // (the app on an iPad says iPad: its web view calls itself a Mac with a touch screen)
+    function onIPad() { var ua = navigator.userAgent || ""; return inApp() && (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)); }
     function privateNewsPage() {
       return { art: "private", title: "Private: only you open it",
-        body: "A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone\u2019s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button." };
+        body: onIPad()
+          ? "A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b>, <b>Touch ID</b> or your iPad\u2019s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button."
+          : "A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone\u2019s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button." };
     }
     function picsNewsPage() {
       return { art: "pics", title: "Pictures on tasks and notes",
-        body: "Tap the <b>picture button</b> by <b>Add</b> in a list or in Notes, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the task or the note. Pictures stay on this iPhone." };
+        body: onIPad()
+          ? "Tap the <b>picture button</b> by <b>Add</b> in a list or in Notes, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the task or the note. Pictures stay on this iPad."
+          : "Tap the <b>picture button</b> by <b>Add</b> in a list or in Notes, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the task or the note. Pictures stay on this iPhone." };
     }
     // 1.8 (17 Dec): hold a card to arrange, pin one where it is. The cards are a phone's
     function arrangeNewsPage() {
@@ -277,7 +282,8 @@
         body: "Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>." };
     }
     function newsPages() {
-      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [laterNewsPage(), onceNewsPage(), ipadNewsPage(), more18NewsPage()]);
+      // (on an iPad, "Do. on iPad" is no news)
+      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [laterNewsPage(), onceNewsPage(), MENU_PAGE], onIPad() ? [] : [ipadNewsPage()], [more18NewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 

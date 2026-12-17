@@ -874,7 +874,6 @@
 "Tap <b>Share</b> under a list, then <b>Share with people</b>, and send the <b>invitation link</b>. Each person asks to join and you let them in with one tap. Everyone sees the same list, adds to it and gives tasks to each other. It stays encrypted: only its people hold the key.": "点按列表下方的<b>分享</b>，再点<b>与他人共享</b>，然后发送<b>邀请链接</b>。每个人请求加入，你点一下就能让他们进来。大家看到的是同一个列表，可以往里添加内容，也可以互相指派任务。它始终保持加密：只有列表里的人持有密钥。",
 "Invited to someone’s list? Open their link, or use <b>Join a shared list</b> in the <b>Menu</b>. You see the same list as everyone in it, and can add to it, tick things off and give tasks to each other. Starting a shared list is in the iPhone app.": "被邀请加入别人的列表？打开对方的链接，或使用<b>菜单</b>中的<b>加入共享列表</b>。你和列表中的所有人看到的是同一个列表，可以添加内容、勾选事项，也可以互相指派任务。创建共享列表要在 iPhone App 中进行。",
 "Tap the <b>microphone</b> beside the add box and say the task: <b>“Meeting with Sam tomorrow at 5 pm, in Personal”</b>. Do. shows what it understood before adding it. Your voice is turned into words on your iPhone and is not sent anywhere.": "点按添加框旁边的<b>麦克风</b>，说出任务：<b>“明天下午 5 点和 Sam 开会，放在个人里”</b>。Do. 会在添加前显示它理解的内容。你的语音会在 iPhone 上转换为文字，不会发送到任何地方。",
-"Tap <b>Menu</b>: <b>Sync</b> and <b>Reminders</b> are switches at the top, and everything else is one tap away, with <b>‹ Menu</b> to come back.": "点按<b>菜单</b>：<b>同步</b>和<b>提醒</b>是顶部的开关，其余一切都只需点一下，用<b>‹ 菜单</b>即可返回。",
 "The <b>bell</b> beside Menu holds your notifications: a reminder that is due, a task given to you, new tasks in a shared list, someone asking to join yours.": "菜单旁边的<b>铃铛</b>里是你的通知：到期的提醒、分配给你的任务、共享列表中的新任务、有人请求加入你的列表。",
 "The <b>bell</b> beside Menu holds your notifications: a reminder that is due, a task given to you, new tasks in a shared list, someone asking to join yours. The number shows on Do.’s icon too, and goes once you have read them.": "菜单旁边的<b>铃铛</b>里是你的通知：到期的提醒、分配给你的任务、共享列表中的新任务、有人请求加入你的列表。数字也会显示在 Do. 的图标上，读过之后就会消失。",
 "Each shared list has one <b>invitation link</b>. Send it to anyone; each person asks to join and you tap <b>Let in</b> or <b>No</b>. Let in the wrong person? Remove them from the list’s people.": "每个共享列表都有一个<b>邀请链接</b>。可以发给任何人；每个人请求加入，你点按<b>允许加入</b>或<b>拒绝</b>。放错了人？在该列表的成员中把他们移除。",
@@ -1949,5 +1948,8 @@
 "Sync on": "同步已开启",
 "Sync off": "同步已关闭",
 "Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up.": "“设备与恢复”在最上面：在你所有的设备上使用同样的列表，无需账户，无需注册。",
-"‹ Notifications": "‹ 通知"
+"‹ Notifications": "‹ 通知",
+"Tap <b>Menu</b>: it is shorter now. <b>Devices and recovery</b> is at the top, to add a device or save your recovery key in one tap. Help, rating Do. and privacy are under <b>Help and feedback</b>.": "轻点<b>菜单</b>：现在更短了。<b>设备与恢复</b>在最上面，轻点一下即可添加设备或保存恢复密钥。帮助、为 Do. 评分和隐私都在<b>帮助与反馈</b>里。",
+"Tap the <b>picture button</b> by <b>Add</b> in a list or in Notes, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the task or the note. Pictures stay on this iPad.": "在列表或备注中轻点<b>添加</b>旁边的<b>图片按钮</b>，或从任何应用把照片或截屏共享到 <b>Do.</b>。收据、停车位置、说明书的那一页，都直接放在任务或备注上。图片只保留在这台 iPad 上。",
+"A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b>, <b>Touch ID</b> or your iPad’s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button.": "一张新卡片，用来放大门密码、Wi-Fi 密码、储物柜号码。只有用<b>面容 ID</b>、<b>触控 ID</b>或 iPad 密码才能打开，离开 Do. 后会再次锁上。每一行都有自己的<b>拷贝</b>按钮。"
 }
