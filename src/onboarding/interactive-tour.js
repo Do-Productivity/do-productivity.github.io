@@ -155,6 +155,14 @@
           title: "Pictures on your notes",
           body: "In <b>Notes</b>, the picture button adds a photo or a screenshot. You can also share one to <b>Do.</b> from any app." });
       }
+      // 1.8 (17 Dec): the cards can be put in order and pinned; on a phone
+      // the front card is what you hold
+      if (phone()) {
+        out.push({ id: "arrange", page: "coach_arrange", label: "your cards",
+          target: function () { var c = document.querySelector("#card-fan .fan-card.pos-active"); return visible(c) ? c : null; },
+          title: "Put your lists in order",
+          body: "<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place." });
+      }
       if (giftOn()) {
         out.push({ id: "give", page: "coach_give", label: "tap the gift",
           target: function () { return $("gift-btn"); },

@@ -1916,5 +1916,11 @@
 "Arrange & pin": "並べ替えと固定",
 "Drag a card up or down to move it. Tap its bookmark to pin it to the top or the bottom.": "カードを上下にドラッグして移動します。しおりをタップすると一番上か一番下に固定できます。",
 "Hold a card, then drag it up or down. Tap its bookmark to pin it where it is.": "カードを長押ししてから上下にドラッグします。しおりをタップすると今の位置に固定できます。",
-"Pinned here": "ここに固定"
+"Pinned here": "ここに固定",
+"Pictures on tasks and notes": "タスクとメモに画像を",
+"Tap the <b>picture button</b> by <b>Add</b> in a list or in Notes, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the task or the note. Pictures stay on this iPhone.": "リストやメモで<b>追加</b>の横の<b>画像ボタン</b>をタップするか、どのアプリからでも写真やスクリーンショットを<b>Do.</b>に共有できます。レシート、駐車した場所、説明書のページを、そのままタスクやメモに。画像はこのiPhoneにだけ保存されます。",
+"Your cards, in your order": "カードを好きな順番に",
+"<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is.": "<b>カードを長押し</b>してリストを並べ替えましょう。上下にドラッグし、<b>しおり</b>をタップすると今の位置に固定できます。",
+"Put your lists in order": "リストを並べ替える",
+"<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place.": "<b>カードを長押し</b>すると、リストを好きな順番にドラッグできます。そこで<b>しおり</b>をタップすると、その位置に固定されます。"
 }

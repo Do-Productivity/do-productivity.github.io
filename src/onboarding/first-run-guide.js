@@ -250,8 +250,13 @@
         body: "A new card for the gate code, the Wi-Fi password, the locker number. It opens only with <b>Face ID</b> or your iPhone\u2019s passcode, and shuts again when you leave Do. Each line has its own <b>Copy</b> button." };
     }
     function picsNewsPage() {
-      return { art: "pics", title: "Pictures in your notes",
-        body: "Tap the <b>picture button</b> by <b>Add</b>, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the note. Pictures stay on this iPhone." };
+      return { art: "pics", title: "Pictures on tasks and notes",
+        body: "Tap the <b>picture button</b> by <b>Add</b> in a list or in Notes, or share a photo or a screenshot to <b>Do.</b> from any app. The receipt, the parking spot, the page of the manual, right on the task or the note. Pictures stay on this iPhone." };
+    }
+    // 1.8 (17 Dec): hold a card to arrange, pin one where it is. The cards are a phone's
+    function arrangeNewsPage() {
+      return { art: "cards", title: "Your cards, in your order",
+        body: "<b>Hold a card</b> to arrange your lists: drag one up or down, and tap its <b>bookmark</b> to pin it where it is." };
     }
     function ipadNewsPage() {
       return { art: "ipad", title: "Do. on iPad",
@@ -262,7 +267,7 @@
         body: "Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>." };
     }
     function newsPages() {
-      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat([ipadNewsPage(), more18NewsPage()]);
+      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [ipadNewsPage(), more18NewsPage()]);
       return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
     }
 
