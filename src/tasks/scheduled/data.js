@@ -203,6 +203,10 @@
   var REP_LOG_DAYS = 400;
 
   function isRepeating(w) { return !!w && w.kind === "rep"; }
+  // 1.8: a scheduled task that happens once (see newRepeating)
+  function isOnce(w) {
+    return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
+  }
 
   function cleanTimes(arr) {
     var seen = {};
@@ -416,6 +420,10 @@
         if (repDoneAt(w, o.key) && (!first || o.at < first.at)) rows.push({ w: w, key: o.key, at: o.at, done: repDoneAt(w, o.key), state: "today" });
       });
       if (first) rows.push({ w: w, key: first.key, at: first.at, done: 0, state: state(first.at) });
+      // 1.8: a Once ticked before its day stays in sight, ticked, until the day has gone
+      else if (isOnce(w)) repOccurrences(w, w.since || 0, repEndAt(w)).forEach(function (o) {
+        if (!rows.some(function (x) { return x.key === o.key; })) rows.push({ w: w, key: o.key, at: o.at, done: repDoneAt(w, o.key), state: state(o.at) });
+      });
     } else {
       var todays = repOccurrences(w, t0, t1);
       todays.forEach(function (o) {
@@ -551,10 +559,6 @@
       case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
     }
     return "";
-  }
-  // 1.8: a scheduled task that happens once (see newRepeating)
-  function isOnce(w) {
-    return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
   }
   // "Once, on Wed 3 Mar 2027", or how often it comes back
   function ruleLabel(w) {

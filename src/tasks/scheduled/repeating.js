@@ -628,6 +628,8 @@
     circle.addEventListener("click", function () {
       var on = !r.done;
       withScheduled(w.id, function (ws) { repTick(ws, r.key, on); });
+      // 1.8: a one-time task moved from a list ticks its notes, as it would have there
+      if (isOnce(w) && w.from) cascadeNotesToTask(w.from, on);
       if (on) { rateTicked(); refTicked(r.at); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
     });
     row.appendChild(circle);
@@ -661,6 +663,31 @@
       }
     }
     main.appendChild(meta);
+
+    // 1.8: a task moved here from a list brought its pictures and notes
+    if (w.from) {
+      var picKey = "t:" + w.from, pics = notePics.of(picKey);
+      if (pics.length) {
+        var strip = el("div", "note-pics task-pics");
+        pics.forEach(function (p) {
+          var t = el("button", "note-pic");
+          t.style.backgroundImage = 'url("' + p.url + '")';
+          t.title = "Open picture";
+          t.setAttribute("aria-label", "Open picture");
+          t.addEventListener("click", function () { openNotePicture(picKey, p.id, function () { refreshScheduled(); }); });
+          strip.appendChild(t);
+        });
+        main.appendChild(strip);
+      }
+      var its = notesForTask(w.from), open = its.filter(function (n) { return !n.done; }).length;
+      if (its.length) {
+        var nb = el("button", "task-notebtn rep-notebtn", open > 0 ? "\uD83D\uDCDD " + open : "\uD83D\uDCDD \u2713");
+        nb.type = "button";
+        nb.title = open > 0 ? open + (open === 1 ? " open note" : " open notes") + " on this task" : "all notes on this task are done";
+        nb.addEventListener("click", function () { showNotesForTask(w.from); });
+        meta.appendChild(nb);
+      }
+    }
 
     // the last few times, as dots: filled done, open missed
     if (w.miss === "skip") {

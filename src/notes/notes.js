@@ -110,12 +110,18 @@
   function taskById(id) {
     var found = null;
     openTasks().forEach(function (t) { if (t.id === id) found = t; });
+    // 1.8: a task moved to Scheduled tasks keeps its notes, by the id it had
+    if (!found && id) liveScheduled().forEach(function (w) {
+      if (w.from === id) found = { id: id, text: w.name, list: "runs", title: T("Scheduled tasks") };
+    });
     return found;
   }
 
   function refreshNotesUI() {
     noteReloaders.forEach(function (fn) { fn(); });
     taskBadgeRefreshers.forEach(function (fn) { fn(); });
+    // 1.8: a task in Scheduled tasks can have notes and pictures too
+    if (typeof refreshScheduled === "function") refreshScheduled();
   }
 
   // jump to Notes filtered to one task (used by the badge on a task row)

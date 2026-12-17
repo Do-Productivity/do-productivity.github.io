@@ -105,6 +105,8 @@
         taskLists().forEach(function (l) {
           loadTasks(l.storageKey).forEach(function (t) { live[t.id] = true; });
         });
+        // 1.8: and a task moved to Scheduled tasks, whose pictures went with it
+        liveScheduled().forEach(function (w) { if (w.from) live[w.from] = true; });
       } catch (e) { return; }
       try { miss = JSON.parse(localStorage.getItem(MISS)) || {}; } catch (e) { miss = {}; }
       Object.keys(have).forEach(function (k) {

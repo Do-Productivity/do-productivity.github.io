@@ -25,7 +25,7 @@ var box = new Function("store",
   "function liveScheduled() { return store; }\n" +
   slice("// ── Repeating scheduled tasks (1.5)", "var WEEKDAY_SHORT", "the repeating rules") +
   "\nreturn { cleanEvery: cleanEvery, repOccurrences: repOccurrences, repUntilForCount: repUntilForCount," +
-  " repDaysLeft: repDaysLeft, repEnded: repEnded, repDueBetween: repDueBetween, newRepeating: newRepeating, normalizeRepeating: normalizeRepeating };"
+  " repDaysLeft: repDaysLeft, repEnded: repEnded, repDueBetween: repDueBetween, newRepeating: newRepeating, normalizeRepeating: normalizeRepeating, isOnce: isOnce, repRows: repRows, repTick: typeof repTick === 'function' ? repTick : null };"
 )(store);
 
 var fails = 0, n = 0;
@@ -100,6 +100,18 @@ eq("a broken end is dropped, and the count with it", [o2.until, o2.count], [unde
 // the reminders are told nothing after the end
 store.push(abx); abx.id = "a"; abx.name = "abx";
 eq("reminders for the antibiotics in the next month: 7", box.repDueBetween(NOW, NOW + 30 * 864e5).length, 7);
+
+// 1.8: once, on one day, even two years ahead, and never again
+var once = box.newRepeating("Renew my passport", { unit: "year", month: 2, day: 3 }, ["09:00"], "keep", { once: "2028-03-03" });
+eq("once: is one time", box.isOnce(once), true);
+eq("once: falls only on 3 Mar 2028, not on 3 Mar 2027", box.repOccurrences(once, NOW, NOW + 1200 * 864e5).map(function (o) { return o.key; }), ["2028-03-03 09:00"]);
+eq("once: stored as every year, from that day, after 1 time", [once.every.unit, once.until, once.count, new RealDate(once.since).getDate()], ["year", "2028-03-03", 1, 3]);
+var soon = box.newRepeating("Collect the parcel", { unit: "year", month: 11, day: 12 }, ["18:00"], "keep", { once: "2026-12-12" });
+eq("once: coming up before its day", box.repRows(soon, NOW).map(function (r) { return r.state + " " + r.key; }), ["soon 2026-12-12 18:00"]);
+soon.log["2026-12-12 18:00"] = { at: NOW, mt: NOW }; soon.paid = T(2026, 11, 12, 18);
+eq("once: ticked early, it stays in sight, ticked", box.repRows(soon, NOW).map(function (r) { return !!r.done + " " + r.key; }), ["true 2026-12-12 18:00"]);
+eq("once: not finished before its day", box.repEnded(soon, NOW), false);
+eq("once: finished the day after", box.repEnded(soon, T(2026, 11, 13, 9)), true);
 
 console.log("\n" + (n - fails) + " of " + n + " pass");
 process.exit(fails ? 1 : 0);

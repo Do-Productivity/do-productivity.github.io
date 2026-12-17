@@ -192,6 +192,9 @@
   }
   .note-chip.personal { background: var(--red-soft); color: var(--red); }
   .note-chip.business { background: var(--blue-soft); color: var(--blue); }
+  .note-chip.runs { background: rgba(183, 121, 31, .16); color: #a3681a; }   /* 1.8: a task now in Scheduled tasks */
+  .note-group-head.runs { color: #a3681a; }
+  .note-group-head.runs .gbar { background: #b7791f; }
   .note-chip.gone { background: var(--hover); color: var(--ink-faint); }
   .note-date {
     font-family: var(--sans);

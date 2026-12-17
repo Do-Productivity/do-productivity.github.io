@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YQjnuoncA5kc+Eoz2GH/OoZ1qT/XGmh9zx3Exj5ZLgA=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xLU4k5kT4+IHNnCxUkt8Ujb8nmaJLUZ7cscYnMPlx14=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -2075,6 +2075,9 @@
   }
   .note-chip.personal { background: var(--red-soft); color: var(--red); }
   .note-chip.business { background: var(--blue-soft); color: var(--blue); }
+  .note-chip.runs { background: rgba(183, 121, 31, .16); color: #a3681a; }   /* 1.8: a task now in Scheduled tasks */
+  .note-group-head.runs { color: #a3681a; }
+  .note-group-head.runs .gbar { background: #b7791f; }
   .note-chip.gone { background: var(--hover); color: var(--ink-faint); }
   .note-date {
     font-family: var(--sans);
@@ -7974,6 +7977,10 @@
   var REP_LOG_DAYS = 400;
 
   function isRepeating(w) { return !!w && w.kind === "rep"; }
+  // 1.8: a scheduled task that happens once (see newRepeating)
+  function isOnce(w) {
+    return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
+  }
 
   function cleanTimes(arr) {
     var seen = {};
@@ -8187,6 +8194,10 @@
         if (repDoneAt(w, o.key) && (!first || o.at < first.at)) rows.push({ w: w, key: o.key, at: o.at, done: repDoneAt(w, o.key), state: "today" });
       });
       if (first) rows.push({ w: w, key: first.key, at: first.at, done: 0, state: state(first.at) });
+      // 1.8: a Once ticked before its day stays in sight, ticked, until the day has gone
+      else if (isOnce(w)) repOccurrences(w, w.since || 0, repEndAt(w)).forEach(function (o) {
+        if (!rows.some(function (x) { return x.key === o.key; })) rows.push({ w: w, key: o.key, at: o.at, done: repDoneAt(w, o.key), state: state(o.at) });
+      });
     } else {
       var todays = repOccurrences(w, t0, t1);
       todays.forEach(function (o) {
@@ -8322,10 +8333,6 @@
       case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
     }
     return "";
-  }
-  // 1.8: a scheduled task that happens once (see newRepeating)
-  function isOnce(w) {
-    return !!w && w.kind === "rep" && !!w.every && w.every.unit === "year" && w.count === 1 && !!w.until;
   }
   // "Once, on Wed 3 Mar 2027", or how often it comes back
   function ruleLabel(w) {
@@ -10004,6 +10011,7 @@
         outlook(t);                    // its calendar entry goes; the scheduled one has its own
         persist();
         render();
+        refreshNotesUI();              // its notes now name it under Scheduled tasks
         // where it went, in sight: the column is put back if it was put away
         if (!onPhone() && !runsShown()) { localStorage.setItem(RUNS_KEY, "1"); applyRunsVisibility(); }
         flashStatus(TF("Moved to \u201c{list}\u201d.", { list: T("Scheduled tasks") }));
@@ -10516,7 +10524,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-1356";
+  var BUILD = "2026-12-17-1416";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -10878,6 +10886,8 @@
         taskLists().forEach(function (l) {
           loadTasks(l.storageKey).forEach(function (t) { live[t.id] = true; });
         });
+        // 1.8: and a task moved to Scheduled tasks, whose pictures went with it
+        liveScheduled().forEach(function (w) { if (w.from) live[w.from] = true; });
       } catch (e) { return; }
       try { miss = JSON.parse(localStorage.getItem(MISS)) || {}; } catch (e) { miss = {}; }
       Object.keys(have).forEach(function (k) {
@@ -11089,12 +11099,18 @@
   function taskById(id) {
     var found = null;
     openTasks().forEach(function (t) { if (t.id === id) found = t; });
+    // 1.8: a task moved to Scheduled tasks keeps its notes, by the id it had
+    if (!found && id) liveScheduled().forEach(function (w) {
+      if (w.from === id) found = { id: id, text: w.name, list: "runs", title: T("Scheduled tasks") };
+    });
     return found;
   }
 
   function refreshNotesUI() {
     noteReloaders.forEach(function (fn) { fn(); });
     taskBadgeRefreshers.forEach(function (fn) { fn(); });
+    // 1.8: a task in Scheduled tasks can have notes and pictures too
+    if (typeof refreshScheduled === "function") refreshScheduled();
   }
 
   // jump to Notes filtered to one task (used by the badge on a task row)
@@ -12999,6 +13015,8 @@
     circle.addEventListener("click", function () {
       var on = !r.done;
       withScheduled(w.id, function (ws) { repTick(ws, r.key, on); });
+      // 1.8: a one-time task moved from a list ticks its notes, as it would have there
+      if (isOnce(w) && w.from) cascadeNotesToTask(w.from, on);
       if (on) { rateTicked(); refTicked(r.at); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
     });
     row.appendChild(circle);
@@ -13032,6 +13050,31 @@
       }
     }
     main.appendChild(meta);
+
+    // 1.8: a task moved here from a list brought its pictures and notes
+    if (w.from) {
+      var picKey = "t:" + w.from, pics = notePics.of(picKey);
+      if (pics.length) {
+        var strip = el("div", "note-pics task-pics");
+        pics.forEach(function (p) {
+          var t = el("button", "note-pic");
+          t.style.backgroundImage = 'url("' + p.url + '")';
+          t.title = "Open picture";
+          t.setAttribute("aria-label", "Open picture");
+          t.addEventListener("click", function () { openNotePicture(picKey, p.id, function () { refreshScheduled(); }); });
+          strip.appendChild(t);
+        });
+        main.appendChild(strip);
+      }
+      var its = notesForTask(w.from), open = its.filter(function (n) { return !n.done; }).length;
+      if (its.length) {
+        var nb = el("button", "task-notebtn rep-notebtn", open > 0 ? "\uD83D\uDCDD " + open : "\uD83D\uDCDD \u2713");
+        nb.type = "button";
+        nb.title = open > 0 ? open + (open === 1 ? " open note" : " open notes") + " on this task" : "all notes on this task are done";
+        nb.addEventListener("click", function () { showNotesForTask(w.from); });
+        meta.appendChild(nb);
+      }
+    }
 
     // the last few times, as dots: filled done, open missed
     if (w.miss === "skip") {

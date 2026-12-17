@@ -392,6 +392,7 @@
         outlook(t);                    // its calendar entry goes; the scheduled one has its own
         persist();
         render();
+        refreshNotesUI();              // its notes now name it under Scheduled tasks
         // where it went, in sight: the column is put back if it was put away
         if (!onPhone() && !runsShown()) { localStorage.setItem(RUNS_KEY, "1"); applyRunsVisibility(); }
         flashStatus(TF("Moved to \u201c{list}\u201d.", { list: T("Scheduled tasks") }));
