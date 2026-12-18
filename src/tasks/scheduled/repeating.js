@@ -6,7 +6,7 @@
   // every week and every month with a step (see cleanEvery in data.js).
   var REP_OFTEN = [
     ["once", "once", 0, "Once"],   // 1.8: one day, not again (isOnce in data.js)
-    ["day", "day", 0, "Every day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
+    ["day", "day", 0, "Every day"], ["day2", "day", 2, "Every other day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
     ["week", "week", 0, "Every week"], ["week2", "week", 2, "Every 2 weeks"],
     ["month", "month", 0, "Every month"], ["month3", "month", 3, "Every 3 months"], ["month6", "month", 6, "Every 6 months"],
     ["year", "year", 0, "Every year"]
@@ -132,7 +132,7 @@
           once = false;
           var was = every;
           var month = was.unit === "year" || was.n ? was.month : new Date().getMonth();
-          every = cleanEvery({ unit: o[1], n: o[2], days: was.days, day: was.day, month: month, wk0: was.wk0 });
+          every = cleanEvery({ unit: o[1], n: o[2], days: was.days, day: was.day, month: month, wk0: was.wk0, d0: was.d0 });
           if (o[1] === "days" && (!was.days || was.unit !== "days")) every.days = [1, 2, 3, 4, 5];
           if ((o[1] === "month" || o[1] === "year") && !was.day) every.day = new Date().getDate();
           if (o[1] === "year" && was.unit !== "year") every.month = new Date().getMonth();
@@ -172,7 +172,23 @@
         onBox.appendChild(day);
         return;
       }
-      if (every.unit === "days" || every.unit === "week") {
+      if (every.unit === "day" && every.n === 2) {
+        // 1.8: every other day: the first one is today or tomorrow
+        onBox.appendChild(el("div", "rep-lab", "Starting"));
+        var dRow = el("div", "rep-chips");
+        var today0 = repKeyOf(Date.now()).slice(0, 10), tom = new Date(); tom.setDate(tom.getDate() + 1);
+        var tom0 = repKeyOf(tom.getTime()).slice(0, 10);
+        var isToday = repOnDay(every, new Date());
+        [["Today", today0, isToday], ["Tomorrow", tom0, !isToday]].forEach(function (c) {
+          var b = el("button", "rep-chip" + (c[2] ? " on" : ""), c[0]);
+          b.type = "button";
+          b.setAttribute("aria-pressed", c[2] ? "true" : "false");
+          b.addEventListener("click", function () { every.d0 = c[1]; drawOn(); drawEnd(); });
+          dRow.appendChild(b);
+        });
+        onBox.appendChild(dRow);
+        onBox.appendChild(el("p", "rep-falls", nextFew(3)));
+      } else if (every.unit === "days" || every.unit === "week") {
         onBox.appendChild(el("div", "rep-lab", every.unit === "week" ? "On" : "On these days"));
         var row = el("div", "rep-week");
         WD_LETTERS.forEach(function (p) {

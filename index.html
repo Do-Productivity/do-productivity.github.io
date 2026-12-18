@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qu7AcdAWpiFqswALM0r7qfau6FYoqSv8WROrb3dURVA=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X3C9VM8HICtdonWjAx/LUfbb8Wzbj9xhmRn0aJtxMIQ=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -8030,6 +8030,8 @@
   //               Monday of a week it falls in
   //            n: 3 or 6 on "month" (every 3 or 6 months), with month 0-11,
   //               a month it falls in
+  //          1.8 adds n: 2 on "day" (every other day), with d0 "YYYY-MM-DD",
+  //               a day it falls on. A phone still on 1.7 reads it as every day.
   //   until  (1.6) "YYYY-MM-DD": the last day it falls on; none means never
   //   count  (1.6) when it was set as "after N times", that N, for "3 of 12 left"
   //   times  ["09:00", "21:00"]: one reminder, and one tick, for each
@@ -8150,7 +8152,11 @@
       out.wk0 = mondayKey(typeof e.wk0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.wk0) ? repAtOf(e.wk0 + " 12:00") : Date.now());
     }
     if (unit === "month" && (n === 3 || n === 6)) out.n = n;
-    if (unit === "year" || out.n) {
+    if (unit === "day" && n === 2) {
+      out.n = 2;
+      out.d0 = typeof e.d0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.d0) ? e.d0 : repKeyOf(Date.now()).slice(0, 10);
+    }
+    if (unit === "year" || (out.n && unit !== "day")) {
       var m = e.month | 0;
       out.month = (m >= 0 && m <= 11) ? m : (unit === "year" ? 0 : new Date().getMonth());
     }
@@ -8162,6 +8168,11 @@
     var d = new Date(ts); d.setHours(12, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return repKeyOf(d.getTime()).slice(0, 10);
+  }
+  // 1.8: whole days from the day d0 ("YYYY-MM-DD") to the day d falls on
+  function daysFrom(d0, d) {
+    var a = repAtOf(d0 + " 12:00"), b = new Date(d.getTime()); b.setHours(12, 0, 0, 0);
+    return Math.round((b.getTime() - a) / 864e5);
   }
   // Whole weeks from the Monday wk0 to the week d falls in.
   function weeksFrom(wk0, d) {
@@ -8231,7 +8242,7 @@
   function repOnDay(every, d) {
     var wd = d.getDay();
     switch (every.unit) {
-      case "day": return true;
+      case "day": return every.n === 2 ? (daysFrom(every.d0, d) % 2 + 2) % 2 === 0 : true;
       case "weekday": return wd >= 1 && wd <= 5;
       case "days": return (every.days || []).indexOf(wd) >= 0;
       case "week":
@@ -8462,7 +8473,7 @@
   // "Every day", "Mon, Wed, Fri", "Every month on the 1st"
   function everyLabel(e) {
     switch (e.unit) {
-      case "day": return "Every day";
+      case "day": return e.n === 2 ? "Every other day" : "Every day";
       case "weekday": return "Weekdays";
       case "days": return e.days.length === 7 ? "Every day" : e.days.map(function (d) { return WEEKDAY_SHORT[d]; }).join(", ");
       case "week": return (e.n === 2 ? "Every 2 weeks on " : "Every ") + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
@@ -10695,7 +10706,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-17-2237";
+  var BUILD = "2026-12-18-1042";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -12589,7 +12600,7 @@
   // every week and every month with a step (see cleanEvery in data.js).
   var REP_OFTEN = [
     ["once", "once", 0, "Once"],   // 1.8: one day, not again (isOnce in data.js)
-    ["day", "day", 0, "Every day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
+    ["day", "day", 0, "Every day"], ["day2", "day", 2, "Every other day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
     ["week", "week", 0, "Every week"], ["week2", "week", 2, "Every 2 weeks"],
     ["month", "month", 0, "Every month"], ["month3", "month", 3, "Every 3 months"], ["month6", "month", 6, "Every 6 months"],
     ["year", "year", 0, "Every year"]
@@ -12715,7 +12726,7 @@
           once = false;
           var was = every;
           var month = was.unit === "year" || was.n ? was.month : new Date().getMonth();
-          every = cleanEvery({ unit: o[1], n: o[2], days: was.days, day: was.day, month: month, wk0: was.wk0 });
+          every = cleanEvery({ unit: o[1], n: o[2], days: was.days, day: was.day, month: month, wk0: was.wk0, d0: was.d0 });
           if (o[1] === "days" && (!was.days || was.unit !== "days")) every.days = [1, 2, 3, 4, 5];
           if ((o[1] === "month" || o[1] === "year") && !was.day) every.day = new Date().getDate();
           if (o[1] === "year" && was.unit !== "year") every.month = new Date().getMonth();
@@ -12755,7 +12766,23 @@
         onBox.appendChild(day);
         return;
       }
-      if (every.unit === "days" || every.unit === "week") {
+      if (every.unit === "day" && every.n === 2) {
+        // 1.8: every other day: the first one is today or tomorrow
+        onBox.appendChild(el("div", "rep-lab", "Starting"));
+        var dRow = el("div", "rep-chips");
+        var today0 = repKeyOf(Date.now()).slice(0, 10), tom = new Date(); tom.setDate(tom.getDate() + 1);
+        var tom0 = repKeyOf(tom.getTime()).slice(0, 10);
+        var isToday = repOnDay(every, new Date());
+        [["Today", today0, isToday], ["Tomorrow", tom0, !isToday]].forEach(function (c) {
+          var b = el("button", "rep-chip" + (c[2] ? " on" : ""), c[0]);
+          b.type = "button";
+          b.setAttribute("aria-pressed", c[2] ? "true" : "false");
+          b.addEventListener("click", function () { every.d0 = c[1]; drawOn(); drawEnd(); });
+          dRow.appendChild(b);
+        });
+        onBox.appendChild(dRow);
+        onBox.appendChild(el("p", "rep-falls", nextFew(3)));
+      } else if (every.unit === "days" || every.unit === "week") {
         onBox.appendChild(el("div", "rep-lab", every.unit === "week" ? "On" : "On these days"));
         var row = el("div", "rep-week");
         WD_LETTERS.forEach(function (p) {

@@ -185,6 +185,8 @@
   //               Monday of a week it falls in
   //            n: 3 or 6 on "month" (every 3 or 6 months), with month 0-11,
   //               a month it falls in
+  //          1.8 adds n: 2 on "day" (every other day), with d0 "YYYY-MM-DD",
+  //               a day it falls on. A phone still on 1.7 reads it as every day.
   //   until  (1.6) "YYYY-MM-DD": the last day it falls on; none means never
   //   count  (1.6) when it was set as "after N times", that N, for "3 of 12 left"
   //   times  ["09:00", "21:00"]: one reminder, and one tick, for each
@@ -305,7 +307,11 @@
       out.wk0 = mondayKey(typeof e.wk0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.wk0) ? repAtOf(e.wk0 + " 12:00") : Date.now());
     }
     if (unit === "month" && (n === 3 || n === 6)) out.n = n;
-    if (unit === "year" || out.n) {
+    if (unit === "day" && n === 2) {
+      out.n = 2;
+      out.d0 = typeof e.d0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.d0) ? e.d0 : repKeyOf(Date.now()).slice(0, 10);
+    }
+    if (unit === "year" || (out.n && unit !== "day")) {
       var m = e.month | 0;
       out.month = (m >= 0 && m <= 11) ? m : (unit === "year" ? 0 : new Date().getMonth());
     }
@@ -317,6 +323,11 @@
     var d = new Date(ts); d.setHours(12, 0, 0, 0);
     d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     return repKeyOf(d.getTime()).slice(0, 10);
+  }
+  // 1.8: whole days from the day d0 ("YYYY-MM-DD") to the day d falls on
+  function daysFrom(d0, d) {
+    var a = repAtOf(d0 + " 12:00"), b = new Date(d.getTime()); b.setHours(12, 0, 0, 0);
+    return Math.round((b.getTime() - a) / 864e5);
   }
   // Whole weeks from the Monday wk0 to the week d falls in.
   function weeksFrom(wk0, d) {
@@ -386,7 +397,7 @@
   function repOnDay(every, d) {
     var wd = d.getDay();
     switch (every.unit) {
-      case "day": return true;
+      case "day": return every.n === 2 ? (daysFrom(every.d0, d) % 2 + 2) % 2 === 0 : true;
       case "weekday": return wd >= 1 && wd <= 5;
       case "days": return (every.days || []).indexOf(wd) >= 0;
       case "week":
@@ -617,7 +628,7 @@
   // "Every day", "Mon, Wed, Fri", "Every month on the 1st"
   function everyLabel(e) {
     switch (e.unit) {
-      case "day": return "Every day";
+      case "day": return e.n === 2 ? "Every other day" : "Every day";
       case "weekday": return "Weekdays";
       case "days": return e.days.length === 7 ? "Every day" : e.days.map(function (d) { return WEEKDAY_SHORT[d]; }).join(", ");
       case "week": return (e.n === 2 ? "Every 2 weeks on " : "Every ") + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
