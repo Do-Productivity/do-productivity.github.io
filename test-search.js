@@ -213,6 +213,9 @@
     // 3. deleted — the trash drawer
     row = rowsIn(panel("personal"), ".task-row")[0];
     $(".task-delete", row).click();
+    await sleep(120);
+    // 1.9: Do. asks before deleting; say yes
+    if ($("#ask-del-modal .ad-yes")) $("#ask-del-modal .ad-yes").click();
     await sleep(220);
     hits = await search(TAG + " open");
     check("deleted task is still found", hits.length >= 1, "");
@@ -258,6 +261,8 @@
         })[0];
         if (doneRow && $(".task-delete", doneRow)) {
           $(".task-delete", doneRow).click();
+          await sleep(120);
+          if ($("#ask-del-modal .ad-yes")) $("#ask-del-modal .ad-yes").click();   // 1.9: asked first
           await sleep(240);
           await search(TAG + " note");
           check("deleted note is found", $$(".sr-item").length >= 1, "");
