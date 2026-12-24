@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-87M/6Tzx7JGt5oHcg2fAnbHIsVbii4X/eJGhW5iPod0=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m1EYRAQUBXWTM0OQ6K2QBjlwv85TGSK9qYoYacXYiSQ=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -11640,7 +11640,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-24-1800";
+  var BUILD = "2026-12-24-1932";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
@@ -22477,7 +22477,7 @@
       return;
     }
     if (state !== "fresh") return;
-    LN.checkPermissions().then(function (p) {
+    (LN.checkPermissions ? Promise.resolve(LN.checkPermissions()) : Promise.resolve({ display: "prompt" })).then(function (p) {
       if (!p || p.display !== "granted") return;
       var at = new Date(); at.setDate(at.getDate() + 1); at.setHours(9, 30, 0, 0);
       return LN.schedule({ notifications: [{ id: FIRST_NUDGE_ID,

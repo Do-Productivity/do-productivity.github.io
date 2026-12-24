@@ -62,8 +62,11 @@ eq("every 3 months on the last day from November: 31 Jan? no, Nov, Feb, May, Aug
 eq("every 6 months on the 31st from August: 31 Aug, 28 Feb",
   days(rep({ unit: "month", n: 6, day: 31, month: 7 }), 3).map(function (k) { return k.slice(0, 10); }),
   ["2027-02-28", "2027-08-31", "2028-02-29"]);
-eq("a step that is not 2, 3 or 6 is dropped: plain every month",
-  box.cleanEvery({ unit: "month", n: 4, day: 5, month: 1 }), { unit: "month", day: 5 });
+// 1.9: Custom repeat allows any step from 2 to 24 months; 4 is a part of twelve, so no start year
+eq("1.9: every 4 months is kept (Custom)",
+  box.cleanEvery({ unit: "month", n: 4, day: 5, month: 1 }), { unit: "month", day: 5, n: 4, month: 1 });
+eq("a step over 24 months is dropped: plain every month",
+  box.cleanEvery({ unit: "month", n: 30, day: 5, month: 1 }), { unit: "month", day: 5 });
 eq("every month stays as it was in 1.5 (no month, no n)",
   box.cleanEvery({ unit: "month", day: 5 }), { unit: "month", day: 5 });
 

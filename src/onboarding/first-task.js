@@ -46,7 +46,7 @@
       return;
     }
     if (state !== "fresh") return;
-    LN.checkPermissions().then(function (p) {
+    (LN.checkPermissions ? Promise.resolve(LN.checkPermissions()) : Promise.resolve({ display: "prompt" })).then(function (p) {
       if (!p || p.display !== "granted") return;
       var at = new Date(); at.setDate(at.getDate() + 1); at.setHours(9, 30, 0, 0);
       return LN.schedule({ notifications: [{ id: FIRST_NUDGE_ID,
