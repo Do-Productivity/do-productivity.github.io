@@ -45,6 +45,8 @@
       <button class="menu-row menu-go menu-key" type="button" id="menu-go-devices" data-go="devices"><span>Devices and recovery<small class="menu-sub" id="menu-devices-sub"></small></span><span class="menu-row-end"><span class="menu-key-tag" id="menu-devices-tag"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="inbox-row" data-go="inbox"><span>Notifications<small class="menu-sub">Reminders, your day, shared lists</small></span><span class="menu-row-end"><span class="inbox-count" id="inbox-row-count"></span><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <div class="menu-row menu-theme" id="theme-row"><span>Appearance<small class="menu-sub" id="theme-sub">Follows your iPhone</small></span><span class="theme-seg" role="radiogroup" aria-label="Appearance"><button type="button" role="radio" data-theme-pick="auto">Auto</button><button type="button" role="radio" data-theme-pick="light">Light</button><button type="button" role="radio" data-theme-pick="dark">Dark</button></span></div>
+      <!-- 1.9: only there once "Don't ask me again" was ticked, as the way back -->
+      <label class="menu-row menu-switch" id="askdel-row" for="askdel-switch" style="display:none"><span>Ask before deleting<small class="menu-sub">A question before a task, note or picture goes</small></span><input type="checkbox" class="switch" id="askdel-switch" role="switch"></label>
       <label class="menu-row menu-lang" id="lang-row" for="lang-pick"><span>Language<small class="menu-sub" id="lang-sub"></small></span><select class="lang-pick" id="lang-pick" aria-label="Language"></select></label>
       <button class="menu-row menu-go" type="button" id="menu-go-join" data-go="join"><span>Join a shared list</span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
       <button class="menu-row menu-go" type="button" id="menu-go-member" data-go="member"><span>Membership<small class="menu-sub" id="menu-member-sub"></small></span><span class="menu-row-end"><span class="menu-chev" aria-hidden="true">&rsaquo;</span></span></button>
@@ -435,6 +437,14 @@
           <div id="ref-friend-rewards"></div>
           <button class="modal-btn primary" id="ref-friend-plans" style="display:none">See the plans</button>
         </div>
+        <div id="ref-enter">
+          <!-- 1.9: above your own code, so a friend's code is the first thing a new person sees (Ahmed, 20 Dec 2026) -->
+          <div class="cloud-or">Got a code from a friend?</div>
+          <p class="modal-hint">Enter it before you subscribe to get your first month free.</p>
+          <input class="sync-token" id="ref-input" placeholder="Referral code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="modal-btn" id="ref-use-btn">Use this code</button>
+          <p class="modal-hint" id="ref-msg" role="status"></p>
+        </div>
         <div id="ref-mine">
           <div class="gg-hero">
             <div class="gg-count" id="ref-joined">0</div>
@@ -461,13 +471,6 @@
             <li>14 days later, your free month is here. 10 friends make a free year.</li>
           </ol>
           <label class="menu-row menu-switch" id="ref-push-row" for="ref-push-switch" style="display:none"><span>Tell me when a friend joins<small class="menu-sub">A notification on this iPhone</small></span><input type="checkbox" class="switch" id="ref-push-switch" role="switch" checked></label>
-        </div>
-        <div id="ref-enter">
-          <div class="cloud-or">Got a code from a friend?</div>
-          <p class="modal-hint">Enter it before you subscribe to get your first month free.</p>
-          <input class="sync-token" id="ref-input" placeholder="Referral code" autocomplete="off" autocapitalize="characters" spellcheck="false">
-          <button class="modal-btn" id="ref-use-btn">Use this code</button>
-          <p class="modal-hint" id="ref-msg" role="status"></p>
         </div>
         <details class="modal-details" id="ref-how">
           <summary>More about referrals</summary>
@@ -696,7 +699,7 @@
   <div class="picker-sheet">
     <div class="picker-head">Cards style</div>
     <div class="style-grid" id="style-grid" role="radiogroup" aria-label="Cards style"></div>
-    <button class="picker-close" id="style-photo">Use a photo on this card</button>
+    <button class="picker-close" id="style-photo">This card’s colour or photo</button>
     <button class="picker-close" id="style-cancel">Cancel</button>
   </div>
 </div>

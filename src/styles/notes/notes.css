@@ -126,12 +126,16 @@
     font-size: 10.5px;
     color: var(--ink-faint);
     background: none;
-    border: 1px dashed var(--rule);
+    /* 1.9: burgundy dotted line, Ahmed's choice (23 Dec 2026) */
+    --burgundy: #8f2e40;
+    border: 1.5px dashed var(--burgundy);
     border-radius: 10px;
     padding: 2px 9px;
     cursor: pointer;
   }
-  .note-linkbtn:hover { color: var(--green); border-color: var(--green); }
+  :root[data-theme="dark"] .note-linkbtn { --burgundy: #d0687b; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .note-linkbtn { --burgundy: #d0687b; } }
+  .note-linkbtn:hover { color: var(--burgundy); border-color: var(--burgundy); }
   .note-relink {
     font-family: var(--sans);
     font-size: 12px;
@@ -338,3 +342,13 @@
     .add-row .add-btn { flex: 1 1 auto; min-height: 42px; }
     .note-compose-row .note-add-btn { flex: 1 1 auto; min-height: 38px; }
   }
+
+  /* 1.9: Points or Page, above the note box */
+  .note-mode { display: flex; width: max-content; max-width: 100%; background: color-mix(in srgb, var(--ink) 9%, transparent); border-radius: 10px; padding: 3px; margin: 0 0 8px; }
+  .note-mode-btn { border: 0; background: transparent; display: flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 8px;
+    font: 600 13px/1 var(--sans); letter-spacing: .01em; color: var(--muted, #6f675b); cursor: pointer; }
+  .note-mode-btn svg { width: 14px; height: 14px; flex: none; }
+  .note-mode-btn.on { background: var(--card, #fffdf8); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .note-input.page { min-height: 140px; }
+  .note-page-tag { font: 600 10.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #7b7366); margin: 4px 0 7px; }
+  .note-row.page .note-text { background: color-mix(in srgb, var(--ink) 5%, transparent); border-left: 3px solid var(--tint, #5d9a6e); padding: 10px 12px; border-radius: 4px; line-height: 1.6; }

@@ -1,15 +1,21 @@
 /* made by build-lang.py from lang/native.json */
 "+{n} more" = "+{n} daha";
+"1 month free, then {price} a month" = "1 ay ücretsiz, sonra ayda {price}";
+"1 month free, then {price} a year" = "1 ay ücretsiz, sonra yılda {price}";
+"13 months for the price of 12. Your free month, then a full year." = "12 ay fiyatına 13 ay. Önce ücretsiz ayın, sonra tam bir yıl.";
 "7 days" = "7 gün";
 "A clear week" = "Boş bir hafta";
+"A free first month could not be started just now. You can subscribe below, and your free month comes straight after." = "Ücretsiz ilk ay şu an başlatılamadı. Aşağıdan abone olabilirsin, ücretsiz ayın hemen ardından gelir.";
 "A notification when something is added" = "Bir şey eklendiğinde bildirim";
 "A to Z" = "A'dan Z'ye";
 "Add a day and time" = "Gün ve saat ekle";
 "Add task" = "Görevi ekle";
 "Add to Notes" = "Notlar'a ekle";
+"Add {n} tasks" = "{n} görev ekle";
 "Added to Notes" = "Notlar'a eklendi";
 "Added to {list}" = "{list} listesine eklendi";
 "Adding to this list needs a plan. Personal is free." = "Bu listeye eklemek için plan gerekir. Kişisel ücretsizdir.";
+"All as one" = "Hepsi tek";
 "All calendars" = "Tüm takvimler";
 "All lists" = "Tüm listeler";
 "All open tasks" = "Tüm açık görevler";
@@ -24,6 +30,7 @@
 "Calendars" = "Takvimler";
 "Cancel" = "Vazgeç";
 "Cancel any time" = "İstediğin zaman iptal et";
+"Cancel in Settings before {date} and you pay nothing." = "{date} tarihinden önce Ayarlar’dan iptal edersen hiçbir şey ödemezsin.";
 "Check the connection and open this screen again. Everything you have written is still here." = "Bağlantını kontrol et ve bu ekranı yeniden aç. Yazdığın her şey hâlâ burada.";
 "Choose the lists, what to show and in what order." = "Listeleri, neyin gösterileceğini ve sırasını seç.";
 "Choose the view, the calendars and the lists." = "Görünümü, takvimleri ve listeleri seç.";
@@ -46,11 +53,14 @@
 "Do. — week agenda" = "Do. — haftalık ajanda";
 "Due today" = "Bugün teslim";
 "Due {1}" = "Bitiş {1}";
+"Each line a task · {n}" = "Her satır bir görev · {n}";
+"Each line its own note, with its own tick." = "Her satır kendi işaretiyle ayrı bir not olur.";
 "Events and tasks" = "Etkinlikler ve görevler";
 "Events only" = "Yalnızca etkinlikler";
 "Every list beside your calendar" = "Tüm listeler takviminin yanında";
 "Everyone you invite joins free. Each shared list is locked with its own key." = "Davet ettiğin herkes ücretsiz katılır. Her ortak liste kendi anahtarıyla kilitlenir.";
 "Everything in the personal plan" = "Kişisel plandaki her şey";
+"Everything you need to get done" = "Yapman gereken her şey";
 "Family" = "Aile";
 "Family groceries" = "Ailenin alışverişi";
 "Founding member. Sharing with people is included." = "Kurucu üye. Başkalarıyla paylaşım dahil.";
@@ -58,6 +68,7 @@
 "Free" = "Ücretsiz";
 "Give a task to someone" = "Birine görev ver";
 "Got a code from a friend? You both get a free month." = "Bir arkadaşından kod mu aldın? İkiniz de bir ay ücretsiz kazanırsınız.";
+"How" = "Nasıl";
 "How full each day of the week is." = "Haftanın her günü ne kadar dolu.";
 "Included" = "Dahil";
 "It could not be kept. Open Do. once, then try again." = "Kaydedilemedi. Do. uygulamasını bir kez açıp yeniden deneyin.";
@@ -79,6 +90,7 @@
 "No day or time" = "Gün veya saat yok";
 "No earlier purchase was found for this Apple ID." = "Bu Apple Kimliği için daha önceki bir satın alım bulunamadı.";
 "Not included" = "Dahil değil";
+"Notes" = "Notlar";
 "Nothing after that" = "Sonrasında bir şey yok";
 "Nothing coming up." = "Yaklaşan bir şey yok.";
 "Nothing due today." = "Bugün teslimi olan bir şey yok.";
@@ -89,18 +101,23 @@
 "Nothing to do" = "Yapılacak yok";
 "Nothing today" = "Bugün yok";
 "Omar's birthday" = "Omar’ın doğum günü";
+"One note, as it was written." = "Yazıldığı gibi tek bir not.";
+"One task, with every line in it." = "Tüm satırları içeren tek bir görev.";
 "Only for yourself? See the personal plan" = "Sadece kendin için mi? Kişisel plana bak";
 "Open Do. once to bring your lists in." = "Listelerini getirmek için Do.'yu bir kez aç.";
 "Open Do. to bring the week in." = "Haftayı getirmek için Do.'yu aç.";
 "Open Do. to refresh" = "Yenilemek için Do.'yu aç";
 "Order" = "Sıralama";
 "Overdue and today" = "Gecikenler ve bugün";
+"Page" = "Sayfa";
 "People use more lists for" = "İnsanlar daha fazla listeyi şunlar için kullanıyor";
 "Personal" = "Kişisel";
 "Picture" = "Resim";
 "Pictures in notes come with a plan." = "Notlardaki resimler bir planla birlikte gelir.";
+"Points" = "Maddeler";
 "Privacy Policy" = "Gizlilik Politikası";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "{code} tavsiye kodu uygulandı. Aşağıdan abone ol, ücretsiz ayın hemen ardından Do.’da görünür.";
+"Referral code {code} applied. Your first month is free." = "{code} tavsiye kodu uygulandı. İlk ayın ücretsiz.";
 "Reminders, widgets, notes, calendar" = "Hatırlatıcılar, widget’lar, notlar, takvim";
 "Renews each month until you cancel in Settings. Paid through Apple." = "Ayarlar’dan iptal edene kadar her ay yenilenir. Ödeme Apple üzerinden.";
 "Renews each year until you cancel in Settings. Paid through Apple." = "Ayarlar’dan iptal edene kadar her yıl yenilenir. Ödeme Apple üzerinden.";
@@ -118,6 +135,7 @@
 "Show completed" = "Tamamlananları göster";
 "Show times" = "Saatleri göster";
 "Soonest first" = "En yakın önce";
+"Start my free month" = "Ücretsiz ayımı başlat";
 "Studies" = "Dersler";
 "Sync, and your lists stay private" = "Eşzamanlama, listelerin gizli kalır";
 "Task" = "Görev";
@@ -129,6 +147,7 @@
 "The Business list only." = "Yalnızca İş listesi.";
 "The Personal list only." = "Yalnızca Kişisel liste.";
 "The Q4 launch" = "4. çeyrek lansmanı";
+"The days ahead, and what is in them." = "Önümüzdeki günler ve içlerindekiler.";
 "The month" = "Ay";
 "The next seven days, with every event and dated task under its day." = "Önümüzdeki yedi gün; her etkinlik ve tarihli görev kendi gününün altında.";
 "The plans could not be loaded." = "Planlar yüklenemedi.";
@@ -140,7 +159,9 @@
 "These open with the App Store release. Until then nothing is locked and nothing can be bought." = "Bunlar App Store sürümüyle açılır. O zamana kadar hiçbir şey kilitli değil ve hiçbir şey satın alınamaz.";
 "This week" = "Bu hafta";
 "Tick off a task" = "Bir görevi işaretle";
+"Ticked lines come in already done." = "İşaretli satırlar tamamlanmış olarak gelir.";
 "To do" = "Yapılacak";
+"To-dos" = "Yapılacaklar";
 "Today" = "Bugün";
 "Tomorrow" = "Yarın";
 "Tomorrow {span} · {t}" = "Yarın {span} · {t}";
@@ -152,6 +173,7 @@
 "View" = "Görünüm";
 "Waiting for approval. Do. will unlock by itself when it comes through." = "Onay bekleniyor. Onay gelince Do. kendiliğinden açılır.";
 "Water bill every 3 months" = "3 ayda bir su faturası";
+"What happens" = "Neler olacak";
 "What is left of today, from your calendar and your lists." = "Bugünden kalanlar; takviminden ve listelerinden.";
 "What is next on your calendar beside the lists you choose." = "Takvimindeki sıradaki iş, seçtiğin listelerin yanında.";
 "What is this picture about?" = "Bu resim ne hakkında?";
@@ -167,6 +189,8 @@
 "You are subscribed. Thank you." = "Abonesin. Teşekkürler.";
 "You have the team plan." = "Ekip planın var.";
 "You have the team plan. Thank you." = "Ekip planın var. Teşekkürler.";
+"Your first payment, {price}, for a full year. Then each year until you cancel." = "İlk ödemen {price}, tam bir yıl için. Sonra iptal edene kadar her yıl.";
+"Your first payment, {price}. Then each month until you cancel." = "İlk ödemen {price}. Sonra iptal edene kadar her ay.";
 "Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card." = "Listelerin her durumda senin. Plan olmadan da yazdığın her şey kalır: okuyabilir, işaretleyebilir ve dışa aktarabilirsin. İki plan da iptal edene kadar her ay ya da her yıl otomatik yenilenir; iptali istediğin zaman Ayarlar › Apple Hesabı › Abonelikler’den yapabilirsin. Ödemeyi Apple alır; Do. hiçbir zaman kart görmez.";
 "Your open tasks across every list." = "Tüm listelerdeki açık görevlerin.";
 "Your whole week on one screen" = "Bütün haftan tek ekranda";
@@ -175,6 +199,7 @@
 "a year" = "yıllık";
 "all day" = "tüm gün";
 "due" = "vadesi geldi";
+"first month" = "ilk ay";
 "left" = "kaldı";
 "now" = "şimdi";
 "open to refresh" = "yenilemek için aç";
@@ -192,3 +217,5 @@
 "{n} to do" = "{n} yapılacak";
 "{n} to do · {t}" = "{n} yapılacak · {t}";
 "{n} today" = "Bugün {n}";
+"{zero}. Your free month starts." = "{zero}. Ücretsiz ayın başlar.";
+"“{h}” is the heading, so it is left out." = "“{h}” başlık olduğu için eklenmez.";

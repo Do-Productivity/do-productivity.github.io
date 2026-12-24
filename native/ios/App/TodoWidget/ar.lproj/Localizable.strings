@@ -1,15 +1,21 @@
 /* made by build-lang.py from lang/native.json */
 "+{n} more" = "+{n} أخرى";
+"1 month free, then {price} a month" = "شهر مجاني، ثم {price} في الشهر";
+"1 month free, then {price} a year" = "شهر مجاني، ثم {price} في السنة";
+"13 months for the price of 12. Your free month, then a full year." = "13 شهرًا بسعر 12. شهرك المجاني، ثم سنة كاملة.";
 "7 days" = "7 أيام";
 "A clear week" = "أسبوع خالٍ";
+"A free first month could not be started just now. You can subscribe below, and your free month comes straight after." = "تعذّر بدء الشهر المجاني الأول الآن. يمكنك الاشتراك أدناه، وسيصلك شهرك المجاني مباشرة بعد ذلك.";
 "A notification when something is added" = "إشعار عند إضافة شيء";
 "A to Z" = "أبجديًا";
 "Add a day and time" = "إضافة يوم ووقت";
 "Add task" = "إضافة المهمة";
 "Add to Notes" = "أضف إلى الملاحظات";
+"Add {n} tasks" = "أضف {n} مهام";
 "Added to Notes" = "أُضيفت إلى الملاحظات";
 "Added to {list}" = "أُضيفت إلى {list}";
 "Adding to this list needs a plan. Personal is free." = "الإضافة إلى هذه القائمة تحتاج إلى خطة. قائمة شخصي مجانية.";
+"All as one" = "الكل كمهمة واحدة";
 "All calendars" = "كل التقويمات";
 "All lists" = "كل القوائم";
 "All open tasks" = "كل المهام المفتوحة";
@@ -24,6 +30,7 @@
 "Calendars" = "التقويمات";
 "Cancel" = "إلغاء";
 "Cancel any time" = "ألغِ في أي وقت";
+"Cancel in Settings before {date} and you pay nothing." = "ألغِ من الإعدادات قبل {date} ولن تدفع شيئًا.";
 "Check the connection and open this screen again. Everything you have written is still here." = "تحقق من الاتصال وافتح هذه الشاشة مجددًا. كل ما كتبته لا يزال هنا.";
 "Choose the lists, what to show and in what order." = "اختر القوائم وما يُعرض وبأي ترتيب.";
 "Choose the view, the calendars and the lists." = "اختر طريقة العرض والتقويمات والقوائم.";
@@ -46,11 +53,14 @@
 "Do. — week agenda" = "Do. — أجندة الأسبوع";
 "Due today" = "مستحقة اليوم";
 "Due {1}" = "الموعد {1}";
+"Each line a task · {n}" = "كل سطر مهمة · {n}";
+"Each line its own note, with its own tick." = "كل سطر ملاحظة مستقلة، بعلامة خاصة بها.";
 "Events and tasks" = "الأحداث والمهام";
 "Events only" = "الأحداث فقط";
 "Every list beside your calendar" = "كل القوائم بجانب تقويمك";
 "Everyone you invite joins free. Each shared list is locked with its own key." = "كل من تدعوه ينضم مجانًا. كل قائمة مشتركة مقفلة بمفتاحها الخاص.";
 "Everything in the personal plan" = "كل ما في الخطة الشخصية";
+"Everything you need to get done" = "كل ما عليك إنجازه";
 "Family" = "العائلة";
 "Family groceries" = "مشتريات العائلة";
 "Founding member. Sharing with people is included." = "عضو مؤسس. المشاركة مع الآخرين مشمولة.";
@@ -58,6 +68,7 @@
 "Free" = "مجاني";
 "Give a task to someone" = "أسند مهمة إلى شخص";
 "Got a code from a friend? You both get a free month." = "لديك رمز من صديق؟ تحصلان معًا على شهر مجاني.";
+"How" = "كيف";
 "How full each day of the week is." = "مدى امتلاء كل يوم من الأسبوع.";
 "Included" = "مشمول";
 "It could not be kept. Open Do. once, then try again." = "تعذّر الحفظ. افتح Do. مرة ثم حاول مجددًا.";
@@ -79,6 +90,7 @@
 "No day or time" = "بلا يوم أو وقت";
 "No earlier purchase was found for this Apple ID." = "لم يُعثر على أي عملية شراء سابقة لحساب Apple هذا.";
 "Not included" = "غير مشمول";
+"Notes" = "الملاحظات";
 "Nothing after that" = "لا شيء بعد ذلك";
 "Nothing coming up." = "لا شيء قادم.";
 "Nothing due today." = "لا شيء مستحق اليوم.";
@@ -89,19 +101,24 @@
 "Nothing to do" = "لا شيء للإنجاز";
 "Nothing today" = "لا شيء اليوم";
 "Omar's birthday" = "عيد ميلاد عمر";
+"One note, as it was written." = "ملاحظة واحدة، كما كُتبت.";
+"One task, with every line in it." = "مهمة واحدة، فيها كل الأسطر.";
 "Only for yourself? See the personal plan" = "لنفسك فقط؟ اطّلع على الخطة الشخصية";
 "Open Do. once to bring your lists in." = "افتح Do. مرة واحدة لجلب قوائمك.";
 "Open Do. to bring the week in." = "افتح Do. لجلب الأسبوع.";
 "Open Do. to refresh" = "افتح Do. للتحديث";
 "Order" = "الترتيب";
 "Overdue and today" = "المتأخرة واليوم";
+"Page" = "صفحة";
 "People use more lists for" = "يستخدم الناس قوائم أكثر لـ";
 "Personal" = "شخصي";
 "Picture" = "صورة";
 "Pictures in notes come with a plan." = "الصور في الملاحظات متاحة مع الاشتراك.";
 "Plan" = "الخطة";
+"Points" = "نقاط";
 "Privacy Policy" = "سياسة الخصوصية";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "طُبّق رمز الإحالة {code}. اشترك أدناه وسيظهر شهرك المجاني في Do. مباشرة بعد ذلك.";
+"Referral code {code} applied. Your first month is free." = "طُبّق رمز الإحالة {code}. شهرك الأول مجاني.";
 "Reminders, widgets, notes, calendar" = "التذكيرات والأدوات والملاحظات والتقويم";
 "Renews each month until you cancel in Settings. Paid through Apple." = "تتجدد كل شهر حتى تلغيها من الإعدادات. الدفع عبر Apple.";
 "Renews each year until you cancel in Settings. Paid through Apple." = "تتجدد كل سنة حتى تلغيها من الإعدادات. الدفع عبر Apple.";
@@ -119,6 +136,7 @@
 "Show completed" = "إظهار المكتملة";
 "Show times" = "إظهار الأوقات";
 "Soonest first" = "الأقرب أولًا";
+"Start my free month" = "ابدأ شهري المجاني";
 "Studies" = "الدراسة";
 "Sync, and your lists stay private" = "المزامنة، وقوائمك تبقى خاصة";
 "Task" = "المهمة";
@@ -130,6 +148,7 @@
 "The Business list only." = "قائمة «عمل» فقط.";
 "The Personal list only." = "قائمة «شخصي» فقط.";
 "The Q4 launch" = "إطلاق الربع الرابع";
+"The days ahead, and what is in them." = "الأيام القادمة، وما فيها.";
 "The month" = "الشهر";
 "The next seven days, with every event and dated task under its day." = "الأيام السبعة القادمة، وتحت كل يوم أحداثه ومهامه ذات المواعيد.";
 "The plans could not be loaded." = "تعذّر تحميل الخطط.";
@@ -141,7 +160,9 @@
 "These open with the App Store release. Until then nothing is locked and nothing can be bought." = "تُفتح هذه مع إصدار App Store. حتى ذلك الحين لا شيء مقفل، ولا يمكن شراء أي شيء.";
 "This week" = "هذا الأسبوع";
 "Tick off a task" = "إنجاز مهمة";
+"Ticked lines come in already done." = "الأسطر المعلَّمة تأتي منجزة.";
 "To do" = "للإنجاز";
+"To-dos" = "المهام";
 "Today" = "اليوم";
 "Tomorrow" = "غدًا";
 "Tomorrow {span} · {t}" = "غدًا {span} · {t}";
@@ -153,6 +174,7 @@
 "View" = "طريقة العرض";
 "Waiting for approval. Do. will unlock by itself when it comes through." = "بانتظار الموافقة. سيفتح Do. تلقائيًا عند وصولها.";
 "Water bill every 3 months" = "فاتورة المياه كل 3 أشهر";
+"What happens" = "ما الذي سيحدث";
 "What is left of today, from your calendar and your lists." = "ما تبقّى من اليوم، من تقويمك وقوائمك.";
 "What is next on your calendar beside the lists you choose." = "ما هو التالي في تقويمك بجانب القوائم التي تختارها.";
 "What is this picture about?" = "عمّ تتحدث هذه الصورة؟";
@@ -168,6 +190,8 @@
 "You are subscribed. Thank you." = "أنت مشترك. شكرًا لك.";
 "You have the team plan." = "لديك خطة الفريق.";
 "You have the team plan. Thank you." = "لديك خطة الفريق. شكرًا لك.";
+"Your first payment, {price}, for a full year. Then each year until you cancel." = "دفعتك الأولى، {price}، لسنة كاملة. ثم كل سنة حتى تلغي.";
+"Your first payment, {price}. Then each month until you cancel." = "دفعتك الأولى، {price}. ثم كل شهر حتى تلغي.";
 "Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card." = "قوائمك ملكك في الحالتين. من دون خطة، يبقى كل ما كتبته: يمكنك قراءته وشطبه وتصديره. تتجدد الخطتان تلقائيًا، كل شهر أو كل سنة، حتى تلغيها، ويمكنك ذلك في أي وقت من الإعدادات › حساب Apple › الاشتراكات. تتولى Apple الدفع، ولا يرى Do. أي بطاقة أبدًا.";
 "Your open tasks across every list." = "مهامك المفتوحة في كل القوائم.";
 "Your whole week on one screen" = "أسبوعك كله في شاشة واحدة";
@@ -176,6 +200,7 @@
 "a year" = "في السنة";
 "all day" = "طوال اليوم";
 "due" = "مستحقة";
+"first month" = "الشهر الأول";
 "left" = "متبقية";
 "now" = "الآن";
 "open to refresh" = "افتح للتحديث";
@@ -193,3 +218,5 @@
 "{n} to do" = "{n} للإنجاز";
 "{n} to do · {t}" = "{n} للإنجاز · {t}";
 "{n} today" = "{n} اليوم";
+"{zero}. Your free month starts." = "{zero}. يبدأ شهرك المجاني.";
+"“{h}” is the heading, so it is left out." = "«{h}» هو العنوان، لذا لن يُضاف.";

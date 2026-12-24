@@ -1,15 +1,21 @@
 /* made by build-lang.py from lang/native.json */
 "+{n} more" = "ほか{n}件";
+"1 month free, then {price} a month" = "1か月無料、その後は月{price}";
+"1 month free, then {price} a year" = "1か月無料、その後は年{price}";
+"13 months for the price of 12. Your free month, then a full year." = "12か月分の料金で13か月。無料の1か月のあと、まる1年。";
 "7 days" = "7日間";
 "A clear week" = "予定のない週";
+"A free first month could not be started just now. You can subscribe below, and your free month comes straight after." = "今は無料の最初の1か月を始められませんでした。下から登録できます。無料の1か月分はその直後に届きます。";
 "A notification when something is added" = "何かが追加されたら通知";
 "A to Z" = "名前順";
 "Add a day and time" = "日時を追加";
 "Add task" = "タスクを追加";
 "Add to Notes" = "メモに追加";
+"Add {n} tasks" = "{n}件のタスクを追加";
 "Added to Notes" = "メモに追加しました";
 "Added to {list}" = "{list}に追加しました";
 "Adding to this list needs a plan. Personal is free." = "このリストへの追加にはプランが必要です。「個人」は無料です。";
+"All as one" = "まとめて1つ";
 "All calendars" = "すべてのカレンダー";
 "All lists" = "すべてのリスト";
 "All open tasks" = "未完了のタスクすべて";
@@ -24,6 +30,7 @@
 "Calendars" = "カレンダー";
 "Cancel" = "キャンセル";
 "Cancel any time" = "いつでも解約できます";
+"Cancel in Settings before {date} and you pay nothing." = "{date}より前に設定で解約すれば、お支払いはありません。";
 "Check the connection and open this screen again. Everything you have written is still here." = "接続を確認して、この画面をもう一度開いてください。書いた内容はすべてそのままです。";
 "Choose the lists, what to show and in what order." = "リスト、表示する内容、並び順を選びます。";
 "Choose the view, the calendars and the lists." = "表示形式、カレンダー、リストを選びます。";
@@ -46,11 +53,14 @@
 "Do. — week agenda" = "Do. — 週の予定";
 "Due today" = "今日が期限";
 "Due {1}" = "期限：{1}";
+"Each line a task · {n}" = "1行ずつタスクに · {n}";
+"Each line its own note, with its own tick." = "1行ずつ別のメモになり、それぞれにチェックが付きます。";
 "Events and tasks" = "予定とタスク";
 "Events only" = "予定のみ";
 "Every list beside your calendar" = "すべてのリストをカレンダーの横に";
 "Everyone you invite joins free. Each shared list is locked with its own key." = "招待した人は無料で参加できます。共有リストはそれぞれ専用のキーで守られます。";
 "Everything in the personal plan" = "個人プランのすべて";
+"Everything you need to get done" = "やるべきことすべて";
 "Family" = "家族";
 "Family groceries" = "家族の買い物";
 "Founding member. Sharing with people is included." = "創設メンバー。ほかの人との共有も含まれています。";
@@ -58,6 +68,7 @@
 "Free" = "無料";
 "Give a task to someone" = "タスクを人に任せる";
 "Got a code from a friend? You both get a free month." = "友達からコードをもらいましたか？2人とも1か月無料になります。";
+"How" = "追加のしかた";
 "How full each day of the week is." = "1週間の各日の混み具合。";
 "Included" = "含まれます";
 "It could not be kept. Open Do. once, then try again." = "保存できませんでした。Do. を一度開いてから、もう一度お試しください。";
@@ -79,6 +90,7 @@
 "No day or time" = "日時なし";
 "No earlier purchase was found for this Apple ID." = "このApple IDでは以前の購入が見つかりませんでした。";
 "Not included" = "含まれません";
+"Notes" = "メモ";
 "Nothing after that" = "その後の予定はありません";
 "Nothing coming up." = "今後の予定はありません。";
 "Nothing due today." = "今日が期限のものはありません。";
@@ -89,19 +101,24 @@
 "Nothing to do" = "やることなし";
 "Nothing today" = "今日はなし";
 "Omar's birthday" = "オマルの誕生日";
+"One note, as it was written." = "書かれたままの1つのメモ。";
+"One task, with every line in it." = "すべての行を1つのタスクに。";
 "Only for yourself? See the personal plan" = "自分だけで使う？個人プランを見る";
 "Open Do. once to bring your lists in." = "Do.を一度開いてリストを読み込みます。";
 "Open Do. to bring the week in." = "Do.を開いて今週を読み込みます。";
 "Open Do. to refresh" = "Do.を開いて更新";
 "Order" = "並び順";
 "Overdue and today" = "期限切れと今日";
+"Page" = "ページ";
 "People use more lists for" = "こんなリストを作っています";
 "Personal" = "個人";
 "Picture" = "画像";
 "Pictures in notes come with a plan." = "メモの画像はプランに含まれます。";
 "Plan" = "プラン";
+"Points" = "箇条書き";
 "Privacy Policy" = "プライバシーポリシー";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "紹介コード{code}が適用されています。下から登録すると、無料の1か月分がすぐにDo.に表示されます。";
+"Referral code {code} applied. Your first month is free." = "紹介コード{code}が適用されています。最初の1か月は無料です。";
 "Reminders, widgets, notes, calendar" = "リマインダー、ウィジェット、メモ、カレンダー";
 "Renews each month until you cancel in Settings. Paid through Apple." = "設定で解約するまで毎月更新されます。お支払いはAppleを通じて行われます。";
 "Renews each year until you cancel in Settings. Paid through Apple." = "設定で解約するまで毎年更新されます。お支払いはAppleを通じて行われます。";
@@ -119,6 +136,7 @@
 "Show completed" = "完了済みを表示";
 "Show times" = "時刻を表示";
 "Soonest first" = "期限が近い順";
+"Start my free month" = "無料の1か月を始める";
 "Studies" = "勉強";
 "Sync, and your lists stay private" = "同期。リストは非公開のまま";
 "Task" = "タスク";
@@ -130,6 +148,7 @@
 "The Business list only." = "「仕事」リストのみ。";
 "The Personal list only." = "「個人」リストのみ。";
 "The Q4 launch" = "第4四半期のローンチ";
+"The days ahead, and what is in them." = "これからの日々と、その予定。";
 "The month" = "月";
 "The next seven days, with every event and dated task under its day." = "今後7日間。各日の下にすべての予定と日付のあるタスク。";
 "The plans could not be loaded." = "プランを読み込めませんでした。";
@@ -141,7 +160,9 @@
 "These open with the App Store release. Until then nothing is locked and nothing can be bought." = "これらはApp Storeでの公開と同時に利用できます。それまでは何も制限されず、何も購入できません。";
 "This week" = "今週";
 "Tick off a task" = "タスクを完了";
+"Ticked lines come in already done." = "チェック済みの行は完了済みで追加されます。";
 "To do" = "やること";
+"To-dos" = "To-Do";
 "Today" = "今日";
 "Tomorrow" = "明日";
 "Tomorrow {span} · {t}" = "明日 {span} · {t}";
@@ -153,6 +174,7 @@
 "View" = "表示形式";
 "Waiting for approval. Do. will unlock by itself when it comes through." = "承認を待っています。承認されるとDo.は自動で解除されます。";
 "Water bill every 3 months" = "水道代は3か月ごと";
+"What happens" = "このあとの流れ";
 "What is left of today, from your calendar and your lists." = "今日の残り（カレンダーとリストから）。";
 "What is next on your calendar beside the lists you choose." = "カレンダーの次の予定と、選んだリストを並べて表示します。";
 "What is this picture about?" = "この画像について";
@@ -168,6 +190,8 @@
 "You are subscribed. Thank you." = "登録済みです。ありがとうございます。";
 "You have the team plan." = "チームプランをご利用中です。";
 "You have the team plan. Thank you." = "チームプランをご利用中です。ありがとうございます。";
+"Your first payment, {price}, for a full year. Then each year until you cancel." = "最初のお支払いは{price}で、まる1年分です。その後、解約するまで毎年。";
+"Your first payment, {price}. Then each month until you cancel." = "最初のお支払いは{price}です。その後、解約するまで毎月。";
 "Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card." = "どちらでも、リストはあなたのものです。プランがなくても、書いた内容はすべて残り、読む、チェックする、書き出すことができます。どちらのプランも解約するまで毎月または毎年自動で更新されます。解約はいつでも 設定 › Apple Account › サブスクリプション からできます。お支払いはAppleが行い、Do.がカード情報を見ることはありません。";
 "Your open tasks across every list." = "すべてのリストの未完了タスク。";
 "Your whole week on one screen" = "1週間を1画面で";
@@ -176,6 +200,7 @@
 "a year" = "/年";
 "all day" = "終日";
 "due" = "期限";
+"first month" = "最初の1か月";
 "left" = "残り";
 "now" = "今";
 "open to refresh" = "開いて更新";
@@ -193,3 +218,5 @@
 "{n} to do" = "やること {n}";
 "{n} to do · {t}" = "{n}件 · {t}";
 "{n} today" = "今日 {n}";
+"{zero}. Your free month starts." = "{zero}。無料の1か月が始まります。";
+"“{h}” is the heading, so it is left out." = "「{h}」は見出しなので含めません。";

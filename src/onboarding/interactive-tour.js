@@ -115,7 +115,7 @@
         out.push({ id: "pick", page: "coach_cards", sub: true, free: true,
           skipIf: function () { return !fanOpen(); },
           title: "Tap a list to open it",
-          body: "From here you can also add a list of your own. <b>Cards style</b> changes the look, or puts your photo on a card.",
+          body: "From here you can also add a list of your own. <b>Cards style</b> changes the look. Later, the <b>three dots</b> on any card take you there too.",
           wait: function () { return !fanOpen(); } });
       } else {
         out.push({ id: "columns", page: "coach_cards", label: "your lists",
@@ -164,12 +164,13 @@
           body: "In <b>Notes</b>, the picture button adds a photo or a screenshot. You can also share one to <b>Do.</b> from any app." });
       }
       // 1.8 (17 Dec): the cards can be put in order and pinned; on a phone
-      // the front card is what you hold
+      // the front card is what you hold. 1.9: its three dots open the
+      // card's own menu (card-menu.js); no holding since 21 Dec
       if (phone()) {
         out.push({ id: "arrange", page: "coach_arrange", label: "your cards",
           target: function () { var c = document.querySelector("#card-fan .fan-card.pos-active"); return visible(c) ? c : null; },
-          title: "Put your lists in order",
-          body: "<b>Hold a card</b> to drag your lists into the order you like. Tap its <b>bookmark</b> there to pin it in its place." });
+          title: "Each card has a menu",
+          body: "Tap the <b>three dots</b> on a card for its menu: pin it where it is, put your cards in order, rename it or change its colour." });
       }
       if (giftOn()) {
         out.push({ id: "give", page: "coach_give", label: "tap the gift",
@@ -551,10 +552,17 @@
       if (root.classList.contains("show")) usageCount("tour_finished", numbered().length, skipped ? 1 : 0);
       try { localStorage.removeItem("dia_todo_tour_due_v1"); } catch (e) {}
       close();
+      afterFirst();
     }
     function leave() {
       if (root.classList.contains("show")) usageCount("tour_skipped", Math.max(1, numberOf(steps[at]) + 1), numbered().length + 1);
       close();
+      afterFirst();
+    }
+    // 1.9: the first tour, left either way with nothing written, ends in
+    // Personal with the cursor in its box (first-task.js)
+    function afterFirst() {
+      if (from === "first" && typeof window.firstTaskFocus === "function") window.firstTaskFocus();
     }
 
     return function open(why) {

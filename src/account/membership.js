@@ -46,6 +46,7 @@
     }
     if (membership.team && typeof teamSchedule === "function") teamSchedule();
     if (m.state === "lifetime" && founderSeat()) refreshMemberBox();
+    if (typeof paintFounderMarks === "function") paintFounderMarks();
   }
 
   function drawMembership() {
@@ -94,7 +95,12 @@
     usagePlansSeen(from || (kind === "team" ? "share" : ""));
     var st = (typeof refState === "function") ? refState() : {};
     var ref = st.used && !st.sent ? showInviteCode(st.used) : "";
-    shop.showPlans({ ref: ref, kind: kind === "team" ? "team" : "personal" }).then(freshOnly(), function () {});
+    // 1.9: with a friend's code, which plans can start with a free month
+    var ask = ref && kind !== "team" && typeof refFriendFresh === "function" ? refFriendFresh() : Promise.resolve();
+    ask.then(function () {
+      var free = ref && kind !== "team" && typeof refFreePlans === "function" ? refFreePlans() : "";
+      return shop.showPlans({ ref: ref, free: free, kind: kind === "team" ? "team" : "personal" });
+    }).then(freshOnly(), function () {});
   }
 
   // The one question the rest of the app asks, with where the new thing
@@ -118,7 +124,7 @@
     var why = freeBlock(listId);
     if (!why) return true;
     flashStatus(why);
-    showPlans("personal", listId === "runs" ? "scheduled" : "list");
+    showPlans("personal", listId === "runs" ? "scheduled" : listId === "personal" ? "todos" : "list");
     // 1.7: the place that was asked shows why, with a way to the plans,
     // for when the plans are closed again (see planLimitCard)
     try { document.dispatchEvent(new CustomEvent("do-plan-limit", { detail: listId })); } catch (e) {}
@@ -150,10 +156,47 @@
   // Nothing already written is ever locked away: it stays, and can be
   // ticked off, changed and deleted. Only adding something new asks.
   var FREE_LIST = "personal";
+  // 1.9 (Ahmed, 21 Dec 2026): Personal on the free plan takes five to-dos in
+  // all, ever: ticked off and deleted ones still count, so the five are not
+  // made again. Every to-do that has been in Personal is remembered by its
+  // id, so a to-do that arrived by any road (typed, said, from the calendar,
+  // Siri, a widget, another device) counts once. The next copy of a
+  // repeating to-do is the same to-do and does not count. Nothing written
+  // is ever taken away: only a sixth new one asks for a plan.
+  var FREE_TODOS = 5, FREE_MADE_KEY = "dia_todo_free_made_v1";
+  function freeMade() {
+    var kept = {}, rep = {};
+    try {
+      var was = JSON.parse(localStorage.getItem(FREE_MADE_KEY) || "{}");
+      (was.ids || []).forEach(function (id) { kept[id] = 1; });
+      (was.rep || []).forEach(function (id) { rep[id] = 1; });
+    } catch (e) {}
+    var tasks = [];
+    try { tasks = loadTasks(keyForListId(FREE_LIST)) || []; } catch (e) {}
+    var grew = false;
+    tasks.forEach(function (t) { if (t && typeof t.spawned === "string" && !rep[t.spawned]) { rep[t.spawned] = 1; grew = true; } });
+    tasks.forEach(function (t) { if (t && t.id && !rep[t.id] && !kept[t.id]) { kept[t.id] = 1; grew = true; } });
+    var ids = Object.keys(kept).filter(function (id) { return !rep[id]; });
+    if (grew) {
+      try { localStorage.setItem(FREE_MADE_KEY, JSON.stringify({ ids: ids.slice(-400), rep: Object.keys(rep).slice(-400) })); } catch (e) {}
+    }
+    return ids.length;
+  }
+  // How many of the five are used, for the line under Personal; null when
+  // there is no limit (a plan, a founding seat, the web, a test build)
+  function freeUsed() {
+    if (typeof membership !== "object" || !membership || membership.entitled) return null;
+    return { n: Math.min(freeMade(), FREE_TODOS), of: FREE_TODOS };
+  }
+  window.freeUsed = freeUsed;
   function freeBlock(where) {
     // the lists draw before this file has run: until then nothing is known, so nothing is held back
     if (typeof membership !== "object" || !membership || membership.entitled) return "";
-    if (where === FREE_LIST || where === "notes") return "";
+    if (where === FREE_LIST) {
+      return freeMade() < FREE_TODOS ? ""
+        : "You have used your 5 free to-dos. A plan adds unlimited to-dos, more lists, sharing with family or work, and more scheduled tasks.";
+    }
+    if (where === "notes") return "";
     if (where === "runs") {
       var live = loadScheduled().filter(function (w) { return !w.deleted && !w.closedAt; });
       return live.length < 1 ? "" : "The free plan has one scheduled task. More come with a plan.";

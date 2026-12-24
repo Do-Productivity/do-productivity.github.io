@@ -45,6 +45,27 @@
     return l ? { title: l.title, sub: l.sub || "", builtin: false, shown: l.title } : null;
   }
 
+  // 1.9 (Ahmed, 23 Dec 2026): "dont allow that people can have 2 lists with
+  // same name". Every list counts, the built-in ones under the name they
+  // show; capitals, spaces and a closing full stop make no difference.
+  function sameName(a) { return String(a || "").toLowerCase().replace(/\s+/g, " ").replace(/[.\s]+$/, "").trim(); }
+  function nameTakenBy(title, exceptId) {
+    var want = sameName(title);
+    if (!want) return null;
+    var hit = null;
+    Object.keys(BUILTIN_NAMES).forEach(function (id) {
+      if (hit || id === exceptId) return;
+      var b = builtinName(id);
+      if (b && sameName(b.title) === want) hit = b.title;
+    });
+    loadCustomLists().forEach(function (l) {
+      if (hit || l.deleted || l.id === exceptId) return;
+      if (sameName(l.title) === want) hit = l.title;
+    });
+    return hit;
+  }
+  function nameTakenWords(hit) { return TF("You already have a list called \u201c{1}\u201d. Choose another name.", { 1: hit }); }
+
   function renameList(id, title, sub) {
     title = String(title || "").trim().slice(0, 24);
     sub = String(sub || "").trim().slice(0, 28);
@@ -89,9 +110,18 @@
       : "Your tasks stay where they are.";
     modal.classList.add("show");
     setTimeout(function () { name.focus(); name.select(); }, 60);
+    var note = document.getElementById("rn-note");
+    note.classList.remove("taken");
     function save() {
       var t = name.value.trim();
       if (!t && !cur.builtin) { name.focus(); return; }
+      var taken = nameTakenBy(t || cur.original, id);
+      if (taken) {
+        note.textContent = nameTakenWords(taken);
+        note.classList.add("taken");
+        name.focus(); name.select();
+        return;
+      }
       modal.classList.remove("show");
       if (renameList(id, t, sub.value)) {
         flashStatus(t ? "Renamed to \u201c" + t + "\u201d." : "Back to \u201c" + cur.original + "\u201d.");
@@ -367,6 +397,8 @@
 
   function createList(title, sub, tintName) {
     if (!mayAdd("+list")) return;
+    var taken = nameTakenBy(title, null);
+    if (taken) { flashStatus(nameTakenWords(taken)); return; }
     var def = { id: newListId(), title: title, sub: sub, tint: tintName, mt: Date.now() };
     var lists = loadCustomLists();
     lists.push(def);
@@ -387,18 +419,161 @@
 
   function deleteList(id, title) {
     // a shared list is not deleted from under the others: it is left, or its sharing is stopped
-    if (teamIsShared(id)) { flashStatus("This list is shared. Tap Shared at its foot, then leave it or stop sharing, before deleting it."); return; }
-    var n = loadTasks(keyForListId(id)).filter(function (t) { return !t.deleted; }).length;
-    if (!confirm("Delete the list \u201c" + title + "\u201d?" +
-                 (n ? "\n\n" + n + " task(s) in it go too." : "") +
-                 "\n\nThis removes it from every synced device.")) return;
+    // 1.9: a shared list is left, or its sharing stopped, and then deleted,
+    // in one step from the same sheet (it used to stop here with a note)
+    if (teamIsShared(id)) { openDeleteSharedSheet(id, title); return; }
+    // 1.9 (Ahmed, 21 Dec 2026): a sheet, not a bare question. If the list
+    // still has to-dos, they can go to another list first, or go with it.
+    openDeleteListSheet(id, title);
+  }
+
+  function openDeleteSharedSheet(id, title) {
+    var old = document.getElementById("del-list-modal");
+    if (old) old.remove();
+    var shares = teamLiveSharesOfList(id);
+    var owner = shares.some(function (x) { return x.role === "owner"; });
+    var people = shares.reduce(function (n, x) { return Math.max(n, teamCount(x)); }, 0);
+    var ov = el("div", "modal-overlay card-picker show del-list");
+    ov.id = "del-list-modal";
+    var sh = el("div", "picker-sheet");
+    ov.appendChild(sh);
+    sh.appendChild(el("div", "picker-head", TF("Delete \u201c{1}\u201d?", { 1: title })));
+    sh.appendChild(el("p", "rn-note", (owner
+      ? (people > 1 ? TF("It is shared with {n} people. They keep their own copy.", { n: people - 1 }) : T("It is shared, though nobody else has joined."))
+      : T("Someone else shares it with you. They keep it.")) + " " + T("This removes it from every synced device.")));
+    function shut() { ov.remove(); }
+    var go = el("button", "modal-btn danger dl-delete dl-shared", owner ? T("Stop sharing and delete") : T("Leave and delete"));
+    go.addEventListener("click", function () {
+      go.disabled = true;
+      go.textContent = T("One moment\u2026");
+      // every live record of it, then the list; one that cannot reach the
+      // copy any more is closed here, so it can never bring the list back
+      shares.reduce(function (chain, x) {
+        return chain.then(function () {
+          var step = x.role === "owner" ? teamStop(x.u) : teamLeave(x.u);
+          return step.catch(function () {
+            delete teamSync[x.u];
+            teamUpdateShare(x.u, { over: x.role === "owner" ? "ended" : "left" });
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        shut();
+        reallyDeleteList(id);
+      });
+    });
+    sh.appendChild(go);
+    var cancel = el("button", "picker-close dl-cancel", T("Cancel"));
+    cancel.addEventListener("click", shut);
+    sh.appendChild(cancel);
+    ov.addEventListener("click", function (e) { if (e.target === ov) shut(); });
+    document.body.appendChild(ov);
+  }
+
+  function openDeleteListSheet(id, title) {
+    var old = document.getElementById("del-list-modal");
+    if (old) old.remove();
+    // only the open to-dos move (Ahmed, 21 Dec): the done and the deleted go with the list
+    var all = loadTasks(keyForListId(id)).filter(function (t) { return !t.deleted; });
+    var tasks = all.filter(function (t) { return !t.done; });
+    var doneOnes = all.filter(function (t) { return t.done; });
+    var n = tasks.length, withDone = false;
+    var targets = taskLists().filter(function (l) { return l.id !== id && panelMoves[l.id]; });
+    var ov = el("div", "modal-overlay card-picker show del-list");
+    ov.id = "del-list-modal";
+    var sh = el("div", "picker-sheet");
+    ov.appendChild(sh);
+    sh.appendChild(el("div", "picker-head", TF("Delete \u201c{1}\u201d?", { 1: title })));
+    var note = n ? (n === 1 ? T("It still has 1 to-do.") : TF("It still has {n} to-dos.", { n: n })) + " " : "";
+    sh.appendChild(el("p", "rn-note", note + T("This removes it from every synced device.")));
+    function shut() { ov.remove(); }
+    function finish(moveTo) {
+      if (moveTo) {
+        var to = panelMoves[moveTo], moved = 0, stop = false;
+        // and the done ones too, when they ticked it (Ahmed, 21 Dec)
+        var going = withDone ? tasks.concat(doneOnes) : tasks;
+        n = going.length;
+        going.forEach(function (t) {
+          if (stop) return;
+          if (typeof mayAdd === "function" && !mayAdd(moveTo)) { stop = true; return; }
+          var copy = JSON.parse(JSON.stringify(t));
+          delete copy.to; delete copy.to2; delete copy.spawned;
+          copy.mt = Math.max(Date.now(), (t.mt || 0) + 1) + 1;
+          if (to.take(copy)) moved++; else stop = true;
+        });
+        if (moved < n) {
+          // nothing is lost: what did not fit stays, and the list with it
+          flashStatus(TF("{1} of {2} moved. The list stays until the rest have a place.", { 1: moved, 2: n }));
+          if (moved) {
+            var keep = loadTasks(keyForListId(id));
+            var gone = {};
+            going.slice(0, moved).forEach(function (t) { gone[t.id] = true; });
+            keep.forEach(function (t) { if (gone[t.id]) { t.deleted = true; t.deletedAt = Date.now(); t.mt = Date.now(); } });
+            saveTasks(keyForListId(id), keep);
+            scheduleSyncPush();
+          }
+          shut();
+          return;
+        }
+      }
+      shut();
+      reallyDeleteList(id);
+    }
+    if (n && targets.length) {
+      var pick = targets[0].id;
+      sh.appendChild(el("div", "dl-label", T("Move them to")));
+      var chips = el("div", "dl-chips");
+      targets.forEach(function (l) {
+        var c = el("button", "dl-chip" + (l.id === pick ? " on" : ""));
+        c.type = "button";
+        c.setAttribute("aria-pressed", l.id === pick ? "true" : "false");
+        var dot = el("span", "dl-dot");
+        try { dot.style.background = tint((PANEL_META[l.id] || {}).tint || "amber").solid; } catch (e) {}
+        c.appendChild(dot);
+        c.appendChild(el("span", null, l.title));
+        c.addEventListener("click", function () {
+          pick = l.id;
+          [].forEach.call(chips.children, function (x) { x.classList.toggle("on", x === c); x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+        });
+        chips.appendChild(c);
+      });
+      sh.appendChild(chips);
+      if (doneOnes.length) {
+        var lab = el("label", "dl-done");
+        var box = el("input");
+        box.type = "checkbox";
+        box.checked = false;
+        box.addEventListener("change", function () { withDone = box.checked; });
+        lab.appendChild(box);
+        lab.appendChild(el("span", null, doneOnes.length === 1 ? T("Also move the 1 done one") : TF("Also move the {n} done ones", { n: doneOnes.length })));
+        sh.appendChild(lab);
+      }
+      var mv = el("button", "modal-btn primary dl-move", T("Move them and delete the list"));
+      mv.addEventListener("click", function () { finish(pick); });
+      sh.appendChild(mv);
+    }
+    var del = el("button", "modal-btn danger dl-delete", n ? T("Delete the list and its to-dos") : T("Delete the list"));
+    del.addEventListener("click", function () { finish(null); });
+    sh.appendChild(del);
+    var cancel = el("button", "picker-close dl-cancel", T("Cancel"));
+    cancel.addEventListener("click", shut);
+    sh.appendChild(cancel);
+    ov.addEventListener("click", function (e) { if (e.target === ov) shut(); });
+    document.body.appendChild(ov);
+  }
+
+  function reallyDeleteList(id) {
     // soft delete, so the removal travels to the other devices instead of
     // their copy simply reappearing on the next merge
     var lists = loadCustomLists().map(function (l) {
       if (l.id !== id) return l;
       l.deleted = true;
       l.deletedAt = Date.now();
-      l.mt = Date.now();
+      // 1.9 (23 Dec 2026): later than its last change, as a rename already
+      // is. A list once stamped ahead of this phone's clock (another
+      // device's clock running fast) beat every plain "now", so the copy in
+      // the cloud won each merge and the deleted list came back under its
+      // old name, while a rename stuck. Ahmed's "Family", deleted three times.
+      l.mt = Math.max(Date.now(), (l.mt || 0) + 1);
       return l;
     });
     saveCustomLists(lists);
@@ -428,9 +603,24 @@
     document.getElementById("nl-name").value = "";
     document.getElementById("nl-sub").value = "";
     document.getElementById("new-list-modal").classList.add("show");
+    var nlNote = document.getElementById("nl-taken");
+    if (!nlNote) {
+      nlNote = el("p", "rn-note taken");
+      nlNote.id = "nl-taken";
+      var nameBox = document.getElementById("nl-name");
+      nameBox.parentNode.insertBefore(nlNote, nameBox.nextSibling);
+    }
+    nlNote.hidden = true;
     document.getElementById("nl-create").onclick = function () {
       var name = document.getElementById("nl-name").value.trim();
       if (!name) { document.getElementById("nl-name").focus(); return; }
+      var taken = nameTakenBy(name, null);
+      if (taken) {
+        nlNote.textContent = nameTakenWords(taken);
+        nlNote.hidden = false;
+        document.getElementById("nl-name").focus();
+        return;
+      }
       document.getElementById("new-list-modal").classList.remove("show");
       // a colour from the longer range is kept beside the list, as a recolour is
       if (chosen.charAt(0) === "#") {
@@ -489,14 +679,16 @@
   }
   function markCardStyle() { drawCardStyles(document.getElementById("style-seg"), closeCardPicker); }
   function closeCardStyles() { document.getElementById("style-modal").classList.remove("show"); }
-  function openCardStyles() {
+  var styleFor = null;   // 1.9: the card whose menu opened it, for its colour or photo
+  function openCardStyles(forId) {
+    styleFor = forId || null;
     drawCardStyles(document.getElementById("style-grid"), function () { closeCardStyles(); deck.close(); });
     document.getElementById("style-modal").classList.add("show");
   }
   // the same photo, from the place people look for how a card looks
   document.getElementById("style-photo").addEventListener("click", function () {
     closeCardStyles();
-    openTintSheet(localStorage.getItem(MTAB_KEY) || PANEL_IDS[0]);
+    openTintSheet(styleFor || localStorage.getItem(MTAB_KEY) || PANEL_IDS[0]);
   });
   document.getElementById("style-cancel").addEventListener("click", closeCardStyles);
   document.getElementById("style-modal").addEventListener("click", function (e) { if (e.target === this) closeCardStyles(); });
@@ -516,6 +708,9 @@
     panelsRoot.addEventListener("touchstart", function (e) {
       if (!isPhone() || e.touches.length !== 1) return;
       if (e.target.closest("input, textarea, select")) return;
+      // 1.9: sideways on the calendar's hours changes the day, not the list;
+      // and a task being dragged is not a flick
+      if (e.target.closest(".cal-scroll, .cal-week, .cal-dayshead") || window.__doDragging) { lx = null; return; }
       lx = e.touches[0].clientX;
       ly = e.touches[0].clientY;
     }, { passive: true });
@@ -525,6 +720,7 @@
       var mx = e.changedTouches[0].clientX - lx;
       var my = e.changedTouches[0].clientY - ly;
       lx = ly = null;
+      if (window.__doDragging || document.body.classList.contains("do-dragging")) return;
       if (Math.abs(mx) < 48 || Math.abs(mx) < Math.abs(my) * 1.5) return;
       var n = PANEL_IDS.length;
       var at = PANEL_IDS.indexOf(localStorage.getItem(MTAB_KEY) || PANEL_IDS[0]);

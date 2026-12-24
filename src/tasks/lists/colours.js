@@ -74,7 +74,19 @@
       return out;
     }).filter(function (l) {
       return !(l.deleted && l.deletedAt && l.deletedAt < purgeBefore);
-    });
+    }).reduce(function (acc, l) {
+      // 1.9 (Ahmed's Family list, 23 Dec 2026): one record per list. Two
+      // records with the same id once got into a synced copy; a rename or a
+      // delete changed both here, but the merge matched only one of them to
+      // the copy in the cloud and took the other back, alive and under its
+      // old name, so a deleted list kept coming back. The newest record
+      // wins; on a tie, the deleted one.
+      var at = acc.idx[l.id];
+      if (at === undefined) { acc.idx[l.id] = acc.out.length; acc.out.push(l); return acc; }
+      var had = acc.out[at], a = had.mt || 0, b = l.mt || 0;
+      if (b > a || (b === a && l.deleted && !had.deleted)) acc.out[at] = l;
+      return acc;
+    }, { idx: {}, out: [] }).out;
   }
 
   function loadCustomLists() {

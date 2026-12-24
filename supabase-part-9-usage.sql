@@ -47,6 +47,8 @@
 --   plans_seen          the plans screen opened. n: from where (1 a locked
 --                       list, 2 the scheduled-task limit, 3 Menu ›
 --                       Membership, 4 sharing a list, 5 refer a friend,
+--                       6 a 6th to-do in Personal on the free plan (1.9),
+--                       7 the "3 of 5 free to-dos used" line (1.9),
 --                       0 elsewhere)
 --   subscribed          a purchase on the plans screen, once per plan per
 --                       phone. n: 1 monthly, 2 yearly, 3 team monthly,

@@ -21,6 +21,10 @@
       if (typeof n.mt === "number") note.mt = n.mt;
       // 1.8: how many pictures it has on the iPhone that took them; only the number travels
       if (typeof n.pc === "number" && n.pc > 0) note.pc = Math.min(6, Math.floor(n.pc));
+      // 1.9: written as a page (one note, paragraphs kept), not as points
+      if (n.pg) note.pg = true;
+      // 1.9: the task it was made from (Move to Notes), so that task is not under Recently deleted
+      if (typeof n.from === "string" && n.from) note.from = n.from;
       if (n.deleted) {
         note.deleted = true;
         if (typeof n.deletedAt === "number") note.deletedAt = n.deletedAt;
@@ -160,10 +164,47 @@
     panel.appendChild(filter);
 
     var compose = el("div", "note-compose");
+    var NO_TASK = "__none";
+    // 1.9: Points (each line its own tickable note, as always) or Page (one
+    // note, paragraphs and all). The last choice is remembered.
+    var MODE_KEY = "dia_todo_note_mode_v1";
+    var noteMode = "points";
+    try { if (localStorage.getItem(MODE_KEY) === "page") noteMode = "page"; } catch (e) {}
+    var modeSwitch = el("div", "note-mode");
+    modeSwitch.setAttribute("role", "radiogroup");
+    modeSwitch.setAttribute("aria-label", T("How to write this note"));
+    var modeBtns = {};
+    [["points", "Points", '<svg class="note-mode-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="3" cy="4" r="1.6"/><circle cx="3" cy="12" r="1.6"/><path d="M7 4h8M7 12h8"/></svg>'],
+     ["page", "Page", '<svg class="note-mode-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h12M2 7h12M2 11h12M2 15h7"/></svg>']].forEach(function (m) {
+      var b = el("button", "note-mode-btn");
+      b.type = "button";
+      b.dataset.mode = m[0];
+      b.setAttribute("role", "radio");
+      b.insertAdjacentHTML("beforeend", m[2]);
+      b.appendChild(el("span", null, T(m[1])));
+      b.addEventListener("click", function () {
+        noteMode = m[0];
+        try { localStorage.setItem(MODE_KEY, noteMode); } catch (e) {}
+        paintMode();
+        syncComposeState();
+        if (!input.disabled) input.focus();
+      });
+      modeBtns[m[0]] = b;
+      modeSwitch.appendChild(b);
+    });
+    function paintMode() {
+      Object.keys(modeBtns).forEach(function (k) {
+        modeBtns[k].classList.toggle("on", k === noteMode);
+        modeBtns[k].setAttribute("aria-checked", k === noteMode ? "true" : "false");
+      });
+      input.classList.toggle("page", noteMode === "page");
+    }
+    compose.appendChild(modeSwitch);
     var input = el("textarea", "note-input");
-    input.placeholder = "Write a note… each line becomes its own check point";
+    input.placeholder = T("One point per line. Each line gets its own tick.");
     input.rows = 2;
     compose.appendChild(input);
+    paintMode();
     var composeRow = el("div", "note-compose-row");
     var select = el("select", "note-link-select");
     var addBtn = el("button", "note-add-btn", "Add");
@@ -210,6 +251,20 @@
     var list = el("ul", "note-list");
     panel.appendChild(list);
 
+    // 1.9 (Ahmed, 23 Dec 2026): Completed and Recently deleted as two clear
+    // buttons, with a mark, the count and an arrow (completed-sections.css)
+    function noteSectionMarks(btn, kind) {
+      var ico = el("span", "cs-ico");
+      ico.setAttribute("aria-hidden", "true");
+      ico.innerHTML = kind === "trash"
+        ? '<svg class="cs-svg" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+        : '<svg class="cs-svg" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      btn.insertBefore(ico, btn.children[1]);
+      var chev = el("span", "cs-chev");   // drawn, not a letter: Arabic would mirror a letter on its own
+      chev.innerHTML = '<svg class="cs-svg" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+      chev.setAttribute("aria-hidden", "true");
+      btn.appendChild(chev);
+    }
     // checked notes collect here, same pattern as the task lists
     var doneOpen = false;
     var doneSection = el("div", "completed-section notes-done");
@@ -218,6 +273,7 @@
     doneToggle.appendChild(el("span", null, "Completed"));
     var doneBadge = el("span", "count-badge", "0");
     doneToggle.appendChild(doneBadge);
+    noteSectionMarks(doneToggle, "done");
     doneSection.appendChild(doneToggle);
     var doneEmpty = el("div", "empty-state", "Nothing checked off yet.");
     var doneList = el("ul", "completed-list");
@@ -237,7 +293,9 @@
     trashToggle.appendChild(el("span", null, "Recently deleted"));
     var trashBadge = el("span", "count-badge", "0");
     trashToggle.appendChild(trashBadge);
+    noteSectionMarks(trashToggle, "trash");
     trashSection.appendChild(trashToggle);
+    trashSection.appendChild(el("p", "cs-hint", "Kept for 30 days, then gone for good. Put back returns one to your notes."));
     var trashEmpty = el("div", "empty-state", "Nothing deleted in the last 30 days.");
     var trashList = el("ul", "completed-list");
     trashSection.appendChild(trashEmpty);
@@ -248,19 +306,28 @@
     var countLabel = el("span", null, "0 notes");
     var clearDone = el("button", "clear-completed", "Clear completed");
     footer.appendChild(countLabel);
-    footer.appendChild(clearDone);
+    // 1.9: in the Completed drawer, under what it clears
+    doneSection.appendChild(clearDone);
     panel.appendChild(footer);
 
     doneToggle.addEventListener("click", function () {
       doneOpen = !doneOpen;
+      if (doneOpen) trashOpen = false;   // 1.9: one drawer at a time
       refreshNotesUI();
     });
 
     trashToggle.addEventListener("click", function () {
       trashOpen = !trashOpen;
+      if (trashOpen) doneOpen = false;
       refreshNotesUI();
     });
     clearDone.addEventListener("click", function () {
+      var count = loadNotes().filter(function (n) { return n.done && !n.deleted; }).length;
+      if (!count) { flashStatus(T("Nothing is completed yet.")); return; }
+      // 1.9: asked first, always
+      askDelete({ title: count === 1 ? T("Clear 1 completed note?") : TF("Clear {n} completed notes?", { n: count }),
+        note: T("They go to Recently deleted, under your notes. You can bring them back for 30 days."),
+        yes: T("Clear completed"), go: function () {
       var all = loadNotes();
       var now = Date.now();
       all.forEach(function (n) {
@@ -268,6 +335,7 @@
       });
       persistNotes(all);
       refreshNotesUI();
+      } });
     });
 
     // A note has to belong to something — an unattached one is a scrap you
@@ -278,11 +346,14 @@
       var tasks = openTasks();
       select.textContent = "";
 
-      var none = el("option", null,
-        tasks.length ? "Which task is this about?" : "No open tasks to attach to");
+      var none = el("option", null, "Which task is this about?");
       none.value = "";
       none.disabled = true;
       select.appendChild(none);
+      // 1.9: a note can stand on its own, under Just notes
+      var free = el("option", null, T("No task, just a note"));
+      free.value = NO_TASK;
+      select.appendChild(free);
 
       tasks.forEach(function (t) {
         var opt = el("option", null, t.title + " — " + t.text.slice(0, 48));
@@ -290,22 +361,22 @@
         select.appendChild(opt);
       });
 
-      select.value = (prev && tasks.some(function (t) { return t.id === prev; })) ? prev : "";
+      select.value = (prev === NO_TASK || !tasks.length) ? NO_TASK
+        : (prev && tasks.some(function (t) { return t.id === prev; })) ? prev : "";
       syncComposeState(tasks.length);
     }
 
-    function syncComposeState(taskCount) {
-      var has = taskCount === undefined ? openTasks().length : taskCount;
+    function syncComposeState() {
+      var has = true;                     // 1.9: a note no longer needs a task
       var ready = !!select.value;
       addBtn.disabled = !ready;
       picBtn.disabled = !has;
       select.disabled = !has;
       input.disabled = !has;
-      input.placeholder = has
-        ? "Write a note… each line becomes its own check point"
-        : "Add a task first — every note hangs off one";
+      input.placeholder = noteMode === "page" ? T("Write freely. It stays as one note, paragraphs and all.")
+        : T("One point per line. Each line gets its own tick.");
       composeHint.textContent = (has && !ready)
-        ? "Pick the task this note belongs to."
+        ? T("Pick a task, or No task, just a note.")
         : "";
     }
 
@@ -364,8 +435,7 @@
       if (openNotes.length === 0) {
         list.appendChild(el("li", "empty-state",
           noteFilterTaskId ? "No notes on this task yet."
-            : openTasks().length ? "Nothing written down yet. Add a note above."
-            : "Notes hang off a task, and there are no open ones yet."));
+            : "Nothing written down yet. Add a note above."));
       }
 
       // swap the chip / link button for a picker so a note can be attached
@@ -434,6 +504,11 @@
         row.appendChild(circle);
 
         var body = el("div", "note-body");
+        // 1.9: a page reads as one block, marked so it is not taken for a point
+        if (note.pg || /\n/.test(note.text)) {
+          row.classList.add("page");
+          body.appendChild(el("div", "note-page-tag", T("Page")));
+        }
         var textNode = el("div", "note-text", note.text);
         if (!note.done) {
           textNode.title = "Click to edit";
@@ -504,11 +579,24 @@
         body.appendChild(foot);
         row.appendChild(body);
 
-        if (note.deleted) return row;   // nothing to delete twice
+        if (note.deleted) {             // nothing to delete twice; it says how it comes back (1.9)
+          var back = el("button", "task-putback", "Put back");
+          back.type = "button";
+          back.setAttribute("aria-label", TF("Put back \u201c{1}\u201d", { 1: String(note.text || "").slice(0, 60) }));
+          back.addEventListener("click", function () { circle.click(); });
+          row.appendChild(back);
+          return row;
+        }
 
         var del = el("button", "task-delete", "×");
         del.title = "Delete note";
         del.addEventListener("click", function () {
+          // 1.9: asked first, the small × too
+          var words = String(note.text || "").replace(/\s+/g, " ").trim();
+          if (words.length > 60) words = words.slice(0, 57).trim() + "\u2026";
+          askDelete({ single: true, title: T("Delete this note?"),
+            note: TF("\u201c{1}\u201d goes to Recently deleted, under your notes. You can bring it back for 30 days.", { 1: words }),
+            go: function () {
           var all = loadNotes();
           all.forEach(function (n) {
             if (n.id === note.id) {
@@ -519,6 +607,7 @@
           });
           persistNotes(all);
           refreshNotesUI();
+          } });
         });
         row.appendChild(del);
         return row;
@@ -539,10 +628,10 @@
           }
           index[key].notes.push(n);
         });
-        // linked groups first, unlinked last
+        // 1.9: notes on their own first, under Just notes; then each task's
         groups.sort(function (a, b) {
-          if (a.key === "__none") return 1;
-          if (b.key === "__none") return -1;
+          if (a.key === "__none") return -1;
+          if (b.key === "__none") return 1;
           return 0;
         });
 
@@ -551,7 +640,7 @@
           var head = el("li", "note-group-head " + cls);
           head.appendChild(el("span", "gbar"));
           head.appendChild(el("span", null,
-            g.key === "__none" ? "Not linked"
+            g.key === "__none" ? T("Just notes")
                                : (g.task ? g.task.text.slice(0, 38) : "Task closed or removed")));
           head.appendChild(el("span", "gcount", g.notes.length + " open"));
           if (g.task) {
@@ -568,6 +657,7 @@
       doneNotes.forEach(function (note) { doneList.appendChild(buildNoteRow(note)); });
       doneEmpty.classList.toggle("visible", doneNotes.length === 0);
       doneBadge.textContent = String(doneNotes.length);
+      doneSection.classList.toggle("cs-none", !doneNotes.length);
       doneSection.classList.toggle("open", doneOpen);
 
       // The trash ignores the one-task filter on purpose: you come here to
@@ -590,6 +680,31 @@
     }
 
     function addNote() {
+      // 1.9: a page is one note, its lines and paragraphs kept as written
+      if (noteMode === "page") {
+        var page = input.value.replace(/\r\n?/g, "\n").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+        if (!page && pending.length) page = T("Picture");
+        if (!page) { input.focus(); return; }
+        if (!select.value) { composeHint.textContent = T("Pick a task, or No task, just a note."); select.focus(); return; }
+        if (!mayAdd("notes")) return;
+        var allP = loadNotes(), stampP = Date.now();
+        var idP = "n" + stampP.toString(36) + Math.random().toString(36).slice(2, 6);
+        var noteP = { text: page, id: idP, created: stampP, mt: stampP, pg: true };
+        if (select.value !== NO_TASK) noteP.taskId = select.value;
+        allP.push(noteP);
+        persistNotes(allP);
+        input.value = "";
+        if (pending.length) {
+          var picsP = pending; pending = []; drawPending();
+          notePics.add(idP, picsP, function (ok) {
+            if (!ok) flashStatus("The picture could not be kept on this iPhone.");
+            refreshNotesUI();
+          });
+        }
+        refreshNotesUI();
+        input.focus();
+        return;
+      }
       // One line = one check point. Pasting a list makes each line its own
       // tickable note, with any bullet marker stripped off the front.
       var BULLET = /^\s*[-*\u2022\u2013\u2014\u00b7]\s+/;
@@ -612,8 +727,8 @@
       // a picture with no words still makes a note (1.8)
       if (lines.length === 0 && pending.length) lines = [T("Picture")];
       if (lines.length === 0) { input.focus(); return; }
-      if (!select.value) {        // nothing to hang it off — don't lose it
-        composeHint.textContent = "Pick the task this note belongs to.";
+      if (!select.value) {        // nothing chosen yet — don't lose it
+        composeHint.textContent = T("Pick a task, or No task, just a note.");
         select.focus();
         return;
       }
@@ -621,17 +736,18 @@
 
       var all = loadNotes();
       var now = Date.now();
-      var linkTo = select.value;
+      var linkTo = select.value === NO_TASK ? "" : select.value;
       lines.forEach(function (text, i) {
         // count down so the list keeps the order they were pasted in
         var stamp = now + (lines.length - 1 - i);
-        all.push({
+        var one = {
           text: text,
           id: "n" + stamp.toString(36) + Math.random().toString(36).slice(2, 6),
           created: stamp,
-          mt: stamp,
-          taskId: linkTo
-        });
+          mt: stamp
+        };
+        if (linkTo) one.taskId = linkTo;
+        all.push(one);
       });
       persistNotes(all);
       input.value = "";

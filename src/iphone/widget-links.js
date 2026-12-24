@@ -130,7 +130,14 @@
           if (m[1] === "task") showTask(param(url, "l"), param(url, "t"));
           else if (m[1] === "add") addTo(param(url, "l"));
           else if (m[1] === "list") goToList(param(url, "l"));
-          else if (m[1] === "calendar") openCalendar();
+          else if (m[1] === "calendar") {
+            openCalendar();
+            // 1.9: ?d=2026-12-10, a day tapped on the week widget
+            var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(param(url, "d") || "");
+            if (d && typeof window.calShowDay === "function") {
+              window.calShowDay(new Date(+d[1], +d[2] - 1, +d[3]).getTime());
+            }
+          }
           else if (m[1] === "today") showToday(true);
         } catch (e) {
           errRecord("native", "a widget link could not be followed: " + e.message, "widgetLink");

@@ -25,6 +25,9 @@ import { verifyAppleJws, BUNDLE_ID } from "../_shared/apple-core.js";
 import { saleAlert, tellOwner, logSale } from "../_shared/owner-alert.ts";
 
 const REFUNDS = ["REFUND", "REVOKE"];
+// 1.9: a paid renewal. For a referred friend who began with a free month,
+// the first one is what the referrer is counted on.
+const RENEWALS = ["DID_RENEW"];
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("", { status: 405 });
@@ -52,10 +55,24 @@ Deno.serve(async (req) => {
 
   const alert = saleAlert(note, { ...t, environment: t.environment || data.environment });
   const told = alert ? Promise.all([tellOwner(alert), logSale(alert.row)]) : Promise.resolve(null);
-  if (!REFUNDS.includes(note.notificationType)) { await told; return new Response("", { status: 200 }); }
-
   const url = Deno.env.get("SUPABASE_URL")!;
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  if (RENEWALS.includes(note.notificationType)) {
+    const paid = Number(t.purchaseDate);
+    if (typeof t.price === "number" && t.price > 0 && Number.isFinite(paid) && paid > 0) {
+      const res = await fetch(url + "/rest/v1/rpc/referral_first_paid", {
+        method: "POST",
+        headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({ otx: String(t.originalTransactionId || ""), paid: Math.round(paid) }),
+      }).catch(() => null);
+      await told;
+      // a database that is down is asked again (Apple retries); one without
+      // Part 11 yet (404) is not an error worth Apple's retries
+      return new Response("", { status: res && res.status >= 500 ? 500 : 200 });
+    }
+  }
+  if (!REFUNDS.includes(note.notificationType)) { await told; return new Response("", { status: 200 }); }
+
   const res = await fetch(url + "/rest/v1/rpc/referral_refund", {
     method: "POST",
     headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },

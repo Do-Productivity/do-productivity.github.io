@@ -641,7 +641,21 @@
     }
 
     var referBtn = null;
+    // 1.9 (Ahmed, 21 Dec 2026): for founding members only, a small gold tag
+    // beside the "Lists." heading: "Founding member No. 12" (a card among
+    // the lists and a button by the others were both too big). A tap opens
+    // their founding page.
+    var goldBtn = null, goldOn = null;
+    function showFounder() {
+      goldOn = null;
+      try { goldOn = typeof founderMark === "function" ? founderMark() : null; } catch (e) {}
+      if (goldBtn) {
+        goldBtn.hidden = !goldOn;
+        if (goldOn) goldBtn.lastChild.textContent = founderWords(goldOn);
+      }
+    }
     function showReferBtn() {
+      showFounder();
       if (!referBtn) return;
       // the deck is built before the referral code (further down) has
       // started, so this is asked again each time the deck opens
@@ -826,6 +840,12 @@
         card.appendChild(el("span", "fc-peek", ""));
         card.appendChild(el("span", "fc-next", ""));
         card.appendChild(el("span", "fan-grip"));
+        // 1.9: the three dots, for the card's own menu (card-menu.js), the
+        // only way to open it. Read as a tap further down.
+        var more = el("span", "fc-more");
+        more.setAttribute("aria-hidden", "true");
+        for (var d = 0; d < 3; d++) more.appendChild(el("i"));
+        card.appendChild(more);
         // the back: the name up both edges, so the one waiting at the side
         // of the page says which list it is
         var bk = el("span", "fc-back");
@@ -860,6 +880,15 @@
       var done = el("button", "deck-done", "Done");
       done.addEventListener("click", close);
       head.appendChild(ttl);
+      goldBtn = el("button", "deck-founder-tag", "");
+      goldBtn.type = "button";
+      var gs = el("span", "dft-star", "\u2726");
+      gs.setAttribute("aria-hidden", "true");
+      goldBtn.appendChild(gs);
+      goldBtn.appendChild(el("span", "dft-words", ""));
+      goldBtn.hidden = true;
+      goldBtn.addEventListener("click", function () { close(); if (typeof openMemberBox === "function") openMemberBox(); });
+      head.appendChild(goldBtn);
       head.appendChild(done);
 
       foot = el("div", "deck-foot");
@@ -1013,19 +1042,10 @@
       // a thing and touching a picture of one.
       press = hit ? hit._id : null;
       if (press !== null) { retarget(); kick(); }
-      // 1.8: held still on a card, it opens the Arrange screen: move the
-      // cards, pin one where it is (Ahmed, 16 and 17 Dec 2026)
-      if (hit) {
-        var held = g;
-        held.hold = setTimeout(function () {
-          if (g !== held || held.axis || held.spent) return;
-          held.spent = true; held.held = true;
-          press = null; retarget(); kick();
-          haptic("MEDIUM");
-          if (mode === "open") close();
-          openArrange(hit._id);
-        }, 480);
-      }
+      // 1.8: held still on a card, it opened the Arrange screen. 1.9: no
+      // hold at all; the three dots on the front card open its menu (Ahmed,
+      // 20 Dec 2026: "please remove the long press and just keep the 3 dots
+      // for the cards menu"; on his Duo the hold froze the cards)
       cancelFanHint();                      // they are already doing it
     });
 
@@ -1041,7 +1061,6 @@
       if (!g.axis) {
         if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
         g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-        clearTimeout(g.hold);
         press = null;                       // it is a drag now, not a press
         // the few pixels spent deciding are not part of the drag, or the
         // card would lurch by that much the moment the decision is made
@@ -1120,10 +1139,8 @@
       if (!g || e.pointerId !== g.id) return;
       var was = g;
       g = null;
-      clearTimeout(was.hold);
       try { fanRoot.releasePointerCapture(e.pointerId); } catch (err) {}
       if (press !== null) { press = null; retarget(); kick(); }
-      if (was.held) return;                 // it opened the Arrange screen
       var tap = !cancelled && !was.axis && e.timeStamp - was.t0 < 650;
       // a finger that stopped before it lifted is not throwing anything
       if (e.timeStamp - was.t > 90) { was.vx = 0; was.vy = 0; }
@@ -1202,6 +1219,12 @@
         return;
       }
       if (!tap) return;
+      var dots = was.target.closest && was.target.closest(".fc-more");
+      if (dots && cond <= 0.5) {
+        haptic("LIGHT");
+        openCardMenu(dots.parentNode._id, dots.parentNode, "dots");
+        return;
+      }
       if (cond > 0.5) { haptic("LIGHT"); condenseTo(0); }
       else if (was.target.closest && was.target.closest(".fan-grip")) { haptic("LIGHT"); condenseTo(1); }
       else if (car && was.target.closest && was.target.closest(".fan-card") &&

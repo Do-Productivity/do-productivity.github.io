@@ -234,12 +234,28 @@
     var pausedPlan = "";
     var pausedBtn = el("button", "plan-adds-btn", "See what a plan adds");
     pausedBtn.type = "button";
-    pausedBtn.addEventListener("click", function () { showPlans(pausedPlan, "list"); });
+    pausedBtn.addEventListener("click", function () {
+      showPlans(pausedPlan, pausedLine.classList.contains("free-near") ? "todos_soon" : pausedLine.classList.contains("free-full") ? "todos" : "list");
+    });
     pausedLine.appendChild(pausedBtn);
     panel.appendChild(pausedLine);
     var activeList = el("ul", "task-list");
     panel.appendChild(activeList);
 
+    // 1.9 (Ahmed, 23 Dec 2026): Completed and Recently deleted as two clear
+    // buttons, with a mark, the count and an arrow (completed-sections.css)
+    function sectionMarks(btn, kind) {
+      var ico = el("span", "cs-ico");
+      ico.setAttribute("aria-hidden", "true");
+      ico.innerHTML = kind === "trash"
+        ? '<svg class="cs-svg" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+        : '<svg class="cs-svg" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      btn.insertBefore(ico, btn.children[1]);
+      var chev = el("span", "cs-chev");   // drawn, not a letter: Arabic would mirror a letter on its own
+      chev.innerHTML = '<svg class="cs-svg" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+      chev.setAttribute("aria-hidden", "true");
+      btn.appendChild(chev);
+    }
     // Completed drawer
     var completedSection = el("div", "completed-section");
     var toggle = el("button", "completed-toggle");
@@ -247,6 +263,7 @@
     toggle.appendChild(el("span", null, "Completed"));
     var countBadge = el("span", "count-badge", "0");
     toggle.appendChild(countBadge);
+    sectionMarks(toggle, "done");
     completedSection.appendChild(toggle);
     var completedEmpty = el("div", "empty-state", "No completed tasks yet.");
     var completedList = el("ul", "completed-list");
@@ -262,7 +279,9 @@
     trashToggle.appendChild(el("span", null, "Recently deleted"));
     var trashBadge = el("span", "count-badge", "0");
     trashToggle.appendChild(trashBadge);
+    sectionMarks(trashToggle, "trash");
     trashSection.appendChild(trashToggle);
+    trashSection.appendChild(el("p", "cs-hint", "Kept for 30 days, then gone for good. Put back returns one to the list."));
     var trashEmpty = el("div", "empty-state", "Nothing deleted recently.");
     var trashList = el("ul", "completed-list");
     trashSection.appendChild(trashEmpty);
@@ -282,7 +301,8 @@
     footer.classList.add("with-share");
     footer.appendChild(countLabel);
     footer.appendChild(shareBtn);
-    footer.appendChild(clearBtn);
+    // 1.9: Clear completed sits in the Completed drawer, under what it clears
+    completedSection.appendChild(clearBtn);
     panel.appendChild(footer);
 
     function persist() {
@@ -417,6 +437,33 @@
       }
       openRepEditor(null, task.text, opts);
     }
+    // 1.9: a task made into a note. The note is on no task ("Just notes"),
+    // with the task's words and pictures; notes that were on the task go
+    // with it, so none is left on a task that is gone. Like a move, the
+    // task is marked gone here, and the note's "from" keeps it out of
+    // Recently deleted.
+    function sendToNotes(id) {
+      var task = tasks.filter(function (t) { return t.id === id && !t.deleted; })[0];
+      if (!task) { render(); return; }
+      var now = Math.max(Date.now(), (task.mt || 0) + 1);
+      var noteId = "n" + now.toString(36) + Math.random().toString(36).slice(2, 6);
+      var all = loadNotes();
+      all.forEach(function (n) { if (n.taskId === task.id) { delete n.taskId; n.mt = now; } });
+      var note = { text: String(task.text || "").trim() || T("Note"), id: noteId, created: now, mt: now, from: task.id };
+      if (task.done) { note.done = true; note.doneAt = task.completedAt || now; }
+      all.push(note);
+      try { persistNotes(all); } catch (e) { flashStatus(T("It could not be moved. Try again.")); return; }
+      var pics = typeof notePics === "object" ? notePics.of("t:" + task.id) : [];
+      if (pics.length) notePics.add(noteId, pics.slice(), function () { refreshNotesUI(); });
+      task.deleted = true;
+      task.deletedAt = Date.now();
+      task.mt = now + 1;
+      outlook(task);                   // its calendar entry goes; a note has none
+      persist();
+      render();
+      refreshNotesUI();
+      flashStatus(TF("Moved to \u201c{list}\u201d.", { list: T("Notes") }));
+    }
     panelMoves[config.id] = {
       take: function (task) {
         var before = tasks, at = -1;
@@ -434,6 +481,24 @@
         persist();
         usageTaskAdded();
         if (task.due) outlook(task);
+        return true;
+      },
+      // 1.9: dropped on another list's card or column (drag-task-to-list.js)
+      send: function (id, toId) { sendTo(id, toId); },
+      isOpen: function (id) { return tasks.some(function (t) { return t.id === id && !t.done && !t.deleted; }); },
+      // 1.9: dragged to another time on the calendar. It keeps how long it
+      // lasts and its repeat (counted from the new day); its reminder and
+      // its calendar entry follow it.
+      retime: function (id, ts) {
+        var task = tasks.filter(function (t) { return t.id === id && !t.done && !t.deleted; })[0];
+        if (!task || !task.due || task.allDay || task.due === ts) return false;
+        task.due = ts;
+        delete task.notified;
+        if (task.rep) reanchorRep(task);
+        task.mt = Math.max(Date.now(), (task.mt || 0) + 1);
+        persist();
+        render();
+        outlook(task);
         return true;
       },
       forget: function (id) {
@@ -612,6 +677,29 @@
 
     var seenTaskIds = Object.create(null);
 
+    // 1.9: most people who left Do. after one visit never wrote a to-do. An
+    // empty Personal list asks for one thing and offers four to start from:
+    // a tap puts the words in the box, ready to change or add.
+    function firstTaskCard() {
+      var li = el("li", "empty-state first-task");
+      li.appendChild(el("p", "ft-title", T("What is one thing you need to do?")));
+      li.appendChild(el("p", "ft-sub", T("Write it above, or start with one of these.")));
+      var row = el("div", "ft-chips");
+      ["Call Mum", "Buy groceries", "Pay a bill", "Book the dentist"].forEach(function (words) {
+        var b = el("button", "ft-chip", T(words));
+        b.type = "button";
+        b.addEventListener("click", function () {
+          addInput.value = T(words);
+          addInput.dispatchEvent(new Event("input", { bubbles: true }));
+          try { addInput.focus({ preventScroll: true }); } catch (e) { addInput.focus(); }
+          try { addInput.setSelectionRange(addInput.value.length, addInput.value.length); } catch (e) {}
+        });
+        row.appendChild(b);
+      });
+      li.appendChild(row);
+      return li;
+    }
+
     function buildRow(task) {
       var row = el("li", "task-row");
       row.dataset.taskId = task.id || "";   // how search finds this row again
@@ -728,11 +816,21 @@
           actions.appendChild(picBtn);
         }
         var moveBtn = moveButton(config.id, function (toId) {
-          if (toId === MOVE_TO_SCHEDULED) sendToScheduled(task.id); else sendTo(task.id, toId);
+          if (toId === MOVE_TO_SCHEDULED) sendToScheduled(task.id);
+          else if (toId === MOVE_TO_NOTES) sendToNotes(task.id);
+          else sendTo(task.id, toId);
         });
         if (moveBtn) actions.appendChild(moveBtn);
       }
 
+      // 1.9: a deleted task says how it comes back, instead of a circle that did it unsaid
+      if (task.deleted) {
+        var back = el("button", "task-putback", "Put back");
+        back.type = "button";
+        back.setAttribute("aria-label", TF("Put back \u201c{1}\u201d", { 1: task.text }));
+        back.addEventListener("click", function () { circle.click(); });
+        actions.appendChild(back);
+      }
       var del = el("button", "task-delete", "×");
       del.title = task.deleted ? "Delete forever" : "Move to Recently deleted";
       del.addEventListener("click", function () {
@@ -740,19 +838,28 @@
           // In a shared list a task deleted for good here would come back from somebody
           // else's copy. It stays in Recently deleted and clears by itself, for everyone.
           if (teamIsShared(config.id)) { flashStatus("In a shared list, deleted tasks clear by themselves after 30 days."); return; }
-          if (!confirm("Delete forever? This cannot be undone.")) return;
+          askDelete({ title: T("Delete forever?"), note: TF("\u201c{1}\u201d is gone for good. This cannot be undone.", { 1: task.text }),
+            yes: T("Delete forever"), go: function () {
           outlook({ msEventId: task.msEventId, deleted: true });
           tasks.splice(tasks.indexOf(task), 1);
           // and what it left behind in a list it was moved from, or it would turn up there (1.7)
           Object.keys(panelMoves).forEach(function (id) { if (id !== config.id) panelMoves[id].forget(task.id); });
-        } else {
-          task.deleted = true;
-          task.deletedAt = Date.now();
-          task.mt = Date.now();
-          outlook(task);
+          persist();
+          render();
+          } });
+          return;
         }
-        persist();
-        render();
+        // 1.9: asked first, the small × too (ask-delete.js)
+        askDelete({ single: true, title: T("Delete this task?"),
+          note: TF("\u201c{1}\u201d goes to Recently deleted, at the bottom of the list. You can bring it back for 30 days.", { 1: task.text }),
+          go: function () {
+            task.deleted = true;
+            task.deletedAt = Date.now();
+            task.mt = Date.now();
+            outlook(task);
+            persist();
+            render();
+          } });
       });
       actions.appendChild(del);
       row.appendChild(actions);
@@ -773,12 +880,22 @@
         : (typeof freeBlock === "function" ? freeBlock(config.id) : "");
       pausedText.textContent = paused;
       pausedLine.style.display = paused ? "" : "none";
+      // 1.9: the free plan's five to-dos in Personal are never a surprise:
+      // from the third, the line says how many are used, with the plans
+      var used = !paused && !sharedNow && typeof window.freeUsed === "function" && config.id === "personal" ? window.freeUsed() : null;
+      var near = !!(used && used.n >= 3);
+      pausedLine.classList.toggle("free-near", near);
+      pausedLine.classList.toggle("free-full", !!paused && !sharedNow && config.id === "personal");
+      if (near) {
+        pausedText.textContent = TF("{n} of {of} free to-dos used", { n: used.n, of: used.of });
+        pausedLine.style.display = "";
+      }
       // Which plan opens it again: the personal one for a list the free plan
       // does not add to, the team one when the owner's own team plan has
       // ended. When somebody else's plan has ended there is nothing here to
       // buy, so there is no button.
       var lapsed = sharedNow && teamLapsed(sharedNow);
-      pausedPlan = !paused ? "" : lapsed ? (sharedNow.role === "owner" ? "team" : "") : "personal";
+      pausedPlan = !paused ? (near ? "personal" : "") : lapsed ? (sharedNow.role === "owner" ? "team" : "") : "personal";
       pausedBtn.style.display = pausedPlan && plug("StoreBridge") ? "" : "none";
       var anyFor = !!sharedNow && tasks.some(function (t) { return t.to && !t.deleted; });
       var forMe = function (t) { return t.to === sharedNow.me || t.to2 === sharedNow.me; };
@@ -815,7 +932,9 @@
       if (movedTo) { whenTabs.nudge(movedTo); flashStatus(TF("Now under \u201c{1}\u201d.", { 1: T(whenLabel(movedTo)) })); }
 
       activeList.textContent = "";
-      if (!counts[whenTab]) {
+      // 1.9: nothing ever written in Personal: a first to-do to start from
+      if (!tasks.length && !mineOnly && config.id === "personal") activeList.appendChild(firstTaskCard());
+      else if (!counts[whenTab]) {
         activeList.appendChild(el("li", "empty-state", !active.length
           ? (mineOnly ? "Nothing here is for you right now." : "Nothing here yet. Add your first task above.")
           : whenTab === "week" ? "Nothing in the next 7 days." : "Nothing due this month."));
@@ -839,6 +958,7 @@
       trashSection.style.display = deleted.length === 0 && !trashOpen ? "none" : "";
 
       countBadge.textContent = String(completed.length);
+      completedSection.classList.toggle("cs-none", !completed.length);
       countLabel.textContent = active.length + " to do";
       completedSection.classList.toggle("open", completedOpen);
 
@@ -853,13 +973,22 @@
     });
     toggle.addEventListener("click", function () {
       completedOpen = !completedOpen;
+      // 1.9: one drawer at a time, so a phone never has two lists open over each other
+      if (completedOpen) trashOpen = false;
       render();
     });
     trashToggle.addEventListener("click", function () {
       trashOpen = !trashOpen;
+      if (trashOpen) completedOpen = false;
       render();
     });
     clearBtn.addEventListener("click", function () {
+      var n = tasks.filter(function (t) { return t.done && !t.deleted; }).length;
+      if (!n) { flashStatus(T("Nothing is completed yet.")); return; }
+      // 1.9: asked first, always
+      askDelete({ title: n === 1 ? T("Clear 1 completed task?") : TF("Clear {n} completed tasks?", { n: n }),
+        note: T("They go to Recently deleted, at the bottom of the list. You can bring them back for 30 days."),
+        yes: T("Clear completed"), go: function () {
       // safety net: cleared tasks go to Recently deleted, not oblivion
       var now = Date.now();
       tasks.forEach(function (t) {
@@ -872,6 +1001,7 @@
       });
       persist();
       render();
+      } });
     });
 
     // While the page is open: fire a notification (where supported) the

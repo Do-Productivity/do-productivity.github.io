@@ -22,7 +22,35 @@
     font-size: 15px; line-height: 1; color: #b8893a; -webkit-tap-highlight-color: transparent;
   }
   .founder-seal[hidden] { display: none; }
-  html.has-pill .founder-seal { display: none; }
+  /* 1.9 (Ahmed, 21 Dec): founders always see it. On a wide screen a gold
+     badge by the title; on the folded Duo a gold button at the top of the
+     side rail with its number under it; on a phone it is in the lists
+     (the gold card and button, phones.css), the bar there has no room. */
+  .founder-seal:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 4px; padding: 6px 12px 6px 10px;
+    border-radius: 999px; font: 700 11.5px/1 var(--sans); letter-spacing: .5px; white-space: nowrap;
+    color: #1b1712; background: linear-gradient(160deg, #f1d68a, #d2ac55 55%, #b98f3c);
+    box-shadow: inset 0 0 0 1px rgba(120, 88, 30, .35);
+  }
+  .founder-seal .seal-star { color: #1b1712; font-size: 12px; }
+  .founder-seal .seal-short { display: none; }
+  @media (max-width: 1000px) {
+    .founder-seal .seal-words { display: none; }
+    .founder-seal .seal-short { display: inline; }
+  }
+  html.has-pill .toolbar .founder-seal .seal-short { display: none; }
+  @media (max-width: 720px) { html:not(.has-pill) .founder-seal { display: none !important; } }
+  html.has-pill .toolbar .founder-seal:not([hidden]) {
+    position: relative; overflow: visible; justify-content: center; flex: none;
+    width: var(--rail-b, 52px); height: var(--rail-b, 52px); padding: 0; margin: 0; border-radius: 50%;
+  }
+  html.has-pill .toolbar .founder-seal .seal-words { display: none; }
+  html.has-pill .toolbar .founder-seal .seal-star { font-size: calc(var(--rail-b, 52px) * .4); }
+  html.has-pill .toolbar .founder-seal::after {
+    content: attr(data-label); position: absolute; left: 50%; top: calc(100% + 3px);
+    transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+    font: 700 9.5px/1 var(--sans); letter-spacing: .2px; color: #a8812f;
+  }
 
   /* Refer a friend (1.1) */
   .ref-reward { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); font-size: 14px; }

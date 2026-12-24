@@ -22,6 +22,19 @@
       { weekday: "long", day: "numeric", month: "long" });
     card.appendChild(el("div", "ev-when", day + "  \u00b7  " + when));
 
+    // 1.9: the way into the call, first and big, when the meeting has one
+    // (Zoom, Teams, Google Meet, Webex, FaceTime …): it is the reason a
+    // meeting is opened five minutes before it starts.
+    var call = meetingLink(ev);
+    if (call) {
+      var joinBtn = el("button", "ev-join", TF("Join {app}", { app: call.app }));
+      joinBtn.type = "button";
+      joinBtn.addEventListener("click", function () { openExternal(call.url); });
+      card.appendChild(joinBtn);
+      var soon = meetingSoon(ev);
+      if (soon) card.appendChild(el("div", "ev-joinwhen", soon));
+    }
+
     function row(label, value) {
       if (!value) return;
       var r = el("div", "ev-row");
@@ -29,7 +42,21 @@
       r.appendChild(el("span", "ev-value", value));
       card.appendChild(r);
     }
-    row("Where", ev.where);
+    // the place, and a way to get there (1.9); a web address is the call, above
+    if (ev.where && !/^https?:\/\//i.test(ev.where.trim())) {
+      var place = el("div", "ev-row ev-place");
+      place.appendChild(el("span", "ev-label", "Where"));
+      var pv = el("span", "ev-value");
+      pv.appendChild(el("span", "ev-placename", ev.where));
+      place.appendChild(pv);
+      var maps = el("button", "ev-maps", T("Open in Maps"));
+      maps.type = "button";
+      maps.addEventListener("click", function () {
+        openExternal("https://maps.apple.com/?q=" + encodeURIComponent(ev.where));
+      });
+      pv.appendChild(maps);
+      card.appendChild(place);
+    }
     row("Calendar", [ev.calendar, ev.account].filter(Boolean).join("  \u00b7  "));
     row("Called by", ev.organiser);
 
@@ -71,7 +98,7 @@
     }
     // Only offered when the link is one we are willing to open at all -
     // a button that refuses on tap would be worse than no button.
-    if (ev.url && safeLink(ev.url)) {
+    if (ev.url && safeLink(ev.url) && !(call && call.url === safeLink(ev.url))) {
       var join = el("button", "modal-btn", "Open the link");
       join.addEventListener("click", function () { openExternal(ev.url); });
       actions.appendChild(join);
@@ -100,6 +127,49 @@
       document.removeEventListener("keydown", onKey);
     };
     document.addEventListener("keydown", onKey);
+  }
+
+  // the checks open a meeting with this, as there is no phone calendar in them
+  window.__doShowEvent = showEvent;
+
+  // The call a meeting is held on, if it says: the first link to a known
+  // meeting service, in its link, its place or its notes.
+  var CALL_APPS = [
+    [/(^|\.)zoom\.us$/i, "Zoom"],
+    [/^teams\.(microsoft|live)\.com$/i, "Teams"],
+    [/^meet\.google\.com$/i, "Google Meet"],
+    [/(^|\.)webex\.com$/i, "Webex"],
+    [/^facetime\.apple\.com$/i, "FaceTime"],
+    [/(^|\.)whereby\.com$/i, "Whereby"],
+    [/^meet\.jit\.si$/i, "Jitsi"]
+  ];
+  function meetingLink(ev) {
+    if (!ev) return null;
+    var text = [ev.url, ev.where, ev.notes].filter(Boolean).join(" \n ");
+    var found = text.match(/https?:\/\/[^\s<>"')\]]+/gi) || [];
+    for (var i = 0; i < found.length; i++) {
+      var url = safeLink(found[i].replace(/[.,;:]+$/, ""));
+      if (!url) continue;
+      var host = "";
+      try { host = new URL(url).hostname; } catch (e) { continue; }
+      for (var k = 0; k < CALL_APPS.length; k++) {
+        if (CALL_APPS[k][0].test(host)) return { url: url, app: CALL_APPS[k][1] };
+      }
+    }
+    return null;
+  }
+  // "Starts in 5 min", "On now", or nothing once it is over or far off
+  function meetingSoon(ev) {
+    var now = Date.now();
+    if (ev.allDay || !ev.start) return "";
+    if (ev.start <= now && (ev.end || ev.start) > now) return T("On now");
+    if (ev.start <= now) return "";
+    var mins = Math.round((ev.start - now) / 60000);
+    if (mins < 1) return T("Starting now");
+    if (mins < 60) return TF("Starts in {n} min", { n: mins });
+    var hrs = Math.round(mins / 60);
+    if (hrs < 24) return hrs === 1 ? T("Starts in an hour") : TF("Starts in {n} hours", { n: hrs });
+    return "";
   }
 
   function evClock(ts) {

@@ -209,6 +209,8 @@
 
     document.addEventListener("touchmove", function (e) {
       if (!pulling || refreshing || startY === null) return;
+      // 1.9: a task being dragged down a list is not a pull to reload
+      if (window.__doDragging) { pulling = false; startY = null; indicator.style.top = "-54px"; indicator.classList.remove("ready"); return; }
       var dy = e.touches[0].clientY - startY;
       if (dy <= 0 || !atTop()) {
         indicator.style.top = "-54px";

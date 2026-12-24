@@ -22,6 +22,10 @@
     loadScheduled().forEach(function (w) {
       if (w.from && Object.prototype.hasOwnProperty.call(gone, w.from)) out[w.from] = true;
     });
+    // 1.9: or made into a note, which notes where it came from too
+    loadNotes().forEach(function (n) {
+      if (n.from && Object.prototype.hasOwnProperty.call(gone, n.from)) out[n.from] = true;
+    });
     taskLists().forEach(function (l) {
       if (l.id === listId) return;
       loadTasks(l.storageKey).forEach(function (t) {
@@ -56,6 +60,8 @@
   // 1.8: and Scheduled tasks, last, for a task that belongs on one day ahead
   // rather than in the list every day ("@scheduled", see sendToScheduled)
   var MOVE_TO_SCHEDULED = "@scheduled";
+  // 1.9 (Ahmed, 23 Dec 2026): and Notes, for a task that is really a thought
+  var MOVE_TO_NOTES = "@notes";
   function moveButton(listId, onPick) {
     var lists = taskLists().filter(function (l) { return l.id !== listId; });
     var wrap = el("label", "task-movebtn");
@@ -76,6 +82,9 @@
     var sched = el("option", null, T("Scheduled tasks"));
     sched.value = MOVE_TO_SCHEDULED;
     sel.appendChild(sched);
+    var notesOpt = el("option", null, T("Notes"));
+    notesOpt.value = MOVE_TO_NOTES;
+    sel.appendChild(notesOpt);
     sel.addEventListener("change", function () {
       var id = sel.value;
       sel.value = "";

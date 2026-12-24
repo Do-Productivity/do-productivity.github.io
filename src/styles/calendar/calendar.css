@@ -52,6 +52,9 @@
     gap: 8px; flex-wrap: wrap; margin: 0 0 7px;
   }
   .cal-modesrow .cal-modes { margin: 0; }
+  /* 1.9: in a narrow calendar column (1440 wide with five lists) the switch was 6px wider than its column:
+     in tight columns the buttons are a little narrower instead of poking out */
+  .panels.tight .cal-modes .cal-mode { padding: 5px 9px; letter-spacing: .5px; white-space: nowrap; }
   .cal-connect {
     font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .2px;
     color: #fff; background: var(--tint, #358a87);
@@ -331,8 +334,14 @@
     outline: 1px solid color-mix(in srgb, var(--item, #735a99) 35%, transparent);
     outline-offset: -1px;
   }
-  .cal-item.cal-event .cal-text { font-style: italic; }
-  .cal-wline.cal-event-line .cal-wtext { font-style: italic; }
+  /* 1.9: upright, like the rest of the page; italics were harder to read */
+  .cal-item.cal-event .cal-text { font-weight: 600; }
+  .cal-text.clamp { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; line-height: 17px; overflow-wrap: anywhere; flex: none; }
+  /* the meeting on now sits above the now line, which ran through its title like a strike */
+  /* the line goes behind the blocks; the one on now is solid, so the line does not show through it */
+  .cal-items { z-index: 4; }
+  .cal-item.cal-live { background: color-mix(in srgb, var(--item, #735a99) 22%, var(--card, #fffdf8)); }
+  .cal-where { font: 500 11.5px/15px var(--sans); color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* The slot composer. It sits where you pointed, so the time it is about
      is never in doubt, and it carries the list chips with it because a task
@@ -573,15 +582,17 @@
      and without it the row is a word floating next to an hour line. */
   .cal-item.cal-task.tight .cal-when { display: block; }
 
+  /* 1.9: a task is drawn as a meeting is, a filled block with the same
+     edges, time over title (one line when it is short), so the day reads as
+     one thing rather than two kinds of mark (Ahmed, 21 Dec 2026) */
   .cal-item.cal-task {
-    background: transparent;
-    flex-direction: row; align-items: baseline; gap: 6px;
+    background: color-mix(in srgb, var(--item, #888) 16%, var(--card, #fffdf8));
+    outline: 1px solid color-mix(in srgb, var(--item, #888) 30%, transparent); outline-offset: -1px;
   }
-  .cal-item.cal-task:hover { background: color-mix(in srgb, var(--item, #888) 12%, transparent); }
+  .cal-item.cal-task:hover { background: color-mix(in srgb, var(--item, #888) 24%, var(--card, #fffdf8)); }
+  .cal-item.cal-event { background: color-mix(in srgb, var(--item, #735a99) 22%, var(--card, #fffdf8)); }
   .cal-item.cal-task .cal-when { flex: none; }
-  .cal-item.cal-task .cal-text {
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .cal-item.oneline .cal-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cal-past { opacity: .5; }
   /* Happening now. The now line says where you are in the day; this says
      what you are supposed to be doing, which is the question actually
@@ -650,3 +661,195 @@
   .calguide-wayrow { display: flex; padding: 2px; border-radius: 10px; background: var(--hover); }
   .calguide-way { flex: 1; border: 0; background: none; color: var(--ink-soft); font: 600 13px/1.15 var(--sans); padding: 8px 4px; border-radius: 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .calguide-way[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(var(--shade-rgb), .18); }
+
+  /* ── 1.9: days side by side, free time, dragging, the call ───────────── */
+  .cal-sday.in { background: rgba(var(--ink-rgb), .08); }
+  .cal-sday.in.today .cal-snum { color: var(--red); }
+  .cal-dayshead {
+    display: flex; padding-left: 52px; padding-right: 2px; margin: 0 0 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cal-dayshd {
+    -webkit-appearance: none; appearance: none; margin: 0; flex: 1 1 0; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    background: none; border: 0; padding: 2px 2px 6px; cursor: pointer;
+    font-family: var(--sans); color: var(--ink-soft);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-dayswd { font-size: 9.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+  .cal-daysnum {
+    font-family: var(--serif); font-size: 19px; line-height: 28px; color: var(--ink);
+    min-width: 28px; height: 28px; border-radius: 14px; text-align: center;
+  }
+  .cal-dayshd.today .cal-dayswd { color: var(--red); }
+  .cal-dayshd.today .cal-daysnum { background: var(--red); color: #fff; font-weight: 700; }
+  .cal-daysall {
+    max-width: 100%; font-size: 9.5px; font-weight: 600; color: var(--ink);
+    background: color-mix(in srgb, var(--violet, #735a99) 16%, transparent);
+    border-radius: 4px; padding: 1px 5px; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cal-grid.multi .cal-col {
+    position: absolute; top: 0; bottom: 0;
+    border-left: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  }
+  .cal-grid.multi .cal-col:first-child { border-left: 0; }
+  .cal-grid.multi .cal-col.is-today { background: color-mix(in srgb, var(--red) 4%, transparent); }
+  .cal-grid.multi .cal-item { font-size: 11.5px; padding-left: 5px; padding-right: 3px; }
+  /* side by side, a task stacks like a meeting: its time over it when there
+     is a wide day, else just the words, on as many lines as it has room */
+  .cal-grid.multi .cal-item.cal-task.tight .cal-when { display: none; }
+  .cal-grid.multi .cal-item .cal-text { white-space: normal; overflow-wrap: anywhere; }
+  .cal-grid.multi .cal-item .cal-text.clamp { line-height: 15px; }
+  .cal-colnow {
+    position: absolute; left: 0; right: 0; height: 0; z-index: 5; pointer-events: none;
+    border-top: 2px solid var(--red);
+  }
+  .cal-colnow::before {
+    content: ""; position: absolute; left: -4px; top: -5px;
+    width: 8px; height: 8px; border-radius: 50%; background: var(--red);
+  }
+
+  /* Free time: a dashed, quiet green band that takes a tap. */
+  .cal-freeblock {
+    -webkit-appearance: none; appearance: none; margin: 0;
+    position: absolute; left: 0; right: 4px; z-index: 1;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding: 6px 10px 0; border-radius: 7px; cursor: pointer; text-align: left;
+    font: 600 12px/1.2 var(--sans); color: var(--free-ink, #3c6b40);
+    background: color-mix(in srgb, var(--free, #6fa173) 10%, transparent);
+    border: 1.5px dashed color-mix(in srgb, var(--free, #6fa173) 55%, transparent);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .cal-freeblock:active { background: color-mix(in srgb, var(--free, #6fa173) 20%, transparent); }
+  .cal-freelab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-freeplus { flex: none; font-size: 19px; font-weight: 500; line-height: 1; }
+  html[data-theme="dark"] .cal-freeblock { --free-ink: #a8d4ab; }
+
+  /* A task can be held and moved: no text selection, no phone menu. */
+  .cal-item.cal-movable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .cal-item.cal-lifted { opacity: .35; }
+  .cal-item.cal-ghost {
+    z-index: 8; pointer-events: none; opacity: .97;
+    background: var(--card, #fffdf8);
+    box-shadow: 0 10px 26px rgba(var(--shade-rgb), .28);
+    transform: scale(1.03);
+  }
+  .cal-dragtime {
+    position: absolute; right: 6px; top: -11px;
+    font: 700 10.5px/1 var(--sans); color: #fff; background: var(--red);
+    border-radius: 6px; padding: 4px 6px; white-space: nowrap;
+  }
+  body.do-dragging, body.do-dragging * { -webkit-user-select: none; user-select: none; }
+
+  /* The call: one big button at the top of an opened meeting. */
+  .ev-join {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%;
+    margin: 4px 0 4px; padding: 13px 16px; border: 0; border-radius: 14px; cursor: pointer;
+    font: 700 16px/1.2 var(--sans); color: #fff; background: #2d7ff9;
+    box-shadow: 0 4px 14px rgba(45, 127, 249, .28);
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .ev-join::before { content: "\25B6\FE0E"; font-size: 12px; margin-right: 8px; vertical-align: 1px; }
+  .ev-join:active { filter: brightness(.92); }
+  .ev-joinwhen { font: 12px var(--sans); color: var(--ink-soft); text-align: center; margin: 2px 0 12px; }
+  .ev-placename { display: block; }
+  .ev-maps {
+    -webkit-appearance: none; appearance: none; display: inline-block; margin: 7px 0 2px; cursor: pointer;
+    font: 700 11.5px var(--sans); color: var(--teal, #3f8f8b); background: none;
+    border: 1px solid currentColor; border-radius: 999px; padding: 6px 11px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cal-joinchip {
+    position: absolute; right: 5px; bottom: 5px;
+    font: 700 10.5px/1 var(--sans); color: #fff; background: #2d7ff9;
+    border-radius: 999px; padding: 5px 9px; cursor: pointer;
+  }
+
+  /* 1.9: a block that starts above the view carries its words down to the
+     top of what can be seen (stickTitles) */
+  /* 1.9: a long block's words stay at the top of the view while it runs on
+     above it. Sticky, so the phone moves them in step with the scroll;
+     overflow: clip (not hidden) so the scroller stays what they stick to. */
+  .cal-item:not(.oneline) { overflow: clip; }
+  .cal-words { position: sticky; top: 2px; display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 0; }
+  .cal-joinchip.inflow { position: static; align-self: flex-start; margin-top: 6px; flex: none; }
+
+  /* ── The day at a glance (1.9): a ribbon of the whole day and a card ── */
+  .cal-daytop { margin: 0 0 6px; }
+  .panel.cal.month-open .cal-daytop { display: none !important; }
+  .cal-ribbon { position: relative; height: 30px; margin: 2px 2px 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cal-rtrack {
+    position: absolute; left: 0; right: 0; top: 6px; height: 12px; border-radius: 6px; overflow: hidden;
+    background: color-mix(in srgb, var(--ink, #2b2620) 7%, transparent);
+  }
+  .cal-rseg, .cal-rfree { position: absolute; top: 0; bottom: 0; }
+  .cal-rseg { opacity: .88; border-radius: 3px; }
+  .cal-rseg.past { opacity: .35; }
+  .cal-rfree { background: repeating-linear-gradient(135deg, color-mix(in srgb, #6fa173 45%, transparent) 0 3px, transparent 3px 6px); }
+  .cal-rnow { position: absolute; top: 1px; width: 2px; height: 22px; margin-left: -1px; background: var(--red); border-radius: 1px; }
+  .cal-rnow::before { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .cal-rlab { position: absolute; top: 20px; transform: translateX(-50%); font: 600 9.5px/1 var(--sans); color: var(--ink-faint, #a39a8f); white-space: nowrap; }
+  .cal-rlab.first { transform: none; }
+  .cal-rlab.last { transform: translateX(-100%); }
+
+  .cal-daycard {
+    --item: #7a5fb0;
+    border-radius: 14px; padding: 9px 12px 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    background: color-mix(in srgb, var(--item) 12%, var(--card, #fffdf8));
+    border: 1px solid color-mix(in srgb, var(--item) 26%, transparent);
+  }
+  .cal-daycard.now { background: linear-gradient(160deg, #7a5fb0, #5d4592); border-color: transparent; color: #fff; box-shadow: 0 6px 16px rgba(93, 69, 146, .25); }
+  .cal-daycard.sum { --item: #8a7f72; background: linear-gradient(160deg, #f3eee4, #ebe3d5); border-color: #e0d7c8; }
+  html[data-theme="dark"] .cal-daycard.sum { background: #2a2520; border-color: #3a332c; }
+  .cal-dck { font: 700 10px/1.2 var(--sans); letter-spacing: 1.3px; text-transform: uppercase; color: color-mix(in srgb, var(--item) 80%, var(--ink, #2b2620)); }
+  .cal-daycard.now .cal-dck { color: rgba(255,255,255,.82); }
+  .cal-dcn { font: 700 16.5px/1.25 var(--serif); margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-dcbar { height: 5px; border-radius: 3px; margin: 7px 0 0; background: rgba(255,255,255,.28); overflow: hidden; }
+  .cal-dcbar i { display: block; height: 100%; background: #fff; border-radius: 3px; }
+  .cal-dcrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; font: 600 12px/1.2 var(--sans); color: var(--ink-soft, #7a7066); min-height: 18px; }
+  .cal-daycard.now .cal-dcrow { color: #fff; }
+  .cal-dcfree { color: #3c6b40; }
+  .cal-dcjoin {
+    -webkit-appearance: none; appearance: none; border: 0; cursor: pointer; flex: none;
+    font: 700 12px/1 var(--sans); color: #fff; background: #2d7ff9; border-radius: 999px; padding: 6px 12px;
+  }
+  .cal-daycard.now .cal-dcjoin { background: #fff; color: color-mix(in srgb, var(--item) 85%, #000); }
+  .cal-daynext {
+    -webkit-appearance: none; appearance: none; background: none; border: 0; cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 7px; width: 100%; padding: 7px 2px 0; min-width: 0;
+    font: 600 13px/1.2 var(--sans); color: var(--ink-soft, #7a7066); white-space: nowrap; overflow: hidden;
+  }
+  .cal-daynext b { color: var(--ink, #2b2620); overflow: hidden; text-overflow: ellipsis; }
+  .cal-dnring { flex: none; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--red); }
+  html[data-theme="dark"] .cal-daycard:not(.now) { background: color-mix(in srgb, var(--item) 18%, #1d1a17); }
+  html[data-theme="dark"] .cal-dcfree { color: #a8d4ab; }
+
+  /* Free time as a thin line with how long it is; the gap still takes a tap */
+  .cal-freeblock.thin {
+    background: transparent; border: 0; padding: 0 6px; align-items: center; justify-content: center; gap: 6px;
+  }
+  .cal-freeblock.thin::before, .cal-freeblock.thin::after {
+    content: ""; flex: 1; border-top: 1.5px dashed color-mix(in srgb, var(--free, #6fa173) 60%, transparent);
+  }
+  .cal-freeblock.thin .cal-freelab { flex: none; }
+  .cal-freeblock.thin .cal-freeplus { order: 1; font-size: 15px; }
+  .cal-freeblock.thin::after { order: 2; }
+  .cal-freeblock.thin:active { background: color-mix(in srgb, var(--free, #6fa173) 10%, transparent); }
+
+  /* short screens: the day top on two thin lines, the hours keep the room */
+  .cal-daytop.short { margin-bottom: 4px; }
+  .cal-daytop.short .cal-ribbon { height: 14px; margin: 0 2px 5px; }
+  .cal-daytop.short .cal-rtrack { top: 3px; height: 8px; }
+  .cal-daytop.short .cal-rnow { top: 0; height: 14px; }
+  .cal-daytop.short .cal-rnow::before { display: none; }
+  .cal-daytop.short .cal-rlab, .cal-daytop.short .cal-daynext, .cal-daytop.short .cal-dcbar { display: none !important; }
+  .cal-daytop.short .cal-daycard {
+    display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 11px; border-radius: 12px; min-height: 38px;
+  }
+  .cal-daytop.short .cal-dck { flex: none; font-size: 9.5px; letter-spacing: .8px; }
+  .cal-daytop.short .cal-dcn { flex: 1; min-width: 0; margin: 0; font: 700 14px/1.2 var(--sans); }
+  .cal-daytop.short .cal-dcrow { flex: none; margin: 0; min-height: 0; font-size: 11.5px; }
+  .cal-daytop.short .cal-dcrow > span:first-child:not(:only-child) { display: none; }
+  .cal-daytop.short .cal-daycard.sum .cal-dcrow { display: none; }
+  .cal-daytop.short .cal-dcjoin { padding: 6px 10px; }

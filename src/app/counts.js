@@ -47,7 +47,7 @@
     // 17 Dec, after them for the same reason
     "coach_arrange"];
   // where the plans were opened from
-  var USAGE_PLANS_FROM = { list: 1, scheduled: 2, menu: 3, share: 4, refer: 5 };
+  var USAGE_PLANS_FROM = { list: 1, scheduled: 2, menu: 3, share: 4, refer: 5, todos: 6, todos_soon: 7 };   // 6, 7 (1.9): the free plan's 5 to-dos: a 6th tried / the "3 of 5" line
   // which plan was bought
   var USAGE_PLAN_NO = { "io.github.doproductivity.do.monthly": 1, "io.github.doproductivity.do.yearly": 2,
     "io.github.doproductivity.do.team.monthly": 3, "io.github.doproductivity.do.team.yearly": 4 };

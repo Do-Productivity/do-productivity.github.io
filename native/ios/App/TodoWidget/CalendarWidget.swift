@@ -436,29 +436,29 @@ func listTint(_ r: Double, _ g: Double, _ b: Double) -> Color {
 func serif(_ size: CGFloat) -> Font { .custom("Iowan Old Style", size: size) }
 
 /// One line of an agenda: a tinted bar, a time, a title.
+///
+/// 1.9: the time and the title are one run of text, in the regular (not
+/// condensed) face, so a title that wraps comes back under the time and
+/// has the column's whole width.
 private struct CalLine: View {
     let item: CalItem
     let now: Date
-    var timeWidth: CGFloat = 38
-    var timeSize: CGFloat = 8.5
-    var titleSize: CGFloat = 10.5
+    var timeWidth: CGFloat = 38   // kept for callers; the run needs no column
+    var timeSize: CGFloat = 9.5
+    var titleSize: CGFloat = 12
     /// How many lines the title may take. Above one, the row grows to fit
     /// and the colour bar runs the full height of the wrapped title.
-    var lines: Int = 1
+    var lines: Int = 2
 
     var body: some View {
         let live = item.isNow(at: now)
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(CalStore.span(item, at: now, compact: true))
-                .font(.system(size: timeSize, weight: .bold))
+        HStack(alignment: .top, spacing: 0) {
+            (Text(CalStore.span(item, at: now, compact: true) + "\u{2002}")
+                .font(.system(size: timeSize, weight: .semibold))
                 .foregroundColor(live ? rust : inkSoft)
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .frame(width: timeWidth, alignment: .leading)
-            // Condensed: these rows sit in half-width columns, where a
-            // title lost its last word more often than it kept it.
-            Text(item.text)
-                .font(.system(size: titleSize, weight: .semibold).width(.condensed))
-                .foregroundColor(ink)
+             + Text(item.text)
+                .font(.system(size: titleSize, weight: .medium))
+                .foregroundColor(ink))
                 .lineLimit(lines)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -469,8 +469,9 @@ private struct CalLine: View {
             RoundedRectangle(cornerRadius: 1)
                 .fill(live ? rust : CalStore.tint(item.tint))
                 .frame(width: 2.5)
-                .padding(.vertical, 1)
+                .padding(.vertical, 1.5)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -577,14 +578,14 @@ struct CalTodayView: View {
                     // thing is in full and the ones after it take a line
                     // apiece, so no line of the widget is left empty while
                     // an event goes unshown.
+                    // 1.9: whole titles before more rows: a row is added
+                    // only while every title above it still fits whole.
                     ViewThatFits(in: .vertical) {
                         lockRows(left, 4, full: 4)
                         lockRows(left, 3, full: 3)
-                        lockRows(left, 3, full: 2)
-                        lockRows(left, 3, full: 1)
                         lockRows(left, 2, full: 2)
+                        lockRows(left, 1, full: 1)
                         lockRows(left, 2, full: 1)
-                        lockRows(left, 3, full: 0)
                         lockRows(left, 2, full: 0)
                     }
                 }
@@ -650,16 +651,17 @@ struct CalTodayView: View {
                 .frame(width: 3)
             VStack(alignment: .leading, spacing: 0) {
                 Text(CalStore.span(it, at: now))
-                    .font(.system(size: 9, weight: .bold))
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundColor(live ? rust : inkSoft)
                 Text(it.text)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12.5, weight: .medium))
                     .foregroundColor(ink)
                     .lineLimit(lines)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .frame(height: lines == 1 ? 26 : 30, alignment: .top)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func homeScreen(_ left: [CalItem]) -> some View {
@@ -685,20 +687,30 @@ struct CalTodayView: View {
                 // Medium is as short as small and twice as wide, so the
                 // day goes in two columns of three rather than one of five
                 // that ran off the bottom.
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(0..<2, id: \.self) { col in
-                        VStack(alignment: .leading, spacing: 5) {
-                            ForEach(Array(left.dropFirst(col * 3).prefix(3).enumerated()), id: \.offset) { _, it in
-                                homeRow(it, lines: 1)
+                // 1.9: titles whole on two lines; fewer rows if need be
+                ViewThatFits(in: .vertical) {
+                    ForEach(Array(stride(from: min(6, left.count), through: 1, by: -1)), id: \.self) { k in
+                        let per = (k + 1) / 2
+                        HStack(alignment: .top, spacing: 12) {
+                            ForEach(0..<2, id: \.self) { col in
+                                VStack(alignment: .leading, spacing: 5) {
+                                    ForEach(Array(left.prefix(k).dropFirst(col * per).prefix(per).enumerated()), id: \.offset) { _, it in
+                                        homeRow(it, lines: 2)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
                 }
             } else {
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(Array(left.prefix(family == .systemSmall ? 3 : 8).enumerated()), id: \.offset) { _, it in
-                        homeRow(it, lines: family == .systemSmall ? 1 : 2)
+                ViewThatFits(in: .vertical) {
+                    ForEach(Array(stride(from: min(family == .systemSmall ? 3 : 8, left.count), through: 1, by: -1)), id: \.self) { k in
+                        VStack(alignment: .leading, spacing: 5) {
+                            ForEach(Array(left.prefix(k).enumerated()), id: \.offset) { _, it in
+                                homeRow(it, lines: 2)
+                            }
+                        }
                     }
                 }
             }
@@ -708,7 +720,7 @@ struct CalTodayView: View {
     }
 }
 
-// ── the week, as a shape ──────────────────────────────────────────────────
+// ── the week (1.9: a strip of days and what is next, no longer bars) ──────────────────────────────────────────────────
 
 struct CalWeekView: View {
     @Environment(\.widgetFamily) var envFamily
@@ -763,42 +775,10 @@ struct CalWeekView: View {
 
     private func letter(_ d: Date) -> String { CalStore.format(d, "EEEEE") }
 
+    /// 1.9: the week as a strip of days and what is next, in place of the
+    /// bars (see WeekAhead in FlexWidgets.swift).
     private var homeScreen: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(WL.t("This week")).font(serif(16).weight(.bold)).foregroundColor(ink)
-                Spacer()
-                Text(weekSummary()).font(.system(size: 10)).foregroundColor(inkSoft)
-            }
-
-            // Seven columns of bars: the shape of the week at a glance.
-            // The agenda widget is the one that names things.
-            HStack(alignment: .bottom, spacing: 5) {
-                ForEach(days, id: \.at) { d in
-                    VStack(spacing: 3) {
-                        Spacer(minLength: 0)
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(isToday(d.date) ? rust : CalStore.tint("teal").opacity(0.55))
-                            .frame(height: max(3, min(CGFloat(d.count) * 9, 48)))
-                        Text(letter(d.date))
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundColor(isToday(d.date) ? rust : inkSoft)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .frame(maxHeight: .infinity)
-
-            if family == .systemLarge, let left = entry.today, !left.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    let w = max(46, CalStore.timeWidth(Array(left.prefix(4)), at: entry.date, perChar: 5.4, ranged: true))
-                    ForEach(Array(left.prefix(4).enumerated()), id: \.offset) { _, it in
-                        CalLine(item: it, now: entry.date, timeWidth: w, timeSize: 9, titleSize: 12)
-                    }
-                }
-            }
-        }
-        .padding(13)
+        WeekAhead(entry: entry, family: family)
     }
 
     private func isToday(_ d: Date) -> Bool {
@@ -823,8 +803,8 @@ struct CalWeekView: View {
 struct CalAgendaView: View {
     let entry: CalEntry
 
-    private let headH: CGFloat = 15
-    private let lineH: CGFloat = 14
+    private let headH: CGFloat = 16
+    private let lineH: CGFloat = 16
     private let gap: CGFloat = 5
 
     var body: some View {
@@ -888,13 +868,18 @@ struct CalAgendaView: View {
         // first arrangement that fits wins — every title on up to three
         // lines, then as many days as it can (nearest first) on two, down
         // to the plain one line each.
-        let tries: [(days: Int, lines: Int)] =
-            [(days.count, 3)] + (0...days.count).reversed().map { ($0, 2) }
+        // 1.9: every title whole (two lines) comes first; when that does
+        // not fit, one row fewer at a time, counted as "+n more" beside its
+        // day, and only at the very end are titles held to one line.
+        let counts = lists.map { $0.count }
+        let tries: [(budget: Int, lines: Int)] =
+            Array(stride(from: budget, through: 0, by: -1)).map { ($0, 2) } + [(budget, 1)]
         return ViewThatFits(in: .vertical) {
             ForEach(Array(tries.enumerated()), id: \.offset) { _, t in
+                let tk = t.budget == budget ? take : CalStore.share(counts, budget: t.budget)
                 VStack(alignment: .leading, spacing: gap) {
                     ForEach(Array(days.enumerated()), id: \.offset) { i, day in
-                        block(day, lists[i], take[i], timeW, lines: i < t.days ? t.lines : 1)
+                        block(day, lists[i], tk[i], timeW, lines: t.lines)
                     }
                 }
             }
@@ -912,20 +897,19 @@ struct CalAgendaView: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(isToday ? WL.t("Today") : CalStore.format(day.date, "EEE d"))
-                    .font(.system(size: 10.5, weight: .bold))
+                    .font(.system(size: 11.5, weight: .bold))
                     .foregroundColor(isToday ? rust : ink)
                 if isToday {
                     Text(CalStore.format(day.date, "EEE d"))
                         .font(.system(size: 9)).foregroundColor(inkSoft)
                 }
                 Spacer(minLength: 2)
-                Text(note).font(.system(size: 9)).foregroundColor(inkSoft)
+                Text(note).font(.system(size: 10, weight: .medium)).foregroundColor(inkSoft)
             }
             .frame(height: headH)
             ForEach(Array(list.prefix(take).enumerated()), id: \.offset) { _, it in
                 CalLine(item: it, now: now, timeWidth: timeW, lines: lines)
                     .frame(minHeight: lineH)
-                    .frame(height: lines == 1 ? lineH : nil)
             }
         }
     }
@@ -953,7 +937,7 @@ struct CalWeekWidget: Widget {
             CalWeekView(entry: entry)
         }
         .configurationDisplayName(WL.t("Do. — the week"))
-        .description(WL.t("How full each day of the week is."))
+        .description(WL.t("The days ahead, and what is in them."))
         .supportedFamilies([
             .systemMedium, .systemLarge,
             .accessoryInline, .accessoryRectangular

@@ -179,6 +179,13 @@ final class Store: ObservableObject {
     /// A friend's referral code waiting for the purchase, shown on the plans.
     @Published var referral: String?
     var askReferral: (() -> Void)?
+    /// 1.9: the plans a friend's code lets start with a free month: the web
+    /// layer says the server has a code for them, and Apple says this person
+    /// has never subscribed (only new subscribers can redeem one).
+    @Published var freePlans: Set<String> = []
+    /// "Start my free month" was tapped: the web layer is fetching the code.
+    @Published var freeBusy = false
+    var askFree: ((String) -> Void)?
     private var updates: Task<Void, Never>?
 
     func start() {
@@ -249,6 +256,32 @@ final class Store: ObservableObject {
             load = .unavailable
         }
         changed?()
+    }
+
+    /// Of the plans the web layer offered free, those Apple would give this
+    /// person: only someone who never subscribed to Do. is a new subscriber.
+    func checkFree(_ wanted: Set<String>) async {
+        guard !wanted.isEmpty else { freePlans = []; return }
+        if load != .ready { await loadProducts() }
+        var ok: Set<String> = []
+        for p in products where wanted.contains(p.id) {
+            if let sub = p.subscription, await sub.isEligibleForIntroOffer { ok.insert(p.id) }
+        }
+        freePlans = ok
+    }
+
+    /// "Start my free month": the web layer takes a code from the server and
+    /// opens Apple's redeem page with it; freeResult says how that went.
+    func startFree(_ product: Product) {
+        guard busy == nil, !freeBusy else { return }
+        freeBusy = true
+        note = nil
+        askFree?(product.id == Plan.yearly ? "yearly" : "monthly")
+        // never stuck: no answer in 15 seconds and the button works again
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            self?.freeBusy = false
+        }
     }
 
     func buy(_ product: Product) async {
@@ -359,7 +392,8 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "receipt", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "pastedReferral", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pastedReferral", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "freeResult", returnType: CAPPluginReturnPromise)
     ]
 
     override public func load() {
@@ -373,6 +407,9 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             Store.shared.askReferral = { [weak self] in
                 self?.notifyListeners("askReferral", data: [:])
             }
+            Store.shared.askFree = { [weak self] plan in
+                self?.notifyListeners("freeMonth", data: ["plan": plan])
+            }
             Store.shared.start()
             #if DEBUG
             // For pictures of the plans in the simulator: launched with
@@ -380,6 +417,11 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             // screen by itself. Never in the build that goes to Apple.
             if let kind = UserDefaults.standard.string(forKey: "DoPlansPreview") {
                 try? await Task.sleep(nanoseconds: 2_500_000_000)
+                // `personal-free`: as a friend with a code sees it (1.9)
+                if kind == "personal-free" {
+                    Store.shared.referral = "K7P2-QX9M"
+                    await Store.shared.checkFree([Plan.monthly, Plan.yearly])
+                }
                 guard let host = self?.bridge?.viewController, host.presentedViewController == nil else { return }
                 let sheet = UIHostingController(rootView: PlansView(store: Store.shared, team: kind == "team") { [weak host] in
                     host?.dismiss(animated: true)
@@ -389,6 +431,21 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
                 host.present(sheet, animated: false)
             }
             #endif
+        }
+    }
+
+    /// 1.9: how "Start my free month" went. ok: Apple's redeem page is open.
+    /// Not ok (no codes left, no connection): the plans are shown as they
+    /// were before 1.9, pay first and the free month comes after.
+    @objc func freeResult(_ call: CAPPluginCall) {
+        let ok = call.getBool("ok") ?? false
+        Task { @MainActor in
+            Store.shared.freeBusy = false
+            if !ok {
+                Store.shared.freePlans = []
+                Store.shared.note = WL.t("A free first month could not be started just now. You can subscribe below, and your free month comes straight after.")
+            }
+            call.resolve()
         }
     }
 
@@ -434,8 +491,14 @@ public class StoreBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         // "team" opens on the team plans: asked for when somebody without one
         // taps "Share with people".
         let team = call.getString("kind") == "team"
+        // 1.9: the plans the server can start with a free month, "monthly,yearly"
+        let free = Set((call.getString("free") ?? "").split(separator: ",").compactMap { w -> String? in
+            w == "yearly" ? Plan.yearly : w == "monthly" ? Plan.monthly : nil })
         Task { @MainActor in
             Store.shared.referral = (ref?.isEmpty == false) ? ref : nil
+            Store.shared.freePlans = []
+            Store.shared.freeBusy = false
+            if !team, Store.shared.referral != nil, !free.isEmpty { Task { await Store.shared.checkFree(free) } }
             guard let host = self.bridge?.viewController, host.presentedViewController == nil else {
                 call.resolve(Store.shared.status())
                 return
@@ -590,6 +653,11 @@ struct PlansView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
 
+                    // 1.9: a friend's code sits above the prices, where it is
+                    // seen before anything is chosen (Ahmed, 20 Dec 2026: "the
+                    // referral code should be up not down").
+                    if !team { referralLine.padding(.top, 14).id("referral") }
+
                     // The prices and the one Continue button come first, so
                     // they are on the first screen without scrolling (Ahmed,
                     // 12 Dec 2026); what a plan adds follows, for anyone who
@@ -612,8 +680,7 @@ struct PlansView: View {
                     }
 
                     if !team {
-                        referralLine.padding(.top, 16).id("uses")
-                        heading("People use more lists for").padding(.top, 24)
+                        heading("People use more lists for").padding(.top, 24).id("uses")
                         chips(Self.listUses).padding(.top, 10)
                         heading("And scheduled tasks for").padding(.top, 18)
                         chips(Self.repeatUses).padding(.top, 10)
@@ -764,11 +831,13 @@ struct PlansView: View {
     }
 
     // What the free plan really holds back is decided in membership.js
-    // (freeBlock): one list, Personal; one scheduled task; notes, the
+    // (freeBlock): one list, Personal, with five to-dos in all (1.9); one scheduled task; notes, the
     // calendar, reminders, widgets and sync are never held back. A task in
     // a list can repeat on the free plan too, so the second row counts
     // scheduled tasks, which is what the limit counts.
     private static let personalRows: [Row] = [
+        // 1.9: Personal on the free plan takes five to-dos in all (freeMade)
+        Row(title: "To-dos", sub: "Everything you need to get done", free: .text("5"), plan: .text("Unlimited"), differs: true),
         Row(title: "Lists", sub: "Work, Shopping, Family, a trip\u{2026}", free: .text("1"), plan: .text("Unlimited"), differs: true),
         Row(title: "Scheduled tasks", sub: "Meds 9 AM & 9 PM, rent, bills, bins", free: .text("1"), plan: .text("Unlimited"), differs: true),
         Row(title: "Every list beside your calendar", sub: "Your whole week on one screen", free: .none, plan: .yes, differs: true),
@@ -961,14 +1030,25 @@ struct PlansView: View {
                     card(c, saving: c.yearly ? offer.saving : nil, picked: c.yearly == picked?.yearly)
                 }
                 if let picked, !isMine(picked) {
+                    if free(picked) && picked.yearly {
+                        // said plainly: the free month comes first, then a whole year
+                        Text(WL.t("13 months for the price of 12. Your free month, then a full year."))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(Palette.green)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     continueButton(picked).padding(.top, 2)
-                    Text(WL.t(picked.yearly ? "Renews each year until you cancel in Settings. Paid through Apple."
-                                            : "Renews each month until you cancel in Settings. Paid through Apple."))
-                        .font(.caption)
-                        .foregroundColor(Palette.inkSoft)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
+                    if free(picked) {
+                        whatHappens(picked)
+                    } else {
+                        Text(WL.t(picked.yearly ? "Renews each year until you cancel in Settings. Paid through Apple."
+                                                : "Renews each month until you cancel in Settings. Paid through Apple."))
+                            .font(.caption)
+                            .foregroundColor(Palette.inkSoft)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
                 if offer.preview {
                     Text(WL.t(team ? "These open with the App Store release. In this test build sharing with people already works and nothing can be bought."
@@ -984,6 +1064,44 @@ struct PlansView: View {
     private func isMine(_ c: Choice) -> Bool {
         guard let p = c.product else { return false }
         return store.owned.contains(p.id)
+    }
+
+    /// 1.9: this plan starts with the free month a friend's code gives.
+    private func free(_ c: Choice) -> Bool {
+        guard !team, let p = c.product else { return false }
+        return store.freePlans.contains(p.id) && !store.owned.contains(p.id)
+    }
+
+    /// What happens, with the real dates: nothing today, the first payment a
+    /// month from now, and how to pay nothing at all.
+    private func whatHappens(_ c: Choice) -> some View {
+        let first = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
+        let day = first.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: WL.locale))
+        let zero = c.product.map { Decimal(0).formatted($0.priceFormatStyle) } ?? "0"
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(WL.t("What happens"))
+                .font(.caption.weight(.bold))
+                .foregroundColor(Palette.inkSoft)
+            happensRow(WL.t("Today"), WL.f("{zero}. Your free month starts.", ["zero": zero]))
+            happensRow(day, WL.f(c.yearly ? "Your first payment, {price}, for a full year. Then each year until you cancel."
+                                          : "Your first payment, {price}. Then each month until you cancel.", ["price": c.price]))
+            Text(WL.f("Cancel in Settings before {date} and you pay nothing.", ["date": day]))
+                .font(.caption)
+                .foregroundColor(Palette.inkSoft)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Palette.rule))
+    }
+
+    private func happensRow(_ when: String, _ what: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(when).font(.subheadline.weight(.bold)).foregroundColor(Palette.ink)
+            Text(what).font(.subheadline).foregroundColor(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// One plan. Tapping it picks it, and nothing more.
@@ -1005,7 +1123,8 @@ struct PlansView: View {
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     nameAndBadge(name, saving: saving)
-                    Text(saving.map { WL.f("Just {price} a month", ["price": $0.perMonth]) } ?? WL.t("Cancel any time"))
+                    Text(free(c) ? WL.f(c.yearly ? "1 month free, then {price} a year" : "1 month free, then {price} a month", ["price": c.price])
+                                 : saving.map { WL.f("Just {price} a month", ["price": $0.perMonth]) } ?? WL.t("Cancel any time"))
                         .font(.subheadline)
                         .opacity(0.85)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1017,6 +1136,17 @@ struct PlansView: View {
                     ProgressView().tint(picked ? Palette.card : Palette.ink)
                 } else if mine {
                     Text(WL.t("Yours")).font(.subheadline.weight(.bold))
+                } else if free(c) {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(WL.t("Free"))
+                            .font(.system(.title3, design: .rounded).weight(.bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Text(WL.t("first month"))
+                            .font(.caption2)
+                            .opacity(0.75)
+                    }
+                    .layoutPriority(1)
                 } else {
                     VStack(alignment: .trailing, spacing: 1) {
                         if let saving {
@@ -1082,13 +1212,14 @@ struct PlansView: View {
         return Button {
             // Only a tap that is meant: not while the screen is still
             // arriving or changing, not twice, and never without a product.
-            guard Date() >= armedAt, store.busy == nil, let product = c.product,
+            guard Date() >= armedAt, store.busy == nil, !store.freeBusy, let product = c.product,
                   !store.owned.contains(product.id) else { return }
+            if free(c) { store.startFree(product); return }
             Task { await store.buy(product) }
         } label: {
             HStack(spacing: 8) {
-                if busy { ProgressView().tint(Palette.card) }
-                Text(WL.t(c.yearly ? "Continue with Yearly" : "Continue with Monthly"))
+                if busy || (free(c) && store.freeBusy) { ProgressView().tint(Palette.card) }
+                Text(WL.t(free(c) ? "Start my free month" : c.yearly ? "Continue with Yearly" : "Continue with Monthly"))
                     .font(.headline)
                     .multilineTextAlignment(.center)
             }
@@ -1099,7 +1230,7 @@ struct PlansView: View {
             .contentShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
-        .disabled(c.product == nil || store.busy != nil)
+        .disabled(c.product == nil || store.busy != nil || store.freeBusy)
         .opacity(c.product == nil ? 0.45 : 1)
     }
 
@@ -1112,7 +1243,9 @@ struct PlansView: View {
         if let code = store.referral {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "gift").foregroundColor(Palette.green)
-                Text(WL.f("Referral code {code} applied. Subscribe below and your free month appears in Do. straight after.", ["code": code]))
+                Text(store.freePlans.isEmpty || team
+                     ? WL.f("Referral code {code} applied. Subscribe below and your free month appears in Do. straight after.", ["code": code])
+                     : WL.f("Referral code {code} applied. Your first month is free.", ["code": code]))
                     .font(.subheadline)
                     .foregroundColor(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)

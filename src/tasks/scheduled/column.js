@@ -291,10 +291,15 @@
         var kill = el("button", "task-delete", "\u00d7");
         kill.title = "Remove this step";
         kill.addEventListener("click", function () {
+          // 1.9: asked first; a step that goes is gone
+          askDelete({ single: true, title: T("Remove this step?"),
+            note: TF("\u201c{1}\u201d is taken off \u201c{2}\u201d. This cannot be undone.", { 1: st.text, 2: w.name }),
+            yes: T("Remove"), go: function () {
           withScheduled(w.id, function (ws, all) {
             ws.steps = ws.steps.filter(function (x) { return x.id !== st.id; });
             afterScheduledChange(all, ws);
           });
+          } });
         });
         row.appendChild(kill);
         card.appendChild(row);

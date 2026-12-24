@@ -23,8 +23,10 @@ styles/calendar/calendar.css                       # the calendar: week strip, d
 styles/notes/notes.css                             # notes
 styles/private/private.css                         # Private (1.8)
 styles/tasks/completed-and-footer.css              # the Completed drawer, recently deleted, the foot of a list
+styles/tasks/completed-sections.css                # 1.9: Completed and Recently deleted as clear buttons, Put back
 styles/layout/card-picker.css                      # the All Lists card picker
 styles/layout/arrange-cards.css                    # the Arrange screen
+styles/layout/card-menu.css                        # a card's own menu and its note (1.9)
 styles/sheets/sheets-and-share-a-copy.css          # pop-up sheets in general, share a copy, the rating line
 styles/account/membership-referrals-sync.css       # founding members, refer a friend, the Sync sheet, the offline notice, accounts
 styles/devices/phones.css                          # everything that changes on a phone, with the card deck and the second card style
@@ -62,6 +64,7 @@ tasks/due-dates/typed-dates.js                     # reading a date typed in wor
 tasks/due-dates/event-length.js                    # how long a task lasts (1.7): 15 min to all day, or an end time, and the choice under a due time
 tasks/voice/understanding.js                       # tasks by voice (1.3): the task and the list, worked out from what was said
 tasks/reminders/reminder-files-and-status.js       # the reminders calendar feed, .ics reminder files, status messages, the offline notice
+tasks/ask-delete.js                                # 1.9: the question before anything is deleted, and Don't ask me again
 tasks/lists/move-task.js                           # moving a task to another list (1.7)
 tasks/lists/list-panel.js                          # a list on screen: its tasks, the add row, due dates, the Completed drawer
 app/self-update.js                                 # the build id and self-update
@@ -90,9 +93,12 @@ onboarding/first-run-guide.js                      # the first-run guide and Wha
 onboarding/tutorial.js                             # How to use Do. (1.5): the 14 steps with pictures, from the Menu
 onboarding/tutorial-film.js                        # the 1-minute film: taken out 13 Dec; two empty stand-ins remain
 onboarding/interactive-tour.js                     # the tour over the real app (1.7): where to write and tap, step by step, waiting for the person to do it
+onboarding/first-task.js                           # the first to-do (1.9): leaving the first tour with nothing written, and one morning nudge
 layout/card-labels.js                              # what each card says: its count or the next meeting
 tasks/lists/manage-lists.js                        # recolouring, renaming, adding and removing lists, the card picker, card style
 layout/arrange-cards.js                            # holding a card: move the cards, pin one to the top or the bottom (1.8)
+layout/card-menu.js                                # a card's own menu (1.9): hold it or tap its dots: pin, arrange, rename, colour, new list, refer
+layout/drag-task-to-list.js                        # holding a task and dropping it on another list (1.9)
 sharing/copies/share-a-copy.js                     # share a copy: as words, a page, a link, and a copy arriving
 account/email-account.js                           # email accounts: signing in and syncing through the account
 sync/private-sync.js                               # private sync and linking a second device with a code

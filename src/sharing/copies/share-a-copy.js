@@ -412,11 +412,13 @@
     var taken = {};
     taskLists().forEach(function (l) { taken[String(l.title || "").toLowerCase()] = true; });
     var fits = function (base, tail) { return base.slice(0, 24 - tail.length).trim() + tail; };
+    // 1.9: the same rule as making a list by hand, Notes, Calendar and the rest included
+    var free = function (n) { return typeof nameTakenBy === "function" ? !nameTakenBy(n, null) : !taken[n.toLowerCase()]; };
     var out = fits(name, "");
-    if (!taken[out.toLowerCase()]) return out;
+    if (free(out)) return out;
     for (var i = 1; i < 50; i++) {
       out = fits(name, i === 1 ? " (shared)" : " (shared " + i + ")");
-      if (!taken[out.toLowerCase()]) return out;
+      if (free(out)) return out;
     }
     return out;
   }

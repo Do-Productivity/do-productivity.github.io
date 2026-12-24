@@ -7,6 +7,9 @@
 // Deploy with JWT checking off (the app calls it with the publishable key,
 // which is not a JWT); the Apple signature is the check:
 //   supabase functions deploy referral-convert --no-verify-jwt
+// 1.9: a subscription that began with the free month (an offer code, nothing
+// paid) is recorded as a free start: the friend already has their month, and
+// the referrer is counted on the first payment after it (apple-notifications).
 // Set REFERRAL_ALLOW_SANDBOX=1 while TestFlight testers should see the flow;
 // their purchases are recorded as test-only and never given a real code.
 
@@ -45,7 +48,7 @@ Deno.serve(async (req) => {
   let sale;
   try {
     const payload = await verifyAppleJws(String(body.jws || ""), { x509 });
-    sale = checkTransaction(payload, { allowSandbox: Deno.env.get("REFERRAL_ALLOW_SANDBOX") === "1" });
+    sale = checkTransaction(payload, { allowSandbox: Deno.env.get("REFERRAL_ALLOW_SANDBOX") === "1", allowFreeStart: true });
   } catch (e) {
     const why = (e as Error & { refused?: boolean }).refused ? (e as Error).message : "could not check";
     return reply(req, 422, { ok: false, reason: why });
@@ -56,7 +59,11 @@ Deno.serve(async (req) => {
   const res = await fetch(url + "/rest/v1/rpc/referral_convert", {
     method: "POST",
     headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ t, otx: sale.otx, product: sale.product, paid: sale.paid, sandbox: sale.sandbox }),
+    // a paid start goes to Part 6's referral_convert exactly as before; a free
+    // start to Part 11's, which knows what free means
+    body: JSON.stringify(sale.free
+      ? { t, otx: sale.otx, product: sale.product, paid: sale.paid, sandbox: sale.sandbox, free: true }
+      : { t, otx: sale.otx, product: sale.product, paid: sale.paid, sandbox: sale.sandbox }),
   });
   if (!res.ok) return reply(req, 502, { ok: false, reason: "database" });
   return reply(req, 200, await res.json());

@@ -9,7 +9,7 @@
   // The same sheet also says what is new, once, to somebody who already had
   // Do. before this version (openGuide("news")). NEWS_VERSION changes only
   // when there is something worth stopping a person for.
-  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.8";
+  var NEWS_KEY = "dia_todo_whatsnew_v1", NEWS_VERSION = "1.9";
   var openGuide = (function () {
     var root = document.getElementById("guide");
     var track = document.getElementById("guide-track");
@@ -80,6 +80,7 @@
       hello: '<svg ' + S + '><rect x="38" y="22" width="124" height="106" rx="16" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="100" y="92" text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="46" fill="#2b2620" stroke="none">Do<tspan fill="#c8553d">.</tspan></text></svg>',
       write: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><rect x="36" y="28" width="92" height="22" rx="6" stroke="#d9d2c2" stroke-width="2"/><rect x="134" y="28" width="30" height="22" rx="6" fill="#c8553d"/><circle cx="46" cy="76" r="8" stroke="#c8553d" stroke-width="2.4"/><path d="M62 76h74" stroke="#2b2620" stroke-width="3"/><circle cx="46" cy="108" r="8" fill="#c8553d" stroke="#c8553d" stroke-width="2.4"/><path d="M42 108l3 3 6-6" stroke="#fffdf7" stroke-width="2.4"/><path d="M62 108h58" stroke="#a89f93" stroke-width="3"/></svg>',
       date: '<svg ' + S + '><rect x="22" y="30" width="156" height="90" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><circle cx="46" cy="62" r="8" stroke="#3d6b8c" stroke-width="2.4"/><path d="M62 62h66" stroke="#2b2620" stroke-width="3"/><path d="M62 88h50" stroke="#a89f93" stroke-width="2.4"/><rect x="140" y="48" width="26" height="26" rx="5" fill="#fff" stroke="#c8553d" stroke-width="2"/><path d="M140 56h26" stroke="#c8553d" stroke-width="5"/><text x="153" y="71" text-anchor="middle" font-family="-apple-system, Helvetica, Arial" font-size="11" font-weight="700" fill="#2b2620" stroke="none">17</text><path d="M124 82c0-5 4-9 9-9s9 4 9 9v5l3 4h-24l3-4z" fill="#e6b93c" stroke="#b8902a" stroke-width="1.6"/></svg>',
+      dots: '<svg ' + S + '><rect x="14" y="20" width="98" height="66" rx="12" fill="#e7b2a4" stroke="#c8553d" stroke-width="2.4"/><path d="M26 38h40" stroke="#fffdf7" stroke-width="4"/><rect x="72" y="62" width="30" height="16" rx="8" fill="#fffdf7" fill-opacity=".35" stroke="#fffdf7" stroke-width="1.8"/><circle cx="80" cy="70" r="2.2" fill="#fffdf7"/><circle cx="87" cy="70" r="2.2" fill="#fffdf7"/><circle cx="94" cy="70" r="2.2" fill="#fffdf7"/><rect x="98" y="52" width="88" height="84" rx="12" fill="#fffdf7" stroke="#2b2620" stroke-width="2"/><path d="M110 68h44M110 86h52M110 104h36M110 122h46" stroke="#a89f93" stroke-width="2.6"/><path d="M170 64l4 4 6-8" stroke="#c8553d" stroke-width="2.4"/></svg>',
       cards: '<svg ' + S + '><rect x="44" y="18" width="112" height="30" rx="10" fill="#d3dee6" stroke="#3d6b8c" stroke-width="2"/><rect x="36" y="32" width="128" height="30" rx="10" fill="#dfeadf" stroke="#4a8a5c" stroke-width="2"/><rect x="26" y="48" width="148" height="88" rx="14" fill="#fffdf7" stroke="#c8553d" stroke-width="2.4"/><path d="M42 72h60" stroke="#2b2620" stroke-width="3"/><path d="M42 94h96M42 114h70" stroke="#a89f93" stroke-width="2.4"/><path d="M176 92h18M186 84l8 8-8 8" stroke="#2b2620" stroke-width="2.4"/></svg>',
       columns: '<svg ' + S + '><rect x="14" y="20" width="54" height="112" rx="10" fill="#fffdf7" stroke="#c8553d" stroke-width="2.4"/><rect x="73" y="20" width="54" height="112" rx="10" fill="#fffdf7" stroke="#3d6b8c" stroke-width="2.4"/><rect x="132" y="20" width="54" height="112" rx="10" fill="#fffdf7" stroke="#4a8a5c" stroke-width="2.4" stroke-dasharray="6 5"/><path d="M24 40h30M83 40h30M142 40h30" stroke="#2b2620" stroke-width="3"/><path d="M24 60h34M24 76h26M83 60h34M83 76h22M142 60h30" stroke="#a89f93" stroke-width="2.2"/></svg>',
       today: '<svg ' + S + '><rect x="22" y="14" width="156" height="122" rx="14" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/><text x="38" y="40" font-family="Iowan Old Style, Georgia, serif" font-weight="700" font-size="17" fill="#2b2620" stroke="none">Today<tspan fill="#c8553d">.</tspan></text><path d="M38 58v20" stroke="#3d6b8c" stroke-width="4"/><path d="M48 62h20" stroke="#a89f93" stroke-width="2.4"/><path d="M48 73h80" stroke="#2b2620" stroke-width="3"/><path d="M38 92v20" stroke="#c8553d" stroke-width="4"/><path d="M48 96h20" stroke="#a89f93" stroke-width="2.4"/><path d="M48 107h64" stroke="#2b2620" stroke-width="3"/></svg>',
@@ -281,10 +282,27 @@
       return { art: "ping", title: "And more",
         body: "Shared list notifications now follow you to a <b>new iPhone</b>, or after Do. is installed again. Something missing? Open <b>Menu</b> \u203a <b>Tell us what would help</b>." };
     }
+    // 1.9 (20 Dec): a card's own menu, by its three dots; on an iPad (and an
+    // unfolded Duo), the dots at the top of each list. No holding since 21 Dec
+    // (Ahmed: "please remove the long press and just keep the 3 dots").
+    // "Try it" puts the sheet away and makes the dots pulse.
+    function menuNewsPage() {
+      return phone()
+        ? { art: "dots", title: "A menu on every card", tryIt: true,
+            body: "Tap the <b>three dots</b> on a card for its menu: pin it where it is, put your cards in order, rename it, or change its colour or photo." }
+        : { art: "dots", title: "A menu on every list", tryIt: true,
+            body: "Tap the <b>three dots</b> at the top of a list for its menu: pin it where it is, put your lists in order, rename it, or change its colour or photo." };
+    }
+    // 1.9 (Ahmed, 23 Dec 2026): many never found the card styles. Phones
+    // only (an iPad's columns have none), and first, as Try it on the menu
+    // page after it closes the sheet.
+    function styleNewsPage() {
+      return { art: "spin", title: "Change how your cards look",
+        body: "Tap the <b>three dots</b> on a card, then <b>Style, colour &amp; photo</b>. Pick <b>Spin</b>, <b>Stack</b>, <b>Fan</b> or <b>Row</b>, or give a card its own colour or a photo." };
+    }
     function newsPages() {
-      // (on an iPad, "Do. on iPad" is no news)
-      var out = (inApp() ? [privateNewsPage(), picsNewsPage()] : []).concat(phone() ? [arrangeNewsPage()] : [], [laterNewsPage(), onceNewsPage(), MENU_PAGE], onIPad() ? [] : [ipadNewsPage()], [more18NewsPage()]);
-      return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tag: "New in " + NEWS_VERSION }; });
+      var out = phone() ? [styleNewsPage(), menuNewsPage()] : [menuNewsPage()];
+      return out.map(function (pg) { return { art: pg.art, title: pg.title, body: pg.body, steps: pg.steps, tryIt: pg.tryIt, tag: "New in " + NEWS_VERSION }; });
     }
 
     function build() {
@@ -365,6 +383,13 @@
           sec.appendChild(ol);
         }
         if (pg.three) drawThree(sec);
+        // 1.9: "Try it" shuts the sheet and waits for the person to do it (card-menu.js)
+        if (pg.tryIt && typeof startMenuCoach === "function") {
+          var tryBtn = el("button", "guide-try", "Try it");
+          tryBtn.type = "button";
+          tryBtn.addEventListener("click", function () { finish(); setTimeout(startMenuCoach, 420); });
+          sec.appendChild(tryBtn);
+        }
         // "Got a code from a friend?" (1.7): a place that refer-a-friend.js fills
         if (pg.code) {
           var slot = el("div", "guide-code-slot");

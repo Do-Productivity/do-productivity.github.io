@@ -262,7 +262,7 @@ struct TaskLine: View {
         let late = due?.late ?? false
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text(item.text)
-                .font(.system(size: titleSize, weight: .semibold).width(.condensed))
+                .font(.system(size: titleSize, weight: .medium))
                 .foregroundColor(ink)
                 .lineLimit(lines)
                 .multilineTextAlignment(.leading)
@@ -270,7 +270,7 @@ struct TaskLine: View {
             Spacer(minLength: 0)
             if let due = due {
                 Text(due.text)
-                    .font(.system(size: titleSize - 2, weight: .bold))
+                    .font(.system(size: titleSize - 2, weight: .semibold))
                     .foregroundColor(late ? rust : inkSoft)
                     .lineLimit(1)
                     .fixedSize()
@@ -310,8 +310,8 @@ struct TodoType {
     let head: CGFloat
     let line: CGFloat
     let gap: CGFloat
-    static let compact = TodoType(title: 10.5, head: 15, line: 14, gap: 5)
-    static let roomy = TodoType(title: 12.5, head: 18, line: 17, gap: 7)
+    static let compact = TodoType(title: 12, head: 16, line: 16, gap: 5)
+    static let roomy = TodoType(title: 13, head: 18, line: 18, gap: 7)
 }
 
 struct TodoWidgetView: View {
@@ -442,7 +442,7 @@ struct TodoWidgetView: View {
         // they are allowed, so the first arrangement that fits is the one
         // that shows the most.
         let tries: [(rows: Int, lines: Int)] =
-            [(3, 3), (3, 2), (3, 1), (2, 3), (2, 2), (2, 1), (1, 3)]
+            [(3, 3), (3, 2), (2, 3), (2, 2), (1, 3), (2, 1)]   // 1.9: whole titles before a third row
                 .filter { $0.rows <= max(1, tasks.count) }
         return VStack(alignment: .leading, spacing: 1) {
             Text(WL.f("{n} TO DO", ["n": "\(openCount)"]) + (late > 0 ? " · " + WL.f("{n} LATE", ["n": "\(late)"]) : ""))
@@ -616,12 +616,16 @@ struct TodoWidgetView: View {
             // first arrangement that fits wins — every title on up to three
             // lines, then as many as it can (soonest first) on two, down to
             // the plain one line each.
-            let tries: [(rows: Int, lines: Int)] =
-                [(rows, 3)] + (0...rows).reversed().map { ($0, 2) }
+            // 1.9: whole titles before more rows: every title on two lines
+            // with one row fewer at a time (counted as "+n more"), and only
+            // at the very end one line each.
+            let counts = col.blocks.map { $0.rows.count }
             ViewThatFits(in: .vertical) {
-                ForEach(Array(tries.enumerated()), id: \.offset) { _, a in
-                    stack(col, t, wrap: a.rows, lines: a.lines)
+                stack(col, t, wrap: rows, lines: 3)
+                ForEach(Array(stride(from: rows, through: 0, by: -1)), id: \.self) { b in
+                    stack(TodoColumn(blocks: col.blocks, take: CalStore.share(counts, budget: b)), t, wrap: b, lines: 2)
                 }
+                stack(col, t, wrap: 0, lines: 1)
             }
         } else {
             stack(col, t, wrap: rows, lines: 3)
@@ -655,7 +659,7 @@ struct TodoWidgetView: View {
                     Spacer(minLength: 2)
                     if more > 0 {
                         Text(WL.f("+{n} more", ["n": "\(more)"]))
-                            .font(.system(size: 9)).foregroundColor(inkSoft).fixedSize()
+                            .font(.system(size: 10, weight: .medium)).foregroundColor(inkSoft).fixedSize()
                     }
                 }
                 .frame(height: t.head)
@@ -668,7 +672,7 @@ struct TodoWidgetView: View {
             }
             if b.title == nil && more > 0 {
                 Text(WL.f("+{n} more", ["n": "\(more)"]))
-                    .font(.system(size: 9)).foregroundColor(inkSoft)
+                    .font(.system(size: 10, weight: .medium)).foregroundColor(inkSoft)
                     .padding(.leading, 6.5)
                     .frame(height: t.line)
             }

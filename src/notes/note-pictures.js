@@ -200,7 +200,12 @@
     });
     close.addEventListener("click", shut);
     remove.addEventListener("click", function () {
-      notePics.remove(noteId, pics[i].id, function () { if (onGone) onGone(); refreshNotesUI(); show(); });
+      var at = i;
+      // 1.9: asked first; a picture that goes is gone
+      askDelete({ single: true, title: T("Remove this picture?"), note: T("It is deleted from this device. This cannot be undone."),
+        yes: T("Remove"), go: function () {
+          notePics.remove(noteId, pics[at].id, function () { if (onGone) onGone(); refreshNotesUI(); show(); });
+        } });
     });
     document.addEventListener("keydown", key);
     document.body.appendChild(wrap);

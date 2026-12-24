@@ -197,13 +197,21 @@
     plansBtn.style.display = "none";
     if (st.used) {
       fbox.style.display = "";
-      if (fr && fr.converted) {
+      if (fr && fr.converted && fr.started) {
+        // 1.9: began with the free month their friend's code gave them
+        fline.textContent = TF("Your free month started with code {c}. Enjoy Do.", { c: showInviteCode(st.used) });
+      } else if (fr && fr.converted) {
         fline.textContent = "You subscribed with code " + showInviteCode(st.used) + ".";
         (fr.rewards || []).forEach(function (r) { frw.appendChild(refRewardRow(r, fr.redeem, "friend")); });
       } else if (paid && !st.sent) {
         fline.textContent = "Passing your subscription on for code " + showInviteCode(st.used) + "…";
+      } else if (refFreePlans()) {
+        fline.textContent = TF("Code {c} is ready. Your first month is free.", { c: showInviteCode(st.used) });
+        plansBtn.textContent = T("Start my free month");
+        plansBtn.style.display = paid ? "none" : "";
       } else {
         fline.textContent = "Code " + showInviteCode(st.used) + " is ready. Subscribe and your free month appears here straight after.";
+        plansBtn.textContent = T("See the plans");
         plansBtn.style.display = paid ? "none" : "";
       }
     } else fbox.style.display = "none";
@@ -362,6 +370,9 @@
   // code, when it comes back to the front, and when the Menu opens.
   function referralCard(now) {
     if (!refPrompts() || FIRST_VISIT) return null;
+    refCountDay(now);
+    var tease = yearTeaser(now);          // 1.9: in its place, now and then
+    if (tease) return tease;
     var n = refJoined();
     var line = el("button", "today-refer");
     line.type = "button";
@@ -377,6 +388,147 @@
     line.appendChild(chev);
     line.addEventListener("click", openGive);
     return line;
+  }
+
+  // ── "Want Do. free for a year?" (1.9) ─────────────────────
+  // A red card on Today, in place of the referral line: give 10 friends a
+  // free month, and the year is yours (Ahmed, 20 Dec 2026: "a teaser to say
+  // you want do free for a year then takes them to refer 10 people and walk
+  // them through it"). After Do. has been used on 3 different days, at most
+  // once a month; "Not now" puts it away for a month, the × for good. Never
+  // to a founder, never before there is a code to send, never to somebody
+  // whose 10 friends have already joined.
+  var YEAR_REST = 30 * REF_DAY;
+  function refCountDay(now) {
+    var s = refLocal(), d = String(startOfDay(now || Date.now()));
+    var days = Array.isArray(s.days) ? s.days : [];
+    if (days.length >= 3 || days.indexOf(d) >= 0) return;
+    refLocalSave({ days: days.concat([d]) });
+  }
+  function yearDue(now) {
+    var s = refLocal(), today = String(startOfDay(now));
+    if (!refPrompts() || !refCode() || refJoined() >= 10 || s.yearOff) return false;
+    if (!Array.isArray(s.days) || s.days.length < 3) return false;
+    if (typeof s.yearNext === "number" && now < s.yearNext) return false;
+    // shown on a day, it stays for that day; after that, a month's rest
+    if (typeof s.yearAt === "number" && s.yearDay !== today && now - s.yearAt < YEAR_REST) return false;
+    return true;
+  }
+  function yearTeaser(now) {
+    if (!yearDue(now)) return null;
+    var s = refLocal(), today = String(startOfDay(now));
+    if (s.yearDay !== today) refLocalSave({ yearAt: now, yearDay: today });
+    var card = el("section", "year-tease");
+    card.id = "year-tease";
+    card.setAttribute("aria-labelledby", "year-tease-h");
+    var x = el("button", "year-tease-x", "\u00D7");
+    x.type = "button";
+    x.setAttribute("aria-label", T("Don\u2019t show this again"));
+    card.appendChild(x);
+    var h = el("h3", "year-tease-title", "Want Do. free for a year?");
+    h.id = "year-tease-h";
+    card.appendChild(h);
+    card.appendChild(el("p", "year-tease-body", "Give 10 friends a free month. When they subscribe, the year is yours, and you get a free month for each one on the way."));
+    var row = el("div", "year-tease-row");
+    var how = el("button", "year-tease-how", "Show me how");
+    how.type = "button";
+    var later = el("button", "year-tease-later", "Not now");
+    later.type = "button";
+    row.appendChild(how); row.appendChild(later);
+    card.appendChild(row);
+    function gone() { card.remove(); if (typeof renderToday === "function") renderToday(); }
+    x.addEventListener("click", function () { refLocalSave({ yearOff: true }); gone(); });
+    later.addEventListener("click", function () { refLocalSave({ yearNext: Date.now() + YEAR_REST }); gone(); });
+    how.addEventListener("click", function () {
+      refLocalSave({ yearNext: Date.now() + YEAR_REST });
+      gone();
+      openGive();
+      yearWalk();
+    });
+    return card;
+  }
+
+  // The walk through Give & get: a light on one thing at a time, with a
+  // few words under it. Your code; the button that sends it; the 10.
+  var yearWalkOn = null;
+  function yearWalk() {
+    if (yearWalkOn) return;
+    var steps = [
+      { at: "ref-code", title: "This is your code", body: "A friend enters it in Do. and gets a free month." },
+      { at: "ref-share-btn", title: "Send it to a friend", body: "Tap here to send it in a message, an email or any app." },
+      { at: "ref-bar", whole: true, title: "10 friends, a free year", body: "You get a free month for each friend who subscribes. When 10 have, the year is yours.", last: true }
+    ];
+    var tries = 0;
+    (function ready() {
+      // the page is drawn once the server has answered with the code
+      var c = document.getElementById("ref-code"), m = document.getElementById("ref-mine");
+      if (!referOpen()) return;
+      if (!c || !m || m.style.display === "none" || !/[A-Z0-9]{4}/.test(c.textContent)) {
+        if (++tries < 40) setTimeout(ready, 150);
+        return;
+      }
+      begin();
+    })();
+    function begin() {
+      var veil = el("div", "yw-veil");
+      var hole = el("div", "yw-hole");
+      var tip = el("div", "yw-tip");
+      tip.setAttribute("role", "dialog");
+      tip.setAttribute("aria-live", "polite");
+      veil.appendChild(hole); veil.appendChild(tip);
+      document.body.appendChild(veil);
+      var i = 0, target = null;
+      function end() {
+        if (!yearWalkOn) return;
+        yearWalkOn = null;
+        window.removeEventListener("resize", place);
+        document.removeEventListener("keydown", key, true);
+        veil.classList.remove("show");
+        setTimeout(function () { veil.remove(); }, 220);
+      }
+      function key(e) { if (e.key === "Escape") { e.stopPropagation(); end(); } }
+      function place() {
+        if (!target) return;
+        var r = target.getBoundingClientRect(), pad = 8;
+        hole.style.left = (r.left - pad) + "px"; hole.style.top = (r.top - pad) + "px";
+        hole.style.width = (r.width + pad * 2) + "px"; hole.style.height = (r.height + pad * 2) + "px";
+        var w = Math.min(320, window.innerWidth - 32);
+        tip.style.width = w + "px";
+        tip.style.left = Math.max(16, Math.min(window.innerWidth - w - 16, r.left + r.width / 2 - w / 2)) + "px";
+        var th = tip.offsetHeight, below = r.bottom + pad + 12;
+        tip.style.top = (below + th < window.innerHeight - 16 ? below : Math.max(16, r.top - pad - 12 - th)) + "px";
+      }
+      function show() {
+        var st = steps[i];
+        target = document.getElementById(st.at);
+        if (target && st.whole) target = target.parentNode;     // the bar with its words
+        if (!target || !referOpen()) { end(); return; }
+        target.scrollIntoView({ block: "center" });
+        tip.textContent = "";
+        tip.appendChild(el("p", "yw-count", TF("{n} of {m}", { n: i + 1, m: steps.length })));
+        tip.appendChild(el("h3", "yw-title", st.title));
+        tip.appendChild(el("p", "yw-body", st.body));
+        var row = el("div", "yw-row");
+        var skip = el("button", "yw-skip", "Close");
+        skip.type = "button";
+        skip.addEventListener("click", end);
+        var next = el("button", "yw-next", st.last ? "Send my first one" : "Next");
+        next.type = "button";
+        next.addEventListener("click", function () {
+          if (st.last) { end(); shareReferral(1); return; }
+          i++; show();
+        });
+        row.appendChild(skip); row.appendChild(next);
+        tip.appendChild(row);
+        requestAnimationFrame(place);
+        try { next.focus({ preventScroll: true }); } catch (e) {}
+      }
+      yearWalkOn = { end: end };
+      window.addEventListener("resize", place);
+      document.addEventListener("keydown", key, true);
+      show();
+      requestAnimationFrame(function () { veil.classList.add("show"); });
+    }
   }
 
   // 1.7: a good moment to ask. The last task due today has just been ticked:
@@ -489,6 +641,45 @@
   function refGuideChip(code) { return el("p", "guide-code-ok", TF("✓ Code {c}", { c: showInviteCode(code) })); }
   function refGuideSlots() { [].forEach.call(document.querySelectorAll(".guide-code-slot"), refGuideFill); }
 
+  // ── a friend's first month, free (1.9) ──
+  // A friend who entered a code and has not subscribed starts with the free
+  // month: the plans screen says so, and "Start my free month" takes one of
+  // Apple's offer codes for new subscribers from the server and opens
+  // Apple's redeem page with it filled in. Which plans can: what the server
+  // last said (a code kept for them, or one in the pool). The iPhone then
+  // asks Apple whether this person is new to Do. (only they can have it).
+  function refFreePlans() {
+    var st = refState(), fr = refSeen.friend;
+    if (!st.used || st.sent || !fr || fr.converted || !fr.free) return "";
+    return ["monthly", "yearly"].filter(function (p) { return fr.free[p] === true; }).join(",");
+  }
+  // The friend's answer, fresh, for the plans screen that is about to open;
+  // never waits more than 2 seconds.
+  function refFriendFresh() {
+    var st = refState();
+    if (!st.used || st.sent || !st.t || refSeen.missing) return Promise.resolve();
+    var ask = sha256Hex(st.t).then(function (h) { return memberRpc("referral_friend", { t: h }); })
+      .then(function (r) { refSeen.friend = r && r.found ? r : null; }, function () {});
+    return Promise.race([ask, new Promise(function (ok) { setTimeout(ok, 2000); })]);
+  }
+  function refStartFree(plan) {
+    var st = refState(), shop = plug("StoreBridge");
+    var say = function (ok) { try { if (shop && shop.freeResult) shop.freeResult({ ok: ok }); } catch (e) {} };
+    if (!st.used || st.sent || !st.t) { say(false); return; }
+    sha256Hex(st.t).then(function (h) {
+      return memberRpc("referral_start", { t: h, p: plan === "yearly" ? "yearly" : "monthly" });
+    }).then(function (r) {
+      var url = r && r.ok ? refRedeem(r.code, r.redeem) : "";
+      if (!url) {
+        if (r && r.reason === "none_left" && refSeen.friend && refSeen.friend.free) refSeen.friend.free[plan] = false;
+        say(false);
+        return;
+      }
+      say(true);
+      openExternal(url);
+    }).catch(function () { say(false); });
+  }
+
   // A friend who entered a code has just subscribed: pass Apple's signed
   // purchase to the server, which checks the signature itself.
   function refSend(jws) {
@@ -508,7 +699,7 @@
           refSave({ sent: true });
           refSeen.at = 0;
           refreshReferral(true);
-          if (res.ok) flashStatus("Your free month is on its way — see Give & get.");
+          if (res.ok) flashStatus(r && r.free ? "Your free month has started. Enjoy Do." : "Your free month is on its way — see Give & get.");
           return true;
         }
         return false;
@@ -605,6 +796,8 @@
     var shop = plug("StoreBridge");
     if (shop && shop.addListener) {
       shop.addListener("purchase", function (p) { if (p && p.jws) refSend(p.jws); });
+      // 1.9: "Start my free month" on the plans screen
+      shop.addListener("freeMonth", function (p) { refStartFree(p && p.plan); });
       // "Have a referral code?" on the plans screen: back here, at the box
       shop.addListener("askReferral", function () {
         openMemberBox("referral-box");

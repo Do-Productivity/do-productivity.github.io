@@ -46,7 +46,7 @@ final class ShareViewController: UIViewController {
             pictures.tall = tall
             host = UIHostingController(rootView: PictureCard(model: pictures))
             Task { @MainActor in
-                pictures.text = await SharedWords.read(items)
+                pictures.text = SharedWords.line(await SharedWords.read(items))
                 pictures.take(await SharedPictures.read(items))
             }
         } else {
@@ -88,10 +88,59 @@ enum SharedWords {
         // A page shared from a browser: its title, then its address.
         var parts = words.isEmpty ? captions : words
         for l in links where !parts.contains(where: { $0.contains(l) }) { parts.append(l) }
-        // one task, so one line of it
-        let line = parts.joined(separator: " ").split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
-        return String(line.prefix(2000))
+        // 1.9: the lines are kept, so a list from Notes can become one task
+        // (or note) for each line; line() makes it one line again
+        let all = parts.joined(separator: "\n").replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        return String(all.prefix(6000))
     }
+
+    static func line(_ s: String) -> String {
+        String(s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").prefix(2000))
+    }
+}
+
+/// The lines of something shared that is a list (1.9), as Apple Notes hands
+/// over a checklist: "◦ open", "✓ ticked". A first line with no mark over
+/// lines that have one is the list's heading, and is left out.
+enum SharedLines {
+    struct Row: Identifiable { let id: Int; let text: String; let done: Bool }
+
+    private static let ticked = ["- [x]", "- [X]", "[x]", "[X]", "✅", "☑️", "☑", "✔️", "✔", "✓"]
+    private static let open = ["- [ ]", "[ ]", "◦", "•", "●", "▪", "▫", "‣", "∙", "·", "○", "□", "☐", "–", "—", "-", "*", "+"]
+
+    private static func mark(_ line: String) -> (text: String, marked: Bool, done: Bool) {
+        for (marks, done) in [(ticked, true), (open, false)] {
+            for m in marks where line.hasPrefix(m) {
+                let rest = line.dropFirst(m.count)
+                // "-5 degrees" is not a list: a plain mark needs a space after it
+                if m.allSatisfy({ $0.isASCII }) && !(rest.first?.isWhitespace ?? true) { continue }
+                return (rest.trimmingCharacters(in: .whitespaces), true, done)
+            }
+        }
+        if let r = line.range(of: #"^\d{1,3}[.)]\s+"#, options: .regularExpression) {
+            return (String(line[r.upperBound...]).trimmingCharacters(in: .whitespaces), true, false)
+        }
+        return (line, false, false)
+    }
+
+    /// The rows, and the heading that was left out; no rows for fewer than two lines.
+    static func read(_ raw: String) -> (rows: [Row], heading: String?) {
+        let lines = raw.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard lines.count >= 2 else { return ([], nil) }
+        var parsed = lines.map(mark)
+        var heading: String?
+        if !parsed[0].marked && parsed.dropFirst().contains(where: { $0.marked }) {
+            heading = parsed[0].text
+            parsed.removeFirst()
+        }
+        let rows = parsed.filter { !$0.text.isEmpty }.prefix(60).enumerated().map {
+            Row(id: $0.offset, text: String(line($0.element.text).prefix(500)), done: $0.element.done)
+        }
+        return rows.count >= 2 ? (Array(rows), heading) : ([], nil)
+    }
+
+    private static func line(_ s: String) -> String { SharedWords.line(s) }
 }
 
 /// Pictures shared into Notes (1.8). Each is made small here, a JPEG no
@@ -243,6 +292,13 @@ final class ShareModel: ObservableObject {
     @Published var due: Date?
     @Published var lists: [List] = []
     @Published var picked = "personal"
+    /// 1.9: a list shared from Notes, line by line, and whether each line
+    /// is its own task (or note), or all of it one
+    @Published var rows: [SharedLines.Row] = []
+    @Published var each = true
+    var heading: String?
+    private var raw = ""
+    static let notesId = "@notes"
     @Published var ready = false
     @Published var added = false
     @Published var problem = ""
@@ -275,11 +331,24 @@ final class ShareModel: ObservableObject {
         if lists.isEmpty { lists = [List(id: "personal", title: WL.t("Personal"), locked: false)] }
         let open = lists.filter { !$0.locked }
         let last = defaults?.string(forKey: "shareLastList")
-        picked = (open.first { $0.id == last } ?? open.first { $0.id == "personal" } ?? open.first ?? lists[0]).id
+        picked = last == ShareModel.notesId ? last!
+            : (open.first { $0.id == last } ?? open.first { $0.id == "personal" } ?? open.first ?? lists[0]).id
     }
 
-    func take(_ words: String) {
-        if let r = reader.read(words) {
+    var multi: Bool { rows.count >= 2 }
+    var many: Bool { multi && each }
+    var toNotes: Bool { picked == ShareModel.notesId }
+
+    func take(_ got: String) {
+        raw = got
+        let read = SharedLines.read(got)
+        rows = read.rows
+        heading = read.heading
+        let words = SharedWords.line(got)
+        if multi {
+            // a day is not read out of a whole list; one can be picked for all of it
+            whole = words; shown = words; text = words
+        } else if let r = reader.read(words) {
             whole = words
             shown = r.text
             text = r.text
@@ -321,9 +390,27 @@ final class ShareModel: ObservableObject {
         }
     }
 
-    var lockedPick: Bool { lists.first { $0.id == picked }?.locked ?? false }
-    var canAdd: Bool { ready && !added && !lockedPick && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    var pickedTitle: String { lists.first { $0.id == picked }?.title ?? "" }
+    func setEach(_ on: Bool) {
+        guard on != each else { return }
+        each = on
+        problem = ""
+        guard !byHand else { return }
+        if on {
+            text = whole
+            due = nil; extra = [:]; stripped = nil
+        } else if let r = reader.read(whole) {
+            shown = r.text; text = r.text
+            due = r.due; extra = r.extra
+        }
+    }
+
+    var lockedPick: Bool { !toNotes && (lists.first { $0.id == picked }?.locked ?? false) }
+    var canAdd: Bool {
+        guard ready && !added && !lockedPick else { return false }
+        if many || (multi && toNotes) { return !rows.isEmpty }
+        return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+    var pickedTitle: String { toNotes ? WL.t("Notes") : lists.first { $0.id == picked }?.title ?? "" }
     var repeats: Bool { extra["rep"] != nil }
     var allDay: Bool { extra["allDay"] as? Bool ?? false }
 
@@ -334,20 +421,51 @@ final class ShareModel: ObservableObject {
         // the same shape of id as a task typed in the app
         let tail = String((0..<4).map { _ in "0123456789abcdefghijklmnopqrstuvwxyz".randomElement()! })
         let id = "n" + String(Int64(now), radix: 36) + tail
-        var item: [String: Any] = ["id": id, "l": picked, "text": words, "at": now]
-        if let due = due {
-            item["due"] = (due.timeIntervalSince1970 * 1000).rounded()
-            item.merge(extra) { mine, _ in mine }
+        var items: [[String: Any]] = []
+        if toNotes {
+            // 1.9: into Notes. Points: a note for each line, with its tick. Page: one note, as it was written.
+            if many {
+                for r in rows {
+                    var n: [String: Any] = ["id": id + String(r.id, radix: 36), "kind": "note", "text": r.text, "at": now]
+                    if r.done { n["done"] = true }
+                    items.append(n)
+                }
+            } else if multi {
+                let lines = raw.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
+                let page = lines.joined(separator: "\n").replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
+                items.append(["id": id, "kind": "note", "text": String(page.trimmingCharacters(in: .whitespacesAndNewlines).prefix(6000)), "pg": true, "at": now])
+            } else {
+                items.append(["id": id, "kind": "note", "text": SharedWords.line(text), "at": now])
+            }
+        } else if many {
+            // a task for each line, all in the list picked, on the day picked if one was
+            for r in rows {
+                var t: [String: Any] = ["id": id + String(r.id, radix: 36), "l": picked, "text": r.text, "at": now]
+                if r.done { t["done"] = true }
+                if let due = due, !r.done {
+                    t["due"] = (due.timeIntervalSince1970 * 1000).rounded()
+                    t.merge(extra) { mine, _ in mine }
+                }
+                items.append(t)
+            }
+        } else {
+            var item: [String: Any] = ["id": id, "l": picked, "text": words, "at": now]
+            if let due = due {
+                item["due"] = (due.timeIntervalSince1970 * 1000).rounded()
+                item.merge(extra) { mine, _ in mine }
+            }
+            items.append(item)
         }
-        guard SharedIn.add(item) else {
+        guard SharedIn.addAll(items) else {
             problem = WL.t("It could not be kept. Open Do. once, then try again.")
             return
         }
         defaults?.set(picked, forKey: "shareLastList")
         added = true
-        UIAccessibility.post(notification: .announcement, argument: WL.f("Added to {list}", ["list": pickedTitle]))
+        UIAccessibility.post(notification: .announcement, argument: toNotes ? WL.t("Added to Notes") : WL.f("Added to {list}", ["list": pickedTitle]))
+        let one = !toNotes && !many
         Task {
-            await ring(id, words)
+            if one { await ring(id, words) }
             try? await Task.sleep(nanoseconds: 800_000_000)
             finish(true)
         }
@@ -401,9 +519,15 @@ struct ShareCard: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                words
-                label("When")
-                when
+                if multi && (each || toNotes) { rowsView } else { words }
+                if multi {
+                    label("How")
+                    how
+                }
+                if !toNotes {
+                    label("When")
+                    when
+                }
                 label("List")
                 lists
                 if model.lockedPick || !model.problem.isEmpty {
@@ -447,6 +571,73 @@ struct ShareCard: View {
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.rule))
             .padding(.top, 8)
             .accessibilityIdentifier("share-text")
+    }
+
+    private var multi: Bool { model.multi }
+    private var each: Bool { model.each }
+    private var toNotes: Bool { model.toNotes }
+
+    /// The lines of a shared list, as they will come in (1.9).
+    private var rowsView: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(model.rows.prefix(8)) { r in
+                HStack(alignment: .firstTextBaseline, spacing: 9) {
+                    Text(!each ? "" : r.done ? "✓" : "◦").foregroundStyle(r.done ? Ink.green : Ink.soft).frame(width: 12)
+                    Text(r.text).strikethrough(each && r.done).foregroundStyle(each && r.done ? Ink.soft : Ink.ink)
+                        .lineLimit(2)
+                }
+            }
+            if model.rows.count > 8 {
+                Text(WL.f("+{n} more", ["n": String(model.rows.count - 8)])).font(.footnote).foregroundStyle(Ink.soft)
+            }
+        }
+        .font(serif(18))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Ink.card, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.rule))
+        .padding(.top, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("share-rows")
+    }
+
+    /// Each line its own, or all as one (1.9). In Notes the words are the
+    /// notes' own: Points and Page.
+    private var how: some View {
+        let n = String(model.rows.count)
+        let a = toNotes ? WL.t("Points") : WL.f("Each line a task · {n}", ["n": n])
+        let b = toNotes ? WL.t("Page") : WL.t("All as one")
+        var hint = toNotes
+            ? (each ? WL.t("Each line its own note, with its own tick.") : WL.t("One note, as it was written."))
+            : (each ? "" : WL.t("One task, with every line in it."))
+        if each && !toNotes, let h = model.heading, !h.isEmpty {
+            hint = WL.f("“{h}” is the heading, so it is left out.", ["h": h])
+        }
+        if each && model.rows.contains(where: { $0.done }) {
+            hint += (hint.isEmpty ? "" : " ") + WL.t("Ticked lines come in already done.")
+        }
+        return VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 3) {
+                ForEach([(true, a), (false, b)], id: \.0) { on, title in
+                    let picked = each == on
+                    Button { model.setEach(on) } label: {
+                        Text(title).font(.subheadline.weight(picked ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity).padding(.vertical, 10)
+                            .foregroundStyle(picked ? Ink.ink : Ink.soft)
+                            .background(picked ? Ink.card : Color.clear, in: RoundedRectangle(cornerRadius: 9))
+                            .shadow(color: .black.opacity(picked ? 0.12 : 0), radius: 2, y: 1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(picked ? .isSelected : [])
+                    .accessibilityIdentifier(on ? "share-each" : "share-one")
+                }
+            }
+            .padding(3)
+            .background(Ink.rule.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
+            if !hint.isEmpty {
+                Text(hint).font(.footnote).foregroundStyle(Ink.soft).fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private func label(_ s: String) -> some View {
@@ -516,12 +707,30 @@ struct ShareCard: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier("share-list-" + l.id)
             }
+            // 1.9: or into Notes
+            let on = toNotes
+            Button { model.picked = ShareModel.notesId; model.problem = "" } label: {
+                Text(WL.t("Notes")).lineLimit(1)
+                    .padding(.vertical, 11).padding(.horizontal, 14)
+                    .foregroundStyle(on ? Color.white : Ink.ink)
+                    .background(on ? Ink.fill : Ink.card, in: Capsule())
+                    .overlay(Capsule().stroke(on ? Ink.fill : Ink.rule))
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(on ? .isSelected : [])
+            .accessibilityIdentifier("share-list-notes")
         }
+    }
+
+    private var addTitle: String {
+        if model.added { return toNotes ? WL.t("Added to Notes") : WL.f("Added to {list}", ["list": model.pickedTitle]) }
+        if toNotes { return WL.t("Add to Notes") }
+        return model.many ? WL.f("Add {n} tasks", ["n": String(model.rows.count)]) : WL.t("Add task")
     }
 
     private var addButton: some View {
         Button { typing = false; model.add() } label: {
-            Text(model.added ? WL.f("Added to {list}", ["list": model.pickedTitle]) : WL.t("Add task"))
+            Text(addTitle)
                 .font(.headline).foregroundStyle(.white).lineLimit(1)
                 .frame(maxWidth: .infinity).padding(.vertical, 15)
                 .background(model.added ? Ink.green : Ink.fill, in: RoundedRectangle(cornerRadius: 14))

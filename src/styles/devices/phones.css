@@ -674,3 +674,37 @@
     }
   }
 
+
+  /* 1.9 (Ahmed chose "B", 21 Dec 2026): on the card at the front, a list's
+     count is one big number, the kind read from across a room, with what it
+     counts small beside it. Only on the front card in the usual deck: spread
+     out, put away, or in the other card styles it is the line it was. */
+  @media (max-width: 600px) {
+    .fc-count.big { display: flex; align-items: baseline; gap: 6px; }
+    .fc-count.big .fc-unit { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .card-fan.theme-ios27:not(.theme-fan):not(.theme-row):not(.open):not(.squeezed):not(.tight) .fan-card.pos-active .fc-count.big {
+      line-height: 1; margin-bottom: -6px;
+    }
+    .card-fan.theme-ios27:not(.theme-fan):not(.theme-row):not(.open):not(.squeezed):not(.tight) .fan-card.pos-active .fc-count.big .fc-num {
+      font-family: var(--serif); font-weight: 600; font-size: clamp(46px, 15vw, 62px); line-height: .9;
+      letter-spacing: -1.5px; text-shadow: 0 2px 0 rgba(0, 0, 0, .14);
+      font-variant-numeric: lining-nums;
+    }
+    .card-fan.theme-ios27:not(.theme-fan):not(.theme-row):not(.open):not(.squeezed):not(.tight) .fan-card.pos-active .fc-count.big .fc-unit {
+      font-size: clamp(12px, 3.5vw, 14px); letter-spacing: .3px; opacity: .88;
+    }
+  }
+
+    /* 1.9: founding members only, a small gold tag beside "Lists.", black
+       writing on gold (Ahmed, 21 Dec 2026) */
+    .deck-founder-tag {
+      display: inline-flex; align-items: center; gap: 5px; margin: 0 auto 0 10px; min-width: 0;
+      padding: 6px 11px 6px 9px; border: 0; border-radius: 999px; cursor: pointer;
+      font: 700 11.5px/1 var(--sans); letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: #1b1712; background: linear-gradient(160deg, #f1d68a, #d2ac55 55%, #b98f3c);
+      box-shadow: inset 0 0 0 1px rgba(120, 88, 30, .35);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .deck-founder-tag[hidden] { display: none; }
+    .deck-founder-tag .dft-star { flex: none; font-size: 11px; }
+    .deck-founder-tag .dft-words { overflow: hidden; text-overflow: ellipsis; }

@@ -89,7 +89,10 @@ export async function verifyAppleJws(jws, { x509, rootSha256 = APPLE_ROOT_G3_SHA
 }
 
 /** Is this transaction a real, paid purchase of one of our subscriptions? */
-export function checkTransaction(t, { allowSandbox = false } = {}) {
+// allowFreeStart (1.9): a subscription that began with a free month from an
+// offer code (offerType 3, nothing paid) is accepted, marked free: a referred
+// friend starting with the free month their friend's code gave them.
+export function checkTransaction(t, { allowSandbox = false, allowFreeStart = false } = {}) {
   if (!t || typeof t !== "object") fail("no transaction");
   if (t.bundleId !== BUNDLE_ID) fail("another app");
   if (!PRODUCTS.includes(t.productId)) fail("not a subscription");
@@ -97,12 +100,14 @@ export function checkTransaction(t, { allowSandbox = false } = {}) {
   if (t.revocationDate) fail("refunded or revoked");
   if (t.inAppOwnershipType && t.inAppOwnershipType !== "PURCHASED") fail("shared, not bought");
   // a free month from an offer code, or any other zero-price start, is not a sale
-  if (typeof t.price === "number" && t.price <= 0) fail("not paid");
+  const unpaid = typeof t.price === "number" && t.price <= 0;
+  const free = unpaid && allowFreeStart && Number(t.offerType) === 3;
+  if (unpaid && !free) fail("not paid");
   const sandbox = t.environment !== "Production";
   if (sandbox && !allowSandbox) fail("test purchase");
   const otx = String(t.originalTransactionId || "");
   if (!/^[0-9]{1,24}$/.test(otx)) fail("no transaction id");
   const paid = Number(t.originalPurchaseDate || t.purchaseDate);
   if (!Number.isFinite(paid) || paid <= 0) fail("no purchase date");
-  return { otx, product: t.productId, paid: Math.round(paid), sandbox };
+  return { otx, product: t.productId, paid: Math.round(paid), sandbox, free };
 }

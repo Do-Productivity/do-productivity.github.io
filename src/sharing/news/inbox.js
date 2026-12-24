@@ -124,7 +124,11 @@
     };
     openInbox = function () { showSyncModal("inbox"); };
     if (bell) bell.addEventListener("click", function () { openInbox(); });
-    document.getElementById("inbox-clear").addEventListener("click", function () { inboxClear(); paint(); });
+    document.getElementById("inbox-clear").addEventListener("click", function () {
+      // 1.9: asked first, always
+      askDelete({ title: T("Clear all notifications?"), note: T("They are gone from this list. This cannot be undone."),
+        yes: T("Clear All"), go: function () { inboxClear(); paint(); } });
+    });
 
     // swipe left to delete, as in Mail and Messages: past half the row it
     // goes at once; less leaves the red Delete showing
@@ -179,7 +183,13 @@
 
     ul.addEventListener("click", function (e) {
       var del = e.target && e.target.closest ? e.target.closest(".inbox-del") : null;
-      if (del) { remove(del.closest(".inbox-item")); return; }
+      if (del) {
+        var item = del.closest(".inbox-item");
+        // 1.9: asked first
+        askDelete({ single: true, title: T("Delete this notification?"), note: T("It is gone from this list. This cannot be undone."),
+          go: function () { remove(item); } });
+        return;
+      }
       var li = e.target && e.target.closest ? e.target.closest(".inbox-item") : null;
       if (li && li.hasAttribute("data-swiped")) return;           // the end of a swipe, not a tap
       if (li && li.classList.contains("open")) { shut(); return; } // a tap closes an open row

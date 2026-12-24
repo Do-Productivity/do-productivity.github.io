@@ -222,3 +222,23 @@
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
   }
   .picker-tile.arrange-tile { grid-column: auto; }
+
+  /* 1.9: deleting a list that still has to-dos (Ahmed, 21 Dec 2026) */
+  .del-list .dl-label { margin: 6px 2px 8px; font: 700 11px/1 var(--sans); letter-spacing: 1px; text-transform: uppercase; color: var(--muted, #8a7f72); }
+  .del-list .dl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .del-list .dl-chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid rgba(var(--shade-rgb), .16); background: transparent; color: var(--ink); font: 600 14px/1 var(--sans);
+  }
+  .del-list .dl-chip.on { border-color: var(--ink); background: rgba(var(--shade-rgb), .06); }
+  .del-list .dl-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .del-list .modal-btn { width: 100%; margin: 0 0 8px; }
+  .del-list .modal-btn.danger { background: transparent; }
+  .del-list .dl-done { display: flex; align-items: center; gap: 10px; margin: -4px 2px 14px; font: 500 14px/1.3 var(--sans); color: var(--ink); cursor: pointer; }
+  .del-list .dl-done input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
+  /* 1.9: a name already in use (Ahmed, 23 Dec 2026) */
+  .rn-note.taken { color: #c0392b; font-weight: 600; }
+  #nl-taken { margin: 2px 2px 10px; }
+
+  /* 1.9: the question before deleting sits over everything, the picture viewer too */
+  .modal-overlay.ask-del { z-index: 2147483000; }

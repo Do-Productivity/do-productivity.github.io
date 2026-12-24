@@ -608,6 +608,8 @@
     if (LN && LN.addListener) {
       LN.addListener("localNotificationActionPerformed", function (ev) {
         var extra = (ev && ev.notification && ev.notification.extra) || {};
+        // 1.9: the one morning nudge for somebody who has not written a to-do
+        if (extra.firstTask) { if (typeof window.firstTaskFocus === "function") window.firstTaskFocus(true); return; }
         // Your day (1.6): Move to tomorrow moves the evening's tasks; a tap
         // on either opens Today
         if (extra.yourDay) {

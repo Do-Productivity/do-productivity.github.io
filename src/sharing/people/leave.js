@@ -87,7 +87,7 @@
   // the list a member had is taken off this device
   function teamDropList(listId) {
     var now = Date.now(), lists = loadCustomLists().map(function (l) {
-      if (l.id === listId) { l.deleted = true; l.deletedAt = now; l.mt = now; }
+      if (l.id === listId) { l.deleted = true; l.deletedAt = now; l.mt = Math.max(now, (l.mt || 0) + 1); }   // 1.9: as in reallyDeleteList
       return l;
     });
     saveCustomLists(lists);

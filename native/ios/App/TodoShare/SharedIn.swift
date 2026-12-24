@@ -25,14 +25,24 @@ enum SharedIn {
               let data = try? JSONSerialization.data(withJSONObject: items),
               let text = String(data: data, encoding: .utf8) else { return false }
         defaults.set(text, forKey: key)
-        return defaults.synchronize()
+        // 1.9 (23 Dec 2026): synchronize() can answer false in a share card
+        // even when the task was kept, and the card then said "It could not
+        // be kept" about a task that was in the list. What counts is whether
+        // it reads back.
+        defaults.synchronize()
+        return defaults.string(forKey: key) == text
     }
 
     /// Answers whether it was really kept, so the card never says "Added"
     /// about a task that went nowhere.
-    static func add(_ item: [String: Any]) -> Bool {
-        guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) != nil,
-              write(all() + [item]) else { return false }
+    static func add(_ item: [String: Any]) -> Bool { addAll([item]) }
+
+    /// Several at once (1.9: each line of a shared list its own task or
+    /// note), so either all of them are kept or none.
+    static func addAll(_ items: [[String: Any]]) -> Bool {
+        guard !items.isEmpty,
+              FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) != nil,
+              write(all() + items) else { return false }
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
                                              CFNotificationName(notice as CFString), nil, nil, true)
         return true

@@ -1,15 +1,21 @@
 /* made by build-lang.py from lang/native.json */
 "+{n} more" = "+{n} weitere";
+"1 month free, then {price} a month" = "1 Monat gratis, dann {price} pro Monat";
+"1 month free, then {price} a year" = "1 Monat gratis, dann {price} pro Jahr";
+"13 months for the price of 12. Your free month, then a full year." = "13 Monate zum Preis von 12. Dein Gratismonat, dann ein ganzes Jahr.";
 "7 days" = "7 Tage";
 "A clear week" = "Freie Woche";
+"A free first month could not be started just now. You can subscribe below, and your free month comes straight after." = "Der Gratismonat zum Start konnte gerade nicht beginnen. Du kannst unten ein Abo abschließen, und dein Gratismonat kommt gleich danach.";
 "A notification when something is added" = "Eine Mitteilung, wenn etwas hinzukommt";
 "A to Z" = "A bis Z";
 "Add a day and time" = "Tag und Uhrzeit hinzufügen";
 "Add task" = "Aufgabe hinzufügen";
 "Add to Notes" = "Zu Notizen hinzufügen";
+"Add {n} tasks" = "{n} Aufgaben hinzufügen";
 "Added to Notes" = "Zu Notizen hinzugefügt";
 "Added to {list}" = "Zu {list} hinzugefügt";
 "Adding to this list needs a plan. Personal is free." = "Für diese Liste ist ein Abo nötig. Privat ist kostenlos.";
+"All as one" = "Alles als eine";
 "All calendars" = "Alle Kalender";
 "All lists" = "Alle Listen";
 "All open tasks" = "Alle offenen Aufgaben";
@@ -24,6 +30,7 @@
 "Calendars" = "Kalender";
 "Cancel" = "Abbrechen";
 "Cancel any time" = "Jederzeit kündbar";
+"Cancel in Settings before {date} and you pay nothing." = "Kündige vor dem {date} in den Einstellungen, und du zahlst nichts.";
 "Check the connection and open this screen again. Everything you have written is still here." = "Prüfe die Verbindung und öffne diesen Bildschirm erneut. Alles, was du geschrieben hast, ist noch da.";
 "Choose the lists, what to show and in what order." = "Wähle die Listen, was angezeigt wird und in welcher Reihenfolge.";
 "Choose the view, the calendars and the lists." = "Wähle die Ansicht, die Kalender und die Listen.";
@@ -46,11 +53,14 @@
 "Do. — week agenda" = "Do. — Wochenagenda";
 "Due today" = "Heute fällig";
 "Due {1}" = "Fällig {1}";
+"Each line a task · {n}" = "Jede Zeile eine Aufgabe · {n}";
+"Each line its own note, with its own tick." = "Jede Zeile eine eigene Notiz, mit eigenem Haken.";
 "Events and tasks" = "Termine und Aufgaben";
 "Events only" = "Nur Termine";
 "Every list beside your calendar" = "Alle Listen neben deinem Kalender";
 "Everyone you invite joins free. Each shared list is locked with its own key." = "Alle, die du einlädst, sind kostenlos dabei. Jede geteilte Liste ist mit einem eigenen Schlüssel gesichert.";
 "Everything in the personal plan" = "Alles aus dem persönlichen Tarif";
+"Everything you need to get done" = "Alles, was du erledigen musst";
 "Family" = "Familie";
 "Family groceries" = "Familieneinkauf";
 "Founding member. Sharing with people is included." = "Gründungsmitglied. Teilen mit anderen ist inklusive.";
@@ -58,6 +68,7 @@
 "Free" = "Gratis";
 "Give a task to someone" = "Jemandem eine Aufgabe geben";
 "Got a code from a friend? You both get a free month." = "Code von Freunden bekommen? Ihr bekommt beide einen Gratismonat.";
+"How" = "Wie";
 "How full each day of the week is." = "Wie voll jeder Tag der Woche ist.";
 "Included" = "Enthalten";
 "It could not be kept. Open Do. once, then try again." = "Es konnte nicht gespeichert werden. Öffnen Sie Do. einmal und versuchen Sie es erneut.";
@@ -79,6 +90,7 @@
 "No day or time" = "Ohne Tag und Uhrzeit";
 "No earlier purchase was found for this Apple ID." = "Für diesen Apple-Account wurde kein früherer Kauf gefunden.";
 "Not included" = "Nicht enthalten";
+"Notes" = "Notizen";
 "Nothing after that" = "Danach nichts mehr";
 "Nothing coming up." = "Nichts geplant.";
 "Nothing due today." = "Heute nichts fällig.";
@@ -89,19 +101,24 @@
 "Nothing to do" = "Nichts zu tun";
 "Nothing today" = "Heute nichts";
 "Omar's birthday" = "Omars Geburtstag";
+"One note, as it was written." = "Eine Notiz, so wie sie geschrieben wurde.";
+"One task, with every line in it." = "Eine Aufgabe mit allen Zeilen.";
 "Only for yourself? See the personal plan" = "Nur für dich? Zum persönlichen Tarif";
 "Open Do. once to bring your lists in." = "Öffne Do. einmal, um deine Listen zu laden.";
 "Open Do. to bring the week in." = "Öffne Do., um die Woche zu laden.";
 "Open Do. to refresh" = "Öffne Do. zum Aktualisieren";
 "Order" = "Reihenfolge";
 "Overdue and today" = "Überfällig und heute";
+"Page" = "Seite";
 "People use more lists for" = "Leute nutzen mehr Listen für";
 "Personal" = "Privat";
 "Picture" = "Bild";
 "Pictures in notes come with a plan." = "Bilder in Notizen gehören zu einem Abo.";
 "Plan" = "Tarif";
+"Points" = "Punkte";
 "Privacy Policy" = "Datenschutzrichtlinie";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "Empfehlungscode {code} angewendet. Schließ unten ein Abo ab, und dein Gratismonat erscheint gleich danach in Do.";
+"Referral code {code} applied. Your first month is free." = "Empfehlungscode {code} angewendet. Dein erster Monat ist gratis.";
 "Reminders, widgets, notes, calendar" = "Erinnerungen, Widgets, Notizen, Kalender";
 "Renews each month until you cancel in Settings. Paid through Apple." = "Verlängert sich monatlich, bis du in den Einstellungen kündigst. Bezahlt über Apple.";
 "Renews each year until you cancel in Settings. Paid through Apple." = "Verlängert sich jährlich, bis du in den Einstellungen kündigst. Bezahlt über Apple.";
@@ -119,6 +136,7 @@
 "Show completed" = "Erledigte anzeigen";
 "Show times" = "Uhrzeiten anzeigen";
 "Soonest first" = "Bald fällige zuerst";
+"Start my free month" = "Meinen Gratismonat starten";
 "Studies" = "Studium";
 "Sync, and your lists stay private" = "Sync, und deine Listen bleiben privat";
 "Task" = "Aufgabe";
@@ -130,6 +148,7 @@
 "The Business list only." = "Nur die Liste Geschäftlich.";
 "The Personal list only." = "Nur die Liste Privat.";
 "The Q4 launch" = "Der Q4-Launch";
+"The days ahead, and what is in them." = "Die nächsten Tage und was ansteht.";
 "The month" = "Der Monat";
 "The next seven days, with every event and dated task under its day." = "Die nächsten sieben Tage, mit jedem Termin und jeder Aufgabe mit Datum unter ihrem Tag.";
 "The plans could not be loaded." = "Die Tarife konnten nicht geladen werden.";
@@ -141,7 +160,9 @@
 "These open with the App Store release. Until then nothing is locked and nothing can be bought." = "Diese öffnen mit der App-Store-Version. Bis dahin ist nichts gesperrt, und nichts kann gekauft werden.";
 "This week" = "Diese Woche";
 "Tick off a task" = "Aufgabe abhaken";
+"Ticked lines come in already done." = "Abgehakte Zeilen kommen schon erledigt an.";
 "To do" = "Offen";
+"To-dos" = "Aufgaben";
 "Today" = "Heute";
 "Tomorrow" = "Morgen";
 "Tomorrow {span} · {t}" = "Morgen {span} · {t}";
@@ -152,6 +173,7 @@
 "View" = "Ansicht";
 "Waiting for approval. Do. will unlock by itself when it comes through." = "Warte auf Freigabe. Do. wird von selbst freigeschaltet, sobald sie da ist.";
 "Water bill every 3 months" = "Wasserrechnung alle 3 Monate";
+"What happens" = "So läuft es";
 "What is left of today, from your calendar and your lists." = "Was von heute übrig ist, aus deinem Kalender und deinen Listen.";
 "What is next on your calendar beside the lists you choose." = "Was als Nächstes im Kalender steht, neben den Listen deiner Wahl.";
 "What is this picture about?" = "Worum geht es auf diesem Bild?";
@@ -167,6 +189,8 @@
 "You are subscribed. Thank you." = "Du hast ein Abo. Danke.";
 "You have the team plan." = "Du hast den Team-Tarif.";
 "You have the team plan. Thank you." = "Du hast den Team-Tarif. Danke.";
+"Your first payment, {price}, for a full year. Then each year until you cancel." = "Deine erste Zahlung, {price}, für ein ganzes Jahr. Dann jedes Jahr, bis du kündigst.";
+"Your first payment, {price}. Then each month until you cancel." = "Deine erste Zahlung, {price}. Dann jeden Monat, bis du kündigst.";
 "Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card." = "Deine Listen gehören so oder so dir. Ohne Tarif bleibt alles, was du geschrieben hast: Du kannst es lesen, abhaken und exportieren. Beide Tarife verlängern sich automatisch, jeden Monat oder jedes Jahr, bis du kündigst – jederzeit möglich unter Einstellungen › Apple-Account › Abonnements. Die Zahlung übernimmt Apple; Do. sieht nie eine Karte.";
 "Your open tasks across every list." = "Deine offenen Aufgaben aus allen Listen.";
 "Your whole week on one screen" = "Deine ganze Woche auf einem Bildschirm";
@@ -175,6 +199,7 @@
 "a year" = "pro Jahr";
 "all day" = "ganztägig";
 "due" = "fällig";
+"first month" = "erster Monat";
 "left" = "übrig";
 "now" = "jetzt";
 "open to refresh" = "öffnen zum Aktualisieren";
@@ -192,3 +217,5 @@
 "{n} to do" = "{n} zu tun";
 "{n} to do · {t}" = "{n} offen · {t}";
 "{n} today" = "{n} heute";
+"{zero}. Your free month starts." = "{zero}. Dein Gratismonat beginnt.";
+"“{h}” is the heading, so it is left out." = "„{h}“ ist die Überschrift und wird weggelassen.";

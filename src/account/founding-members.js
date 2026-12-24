@@ -23,6 +23,39 @@
   }
   function saveMember(m) { secrets.setItem(MEMBER_KEY, JSON.stringify(m)); }
   function founderSeat() { var f = loadMember().founder; return (f && f.k && +f.no > 0) ? f : null; }
+  // 1.9 (Ahmed, 21 Dec 2026): a founding member always sees it: who holds
+  // a seat (its number) or the founding plan. Null for everyone else.
+  function founderMark() {
+    var f = founderSeat();
+    var life = typeof membership === "object" && membership && membership.state === "lifetime";
+    return (f || life) ? { no: f ? +f.no : 0 } : null;
+  }
+  function founderWords(mk) { return mk.no ? TF("Founding member No. {n}", { n: mk.no }) : T("Founding member"); }
+  // the badge on the bar (wide screens) and on the side (the folded Duo)
+  function paintFounderMarks() {
+    var seal = document.getElementById("founder-seal");
+    if (!seal) return;
+    var mk = founderMark();
+    seal.hidden = !mk;
+    if (!mk) return;
+    var words = founderWords(mk);
+    seal.title = words;
+    seal.setAttribute("aria-label", words);
+    seal.setAttribute("data-label", mk.no ? TF("No. {n}", { n: mk.no }) : T("Founding member"));
+    var txt = seal.querySelector(".seal-words");
+    if (!txt) {
+      seal.textContent = "";
+      var star = el("span", "seal-star", "\u2726");
+      star.setAttribute("aria-hidden", "true");
+      seal.appendChild(star);
+      txt = el("span", "seal-words", "");
+      seal.appendChild(txt);
+      seal.appendChild(el("span", "seal-short", ""));
+    }
+    txt.textContent = words;
+    // where the bar is tight (the open Duo) the number alone
+    seal.querySelector(".seal-short").textContent = mk.no ? TF("No. {n}", { n: mk.no }) : T("Founding member");
+  }
   function invitedHere() { var i = loadMember().invited; return (i && i.t) ? i : null; }
 
   function hexOf(bytes) {
@@ -111,11 +144,7 @@
     var box = document.getElementById("member-box");
     if (!box) return;
     var f = founderSeat(), inv = invitedHere();
-    var seal = document.getElementById("founder-seal");
-    if (seal) {
-      seal.hidden = !f;
-      if (f) seal.title = "Founding member No. " + f.no;
-    }
+    paintFounderMarks();
     // 1.6: only for the founding members themselves (Ahmed, 10 Dec). Everyone
     // else has no Founding members page and no Menu row; the seats are closed.
     box.style.display = f ? "" : "none";
@@ -338,7 +367,8 @@
     on("founder-claim-btn", claimFounderSeat);
     on("founder-share-btn", shareInvitation);
     on("invite-btn", useInvitation);
-    on("founder-seal", openMemberBox);
+    on("founder-seal", function () { openMemberBox(); });
+    setTimeout(paintFounderMarks, 0);
     on("founder-leave-btn", leaveFounderSeat);
     on("invite-forget-btn", forgetInvitation);
     on("sync-btn", function () { refreshMember(true); });

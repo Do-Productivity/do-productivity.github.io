@@ -20,7 +20,7 @@
     ["Menu", "Everything else is in the Menu", "Devices and recovery is at the top: the same lists on all your devices, with no account and no sign-up."],
     ["Widgets", "See your day without opening it", "Press and hold your Home Screen or Lock Screen, tap Edit, and add Do."],
     ["Your day", "A summary each morning", "At 8 in the morning, what the day holds. At 8 in the evening, what is left, with Move to tomorrow. Change both in Menu › Your day."],
-    ["Make it yours", "Your own photo on a card", "Tap the front card, then Cards style. Pick one of four looks, or use a photo: your own, or one of 16 from nature."]
+    ["Make it yours", "Your own photo on a card", "Tap the three dots on a card, then Style, colour & photo. Pick one of four looks, or use a photo: your own, or one of 16 from nature."]
   ];
   var openTutorial = (function () {
     var root = document.getElementById("tut"), track = document.getElementById("tut-track");

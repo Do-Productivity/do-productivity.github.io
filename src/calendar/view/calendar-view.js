@@ -72,6 +72,20 @@
     // it. The arrows remain for crossing a week boundary.
     var strip = el("div", "cal-strip");
     panel.appendChild(strip);
+    // 1.9 (Ahmed, 21 Dec 2026, "a mix of B and D", for every day): the day
+    // at a glance under the dates. A ribbon of the whole day, and a card:
+    // today what you are in and what is next, any other day what it holds.
+    var dayTop = el("div", "cal-daytop");
+    var ribbon = el("div", "cal-ribbon");
+    ribbon.setAttribute("role", "img");
+    var dayCard = el("div", "cal-daycard");
+    var dayNext = el("button", "cal-daynext");
+    dayNext.type = "button";
+    dayTop.appendChild(ribbon);
+    dayTop.appendChild(dayCard);
+    dayTop.appendChild(dayNext);
+    dayTop.style.display = "none";
+    panel.appendChild(dayTop);
 
     function paintStrip() {
       strip.textContent = "";
@@ -83,6 +97,7 @@
         var cell = el("button", "cal-sday");
         if (isSameDay(d0, now)) cell.classList.add("today");
         if (isSameDay(d0, day) && mode === "day") cell.classList.add("on");
+        if (mode === "days" && d0 >= spanStart() && d0 < startOfDay(spanStart(), spanDays())) cell.classList.add("in");
         cell.appendChild(el("span", "cal-sdow",
           dd.toLocaleDateString(undefined, { weekday: "narrow" })));
         cell.appendChild(el("span", "cal-snum", String(dd.getDate())));
@@ -94,7 +109,8 @@
         (function (target) {
           cell.addEventListener("click", function () {
             day = target;
-            if (mode !== "day") setMode("day");
+            if (mode === "days") { render(); landSomewhereUseful(); }
+            else if (mode !== "day") setMode("day");
             else { render(); landSomewhereUseful(); }
           });
         })(d0);
@@ -105,10 +121,14 @@
     var modes = el("div", "cal-modes");
     var dayTab = el("button", "cal-mode", "Day");
     var weekTab = el("button", "cal-mode", "Week");
+    // 1.9: days side by side: three on a phone, five or seven where the
+    // calendar is wider (the open Duo, an iPad, a laptop)
+    var daysTab = el("button", "cal-mode cal-modedays", "3 days");
     modes.appendChild(dayTab);
+    modes.appendChild(daysTab);
     modes.appendChild(weekTab);
-    var keyHint = el("span", "cal-keys", "D  W  T  \u2190 \u2192");
-    keyHint.title = "D day \u00b7 W week \u00b7 T today \u00b7 arrows to step";
+    var keyHint = el("span", "cal-keys", "D  X  W  T  \u2190 \u2192");
+    keyHint.title = "D day \u00b7 X days side by side \u00b7 W week \u00b7 T today \u00b7 arrows to step";
     modes.appendChild(keyHint);
     var modesRow = el("div", "cal-modesrow");
     modesRow.appendChild(modes);
@@ -616,6 +636,10 @@
 
     var week = el("div", "cal-week");
     panel.appendChild(week);
+    // 1.9: the names of the days side by side, over their columns
+    var daysHead = el("div", "cal-dayshead");
+    daysHead.style.display = "none";
+    panel.insertBefore(daysHead, scroller);
 
     // On a free day this is a line above the hours, not a replacement for
     // them: the hours are the only thing there is to tap to add something,
@@ -629,7 +653,7 @@
     panel.appendChild(footer);
 
     var CAL_MODE_KEY = "dia_todo_calmode_v1";
-    var mode = localStorage.getItem(CAL_MODE_KEY) === "week" ? "week" : "day";
+    var mode = (function (m) { return m === "week" || m === "days" ? m : "day"; })(localStorage.getItem(CAL_MODE_KEY));
     var day = startOfDay(Date.now());
     var PX_H = 46;               // one hour of the day, in pixels
     var MIN_SLOT = 25 * 60000;   // a task is a moment; give it room to be read
@@ -673,7 +697,7 @@
           if (t.done || t.deleted || !t.due) return;
           if (t.due < dayStart || t.due >= dayEnd) return;
           var sp = taskSpan(t);
-          out.push({ kind: "task", text: t.text,
+          out.push({ kind: "task", text: t.text, id: t.id,
                      start: sp.allDay ? dayStart : t.due, end: sp.allDay ? dayEnd : Math.min(sp.end, dayEnd),
                      allDay: sp.allDay, due: t.due,
                      listId: l.id, listTitle: l.title, tint: l.tint || "amber",
@@ -754,19 +778,37 @@
     // thing you came for. The ratio between these two numbers is the whole
     // argument: what you have on is worth four times what you have not.
     var QUIET_H = 11;        // an hour with nothing in it
-    var BUSY_H = 52;         // an hour with something in it
+    var FREE_H = 34;         // 1.9: an empty hour in free time, tall enough to say so and be tapped
+    var BUSY_H = 64;         // an hour with something in it (1.9: 52 left an hour's meeting one line of title)
+    // 1.9, later the same day (Ahmed, 21 Dec 2026): "I dont like the
+    // inconsistencies in the calendar … when no events the hour is very thin
+    // while with event its wide". Every hour is now the same height, empty or
+    // not, as on a paper diary and in the phone's own calendar. The elastic
+    // day below is kept, switched off by this.
+    var EVEN_HOURS = true;
+    var EVEN_H = 60;
 
-    function layoutFor(list) {
-      var busy = [];
+    // base: the day it is measured from (several days side by side are
+    // laid on one ruler, each item put on base's clock). nowIn: whether the
+    // hour you are in should be kept open. free: 1.9's free time, whose empty
+    // hours open a little so they can be read and tapped.
+    function layoutFor(list, base, nowIn, free) {
+      var b0 = base || day;
+      var busy = [], open = [];
       var h;
-      for (h = 0; h < 24; h++) busy[h] = false;
+      for (h = 0; h < 24; h++) { busy[h] = false; open[h] = false; }
 
       list.forEach(function (it) {
-        var from = Math.floor((it.start - day) / 3600000);
+        var from = Math.floor((it.start - b0) / 3600000);
         // The slot is what the item actually occupies on screen, so a
         // moment marks its own hour rather than nothing at all.
-        var to = Math.floor((Math.max(it.end, it.start + it.slot) - day - 1) / 3600000);
+        var to = Math.floor((Math.max(it.end, it.start + it.slot) - b0 - 1) / 3600000);
         for (var x = Math.max(0, from); x <= Math.min(23, to); x++) busy[x] = true;
+      });
+      (free || []).forEach(function (g) {
+        var from = Math.floor((g.start - b0) / 3600000);
+        var to = Math.floor((g.end - b0 - 1) / 3600000);
+        for (var x = Math.max(0, from); x <= Math.min(23, to); x++) open[x] = true;
       });
       // A day with nothing in it would be twenty-four slivers, too small to
       // aim at. Its waking hours open up instead, so any of them can be
@@ -774,10 +816,16 @@
       if (!list.length) for (h = 7; h < 22; h++) busy[h] = true;
       // The hour you are in is never shrunk: the now line needs somewhere
       // to sit, and the current hour is the one most likely to be read.
-      if (isSameDay(Date.now(), day)) busy[new Date().getHours()] = true;
+      if (nowIn === undefined ? isSameDay(Date.now(), b0) : nowIn) busy[new Date().getHours()] = true;
 
-      var busyCount = 0;
-      for (h = 0; h < 24; h++) if (busy[h]) busyCount++;
+      if (EVEN_HOURS) {
+        var even = [0];
+        for (h = 0; h < 24; h++) { busy[h] = true; even[h + 1] = even[h] + EVEN_H; }
+        return { busy: busy, tops: even, height: even[24] };
+      }
+
+      var busyCount = 0, openCount = 0;
+      for (h = 0; h < 24; h++) { if (busy[h]) busyCount++; else if (open[h]) openCount++; }
 
       // Spare room goes to the hours that have something in them.
       //
@@ -789,7 +837,7 @@
       // meetings bigger and easier to read, rather than making the night
       // longer.
       var room = scroller.clientHeight - 2;
-      var plain = busyCount * BUSY_H + (24 - busyCount) * QUIET_H;
+      var plain = busyCount * BUSY_H + openCount * FREE_H + (24 - busyCount - openCount) * QUIET_H;
       var grow = 0;
       if (room > plain && busyCount > 0) {
         grow = (room - plain) / busyCount;
@@ -799,14 +847,14 @@
 
       var tops = [0];
       for (h = 0; h < 24; h++) {
-        tops[h + 1] = tops[h] + (busy[h] ? BUSY_H + grow : QUIET_H);
+        tops[h + 1] = tops[h] + (busy[h] ? BUSY_H + grow : open[h] ? FREE_H : QUIET_H);
       }
       return { busy: busy, tops: tops, height: tops[24] };
     }
 
     // A moment in the day to a position on the grid.
-    function yFor(ts, L) {
-      var mins = (ts - day) / 60000;
+    function yFor(ts, L, base) {
+      var mins = (ts - (base || day)) / 60000;
       if (mins < 0) return 0;
       if (mins >= 1440) return L.height;
       var h = Math.floor(mins / 60);
@@ -816,7 +864,7 @@
 
     // And back again, for a tap. Walks the hours rather than dividing,
     // because the bands are different sizes.
-    function tsFor(y, L) {
+    function tsFor(y, L, base) {
       var h = 0;
       while (h < 23 && y >= L.tops[h + 1]) h++;
       var band = L.tops[h + 1] - L.tops[h];
@@ -827,27 +875,57 @@
       var mins = L.busy[h]
         ? h * 60 + Math.round((frac * 60) / 15) * 15
         : h * 60;
-      return day + Math.max(0, Math.min(1440 - 15, mins)) * 60000;
+      return (base || day) + Math.max(0, Math.min(1440 - 15, mins)) * 60000;
     }
 
     // Two things at the same hour sit side by side rather than on top of
     // each other. Lanes are assigned greedily, which is all this needs:
     // a day with enough overlap to defeat it is not a day a phone can show.
+    //
+    // 1.9: the columns are counted per group of things that overlap, not
+    // per day. Before, one clash at 10:30 put every meeting of the day in
+    // half the width, and their titles ran out of room for nothing.
     function lanes(list) {
       var ends = [];
       var most = 1;
+      var group = [], groupEnd = -Infinity, groupLanes = 1;
+      function close() {
+        group.forEach(function (g) { g.cols = groupLanes; });
+        group = []; ends = []; groupLanes = 1;
+      }
       list.forEach(function (it) {
         it.slot = Math.max(it.end - it.start, MIN_SLOT);
+        if (group.length && it.start >= groupEnd) close();
         var lane = 0;
         while (ends[lane] !== undefined && ends[lane] > it.start) lane++;
         ends[lane] = it.start + it.slot;
         it.lane = lane;
+        group.push(it);
+        groupEnd = Math.max(group.length > 1 ? groupEnd : -Infinity, it.start + it.slot);
+        groupLanes = Math.max(groupLanes, lane + 1);
         most = Math.max(most, lane + 1);
       });
+      close();
       return most;
     }
 
+    // 1.9 (Ahmed, 21 Dec 2026, on the folded Duo, in the middle of a long
+    // meeting: "i cant see it as i am in the middle of it"): a block that
+    // starts above the view keeps its time and title at the top of what can
+    // be seen, as the phone's own calendar does, until its end comes up
+    // under them. Only the words move; the block stays where its hours are.
+    // 1.9 (21 Dec, his recording): moving the words from a scroll event
+    // ran a frame behind the iPhone's own scrolling, so the title shook and
+    // was cut at the top. Now the words sit in one sticky wrapper (see
+    // buildBox): the phone pins them itself, in step with the finger.
+
+    var colNow = null;               // the now line in today's column, side by side
     function placeNow(s) {
+      if (mode === "days") {
+        nowLine.style.display = "none";
+        if (colNow && colNow.isConnected) colNow.style.top = Math.round(yFor(Date.now(), s, startOfDay(Date.now()))) + "px";
+        return;
+      }
       if (mode !== "day" || !isSameDay(Date.now(), day)) {
         nowLine.style.display = "none";
         return;
@@ -857,9 +935,636 @@
       nowLabel.textContent = clock(Date.now());
     }
 
+    function paintHours(s) {
+      hoursLayer.textContent = "";
+      var lastLab = -Infinity;
+      for (var h = 0; h <= 24; h++) {
+        var quiet = h < 24 && !s.busy[h];
+        // Label every other sliver when they come in a run, so the
+        // remaining ones have room to be read; and (1.9) never two labels
+        // closer than they can be read, as 4pm sat on 5pm after a meeting.
+        var mute = quiet && h > 0 && !s.busy[h - 1] && (h % 2 === 1);
+        if (s.tops[h] - lastLab < 15) {
+          if (quiet || h === 24) mute = true;
+          else if (hoursLayer.lastChild) hoursLayer.lastChild.classList.add("mute");
+        }
+        if (!mute) lastLab = s.tops[h];
+        var line = el("div", "cal-hour" + (quiet ? " quiet" : "") + (mute ? " mute" : ""));
+        line.style.top = s.tops[h] + "px";
+        line.appendChild(el("span", "cal-hourlab", hourLabel(h)));
+        hoursLayer.appendChild(line);
+    }
+    }
+
+    // One thing on the grid. base: its day; n: the most side by side that
+    // day; width: the room the day has.
+    function buildBox(it, s, base, n, width) {
+      var top = yFor(it.start, s, base);
+      var h = Math.max(yFor(Math.max(it.end, it.start + it.slot), s, base) - top - 3, 23);
+      var box = el("button", "cal-item cal-" + it.kind);
+      box.style.top = Math.round(top) + "px";
+      box.style.height = Math.round(h) + "px";
+      var cols = it.cols || n;
+      box.style.left = (it.lane * (100 / cols)) + "%";
+      box.style.width = "calc(" + (100 / cols) + "% - 4px)";
+      // Three meetings at once on a phone is three columns of about a
+      // hundred pixels, and a title in a hundred pixels is four words
+      // and an ellipsis. When a lane gets that narrow the time label
+      // goes: the block's position on the grid already says when it is,
+      // so the only thing it is adding is the reason you cannot read
+      // what the meeting is.
+      // side by side (1.9) a day is narrow: the time goes from all but the
+      // widest, and the title takes the lines instead
+      if (width / cols < (mode === "days" ? 210 : 150)) box.classList.add("tight");
+      // Half an hour is too short to stack the time over the title: the
+      // title was cut off below the block, leaving only "9:30am-10am".
+      // One line, time then title, is what fits.
+      else if (h < 46) {
+        box.classList.add("oneline");
+        // 1.9: side by side, a one-line row gives its title the room the
+        // time took; where it sits on the grid already says when
+        if (cols > 1) box.classList.add("tight");
+      }
+      box.style.setProperty("--item", tint(it.tint).solid);
+      if (it.end > it.start && it.end - it.start >= MIN_SLOT) box.classList.add("cal-block");
+      var rightNow = Date.now();
+      var today = isSameDay(base, rightNow);
+      // Running right now: not past, not future, and the only thing on
+      // the grid that should be asking for your eye.
+      if (today && it.start <= rightNow && it.end > rightNow) box.classList.add("cal-live");
+      else if (it.start < rightNow && today) box.classList.add("cal-past");
+      var when = el("span", "cal-when", clock(it.start) +
+        (it.end - it.start >= MIN_SLOT ? "\u2013" + clock(it.end) : ""));
+      box.appendChild(when);
+      var title = el("span", "cal-text", it.text);
+      box.appendChild(title);
+      // 1.9: a stacked block's title takes every line the block has room
+      // for and ends on "…" if it must, rather than being cut through the
+      // middle of a line at the block's edge. The place goes under it
+      // when there is a line to spare.
+      if (!box.classList.contains("oneline")) {
+        var room = Math.floor((h - 12 - (box.classList.contains("tight") ? 0 : 13)) / 17);
+        var where = it.ev && it.ev.where;
+        if (where && room >= 3) {
+          title.style.webkitLineClamp = String(room - 1);
+          box.appendChild(el("span", "cal-where", where));
+        } else {
+          title.style.webkitLineClamp = String(Math.max(1, room));
+        }
+        title.classList.add("clamp");
+      }
+      // 1.9: on now, or starting within a quarter of an hour, a meeting
+      // with a call gets a Join right on it
+      var call = it.ev && meetingLink(it.ev);
+      if (call && it.end > rightNow && it.start - rightNow < 15 * 60000 && h >= 40 && width / cols >= 110) {
+        // a tall block has Join under its title, where the eye already is
+        // (and where it travels with the title, see stickTitles); a short
+        // one keeps it in the corner
+        var join = el("span", "cal-joinchip" + (h >= 90 ? " inflow" : ""), T("Join"));
+        join.setAttribute("role", "button");
+        join.title = TF("Join {app}", { app: call.app });
+        join.addEventListener("click", function (e) { e.stopPropagation(); openExternal(call.url); });
+        box.appendChild(join);
+      }
+      // typed with a zone: the time as it reads there, after the title,
+      // and the first thing to give way when the row is short of room
+      if (it.zone) box.appendChild(el("span", "cal-tz", "\u00b7 " + it.zone));
+      box.title = it.text + "  \u00b7  " + it.listTitle + (it.zone ? "  \u00b7  " + it.zone : "");
+      box.addEventListener("click", function () {
+        if (it.ev) { showEvent(it.ev); return; }
+        if (!it.listId) { flashStatus(clock(it.start) + " \u2014 " + it.text); return; }
+        setMobileTab(it.listId);
+        flashStatus(it.text + " \u2014 " + it.listTitle + (it.zone ? " \u00b7 " + it.zone : ""));
+      });
+      // the words in one wrapper that pins to the top of the view while
+      // the block runs on above it (CSS position: sticky); a one-line
+      // block keeps its row, and a corner Join stays in its corner
+      if (!box.classList.contains("oneline")) {
+        var words = el("span", "cal-words");
+        [].slice.call(box.children).forEach(function (c) {
+          if (c.classList.contains("cal-joinchip") && !c.classList.contains("inflow")) return;
+          words.appendChild(c);
+        });
+        box.insertBefore(words, box.firstChild);
+      }
+      dragToMove(box, it, base);
+      return box;
+    }
+
+
+    // ── Free time (1.9) ─────────────────────────────────────────────────
+    // The hours between things that are an hour or more, between eight and
+    // eight, from now on: "Free · 2–3pm", a tap to put something there.
+    // Only on a day that has something in it; an empty day already says
+    // "tap an hour to add something".
+    var FREE_FROM = 8, FREE_TO = 20, FREE_MIN = 60 * 60000;
+    function freeGaps(list, base) {
+      var now = Date.now();
+      if (!list.length || startOfDay(base, 1) <= now) return [];
+      var from = base + FREE_FROM * 3600000, to = base + FREE_TO * 3600000;
+      if (isSameDay(base, now)) from = Math.max(from, Math.ceil(now / 900000) * 900000);
+      var spans = list.map(function (it) { return [it.start, Math.max(it.end, it.start + (it.slot || MIN_SLOT))]; })
+        .sort(function (a, b) { return a[0] - b[0]; });
+      var out = [], at = from;
+      spans.forEach(function (sp, i) {
+        // 1.9 (Ahmed, 21 Dec 2026): "i dont like the day that starts with
+        // free but rather with the 1st thing on the calendar": no free band
+        // before the first thing, only between things and after the last
+        if (i > 0 && sp[0] > at && Math.min(sp[0], to) - at >= FREE_MIN) out.push({ start: at, end: Math.min(sp[0], to) });
+        // on the quarter after it, as people say times
+        at = Math.max(at, Math.ceil(sp[1] / 900000) * 900000);
+      });
+      if (to - at >= FREE_MIN) out.push({ start: at, end: to });
+      return out.slice(0, 4);
+    }
+    // "45 min", "2h", "1h 30m": how long, the way the card and the free
+    // lines say it
+    function spanText(ms) {
+      var m = Math.max(1, Math.round(ms / 60000));
+      if (m < 60) return TF("{m} min", { m: m });
+      var h = Math.floor(m / 60), r = Math.round((m % 60) / 5) * 5;
+      if (r === 60) { h++; r = 0; }
+      return r ? TF("{h}h {m}m", { h: h, m: r }) : TF("{h}h", { h: h });
+    }
+    // 1.9: free time is a thin line with how long it is, not a block that
+    // looks like one more thing in the day. The whole gap still takes a tap,
+    // at the hour tapped.
+    function paintFree(free, s) {
+      free.forEach(function (g) {
+        var top = yFor(g.start, s), h = Math.max(yFor(g.end, s) - top - 3, 22);
+        var b = el("button", "cal-freeblock thin");
+        b.type = "button";
+        b.style.top = Math.round(top + 1) + "px";
+        b.style.height = Math.round(h) + "px";
+        b.setAttribute("aria-label", TF("Free \u00b7 {from}\u2013{to}", { from: clock(g.start), to: clock(g.end) }));
+        b.appendChild(el("span", "cal-freelab", TF("{1} free", { 1: spanText(g.end - g.start) })));
+        var plus = el("span", "cal-freeplus", "+");
+        plus.setAttribute("aria-hidden", "true");
+        b.appendChild(plus);
+        b.title = T("Add something in this free time");
+        // at the hour tapped, never before the free time starts: a tap on
+        // seven in a band from four is seven
+        b.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var box = itemsLayer.getBoundingClientRect();
+          var at = e.clientY ? tsFor(e.clientY - box.top, s) : g.start;
+          openComposer(Math.max(g.start, Math.min(at, g.end - 15 * 60000)));
+        });
+        itemsLayer.appendChild(b);
+      });
+    }
+
+    // ── The day at a glance (1.9) ───────────────────────────────────────
+    function scrollToTime(ts) {
+      if (!lastSpan) return;
+      var y = Math.max(0, Math.round(yFor(ts, lastSpan)) - 24);
+      try { scroller.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { scroller.scrollTop = y; }
+    }
+    function blockEnd(it) { return Math.max(it.end, it.start + 30 * 60000); }
+    var lastTopList = null;
+    function paintDayTop(list, free, base) {
+      lastTopList = list;
+      ribbon.textContent = ""; dayCard.textContent = ""; dayNext.textContent = "";
+      dayCard.className = "cal-daycard";
+      // one calm purple for now and next, beige for a day summed up, as
+      // in the drawing Ahmed chose (21 Dec), whatever the list colour
+      dayCard.style.removeProperty("--item");
+      dayNext.style.display = "none";
+      if (!list.length) { dayTop.style.display = "none"; return; }
+      dayTop.style.display = "";
+      var now = Date.now(), isToday = isSameDay(base, now);
+      // the ribbon: eight to ten, wider when the day is
+      var first = list[0], h0 = 8, h1 = 22;
+      list.forEach(function (it) {
+        h0 = Math.min(h0, Math.floor((it.start - base) / 3600000));
+        h1 = Math.max(h1, Math.ceil((blockEnd(it) - base) / 3600000));
+      });
+      h0 = Math.max(0, h0); h1 = Math.min(24, Math.max(h1, h0 + 4));
+      var from = base + h0 * 3600000, len = (h1 - h0) * 3600000;
+      function pc(ts) { return Math.max(0, Math.min(100, (ts - from) / len * 100)); }
+      var track = el("div", "cal-rtrack");
+      free.forEach(function (g) {
+        var f = el("i", "cal-rfree");
+        f.style.left = pc(g.start) + "%"; f.style.width = (pc(g.end) - pc(g.start)) + "%";
+        track.appendChild(f);
+      });
+      list.forEach(function (it) {
+        var seg = el("i", "cal-rseg" + (isToday && blockEnd(it) <= now ? " past" : ""));
+        seg.style.left = pc(it.start) + "%";
+        seg.style.width = "max(4px, " + (pc(it.end > it.start ? it.end : it.start + 20 * 60000) - pc(it.start)) + "%)";
+        seg.style.background = tint(it.tint).solid;
+        track.appendChild(seg);
+      });
+      ribbon.appendChild(track);
+      if (isToday && now > from && now < from + len) {
+        var needle = el("i", "cal-rnow");
+        needle.style.left = pc(now) + "%";
+        ribbon.appendChild(needle);
+      }
+      var step = (h1 - h0) / 3;
+      [0, 1, 2, 3].forEach(function (k) {
+        var h = Math.round(h0 + step * k);
+        var lab = el("span", "cal-rlab" + (k === 0 ? " first" : k === 3 ? " last" : ""), hourLabel(h));
+        lab.style.left = pc(base + h * 3600000) + "%";
+        ribbon.appendChild(lab);
+      });
+      ribbon.setAttribute("aria-label", T("Your day at a glance"));
+      ribbon.onclick = function (e) {
+        var r = track.getBoundingClientRect();
+        if (!r.width) return;
+        scrollToTime(from + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * len);
+      };
+
+      function line(cls, text) { var d = el("div", cls, text); dayCard.appendChild(d); return d; }
+      function joinFor(it, cls) {
+        var call = it.ev && meetingLink(it.ev);
+        if (!call || it.end <= now || it.start - now > 15 * 60000) return null;
+        var j = el("button", cls || "cal-dcjoin", TF("Join {app}", { app: call.app }));
+        j.type = "button";
+        j.addEventListener("click", function (e) { e.stopPropagation(); openExternal(call.url); });
+        return j;
+      }
+      var things = list.length === 1 ? T("1 thing") : TF("{n} things", { n: list.length });
+      var live = null, nextUp = null;
+      if (isToday) {
+        list.forEach(function (it) {
+          if (it.end > it.start && it.start <= now && it.end > now) {
+            // a meeting before a task, then whichever lasts longer
+            if (!live || (it.kind === "event") > (live.kind === "event") ||
+                ((it.kind === "event") === (live.kind === "event") && it.end > live.end)) live = it;
+          }
+        });
+        list.forEach(function (it) { if (!nextUp && it.start > now && it !== live) nextUp = it; });
+      }
+      var target;
+      if (live) {
+        target = live;
+        dayCard.classList.add("now");
+        line("cal-dck", TF("Now \u00b7 until {t}", { t: clock(live.end) }));
+        line("cal-dcn", live.text);
+        var bar = line("cal-dcbar", "");
+        var fill = el("i", null);
+        fill.style.width = Math.round((now - live.start) / (live.end - live.start) * 100) + "%";
+        bar.appendChild(fill);
+        var row = line("cal-dcrow", "");
+        row.appendChild(el("span", null, TF("{d} left", { d: spanText(live.end - now) })));
+        var j = joinFor(live);
+        if (j) row.appendChild(j);
+        if (nextUp) {
+          dayNext.style.display = "";
+          if (nextUp.kind !== "event") dayNext.appendChild(el("span", "cal-dnring"));
+          dayNext.appendChild(el("span", "cal-dnk", T("Up next") + " \u00b7 "));
+          dayNext.appendChild(el("b", null, clock(nextUp.start) + " " + nextUp.text));
+          dayNext.onclick = (function (it) { return function () { scrollToTime(it.start); }; })(nextUp);
+        }
+      } else if (nextUp) {
+        target = nextUp;
+        dayCard.classList.add("next");
+        line("cal-dck", T("Up next") + " \u00b7 " + clock(nextUp.start));
+        line("cal-dcn", nextUp.text);
+        var mins = Math.round((nextUp.start - now) / 60000);
+        var row2 = line("cal-dcrow", "");
+        row2.appendChild(el("span", null, mins < 60 ? TF("Starts in {n} min", { n: Math.max(1, mins) })
+          : Math.round(mins / 60) === 1 ? T("Starts in an hour") : TF("Starts in {n} hours", { n: Math.round(mins / 60) })));
+        var j2 = joinFor(nextUp);
+        if (j2) row2.appendChild(j2);
+        else if (free.length) row2.appendChild(el("span", "cal-dcfree", TF("{1} free", { 1: spanText(free.reduce(function (a, g) { return a + g.end - g.start; }, 0)) })));
+      } else {
+        // any other day, or the rest of today once it is done: what it holds
+        target = first;
+        dayCard.classList.add("sum");
+        var name = isToday ? T("Today") : new Date(base).toLocaleDateString(undefined, { weekday: "long" });
+        line("cal-dck", name + " \u00b7 " + things);
+        line("cal-dcn", isToday ? T("Nothing more today") : TF("First: {1}", { 1: clock(first.start) + " " + first.text }));
+        if (!isToday) {
+          // busy: the hours covered, counted once where things overlap
+          var busy = 0, upTo = 0;
+          list.map(function (it) { return [it.start, blockEnd(it)]; })
+            .sort(function (a, b) { return a[0] - b[0]; })
+            .forEach(function (sp) {
+              var a = Math.max(sp[0], upTo);
+              if (sp[1] > a) busy += sp[1] - a;
+              upTo = Math.max(upTo, sp[1]);
+            });
+          var row3 = line("cal-dcrow", "");
+          row3.appendChild(el("span", null, TF("Busy {1}", { 1: spanText(busy) })));
+          var freeMs = free.reduce(function (a, g) { return a + g.end - g.start; }, 0);
+          if (freeMs) row3.appendChild(el("span", "cal-dcfree", TF("{1} free", { 1: spanText(freeMs) })));
+        }
+      }
+      dayCard.setAttribute("role", "button");
+      dayCard.tabIndex = 0;
+      dayCard.onclick = function () { if (target) scrollToTime(target.start); };
+      // a short screen (the folded Duo, a small iPhone, the cards open
+      // above) keeps the hours: a thin ribbon and the card on one line.
+      // The top and the hours share one height, so their sum decides,
+      // and the same sum gives the same answer however it is drawn.
+      var room = scroller.clientHeight + dayTop.offsetHeight;
+      if (room > 0) dayTop.classList.toggle("short", room < 430);
+    }
+
+    // ── Days side by side (1.9) ─────────────────────────────────────────
+    // Three on a phone, five or seven where there is room. All on one ruler
+    // of hours, so 2pm is level across them; each day is a column with its
+    // own name on top, a tap on the name opens that day.
+    function spanDays() {
+      var w = panel.clientWidth || 0;
+      if (!w) return lastSpanDays;
+      lastSpanDays = w >= 760 ? 7 : w >= 540 ? 5 : 3;
+      return lastSpanDays;
+    }
+    var lastSpanDays = 3;
+    function spanStart() { return spanDays() === 7 ? startOfWeek(day) : day; }
+    function paintDaysTab() {
+      var n = spanDays();
+      var label = n === 7 ? T("7 days") : n === 5 ? T("5 days") : T("3 days");
+      if (daysTab.textContent !== label) daysTab.textContent = label;
+    }
+    function rangeTitle(from, n) {
+      var last = startOfDay(from, n - 1), o = { day: "numeric", month: "short" };
+      if (n === 7 && isSameDay(startOfWeek(Date.now()), from)) return T("This week");
+      return new Date(from).toLocaleDateString(undefined, o) + " \u2013 " + new Date(last).toLocaleDateString(undefined, o);
+    }
+
+    function renderDays() {
+      week.style.display = "none";
+      scroller.style.display = "";
+      empty.style.display = "none";
+      allDay.style.display = "none";
+      var n = spanDays(), from = spanStart(), now = Date.now();
+      ensureExternalEvents(from, n, render);
+      var cols = [], ruler = [], total = 0, nowIn = false;
+      for (var i = 0; i < n; i++) {
+        var d0 = startOfDay(from, i);
+        var list = itemsFor(d0);
+        var whole = msEventsFor(d0).filter(function (e) { return e.allDay; }).map(function (e) { return { text: e.subject, ev: e }; })
+          .concat(list.filter(function (it) { return it.allDay; }));
+        list = list.filter(function (it) { return !it.allDay; });
+        var most = lanes(list);
+        total += list.length + whole.length;
+        // on the first day's clock, so one layout serves them all
+        list.forEach(function (it) {
+          ruler.push({ start: it.start - d0 + from, end: it.end - d0 + from, slot: it.slot });
+        });
+        if (isSameDay(d0, now)) nowIn = true;
+        cols.push({ d0: d0, list: list, whole: whole, most: most });
+      }
+      var s = layoutFor(ruler, from, nowIn);
+      lastSpan = s;
+      grid.style.height = s.height + "px";
+      grid.classList.add("multi");
+      grid.style.setProperty("--days", String(n));
+      paintHours(s);
+
+      daysHead.textContent = "";
+      daysHead.style.display = "";
+      itemsLayer.textContent = "";
+      var colW = (itemsLayer.clientWidth || 300) / n;
+      cols.forEach(function (c, i) {
+        var today = isSameDay(c.d0, now);
+        var dd = new Date(c.d0);
+        var head = el("button", "cal-dayshd" + (today ? " today" : ""));
+        head.type = "button";
+        head.appendChild(el("span", "cal-dayswd", dd.toLocaleDateString(undefined, { weekday: "short" })));
+        head.appendChild(el("span", "cal-daysnum", String(dd.getDate())));
+        if (c.whole.length) {
+          var chip = el("span", "cal-daysall", c.whole.length === 1 ? c.whole[0].text : TF("{n} all day", { n: c.whole.length }));
+          head.appendChild(chip);
+        }
+        head.title = dayTitle(c.d0);
+        (function (target) {
+          head.addEventListener("click", function () { day = target; setMode("day"); });
+        })(c.d0);
+        daysHead.appendChild(head);
+
+        var col = el("div", "cal-col" + (today ? " is-today" : ""));   // not ".today": the Today screen hides that class
+        col.style.left = (i * 100 / n) + "%";
+        col.style.width = (100 / n) + "%";
+        col.setAttribute("data-day", String(c.d0));
+        c.list.forEach(function (it) { col.appendChild(buildBox(it, s, c.d0, c.most, colW)); });
+        if (today) {
+          colNow = el("div", "cal-colnow");
+          col.appendChild(colNow);
+        }
+        itemsLayer.appendChild(col);
+      });
+      placeNow(s);
+      paintSource();
+      paintStrip();
+      // seven side by side have their names on top already
+      strip.style.display = n === 7 ? "none" : "";
+      paintDaysTab();
+      dayBtn.textContent = rangeTitle(from, n);
+      var inRange = now >= from && now < startOfDay(from, n);
+      dayBtn.classList.toggle("away", !inRange);
+      todayBtn.hidden = inRange;
+      headCount.textContent = String(total);
+      countLabel.textContent = total
+        ? TF(total === 1 ? "{n} thing" : "{n} things", { n: total })
+        : T("clear");
+    }
+
+    // ── Swiping between days (1.9) ──────────────────────────────────────
+    // Sideways across the hours (or the week, or the days side by side):
+    // the next day, week or set of days, the way every calendar on a phone
+    // does it. The screen edges stay with the phone, and a list is changed
+    // from the cards. A finger that moves mostly up and down is scrolling.
+    var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+    function swipeDays(node) {
+      var sx = 0, sy = 0, st = 0, live = false, decided = false, side = false;
+      function settle(x, then) {
+        if (calm.matches) { node.style.transform = ""; node.style.opacity = ""; if (then) then(); return; }
+        node.style.transition = "transform .16s ease, opacity .16s ease";
+        node.style.transform = x ? "translateX(" + x + "px)" : "";
+        node.style.opacity = x ? "0" : "";
+        setTimeout(function () {
+          node.style.transition = "";
+          if (then) then();
+        }, 160);
+      }
+      node.addEventListener("touchstart", function (e) {
+        live = false;
+        if (e.touches.length !== 1 || window.__doDragging) return;
+        var t = e.touches[0];
+        if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+        sx = t.clientX; sy = t.clientY; st = Date.now();
+        live = true; decided = false; side = false;
+      }, { passive: true });
+      node.addEventListener("touchmove", function (e) {
+        if (!live) return;
+        if (window.__doDragging) { live = false; node.style.transform = ""; return; }
+        var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (!decided && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+          decided = true;
+          side = Math.abs(dx) > Math.abs(dy) * 1.4;
+          if (!side) { live = false; return; }
+        }
+        if (!side) return;
+        e.preventDefault();
+        node.style.transform = "translateX(" + Math.round(dx * 0.85) + "px)";
+        node.style.opacity = String(1 - Math.min(0.4, Math.abs(dx) / 700));
+      }, { passive: false });
+      function end(e) {
+        if (!live) return;
+        live = false;
+        if (!side) return;
+        var dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : sx) - sx;
+        var flick = Math.abs(dx) > 36 && Date.now() - st < 260;
+        if (e.type === "touchcancel" || (Math.abs(dx) < 70 && !flick)) { settle(0); return; }
+        var rtl = document.documentElement.dir === "rtl";
+        var step = (dx < 0) !== rtl ? 1 : -1;      // left is the next day; in Arabic, right is
+        var w = node.clientWidth || 300;
+        haptic("LIGHT");
+        settle(dx < 0 ? -w * 0.35 : w * 0.35, function () {
+          closeMonth();
+          go(step);
+          if (calm.matches) return;
+          node.style.transform = "translateX(" + (dx < 0 ? w * 0.25 : -w * 0.25) + "px)";
+          node.style.opacity = "0";
+          void node.offsetWidth;
+          settle(0);
+        });
+      }
+      node.addEventListener("touchend", end, { passive: true });
+      node.addEventListener("touchcancel", end, { passive: true });
+    }
+    function haptic(style) {
+      var H = plug("Haptics");
+      if (!H || !H.impact) return;
+      try { var p = H.impact({ style: style }); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    swipeDays(scroller);
+    swipeDays(week);
+
+    // ── Dragging a task to another time (1.9) ───────────────────────────
+    // Hold a task on the grid, then move it: its time follows the finger,
+    // fifteen minutes at a step, and lets go where it is put. Side by side,
+    // it can be moved to another of the days shown. Only a task of one of
+    // your lists moves; a meeting is not Do.'s to change, and a repeating
+    // or scheduled one is changed where it is set up.
+    var HOLD_MS = 380;
+    function dragToMove(box, it, base) {
+      if (it.kind !== "task" || !it.id || !it.listId || it.allDay || !panelMoves[it.listId] || !panelMoves[it.listId].retime) return;
+      box.classList.add("cal-movable");
+      var timer = 0, sx = 0, sy = 0, armed = false, moving = false, ghost = null, badge = null, pid = null;
+      var startTop = 0, at = it.start, atBase = base, kind = "";
+      var length = Math.max(0, it.end - it.start);
+      function cleanup() {
+        clearTimeout(timer); timer = 0; armed = false;
+        if (ghost) { ghost.remove(); ghost = null; }
+        box.classList.remove("cal-lifted");
+        document.body.classList.remove("do-dragging");
+        window.__doDragging = false;
+        document.removeEventListener("touchmove", block, { passive: false });
+      }
+      function block(e) { if (moving) e.preventDefault(); }
+      function lift() {
+        armed = true; moving = true;
+        window.__doDragging = true;
+        document.body.classList.add("do-dragging");
+        haptic("MEDIUM");
+        box.classList.add("cal-lifted");
+        ghost = box.cloneNode(true);
+        ghost.classList.add("cal-ghost");
+        ghost.classList.remove("cal-lifted");
+        badge = el("span", "cal-dragtime", clock(at));
+        ghost.appendChild(badge);
+        startTop = parseFloat(box.style.top) || 0;
+        (box.parentNode || itemsLayer).appendChild(ghost);
+      }
+      function place(x, y) {
+        if (!lastSpan) return;
+        var host = box.parentNode;
+        var dy = y - sy;
+        var nb = atBase;
+        if (mode === "days" && host && host.classList.contains("cal-col")) {
+          var cols = [].slice.call(itemsLayer.querySelectorAll(".cal-col"));
+          var over = cols.filter(function (c) { var r = c.getBoundingClientRect(); return x >= r.left && x < r.right; })[0];
+          if (over) {
+            nb = +over.getAttribute("data-day");
+            ghost.style.left = "calc(" + (over.offsetLeft - host.offsetLeft) + "px + 0px)";
+            ghost.style.width = "calc(" + over.offsetWidth + "px - 4px)";
+          }
+        }
+        var y0 = Math.max(0, Math.min(lastSpan.height - 4, startTop + dy));
+        var ts = tsFor(y0, lastSpan, nb);
+        at = ts; atBase = nb;
+        ghost.style.top = Math.round(yFor(ts, lastSpan, nb)) + "px";
+        badge.textContent = clock(ts) + (isSameDay(nb, base) ? "" : " \u00b7 " + dayTitle(nb));
+        // near the top or the bottom of the visible hours, the hours scroll
+        var r = scroller.getBoundingClientRect();
+        if (y < r.top + 36) scroller.scrollTop -= 8;
+        else if (y > r.bottom - 36) scroller.scrollTop += 8;
+      }
+      function finish() {
+        var moved = moving && (at !== it.start);
+        var to = at;
+        cleanup();
+        moving = false;
+        if (!moved) return;
+        box._dragged = Date.now();
+        var ok = panelMoves[it.listId].retime(it.id, to);
+        if (ok) {
+          haptic("LIGHT");
+          flashStatus(TF("{task}: moved to {time}", { task: it.text, time: (isSameDay(to, it.start) ? "" : dayTitle(to) + " ") + clock(to) }));
+        }
+        render();
+      }
+      box.addEventListener("click", function (e) {
+        if (box._dragged && Date.now() - box._dragged < 500) { e.stopImmediatePropagation(); e.preventDefault(); }
+      }, true);
+      // a finger: hold still, then move
+      box.addEventListener("touchstart", function (e) {
+        if (e.touches.length !== 1) return;
+        kind = "touch";
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+        document.addEventListener("touchmove", block, { passive: false });
+        timer = setTimeout(lift, HOLD_MS);
+      }, { passive: true });
+      box.addEventListener("touchmove", function (e) {
+        var t = e.touches[0];
+        if (!armed) {
+          if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) cleanup();
+          return;
+        }
+        e.preventDefault();
+        place(t.clientX, t.clientY);
+      }, { passive: false });
+      box.addEventListener("touchend", function () { if (armed) finish(); else cleanup(); });
+      box.addEventListener("touchcancel", function () { moving = false; cleanup(); });
+      // a mouse or a trackpad: press and drag, no wait
+      box.addEventListener("mousedown", function (e) {
+        if (e.button !== 0 || kind === "touch") return;
+        sx = e.clientX; sy = e.clientY; pid = true;
+        function mm(ev) {
+          if (!armed) {
+            if (Math.abs(ev.clientY - sy) < 6 && Math.abs(ev.clientX - sx) < 6) return;
+            lift();
+          }
+          ev.preventDefault();
+          place(ev.clientX, ev.clientY);
+        }
+        function mu() {
+          document.removeEventListener("mousemove", mm);
+          document.removeEventListener("mouseup", mu);
+          if (armed) finish(); else cleanup();
+          pid = null;
+        }
+        document.addEventListener("mousemove", mm);
+        document.addEventListener("mouseup", mu);
+      });
+      box.addEventListener("contextmenu", function (e) { if (armed || timer) e.preventDefault(); });
+    }
+
     var lastSpan = null;
     function render() {
       if (composer && +composer.getAttribute("data-day") !== +day) closeComposer();
+      daysHead.style.display = "none";
+      dayTop.style.display = "none";
+      strip.style.display = "";
+      grid.classList.remove("multi");
+      colNow = null;
+      if (mode === "days") { renderDays(); return; }
       if (mode === "week") {
         week.style.display = "";
         scroller.style.display = "none";
@@ -907,69 +1612,22 @@
         allDay.appendChild(chip);
       });
       allDay.style.display = (whole.length || wholeTasks.length) ? "" : "none";
-      var s = layoutFor(list);
+      var free = freeGaps(list, day);
+      var s = layoutFor(list, day, undefined, free);
       lastSpan = s;
       grid.style.height = s.height + "px";
 
-      hoursLayer.textContent = "";
-      for (var h = 0; h <= 24; h++) {
-        var quiet = h < 24 && !s.busy[h];
-        // Label every other sliver when they come in a run, so the
-        // remaining ones have room to be read.
-        var mute = quiet && h > 0 && !s.busy[h - 1] && (h % 2 === 1);
-        var line = el("div", "cal-hour" + (quiet ? " quiet" : "") + (mute ? " mute" : ""));
-        line.style.top = s.tops[h] + "px";
-        line.appendChild(el("span", "cal-hourlab", hourLabel(h)));
-        hoursLayer.appendChild(line);
-      }
+      paintHours(s);
 
       itemsLayer.textContent = "";
       var n = lanes(list);
+      paintFree(free, s);
       list.forEach(function (it) {
-        var top = yFor(it.start, s);
-        var h = Math.max(yFor(Math.max(it.end, it.start + it.slot), s) - top - 3, 23);
-        var box = el("button", "cal-item cal-" + it.kind);
-        box.style.top = Math.round(top) + "px";
-        box.style.height = Math.round(h) + "px";
-        box.style.left = (it.lane * (100 / n)) + "%";
-        box.style.width = "calc(" + (100 / n) + "% - 4px)";
-        // Three meetings at once on a phone is three columns of about a
-        // hundred pixels, and a title in a hundred pixels is four words
-        // and an ellipsis. When a lane gets that narrow the time label
-        // goes: the block's position on the grid already says when it is,
-        // so the only thing it is adding is the reason you cannot read
-        // what the meeting is.
-        if (itemsLayer.clientWidth / n < 150) box.classList.add("tight");
-        // Half an hour is too short to stack the time over the title: the
-        // title was cut off below the block, leaving only "9:30am-10am".
-        // One line, time then title, is what fits.
-        else if (h < 46) box.classList.add("oneline");
-        box.style.setProperty("--item", tint(it.tint).solid);
-        if (it.end > it.start && it.end - it.start >= MIN_SLOT) box.classList.add("cal-block");
-        var rightNow = Date.now();
-        var today = isSameDay(day, rightNow);
-        // Running right now: not past, not future, and the only thing on
-        // the grid that should be asking for your eye.
-        if (today && it.start <= rightNow && it.end > rightNow) box.classList.add("cal-live");
-        else if (it.start < rightNow && today) box.classList.add("cal-past");
-        var when = el("span", "cal-when", clock(it.start) +
-          (it.end - it.start >= MIN_SLOT ? "\u2013" + clock(it.end) : ""));
-        box.appendChild(when);
-        box.appendChild(el("span", "cal-text", it.text));
-        // typed with a zone: the time as it reads there, after the title,
-        // and the first thing to give way when the row is short of room
-        if (it.zone) box.appendChild(el("span", "cal-tz", "\u00b7 " + it.zone));
-        box.title = it.text + "  \u00b7  " + it.listTitle + (it.zone ? "  \u00b7  " + it.zone : "");
-        box.addEventListener("click", function () {
-          if (it.ev) { showEvent(it.ev); return; }
-          if (!it.listId) { flashStatus(clock(it.start) + " \u2014 " + it.text); return; }
-          setMobileTab(it.listId);
-          flashStatus(it.text + " \u2014 " + it.listTitle + (it.zone ? " \u00b7 " + it.zone : ""));
-        });
-        itemsLayer.appendChild(box);
+        itemsLayer.appendChild(buildBox(it, s, day, n, itemsLayer.clientWidth));
       });
 
       placeNow(s);
+      paintDayTop(list, free, day);
       paintSource();
       paintStrip();
       dayBtn.textContent = dayTitle(day);
@@ -1060,12 +1718,17 @@
     function setMode(next) {
       mode = next;
       try { localStorage.setItem(CAL_MODE_KEY, mode); } catch (e) {}
-      dayTab.classList.toggle("on", mode === "day");
-      weekTab.classList.toggle("on", mode === "week");
+      paintTabs();
       render();
-      if (mode === "day") setTimeout(landSomewhereUseful, 0);
+      if (mode !== "week") setTimeout(landSomewhereUseful, 0);
+    }
+    function paintTabs() {
+      dayTab.classList.toggle("on", mode === "day");
+      daysTab.classList.toggle("on", mode === "days");
+      weekTab.classList.toggle("on", mode === "week");
     }
     dayTab.addEventListener("click", function () { setMode("day"); });
+    daysTab.addEventListener("click", function () { setMode("days"); });
     weekTab.addEventListener("click", function () { setMode("week"); });
 
     // ── Tapping an empty slot makes something there ─────────────────────
@@ -1106,17 +1769,20 @@
       // could not see what you were typing. There the box is a sheet held
       // just above the keyboard, and the grid keeps a line at the chosen
       // time. With a mouse and a real keyboard it stays in the grid.
-      var docked = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      var base = startOfDay(ts);
+      // side by side a column is too narrow to type in, so it is the sheet there too
+      var docked = mode === "days" || !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
       composer = el("div", "cal-new" + (docked ? " docked" : ""));
       composer.setAttribute("data-day", String(+day));
       composer.style.setProperty("--item", tint(chosen.tint || "amber").solid);
       if (docked) {
         composerMark = el("div", "cal-newmark");
         composerMark.style.setProperty("--item", tint(chosen.tint || "amber").solid);
-        itemsLayer.appendChild(composerMark);
+        var col = mode === "days" && itemsLayer.querySelector('.cal-col[data-day="' + base + '"]');
+        (col || itemsLayer).appendChild(composerMark);
       }
       function placeAt() {
-        var y = Math.round(yFor(ts, lastSpan));
+        var y = Math.round(yFor(ts, lastSpan, base));
         if (composerMark) {
           composerMark.style.top = y + "px";
           composerMark.textContent = "+ " + clock(ts);
@@ -1130,7 +1796,7 @@
 
       // With the keyboard up on a phone the sheet covers the grid, so it
       // says itself which day the task goes on.
-      if (docked) composer.appendChild(el("div", "cal-newday", "New task \u00b7 " + dayTitle(day)));
+      if (docked) composer.appendChild(el("div", "cal-newday", "New task \u00b7 " + dayTitle(base)));
       var head = el("div", "cal-newhead");
       // The tap chose the hour; these choose the quarter. A slot on a phone
       // is too small to aim at 4:15 rather than 4:00, so the time is nudged
@@ -1138,7 +1804,7 @@
       var timeLab = el("span", "cal-newtime", clock(ts));
       function nudge(mins) {
         var next = ts + mins * 60000;
-        if (next < day || next > day + (1440 - 15) * 60000) return;
+        if (next < base || next > base + (1440 - 15) * 60000) return;
         ts = next;
         timeLab.textContent = clock(ts);
         input.placeholder = "What happens at " + clock(ts) + "?";
@@ -1267,7 +1933,7 @@
         }
         // the line at the chosen time near the top of the grid, where it is
         // seen once the keyboard is put away
-        scroller.scrollTop = Math.max(0, yFor(ts, lastSpan) - 6);
+        scroller.scrollTop = Math.max(0, yFor(ts, lastSpan, base) - 6);
       } else {
         itemsLayer.appendChild(composer);
       }
@@ -1276,10 +1942,15 @@
     }
 
     itemsLayer.addEventListener("click", function (e) {
-      if (mode !== "day") return;
-      if (e.target !== itemsLayer) return;     // a tap on an item is not a tap on the day
       if (!lastSpan) return;
       var box = itemsLayer.getBoundingClientRect();
+      if (mode === "days") {
+        if (!e.target.classList || !e.target.classList.contains("cal-col")) return;
+        openComposer(tsFor(e.clientY - box.top, lastSpan, +e.target.getAttribute("data-day")));
+        return;
+      }
+      if (mode !== "day") return;
+      if (e.target !== itemsLayer) return;     // a tap on an item is not a tap on the day
       openComposer(tsFor(e.clientY - box.top, lastSpan));
     });
 
@@ -1365,18 +2036,36 @@
 
     function go(days) {
       closeComposer();
-      day = startOfDay(day, mode === "week" ? days * 7 : days);
+      day = startOfDay(day, (mode === "week" ? 7 : mode === "days" ? spanDays() : 1) * days);
       render();
       // Midnight is never the part of a day anybody wants to see first.
       // Today opens where you are; any other day opens at the morning.
-      if (mode === "day") setTimeout(landSomewhereUseful, 0);
+      if (mode !== "week") setTimeout(landSomewhereUseful, 0);
     }
 
     function landSomewhereUseful() {
       if (!lastSpan) return;
-      if (isSameDay(Date.now(), day)) { scrollToNow(); return; }
-      // The first thing on the day, or the morning if the day is empty.
-      scroller.scrollTop = Math.max(0, (lastSpan.tops[7] || 0) - 20);
+      if (mode === "days") {
+        var f = spanStart();
+        if (Date.now() >= f && Date.now() < startOfDay(f, spanDays())) { scrollToNow(); return; }
+        scroller.scrollTop = Math.max(0, (lastSpan.tops[8] || 0) - 20);
+        return;
+      }
+      // 1.9 (Ahmed, 21 Dec 2026): "let the day starts with the 1st event".
+      // Any day opens at its first thing, not at the morning or an empty
+      // hour. Today: what is on now; else the next thing; else now.
+      var list = (lastTopList || []).filter(function (it) { return !it.allDay; })
+        .sort(function (a, b) { return a.start - b.start; });
+      var now = Date.now();
+      if (isSameDay(now, day)) {
+        var live = list.some(function (it) { return it.start <= now && blockEnd(it) > now; });
+        var ahead = list.filter(function (it) { return it.start > now; })[0];
+        if (live || !ahead) { scrollToNow(); return; }
+        scroller.scrollTop = Math.max(0, Math.round(yFor(ahead.start, lastSpan)) - 20);
+        return;
+      }
+      if (list.length) { scroller.scrollTop = Math.max(0, Math.round(yFor(list[0].start, lastSpan)) - 20); return; }
+      scroller.scrollTop = Math.max(0, (lastSpan.tops[8] || 0) - 20);
     }
     prev.addEventListener("click", function () { closeMonth(); go(-1); });
     next.addEventListener("click", function () { closeMonth(); go(1); });
@@ -1384,7 +2073,7 @@
       closeMonth();
       day = startOfDay(Date.now());
       render();
-      scrollToNow();
+      landSomewhereUseful();
     }
     todayBtn.addEventListener("click", backToToday);
 
@@ -1493,8 +2182,14 @@
     // Opening on 8am when it is four in the afternoon is a calendar showing
     // you the part of the day you cannot change.
     function scrollToNow() {
-      if (!lastSpan || !isSameDay(Date.now(), day)) return;
-      scroller.scrollTop = Math.max(0, Math.round(yFor(Date.now(), lastSpan)) - 90);
+      if (!lastSpan) return;
+      if (mode === "days") {
+        scroller.scrollTop = Math.max(0, Math.round(yFor(Date.now(), lastSpan, startOfDay(Date.now()))) - 90);
+        return;
+      }
+      if (!isSameDay(Date.now(), day)) return;
+      // a short view gives the hour before now less of itself (1.9)
+      scroller.scrollTop = Math.max(0, Math.round(yFor(Date.now(), lastSpan)) - Math.min(90, Math.round(scroller.clientHeight * 0.22)));
     }
 
     // A fold, an unfold or a keyboard changes the height of the scroller,
@@ -1513,9 +2208,17 @@
     // panel.
     var relandTimer = null;
     var lastRoom = 0;
+    var lastSpanSeen = 0;
     function onRoomChanged() {
-      if (mode !== "day") return;
+      if (mode === "week") return;
       var room = scroller.clientHeight;
+      // a fold or a turn changes how many days fit side by side
+      if (mode === "days" && panel.clientWidth && spanDays() !== lastSpanSeen) {
+        lastSpanSeen = spanDays();
+        clearTimeout(relandTimer);
+        relandTimer = setTimeout(function () { render(); landSomewhereUseful(); }, 60);
+        return;
+      }
       if (!room || Math.abs(room - lastRoom) < 4) return;
       lastRoom = room;
       clearTimeout(relandTimer);
@@ -1546,6 +2249,7 @@
 
       var k = e.key.toLowerCase();
       if (k === "d" && mode !== "day") { e.preventDefault(); setMode("day"); }
+      else if (k === "x" && mode !== "days") { e.preventDefault(); setMode("days"); }
       else if (k === "w" && mode !== "week") { e.preventDefault(); setMode("week"); }
       else if (k === "t") { e.preventDefault(); day = startOfDay(Date.now()); render(); landSomewhereUseful(); }
       else if (e.key === "ArrowLeft" || k === "[") { e.preventDefault(); go(-1); }
@@ -1554,8 +2258,7 @@
 
     calReloaders.push(render);
     panelReloaders.push(render);
-    dayTab.classList.toggle("on", mode === "day");
-    weekTab.classList.toggle("on", mode === "week");
+    paintTabs();
     render();
     // The first render happens while this panel is still detached — it is
     // built, then appended — so the scroller it measures has no height and
@@ -1566,7 +2269,24 @@
     setTimeout(function () { render(); landSomewhereUseful(); }, 0);
     setTimeout(function () { render(); landSomewhereUseful(); }, 250);
     // The line is the only thing on this panel that moves on its own.
-    setInterval(function () { if (lastSpan) placeNow(lastSpan); }, 30000);
+    setInterval(function () {
+      if (lastSpan) placeNow(lastSpan);
+      // the card counts down and moves on to what is next
+      if (mode === "day" && lastTopList && dayTop.style.display !== "none" && isSameDay(day, Date.now()))
+        paintDayTop(lastTopList, freeGaps(lastTopList, day), day);
+    }, 30000);
+    // 1.9: "Add to the calendar" from the card's menu: the box, at an hour
+    window.calAddAt = function (ts) {
+      day = startOfDay(ts);
+      if (mode === "week") setMode("day"); else render();
+      setTimeout(function () { openComposer(ts); }, 30);
+    };
+    // 1.9: a day tapped on the week widget opens here, on that day
+    window.calShowDay = function (ts) {
+      day = startOfDay(ts);
+      if (mode !== "day") setMode("day");
+      else { render(); landSomewhereUseful(); }
+    };
     return panel;
   }
 

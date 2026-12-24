@@ -100,8 +100,13 @@ struct FlexTaskRow: View {
     let row: FlexRow
     let now: Date
     var showTime: Bool = true
-    var size: CGFloat = 12.5
-    var lines: Int = 1
+    var size: CGFloat = 13
+    /// 1.9: two lines, so a title is read in full rather than guessed at
+    /// from its first two words.
+    var lines: Int = 2
+    /// In a narrow column (the small size, two columns side by side) the
+    /// time goes under the title, which then has the column's whole width.
+    var stacked: Bool = false
     /// Links and buttons work everywhere but the small size, where the whole
     /// widget is one tap.
     var interactive: Bool = true
@@ -131,24 +136,45 @@ struct FlexTaskRow: View {
         }
     }
 
-    @ViewBuilder private func title(due: (text: String, late: Bool)?, late: Bool, faded: Bool) -> some View {
-        let words = HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(row.item.text)
-                .font(.system(size: size, weight: .semibold).width(.condensed))
-                .foregroundColor(faded ? inkSoft : ink)
-                .strikethrough(faded, color: inkSoft)
-                .lineLimit(lines)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if showTime, let due = due {
-                Text(due.text)
-                    .font(.system(size: size - 2, weight: .bold))
-                    .foregroundColor(late ? rust : inkSoft)
-                    .lineLimit(1)
-                    .fixedSize()
+    @ViewBuilder private func name(_ faded: Bool) -> some View {
+        Text(row.item.text)
+            .font(.system(size: size, weight: .medium))
+            .foregroundColor(faded ? inkSoft : ink)
+            .strikethrough(faded, color: inkSoft)
+            .lineLimit(lines)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private func words(due: (text: String, late: Bool)?, late: Bool, faded: Bool) -> some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 0) {
+                name(faded)
+                if showTime, let due = due {
+                    Text(due.text)
+                        .font(.system(size: size - 2.5, weight: .semibold))
+                        .foregroundColor(late ? rust : inkSoft)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                name(faded)
+                Spacer(minLength: 0)
+                if showTime, let due = due {
+                    Text(due.text)
+                        .font(.system(size: size - 2, weight: .semibold))
+                        .foregroundColor(late ? rust : inkSoft)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
             }
         }
+    }
+
+    @ViewBuilder private func title(due: (text: String, late: Bool)?, late: Bool, faded: Bool) -> some View {
+        let words = words(due: due, late: late, faded: faded)
         if interactive, let id = row.item.id {
             Link(destination: FlexLink.task(row.listId, id)) { words }
         } else {
@@ -162,7 +188,7 @@ struct MoreLine: View {
     let n: Int
     var body: some View {
         Text(WL.f("+{n} more", ["n": "\(n)"]))
-            .font(.system(size: 9.5)).foregroundColor(inkSoft)
+            .font(.system(size: 11, weight: .medium)).foregroundColor(inkSoft)
             .padding(.leading, 20)
     }
 }
@@ -172,8 +198,8 @@ struct MoreLine: View {
 struct FlexCalRow: View {
     let item: CalItem
     let now: Date
-    var size: CGFloat = 12
-    var lines: Int = 1
+    var size: CGFloat = 12.5
+    var lines: Int = 2
     var dayPrefix: String? = nil
 
     var body: some View {
@@ -185,11 +211,11 @@ struct FlexCalRow: View {
                 .widgetAccentable()
             VStack(alignment: .leading, spacing: 0) {
                 Text((dayPrefix.map { $0 + " " } ?? "") + CalStore.span(item, at: now, compact: true))
-                    .font(.system(size: size - 3, weight: .bold))
+                    .font(.system(size: size - 2.5, weight: .semibold))
                     .foregroundColor(live ? rust : inkSoft)
                     .lineLimit(1)
                 Text(item.text)
-                    .font(.system(size: size, weight: .semibold).width(.condensed))
+                    .font(.system(size: size, weight: .medium))
                     .foregroundColor(ink)
                     .lineLimit(lines)
                     .fixedSize(horizontal: false, vertical: true)
@@ -203,6 +229,12 @@ struct FlexCalRow: View {
 // ── the tasks part, shared by Lists and by Lists + Calendar ───────────────
 
 /// The rows that fit, in one or two columns, with "+n more" for the rest.
+///
+/// 1.9: every title may take two lines. The arrangements are tried from the
+/// most rows down and the first that fits is drawn, so a long title costs a
+/// row further down rather than its own last words (Ahmed, 21 Dec 2026:
+/// "the user can see what is the event or reminder about not just the 1st 2
+/// words"). Only when not even one row fits on two lines is it held to one.
 struct TaskRun: View {
     let pick: TaskPick
     let now: Date
@@ -210,35 +242,44 @@ struct TaskRun: View {
     var showTime: Bool = true
     var columns: Int = 1
     var rowH: CGFloat = 21
-    var size: CGFloat = 12.5
+    var size: CGFloat = 13
 
     var body: some View {
         GeometryReader { geo in
-            let fit = max(1, Int(geo.size.height / rowH))
             let rows = pick.rows
+            let fit = max(1, Int(geo.size.height / rowH))
             let cols = rows.count > fit ? columns : 1
-            let room = fit * cols
-            let hidden = max(0, rows.count - room) > 0 ? rows.count - (room - 1) : 0
-            let shown = Array(rows.prefix(hidden > 0 ? room - 1 : room))
-            // a short list in a tall widget: titles may wrap
-            let lines = (cols == 1 && shown.count * 2 <= fit) ? 2 : 1
-            let per = Int((Double(shown.count + (hidden > 0 ? 1 : 0)) / Double(cols)).rounded(.up))
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(0..<cols, id: \.self) { c in
-                    VStack(alignment: .leading, spacing: lines == 2 ? 5 : 0) {
-                        ForEach(Array(shown.dropFirst(c * per).prefix(per).enumerated()), id: \.offset) { _, r in
-                            FlexTaskRow(row: r, now: now, showTime: showTime, size: size, lines: lines,
-                                        interactive: family != .systemSmall)
-                                .frame(minHeight: rowH, alignment: .center)
-                        }
-                        if hidden > 0 && c == cols - 1 {
-                            MoreLine(n: hidden).frame(height: rowH)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
+            let stacked = cols > 1 || family == .systemSmall
+            let most = max(1, min(rows.count, fit * cols))
+            ViewThatFits(in: .vertical) {
+                ForEach(Array(stride(from: most, through: 1, by: -1)), id: \.self) { k in
+                    grid(rows, k, cols: k > 1 ? cols : 1, stacked: stacked, lines: 2)
                 }
+                grid(rows, 1, cols: 1, stacked: stacked, lines: 1)
             }
         }
+    }
+
+    private func grid(_ rows: [FlexRow], _ k: Int, cols: Int, stacked: Bool, lines: Int) -> some View {
+        let hidden = rows.count - k
+        let per = Int((Double(k + (hidden > 0 ? 1 : 0)) / Double(cols)).rounded(.up))
+        let shown = Array(rows.prefix(k))
+        return HStack(alignment: .top, spacing: 12) {
+            ForEach(0..<cols, id: \.self) { c in
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(shown.dropFirst(c * per).prefix(per).enumerated()), id: \.offset) { _, r in
+                        FlexTaskRow(row: r, now: now, showTime: showTime, size: size, lines: lines,
+                                    stacked: stacked, interactive: family != .systemSmall)
+                            .frame(minHeight: rowH - 4, alignment: .center)
+                    }
+                    if hidden > 0 && c == cols - 1 {
+                        MoreLine(n: hidden)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
@@ -252,27 +293,41 @@ struct TaskBlocks: View {
     var rowH: CGFloat = 21
     var headH: CGFloat = 17
     var gap: CGFloat = 6
-    var size: CGFloat = 12.5
+    var size: CGFloat = 13
 
     var body: some View {
         GeometryReader { geo in
             let blocks = pick.blocks
             let k = family == .systemSmall ? blocks.count
                 : CalStore.split(blocks.map { $0.rows.count }, head: headH, line: rowH, gap: gap)
+            let narrow = k < blocks.count || family == .systemSmall
             HStack(alignment: .top, spacing: 12) {
-                column(Array(blocks.prefix(k)), height: geo.size.height)
+                column(Array(blocks.prefix(k)), height: geo.size.height, stacked: narrow)
                 if k < blocks.count {
-                    column(Array(blocks.dropFirst(k)), height: geo.size.height)
+                    column(Array(blocks.dropFirst(k)), height: geo.size.height, stacked: narrow)
                 }
             }
         }
     }
 
-    private func column(_ blocks: [FlexBlock], height: CGFloat) -> some View {
+    /// 1.9: the rows there is room for, fewest words lost: the titles on two
+    /// lines with one row fewer at a time, and only at the end one line each.
+    private func column(_ blocks: [FlexBlock], height: CGFloat, stacked: Bool) -> some View {
         let fixed = CGFloat(blocks.count) * headH + CGFloat(max(0, blocks.count - 1)) * gap
         let budget = max(0, Int((height - fixed) / rowH))
-        let take = CalStore.share(blocks.map { $0.rows.count }, budget: budget)
-        return VStack(alignment: .leading, spacing: gap) {
+        let counts = blocks.map { $0.rows.count }
+        let least = max(1, min(blocks.count, budget))
+        return ViewThatFits(in: .vertical) {
+            ForEach(Array(stride(from: budget, through: least, by: -1)), id: \.self) { b in
+                stack(blocks, take: CalStore.share(counts, budget: b), stacked: stacked, lines: 2)
+            }
+            stack(blocks, take: CalStore.share(counts, budget: budget), stacked: false, lines: 1)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    private func stack(_ blocks: [FlexBlock], take: [Int], stacked: Bool, lines: Int) -> some View {
+        VStack(alignment: .leading, spacing: gap) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { i, b in
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -293,10 +348,12 @@ struct TaskBlocks: View {
                         }
                     }
                     .frame(height: headH)
-                    ForEach(Array(b.rows.prefix(take[i]).enumerated()), id: \.offset) { _, r in
-                        FlexTaskRow(row: r, now: now, showTime: showTime, size: size,
-                                    interactive: family != .systemSmall)
-                            .frame(height: rowH)
+                    VStack(alignment: .leading, spacing: 3) {
+                        ForEach(Array(b.rows.prefix(take[i]).enumerated()), id: \.offset) { _, r in
+                            FlexTaskRow(row: r, now: now, showTime: showTime, size: size, lines: lines,
+                                        stacked: stacked, interactive: family != .systemSmall)
+                                .frame(minHeight: rowH - 4, alignment: .center)
+                        }
                     }
                 }
             }
@@ -389,12 +446,13 @@ struct LockTasks: View {
                 if open.isEmpty {
                     Text(WL.t("Nothing open")).font(.system(size: 12, weight: .semibold))
                 } else {
+                    // 1.9: whole titles first; a third row only if the
+                    // first two still fit whole beside it.
                     ViewThatFits(in: .vertical) {
                         rows(3, lines: 2)
-                        rows(3, lines: 1)
                         rows(2, lines: 2)
-                        rows(2, lines: 1)
                         rows(1, lines: 3)
+                        rows(2, lines: 1)
                     }
                 }
             }
@@ -453,7 +511,7 @@ struct FlexListsView: View {
         let small = family == .systemSmall
         let wide = family == .systemMedium || family == .systemExtraLarge
         let rowH: CGFloat = small ? 19.5 : (family == .systemMedium ? 20.5 : 22)
-        let size: CGFloat = small ? 12 : (family == .systemMedium ? 12.5 : 13.5)
+        let size: CGFloat = small ? 12.5 : (family == .systemMedium ? 13 : 14)
         return VStack(alignment: .leading, spacing: small ? 5 : 7) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 FlexLook.heading(title, size: small ? 15 : 16.5)
@@ -492,8 +550,10 @@ struct FlexCalendarView: View {
             case .today:
                 CalTodayView(entry: entry, familyOverride: family)
             case .week:
-                if family == .systemSmall || family == .accessoryCircular {
+                if family == .accessoryCircular {
                     WeekMini(entry: entry, family: family).flexBackground(family)
+                } else if family == .systemSmall {
+                    WeekAhead(entry: entry, family: family).flexBackground(family)
                 } else {
                     CalWeekView(entry: entry, familyOverride: family == .systemExtraLarge ? .systemLarge : family)
                 }
@@ -591,10 +651,13 @@ struct UpNext: View {
             VStack(alignment: .leading, spacing: 4) {
                 FlexLook.heading(p.head, size: 15)
                 if let n = p.items.first {
-                    big(n, size: 16, lines: 3)
+                    big(n, size: 16, lines: 4)
                     Spacer(minLength: 0)
                     if p.items.count > 1 {
-                        FlexCalRow(item: p.items[1], now: now, size: 11)
+                        ViewThatFits(in: .vertical) {
+                            FlexCalRow(item: p.items[1], now: now, size: 11.5, lines: 2)
+                            FlexCalRow(item: p.items[1], now: now, size: 11.5, lines: 1)
+                        }
                     }
                 } else {
                     Text(quiet + (WL.code == "en" ? "." : "")).font(serif(14).italic()).foregroundColor(inkSoft)
@@ -652,26 +715,39 @@ struct UpNext: View {
                     big(n, size: 21, lines: 2)
                     Rectangle().fill(inkSoft.opacity(0.25)).frame(height: 0.5)
                     let laterHead = p.tomorrow ? WL.t("Later") : WL.t("Later today")
-                    section(laterHead, Array(rest.prefix(4)))
-                    if !tomorrowItems.isEmpty {
-                        section(WL.t("Tomorrow"), Array(tomorrowItems.prefix(2)))
+                    ViewThatFits(in: .vertical) {
+                        ForEach(Array(stride(from: min(5, rest.count), through: 0, by: -1)), id: \.self) { k in
+                            VStack(alignment: .leading, spacing: 8) {
+                                section(laterHead, Array(rest.prefix(k)))
+                                if !tomorrowItems.isEmpty && k == rest.count {
+                                    section(WL.t("Tomorrow"), Array(tomorrowItems.prefix(2)))
+                                }
+                            }
+                        }
                     }
                     Spacer(minLength: 0)
                 } else {
                     HStack(alignment: .top, spacing: 12) {
-                        big(n, size: 17, lines: 3)
+                        big(n, size: 17, lines: 4)
                             .frame(maxWidth: .infinity, alignment: .topLeading)
-                        VStack(alignment: .leading, spacing: 5) {
-                            let more = rest.isEmpty ? tomorrowItems : rest
+                        let more = rest.isEmpty ? tomorrowItems : rest
+                        Group {
                             if more.isEmpty {
                                 Text(WL.t("Nothing after that")).font(serif(12).italic()).foregroundColor(inkSoft)
-                            }
-                            ForEach(Array(more.prefix(3).enumerated()), id: \.offset) { _, it in
-                                FlexCalRow(item: it, now: now, size: 11.5,
-                                           dayPrefix: rest.isEmpty ? WL.t("Tomorrow") : nil)
+                            } else {
+                                ViewThatFits(in: .vertical) {
+                                    ForEach(Array(stride(from: min(3, more.count), through: 1, by: -1)), id: \.self) { k in
+                                        VStack(alignment: .leading, spacing: 5) {
+                                            ForEach(Array(more.prefix(k).enumerated()), id: \.offset) { _, it in
+                                                FlexCalRow(item: it, now: now, size: 12,
+                                                           dayPrefix: rest.isEmpty ? WL.t("Tomorrow") : nil)
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     }
                     Spacer(minLength: 0)
                 }
@@ -688,7 +764,7 @@ struct UpNext: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(head.uppercased()).font(.system(size: 9, weight: .bold)).foregroundColor(inkSoft)
                 ForEach(Array(items.enumerated()), id: \.offset) { _, it in
-                    FlexCalRow(item: it, now: now, size: 12)
+                    FlexCalRow(item: it, now: now, size: 13)
                 }
             }
         }
@@ -725,11 +801,11 @@ struct NextDays: View {
                 if flat.isEmpty {
                     Text(WL.t("A clear week")).font(.system(size: 13, weight: .semibold))
                 }
-                ForEach(Array(flat.prefix(3).enumerated()), id: \.offset) { _, f in
-                    (Text(dayWord(f.day.date) + CalStore.span(f.item, at: now, compact: true) + "\u{2002}")
-                        .font(.system(size: 10, weight: .heavy).width(.condensed))
-                     + Text(f.item.text).font(.system(size: 11.5, weight: .semibold).width(.condensed)))
-                        .lineLimit(1)
+                ViewThatFits(in: .vertical) {
+                    lockLines(flat, 3, lines: 2)
+                    lockLines(flat, 2, lines: 2)
+                    lockLines(flat, 1, lines: 3)
+                    lockLines(flat, 3, lines: 1)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -740,15 +816,13 @@ struct NextDays: View {
                     Text(WL.t("A clear week") + (WL.code == "en" ? "." : "")).font(serif(14).italic()).foregroundColor(inkSoft)
                     Spacer(minLength: 0)
                 } else if family == .systemSmall {
-                    column(days, budget: 4)
-                    Spacer(minLength: 0)
+                    fitted(days)
                 } else {
-                    let k = CalStore.split(days.map { $0.items.count }, head: 14, line: 14, gap: 5)
+                    let k = CalStore.split(days.map { $0.items.count }, head: 15, line: 16, gap: 5)
                     HStack(alignment: .top, spacing: 12) {
-                        column(Array(days.prefix(max(1, k))), budget: 4)
-                        if k < days.count { column(Array(days.dropFirst(k)), budget: 4) }
+                        fitted(Array(days.prefix(max(1, k))))
+                        if k < days.count { fitted(Array(days.dropFirst(k))) }
                     }
-                    Spacer(minLength: 0)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -760,42 +834,232 @@ struct NextDays: View {
         Calendar.current.isDate(d, inSameDayAs: now) ? "" : dayName(d, now: now) + " "
     }
 
-    private func column(_ days: [(day: CalDay, items: [CalItem])], budget: Int) -> some View {
-        let take = CalStore.share(days.map { $0.items.count }, budget: max(budget, min(days.count, 3)))
-        return VStack(alignment: .leading, spacing: 4) {
+    private func lockLines(_ flat: [(day: CalDay, item: CalItem)], _ n: Int, lines: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(flat.prefix(n).enumerated()), id: \.offset) { _, f in
+                (Text(dayWord(f.day.date) + CalStore.span(f.item, at: now, compact: true) + "\u{2002}")
+                    .font(.system(size: 10, weight: .heavy).width(.condensed))
+                 + Text(f.item.text).font(.system(size: 11.5, weight: .semibold).width(.condensed)))
+                    .lineLimit(lines)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// 1.9: the most things that fit with every title whole (two lines
+    /// each), one fewer at a time; the days left out are counted.
+    private func fitted(_ days: [(day: CalDay, items: [CalItem])]) -> some View {
+        let counts = days.map { $0.items.count }
+        let most = min(counts.reduce(0, +), 10)
+        let least = min(days.count, most)
+        return ViewThatFits(in: .vertical) {
+            // down to a single thing: later days fold into "+n more"
+            ForEach(Array(stride(from: most, through: 1, by: -1)), id: \.self) { b in
+                column(days, take: CalStore.share(counts, budget: b), lines: 2)
+            }
+            column(days, take: CalStore.share(counts, budget: max(1, least)), lines: 1)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func column(_ days: [(day: CalDay, items: [CalItem])], take: [Int], lines: Int) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(days.enumerated()), id: \.offset) { i, d in
                 if take[i] > 0 {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 4) {
                             Text(dayName(d.day.date, now: now))
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.system(size: 11, weight: .bold))
                                 .foregroundColor(Calendar.current.isDate(d.day.date, inSameDayAs: now) ? rust : ink)
                             Spacer(minLength: 2)
                             if d.items.count > take[i] {
-                                Text("+\(d.items.count - take[i])").font(.system(size: 9)).foregroundColor(inkSoft)
+                                Text("+\(d.items.count - take[i])").font(.system(size: 10, weight: .medium)).foregroundColor(inkSoft)
                             }
                         }
+                        // the time and the title as one run of text, so a
+                        // title that wraps comes back under the time and
+                        // has the column's whole width
                         ForEach(Array(d.items.prefix(take[i]).enumerated()), id: \.offset) { _, it in
-                            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                RoundedRectangle(cornerRadius: 1).fill(FlexLook.tint(it)).frame(width: 2.5, height: 10)
+                            HStack(alignment: .top, spacing: 4) {
+                                RoundedRectangle(cornerRadius: 1).fill(FlexLook.tint(it)).frame(width: 2.5)
+                                    .padding(.vertical, 1.5)
                                     .widgetAccentable()
-                                Text(CalStore.span(it, at: now, compact: true))
-                                    .font(.system(size: 8.5, weight: .bold)).foregroundColor(inkSoft)
-                                    .lineLimit(1).fixedSize()
-                                Text(it.text)
-                                    .font(.system(size: 10.5, weight: .semibold).width(.condensed))
-                                    .foregroundColor(ink).lineLimit(1)
+                                (Text(CalStore.span(it, at: now, compact: true) + "\u{2002}")
+                                    .font(.system(size: 9.5, weight: .semibold)).foregroundColor(inkSoft)
+                                 + Text(it.text)
+                                    .font(.system(size: 12, weight: .medium)).foregroundColor(ink))
+                                    .lineLimit(lines)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
+            }
+                    let later = zip(days, take).filter { $0.1 == 0 }.reduce(0) { $0 + $1.0.items.count }
+            if later > 0 {
+                Text(WL.f("+{n} more", ["n": "\(later)"])).font(.system(size: 10, weight: .medium)).foregroundColor(inkSoft)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
-// ── the week, for the small size and the round lock screen one ──
+// ── the week ahead (1.9) ──
+//
+// Ahmed, 21 Dec 2026: "Remove the widgets with barcharts and lets replace it
+// with a better more usable widget". Bars said how busy a day was and not
+// with what. In their place: the seven days as a strip, as at the top of the
+// calendar in the app (today in rust, a dot in its colour for each thing
+// on a day, up to three), each day a tap into the calendar on that day; and
+// under it what is next, the titles whole, as many as fit.
+
+struct WeekStrip: View {
+    let days: [CalDay]
+    let now: Date
+    var compact: Bool = false
+    var links: Bool = true
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(days, id: \.at) { d in
+                if links {
+                    Link(destination: FlexLink.day(d.date)) { cell(d) }
+                } else {
+                    cell(d)
+                }
+            }
+        }
+    }
+
+    private func cell(_ d: CalDay) -> some View {
+        let today = Calendar.current.isDate(d.date, inSameDayAs: now)
+        let tints = Array(d.items.prefix(3)).map { FlexLook.tint($0) }
+        let size: CGFloat = compact ? 19 : 26
+        return VStack(spacing: compact ? 1.5 : 3) {
+            Text(CalStore.format(d.date, "EEEEE"))
+                .font(.system(size: compact ? 8.5 : 9.5, weight: .semibold))
+                .foregroundColor(today ? rust : inkSoft)
+            Text(CalStore.format(d.date, "d"))
+                .font(.system(size: compact ? 12 : 15, weight: today ? .bold : .semibold))
+                .foregroundColor(today ? .white : ink)
+                .frame(width: size, height: size)
+                .background(Circle().fill(today ? rust : Color.clear).widgetAccentable())
+            HStack(spacing: 2) {
+                ForEach(Array(tints.enumerated()), id: \.offset) { _, c in
+                    Circle().fill(c).frame(width: compact ? 3.5 : 4.5, height: compact ? 3.5 : 4.5)
+                }
+            }
+            .frame(height: compact ? 4 : 5)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+    }
+}
+
+struct WeekAhead: View {
+    let entry: CalEntry
+    let family: WidgetFamily
+    private var now: Date { entry.date }
+
+    var body: some View {
+        let days = CalStore.week(entry)
+        let coming = comingDays(entry).filter { !$0.items.isEmpty }
+        let flat = coming.flatMap { d in d.items.map { (day: d.day, item: $0) } }
+        let small = family == .systemSmall
+        let large = family == .systemLarge || family == .systemExtraLarge
+        VStack(alignment: .leading, spacing: small ? 6 : 9) {
+            HStack(alignment: .firstTextBaseline) {
+                FlexLook.heading(WL.t("This week"), size: small ? 15 : 16.5)
+                Spacer(minLength: 4)
+                if entry.aged || days.isEmpty {
+                    Text(WL.t("open to refresh")).font(.system(size: 9.5)).foregroundColor(rust)
+                } else if !small {
+                    let total = days.reduce(0) { $0 + $1.count }
+                    Text(total == 0 ? WL.t("A clear week") : WL.f("{n} this week", ["n": "\(total)"]))
+                        .font(.system(size: 10.5, weight: .medium)).foregroundColor(inkSoft)
+                }
+            }
+            if days.isEmpty {
+                Text(WL.t("Open Do. to bring the week in.")).font(serif(14).italic()).foregroundColor(inkSoft)
+            } else {
+                WeekStrip(days: days, now: now, compact: small, links: !small)
+                Rectangle().fill(inkSoft.opacity(0.22)).frame(height: 0.5)
+                if flat.isEmpty {
+                    Text(WL.t("A clear week") + (WL.code == "en" ? "." : "")).font(serif(14).italic()).foregroundColor(inkSoft)
+                } else {
+                    ViewThatFits(in: .vertical) {
+                        ForEach(Array(stride(from: min(flat.count, large ? 12 : (small ? 1 : 4)), through: 1, by: -1)), id: \.self) { k in
+                            if large { grouped(flat, k) } else { rows(flat, k) }
+                        }
+                        rows(flat, 1, lines: 1)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func prefix(_ d: CalDay) -> String? {
+        Calendar.current.isDate(d.date, inSameDayAs: now) ? nil : dayName(d.date, now: now)
+    }
+
+    private func more(_ n: Int) -> some View {
+        Text(WL.f("+{n} more", ["n": "\(n)"])).font(.system(size: 11, weight: .medium)).foregroundColor(inkSoft)
+    }
+
+    /// Medium: the next things in two columns, each with its day in front.
+    /// Small: the next one alone; the dots in the strip say what else.
+    @ViewBuilder private func rows(_ flat: [(day: CalDay, item: CalItem)], _ k: Int, lines: Int = 2) -> some View {
+        if family == .systemSmall {
+            if let f = flat.first {
+                FlexCalRow(item: f.item, now: now, size: 12, lines: lines, dayPrefix: prefix(f.day))
+            }
+        } else {
+            let shown = Array(flat.prefix(k))
+            let per = (shown.count + 1) / 2
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(0..<2, id: \.self) { c in
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(Array(shown.dropFirst(c * per).prefix(per).enumerated()), id: \.offset) { _, f in
+                                FlexCalRow(item: f.item, now: now, size: 12.5, lines: lines, dayPrefix: prefix(f.day))
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+                }
+                if flat.count > k { more(flat.count - k) }
+            }
+        }
+    }
+
+    /// Large: the same, under a heading for each day.
+    private func grouped(_ flat: [(day: CalDay, item: CalItem)], _ k: Int) -> some View {
+        let shown = Array(flat.prefix(k))
+        var groups: [(day: CalDay, items: [CalItem])] = []
+        for f in shown {
+            if let last = groups.last, last.day.at == f.day.at { groups[groups.count - 1].items.append(f.item) }
+            else { groups.append((f.day, [f.item])) }
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(groups.enumerated()), id: \.offset) { _, g in
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(dayName(g.day.date, now: now))
+                        .font(.system(size: 11.5, weight: .bold))
+                        .foregroundColor(Calendar.current.isDate(g.day.date, inSameDayAs: now) ? rust : ink)
+                    ForEach(Array(g.items.enumerated()), id: \.offset) { _, it in
+                        FlexCalRow(item: it, now: now, size: 13)
+                    }
+                }
+            }
+            if flat.count > k { more(flat.count - k) }
+        }
+    }
+}
+
+// ── the week, for the round lock screen one ──
 
 struct WeekMini: View {
     let entry: CalEntry
@@ -987,9 +1251,16 @@ struct MonthGlance: View {
             if flat.isEmpty {
                 Text(WL.t("A clear week") + (WL.code == "en" ? "." : "")).font(serif(13).italic()).foregroundColor(inkSoft)
             }
-            ForEach(Array(flat.prefix(n).enumerated()), id: \.offset) { _, f in
-                FlexCalRow(item: f.item, now: now, size: 11.5,
-                           dayPrefix: Calendar.current.isDate(f.day.date, inSameDayAs: now) ? nil : dayName(f.day.date, now: now))
+            // 1.9: as many as fit with their titles whole
+            ViewThatFits(in: .vertical) {
+                ForEach(Array(stride(from: min(n, flat.count), through: 1, by: -1)), id: \.self) { k in
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(Array(flat.prefix(k).enumerated()), id: \.offset) { _, f in
+                            FlexCalRow(item: f.item, now: now, size: 12,
+                                       dayPrefix: Calendar.current.isDate(f.day.date, inSameDayAs: now) ? nil : dayName(f.day.date, now: now))
+                        }
+                    }
+                }
             }
             Spacer(minLength: 0)
         }
@@ -1044,23 +1315,33 @@ struct FlexComboView: View {
 
     private func lock(_ left: [CalItem], _ pick: TaskPick) -> some View {
         let open = pick.rows.filter { !$0.ticked }
-        return VStack(alignment: .leading, spacing: 0) {
+        // 1.9: the next thing whole, then as many tasks as fit whole
+        return ViewThatFits(in: .vertical) {
+            lockLines(left, open, tasks: 2, lines: 2)
+            lockLines(left, open, tasks: 1, lines: 2)
+            lockLines(left, open, tasks: 0, lines: 3)
+            lockLines(left, open, tasks: 2, lines: 1)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func lockLines(_ left: [CalItem], _ open: [FlexRow], tasks: Int, lines: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             if let n = left.first {
                 (Text(CalStore.span(n, at: now, compact: true) + "\u{2002}").font(.system(size: 10, weight: .heavy).width(.condensed))
                  + Text(n.text).font(.system(size: 12, weight: .bold).width(.condensed)))
-                    .lineLimit(1).widgetAccentable()
+                    .lineLimit(lines).fixedSize(horizontal: false, vertical: true).widgetAccentable()
             } else {
                 Text(quiet.uppercased()).font(.system(size: 10, weight: .bold)).lineLimit(1).widgetAccentable()
             }
-            ForEach(Array(open.prefix(2).enumerated()), id: \.offset) { _, r in
+            ForEach(Array(open.prefix(tasks).enumerated()), id: \.offset) { _, r in
                 (Text("\u{25CB} ").font(.system(size: 10)) + Text(r.item.text).font(.system(size: 11.5, weight: .medium).width(.condensed)))
-                    .lineLimit(1)
+                    .lineLimit(lines).fixedSize(horizontal: false, vertical: true)
             }
             if open.isEmpty {
                 Text(WL.t("Nothing open")).font(.system(size: 11.5, weight: .medium))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func nextBlock(_ left: [CalItem], size: CGFloat) -> some View {
@@ -1082,7 +1363,7 @@ struct FlexComboView: View {
                 Text(nothingLine(choice.show)).font(serif(12).italic()).foregroundColor(inkSoft)
                 Spacer(minLength: 0)
             } else {
-                TaskRun(pick: pick, now: now, family: family, showTime: false, rowH: 19, size: 11.5)
+                TaskRun(pick: pick, now: now, family: family, showTime: false, rowH: 19, size: 12.5)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -1101,7 +1382,7 @@ struct FlexComboView: View {
                 Spacer(minLength: 0)
             } else {
                 TaskRun(pick: pick, now: now, family: family, showTime: choice.showTime,
-                        columns: columns, rowH: 20.5, size: 12.5)
+                        columns: columns, rowH: 20.5, size: 13)
             }
         }
     }
@@ -1117,9 +1398,20 @@ struct FlexComboView: View {
             }
             if left.isEmpty {
                 Text(quiet + (WL.code == "en" ? "." : "")).font(serif(13).italic()).foregroundColor(inkSoft)
-            }
-            ForEach(Array(left.prefix(rows).enumerated()), id: \.offset) { _, it in
-                FlexCalRow(item: it, now: now, size: 11.5)
+            } else {
+                ViewThatFits(in: .vertical) {
+                    ForEach(Array(stride(from: min(rows, left.count), through: 1, by: -1)), id: \.self) { k in
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(Array(left.prefix(k).enumerated()), id: \.offset) { _, it in
+                                FlexCalRow(item: it, now: now, size: 12)
+                            }
+                            if left.count > k {
+                                Text(WL.f("+{n} more", ["n": "\(left.count - k)"]))
+                                    .font(.system(size: 11, weight: .medium)).foregroundColor(inkSoft)
+                            }
+                        }
+                    }
+                }
             }
             Spacer(minLength: 0)
         }
@@ -1129,7 +1421,7 @@ struct FlexComboView: View {
     private func medium(_ left: [CalItem], _ pick: TaskPick, title: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             todaySide(left, rows: 3)
-                .frame(width: 128)
+                .frame(width: 140)
                 .contentShape(Rectangle())
             Rectangle().fill(inkSoft.opacity(0.25)).frame(width: 0.5)
             tasksSide(pick, title: title, columns: 1)
@@ -1153,14 +1445,14 @@ struct FlexComboView: View {
                     ForEach(0..<2, id: \.self) { c in
                         VStack(alignment: .leading, spacing: 6) {
                             ForEach(Array(shown.dropFirst(c * 2).prefix(2).enumerated()), id: \.offset) { _, it in
-                                FlexCalRow(item: it, now: now, size: 12)
+                                FlexCalRow(item: it, now: now, size: 12.5)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .topLeading)
                     }
                 }
                 if left.count > 4 {
-                    Text(WL.f("+{n} more", ["n": "\(left.count - 4)"])).font(.system(size: 9.5)).foregroundColor(inkSoft)
+                    Text(WL.f("+{n} more", ["n": "\(left.count - 4)"])).font(.system(size: 11, weight: .medium)).foregroundColor(inkSoft)
                 }
             }
             Rectangle().fill(inkSoft.opacity(0.25)).frame(height: 0.5)

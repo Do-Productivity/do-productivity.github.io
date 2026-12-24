@@ -9,8 +9,13 @@
     ["day", "day", 0, "Every day"], ["day2", "day", 2, "Every other day"], ["weekday", "weekday", 0, "Weekdays"], ["days", "days", 0, "Some days"],
     ["week", "week", 0, "Every week"], ["week2", "week", 2, "Every 2 weeks"],
     ["month", "month", 0, "Every month"], ["month3", "month", 3, "Every 3 months"], ["month6", "month", 6, "Every 6 months"],
-    ["year", "year", 0, "Every year"]
+    ["year", "year", 0, "Every year"],
+    ["custom", "", 0, "Custom\u2026"]   // 1.9: every N days, weeks or months
   ];
+  function isPresetEvery(every) {
+    var k = oftenKey(every);
+    return REP_OFTEN.some(function (o) { return o[0] === k; });
+  }
   function oftenKey(every) { return every.unit + (every.n || ""); }
   var WD_LETTERS = [[1, "M"], [2, "T"], [3, "W"], [4, "T"], [5, "F"], [6, "S"], [0, "S"]];
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July",
@@ -63,6 +68,7 @@
     // once, on one day (1.8): no later than about two years ahead, as far as
     // the column looks for what is coming up
     var once = w ? isOnce(w) : !!opts.once;
+    var custom = !once && !isPresetEvery(every);
     var onceDate = w && once ? w.until : (opts.date || repKeyOf(Date.now() + 864e5).slice(0, 10));
     var onceMax = repKeyOf(Date.now() + 760 * 864e5).slice(0, 10);
     if (once && !editing) miss = "keep";
@@ -118,11 +124,23 @@
     function drawOften() {
       often.textContent = "";
       REP_OFTEN.forEach(function (o) {
-        var on = once ? o[0] === "once" : oftenKey(every) === o[0];
+        var on = once ? o[0] === "once" : custom ? o[0] === "custom" : oftenKey(every) === o[0];
         var b = el("button", "rep-chip" + (on ? " on" : ""), o[3]);
         b.type = "button";
         b.setAttribute("aria-pressed", on ? "true" : "false");
         b.addEventListener("click", function () {
+          if (o[0] === "custom") {
+            once = false;
+            if (!custom) {
+              custom = true;
+              // start from what was picked, if it has a step; else every 4 weeks on today
+              if (!((every.unit === "day" || every.unit === "week" || every.unit === "month") && every.n)) every = anchorNext(customEvery("week", 4, every));
+            }
+            if (!missTouched) miss = every.unit === "day" ? "skip" : "keep";
+            drawOften(); drawOn(); drawMiss(); drawEnd();
+            return;
+          }
+          custom = false;
           if (o[0] === "once") {
             once = true;
             if (!missTouched) miss = "keep";
@@ -142,6 +160,128 @@
         });
         often.appendChild(b);
       });
+    }
+
+    // a Custom rule in the unit u with the step n, keeping what still fits
+    function customEvery(u, n, was) {
+      var now = new Date();
+      if (u === "day") return cleanEvery({ unit: "day", n: n, d0: was.unit === "day" && was.d0 ? was.d0 : repKeyOf(now.getTime()).slice(0, 10) });
+      if (u === "week") return cleanEvery({ unit: "week", n: n, days: was.days && was.days.length ? [was.days[0]] : [now.getDay()], wk0: was.unit === "week" && was.wk0 ? was.wk0 : mondayKey(now.getTime()) });
+      return cleanEvery({ unit: "month", n: n, day: was.day || now.getDate(), month: was.unit === "month" && was.n ? was.month : now.getMonth(), y0: was.unit === "month" && was.y0 ? was.y0 : now.getFullYear() });
+    }
+    var CUSTOM_MAX = { day: 365, week: 52, month: 24 };
+    // The next n days the rule's day falls on, ignoring its step: every
+    // Tuesday, every 15th, every day. Each can be the first one.
+    function baseDays(e, n) {
+      var out = [], d = new Date(); d.setHours(0, 0, 0, 0);
+      for (var i = 0; i < 800 && out.length < n; i++) {
+        var hit = e.unit === "day" ? true
+          : e.unit === "week" ? e.days.indexOf(d.getDay()) >= 0
+          : d.getDate() === dayOfMonthFor(e.day, d.getFullYear(), d.getMonth());
+        if (hit) out.push(new Date(d.getTime()));
+        d.setDate(d.getDate() + 1);
+      }
+      return out;
+    }
+    // the same rule, with its first one on the day d
+    function anchoredAt(e, d) {
+      var r = cleanEvery(e);
+      if (!r.n) return r;
+      if (r.unit === "day") r.d0 = repKeyOf(d.getTime()).slice(0, 10);
+      if (r.unit === "week") r.wk0 = mondayKey(d.getTime());
+      if (r.unit === "month") { r.month = d.getMonth(); r.y0 = d.getFullYear(); r = cleanEvery(r); }
+      return r;
+    }
+    // its first one on the soonest day it can be
+    function anchorNext(e) { var b = baseDays(e, 1); return b.length ? anchoredAt(e, b[0]) : e; }
+    function drawCustom() {
+      var u = every.unit, n = every.n || 1;
+      onBox.appendChild(el("div", "rep-lab", "Repeat every"));
+      var row = el("div", "rep-cx");
+      var step = el("div", "rep-cx-step");
+      var minus = el("button", "rep-cx-btn", "\u2212"), plus = el("button", "rep-cx-btn", "+");
+      minus.type = plus.type = "button";
+      minus.setAttribute("aria-label", "One fewer");
+      plus.setAttribute("aria-label", "One more");
+      var num = el("span", "rep-cx-n", String(n));
+      num.setAttribute("aria-live", "polite");
+      function setN(v) {
+        v = Math.max(1, Math.min(CUSTOM_MAX[u], v));
+        if (v === n) return;
+        // every 1 week is every week: kept as the plain rule, shown here as 1
+        every = v === 1 ? cleanEvery({ unit: u, days: every.days, day: every.day }) : customEvery(u, v, every);
+        if (v === 1) every.n = 0;
+        drawOn(); drawEnd();
+      }
+      minus.addEventListener("click", function () { setN(n - 1); });
+      plus.addEventListener("click", function () { setN(n + 1); });
+      minus.disabled = n <= 1;
+      plus.disabled = n >= CUSTOM_MAX[u];
+      step.appendChild(minus); step.appendChild(num); step.appendChild(plus);
+      row.appendChild(step);
+      var units = el("div", "rep-cx-units");
+      units.setAttribute("role", "radiogroup");
+      [["day", "Days"], ["week", "Weeks"], ["month", "Months"]].forEach(function (x) {
+        var b = el("button", "rep-cx-unit" + (u === x[0] ? " on" : ""), x[1]);
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", u === x[0] ? "true" : "false");
+        b.addEventListener("click", function () {
+          if (u === x[0]) return;
+          var keep = Math.min(Math.max(2, n), CUSTOM_MAX[x[0]]);
+          every = anchorNext(customEvery(x[0], keep, every));
+          if (!missTouched) miss = x[0] === "day" ? "skip" : "keep";
+          drawOn(); drawMiss(); drawEnd();
+        });
+        units.appendChild(b);
+      });
+      row.appendChild(units);
+      onBox.appendChild(row);
+
+      if (u === "week") {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var wk = el("div", "rep-week");
+        WD_LETTERS.forEach(function (p) {
+          var on = every.days.indexOf(p[0]) >= 0;
+          var b = el("button", "rep-wd" + (on ? " on" : ""), p[1]);
+          b.type = "button";
+          b.setAttribute("aria-label", ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][p[0]]);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.addEventListener("click", function () { every.days = [p[0]]; every = anchorNext(every); drawOn(); drawEnd(); });
+          wk.appendChild(b);
+        });
+        onBox.appendChild(wk);
+      } else if (u === "month") {
+        onBox.appendChild(el("div", "rep-lab", "On"));
+        var ds = daySelect(every.day);
+        ds.addEventListener("change", function () { every.day = +ds.value; every = anchorNext(every); drawOn(); drawEnd(); });
+        onBox.appendChild(ds);
+      }
+      // when the first one comes: the steps of the rule, from now
+      if (every.n >= 2) {
+        onBox.appendChild(el("div", "rep-lab", "Starting"));
+        var first = el("select", "rep-pick rep-cx-start");
+        first.setAttribute("aria-label", "Starting");
+        var picks = baseDays(every, every.n).map(function (d) {
+          return { key: repKeyOf(d.getTime()).slice(0, 10), at: d.getTime(), rule: anchoredAt(every, d) };
+        });
+        var nowFirst = null, d1 = new Date(); d1.setHours(0, 0, 0, 0);
+        for (var q = 0; q < 800; q++) { if (repOnDay(every, d1)) { nowFirst = repKeyOf(d1.getTime()).slice(0, 10); break; } d1.setDate(d1.getDate() + 1); }
+        picks.forEach(function (pk) {
+          var o = el("option", null, dayName(pk.at, Date.now()) + (new Date(pk.at).getFullYear() !== new Date().getFullYear() ? " " + new Date(pk.at).getFullYear() : ""));
+          o.value = pk.key;
+          first.appendChild(o);
+        });
+        if (nowFirst) first.value = nowFirst;
+        first.addEventListener("change", function () {
+          var pk = picks.filter(function (x) { return x.key === first.value; })[0];
+          if (!pk) return;
+          every = pk.rule;
+          drawOn(); drawEnd();
+        });
+        onBox.appendChild(first);
+      }
+      onBox.appendChild(el("p", "rep-falls rep-cx-sum", T(everyLabel(every)) + ". " + T(nextFew(3))));
     }
 
     function daySelect(value) {
@@ -172,6 +312,7 @@
         onBox.appendChild(day);
         return;
       }
+      if (custom) { drawCustom(); return; }
       if (every.unit === "day" && every.n === 2) {
         // 1.8: every other day: the first one is today or tomorrow
         onBox.appendChild(el("div", "rep-lab", "Starting"));

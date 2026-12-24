@@ -87,13 +87,15 @@
         if (!Array.isArray(items) || !items.length) return 0;
         var safe = [], added = 0, into = null, moved = false;
         items.forEach(function (k) {
-          if (!k || k.kind === "pic" || typeof k.id !== "string" || typeof k.text !== "string" || !k.text.trim()) return;
+          if (!k || k.kind === "pic" || k.kind === "note" || typeof k.id !== "string" || typeof k.text !== "string" || !k.text.trim()) return;
           try {
             if (already(k.id)) { safe.push(k.id); return; }
             var l = listFor(k.l);
             if (!l) return;                       // no list to put it in yet: it waits
             var task = normalizeTasks([{ id: k.id, text: k.text.trim(), mt: k.at, due: k.due, tz: k.tz,
-                                         mins: k.mins, allDay: k.allDay, rep: k.rep }])[0];
+                                         mins: k.mins, allDay: k.allDay, rep: k.rep,
+                                         // 1.9: a line ticked in the app it came from
+                                         done: !!k.done, completedAt: k.done ? k.at : undefined }])[0];
             if (!task.mt) task.mt = Date.now();
             if (!panelMoves[l.id].add(task)) return;
             safe.push(k.id);
@@ -111,6 +113,31 @@
         }
         var pics = items.filter(function (k) { return k && k.kind === "pic" && typeof k.id === "string"; });
         var notes = 0, chain = Promise.resolve();
+        // 1.9: words shared into Notes: a note for each line (Points), or one
+        // note as it was written (Page). They keep the card's ids, so one
+        // handed over twice is still one note.
+        var said = items.filter(function (k) { return k && k.kind === "note" && typeof k.id === "string" && typeof k.text === "string" && k.text.trim(); });
+        if (said.length) {
+          try {
+            var have = loadNotes(), ids = {};
+            have.forEach(function (n) { ids[n.id] = true; });
+            said.forEach(function (k) {
+              safe.push(k.id);
+              if (ids[k.id]) return;
+              var at = typeof k.at === "number" ? k.at : Date.now();
+              var text = k.pg ? String(k.text).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, 6000)
+                              : String(k.text).replace(/\s+/g, " ").trim().slice(0, 2000);
+              var note = { text: text, id: k.id, created: at, mt: at };
+              if (k.pg) note.pg = true;
+              if (k.done) { note.done = true; note.doneAt = at; }
+              have.push(note);
+              notes++;
+            });
+            persistNotes(have);
+          } catch (e) {
+            errRecord("native", "shared notes were not added: " + e.message, "sharedIn");
+          }
+        }
         pics.forEach(function (k) {
           chain = chain.then(function () {
             return takePicture(k).then(function (ok) {

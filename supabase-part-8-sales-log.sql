@@ -27,3 +27,7 @@ alter table public.sales_log enable row level security;
 --   select * from public.sales_log where not test order by at desc;
 --   select plan, count(*), sum(price), currency from public.sales_log
 --    where not test and kind <> 'Refund' group by plan, currency;
+
+-- 21 Dec 2026 (Ahmed's yes): whether Apple said the subscription came by
+-- Family Sharing. Such a row is a family member given access, not a payment.
+alter table public.sales_log add column if not exists family boolean not null default false;

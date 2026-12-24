@@ -422,3 +422,14 @@
   .rep-sec.is-finished { margin-top: 22px; }
   .rep-row.is-finished .rep-finished-mark { display: grid; place-items: center; font-size: 0; }
 
+
+  /* 1.9: Custom repeat: every N days, weeks or months */
+  .rep-cx { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 10px; }
+  .rep-cx-step { display: flex; align-items: center; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--card, #fff); }
+  .rep-cx-btn { border: 0; background: transparent; width: 40px; height: 40px; font: 500 20px/1 var(--sans); color: var(--tint, #b5772b); cursor: pointer; }
+  .rep-cx-btn:disabled { opacity: .3; cursor: default; }
+  .rep-cx-n { min-width: 36px; text-align: center; font: 700 17px/1 var(--sans); color: var(--ink); }
+  .rep-cx-units { display: flex; background: color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 10px; padding: 3px; }
+  .rep-cx-unit { border: 0; background: transparent; padding: 9px 13px; border-radius: 8px; font: 600 13.5px/1 var(--sans); color: var(--muted, #6f675b); cursor: pointer; }
+  .rep-cx-unit.on { background: var(--card, #fffdf8); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  .rep-cx-start { margin-bottom: 4px; }

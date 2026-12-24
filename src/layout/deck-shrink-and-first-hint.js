@@ -86,7 +86,7 @@
     }, { passive: true });
 
     panelsRoot.addEventListener("touchmove", function (e) {
-      if (!isPhone() || fromY === null) return;
+      if (!isPhone() || fromY === null || window.__doDragging) return;
       var el = listFrom(e.target);
       if (!el) return;
       // Proportional to the travel, so the deck follows the thumb instead

@@ -59,14 +59,97 @@
   // What each card says. The count line is for the card that is face up;
   // the small number in the corner is for when the deck is spread and only
   // the top of each card can be seen.
+  // Tasks past their time in a list (1.9). One with a length is late once
+  // it is over, as the list itself says.
+  function lateIn(id) {
+    var l = taskLists().filter(function (x) { return x.id === id; })[0];
+    if (!l) return 0;
+    var now = Date.now(), n = 0;
+    loadTasks(l.storageKey).forEach(function (t) {
+      if (t.done || t.deleted || !t.due) return;
+      var at = (t.mins || t.allDay) ? taskSpan(t).end : t.due;
+      if (at < now) n++;
+    });
+    return n;
+  }
+  // when the next thing today is, short: "3pm", "now"
+  function nextTimeToday() {
+    var now = Date.now(), end = startOfDay(now, 1), at = null, running = false;
+    taskLists().forEach(function (l) {
+      loadTasks(l.storageKey).forEach(function (t) {
+        if (t.done || t.deleted || !t.due || t.due < now || t.due >= end) return;
+        if (at === null || t.due < at) at = t.due;
+      });
+    });
+    msEventsFor(startOfDay(now)).forEach(function (ev) {
+      if (ev.allDay || ev.end <= now || ev.start >= end) return;
+      if (ev.start <= now) running = true;
+      else if (at === null || ev.start < at) at = ev.start;
+    });
+    if (running) return T("now");
+    if (at === null) return "";
+    var d = new Date(at), h = d.getHours(), m = d.getMinutes();
+    var local = l10nClock(h, m, true);
+    if (local) return local;
+    return (h % 12 === 0 ? 12 : h % 12) + (m ? ":" + (m < 10 ? "0" + m : m) : "") + (h < 12 ? "am" : "pm");
+  }
+  function sideMark(card, text, kind) {
+    var back = card.querySelector(".fc-back");
+    if (!back) return;
+    var marks = back.querySelectorAll(".fc-mark");
+    if (!text) {
+      if (marks.length) { [].forEach.call(marks, function (m) { m.remove(); }); card.classList.remove("has-mark"); }
+      return;
+    }
+    if (marks.length !== 2) {
+      [].forEach.call(marks, function (m) { m.remove(); });
+      for (var i = 0; i < 2; i++) back.appendChild(el("i", "fc-mark" + (i ? " fc-mark2" : "")));
+      marks = back.querySelectorAll(".fc-mark");
+    }
+    [].forEach.call(marks, function (m) {
+      if (m.textContent !== text) m.textContent = text;
+      m.classList.toggle("late", kind === "late");
+    });
+    card.classList.add("has-mark");
+  }
+  function columnLate(id, n) {
+    var p = panelEl(id), title = p && p.querySelector(".panel-header .panel-title");
+    if (!title) return;
+    var chip = title.querySelector(".panel-late");
+    var said = n ? TF("{n} late", { n: n }) : "";
+    if (!said) { if (chip) chip.remove(); return; }
+    if (!chip) { chip = el("span", "panel-late"); title.appendChild(chip); }
+    if (chip.textContent !== said) chip.textContent = said;
+  }
+
   function refreshFanText() {
+    PANEL_IDS.forEach(function (id) { if (panelMoves[id]) columnLate(id, lateIn(id)); });
     [].forEach.call(fanRoot.querySelectorAll(".fan-card"), function (card) {
+      if (card._id === "cal") sideMark(card, nextTimeToday(), "time");
+      else if (panelMoves[card._id]) { var late = lateIn(card._id); sideMark(card, late ? String(late) : "", "late"); }
       var line = fanCountText(card._id);
       var n = panelCount(card._id);
       var peek = card.querySelector(".fc-peek");
       // written in the app's language and only when it changed, so the watcher below is not woken by it (1.5)
       var fcc = card.querySelector(".fc-count"), said = T(line);
-      if (fcc.textContent !== said) fcc.textContent = said;
+      // 1.9 (Ahmed chose "B", 21 Dec 2026): a list's count is a big number,
+      // with what it counts beside it; the calendar's line stays words
+      var big = line === n + " " + PANEL_META[card._id].unit;
+      if (fcc.getAttribute("data-said") !== said + (big ? "|b" : "")) {
+        fcc.setAttribute("data-said", said + (big ? "|b" : ""));
+        fcc.textContent = "";
+        var m = big && /\d+/.exec(said);
+        if (m) {
+          var before = said.slice(0, m.index).trim(), after = said.slice(m.index + m[0].length).trim();
+          if (before) fcc.appendChild(el("span", "fc-unit", before));
+          fcc.appendChild(el("span", "fc-num", m[0]));
+          if (after) fcc.appendChild(el("span", "fc-unit", after));
+          fcc.classList.add("big");
+        } else {
+          fcc.textContent = said;
+          fcc.classList.remove("big");
+        }
+      }
       peek.textContent = n;
       peek.style.display = n ? "" : "none";
       card.setAttribute("aria-label", PANEL_META[card._id].title + ", " + line);
@@ -84,6 +167,7 @@
     if (first) {
       setTimeout(function () {
         playFanHint(localStorage.getItem(MTAB_KEY) || PANEL_IDS[0]);
+        setTimeout(playMenuHint, 700);       // 1.9: the card's three dots, on a later visit
       }, 1050);
     }
   }

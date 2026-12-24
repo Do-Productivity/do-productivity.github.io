@@ -56,7 +56,7 @@ function money(t: Record<string, unknown>): string {
   catch (_) { return (milli / 1000).toFixed(2) + " " + cur; }
 }
 
-export type SaleRow = { kind: string; plan: string; country: string; price: number | null; currency: string | null; offer_code: boolean; test: boolean; notice: string | null };
+export type SaleRow = { kind: string; plan: string; country: string; price: number | null; currency: string | null; offer_code: boolean; test: boolean; notice: string | null; family?: boolean };
 
 // What a notice from Apple becomes, or null for the ones worth no alert.
 // row is what goes in public.sales_log (none for Apple's TEST notice).
@@ -80,6 +80,8 @@ export function saleAlert(note: Record<string, unknown>, t: Record<string, unkno
     kind: title.replace(/^\S+\s/, ""), plan, country: countryName(String(t.storefront || "")),
     price: Number.isFinite(milli) ? milli / 1000 : null, currency: t.currency ? String(t.currency) : null,
     offer_code: Number(t.offerType) === 3, test, notice: /^[0-9a-f-]{36}$/i.test(uuid) ? uuid : null,
+    // 21 Dec 2026: a family member given access by Family Sharing pays nothing
+    family: String(t.inAppOwnershipType) === "FAMILY_SHARED",
   };
   return { title: (test ? "(test purchase) " : "") + title, body: parts.filter(Boolean).join(" · "), row };
 }

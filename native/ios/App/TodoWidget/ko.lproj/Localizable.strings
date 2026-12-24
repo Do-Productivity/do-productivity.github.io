@@ -1,15 +1,21 @@
 /* made by build-lang.py from lang/native.json */
 "+{n} more" = "+{n}개 더";
+"1 month free, then {price} a month" = "1개월 무료, 이후 월 {price}";
+"1 month free, then {price} a year" = "1개월 무료, 이후 연 {price}";
+"13 months for the price of 12. Your free month, then a full year." = "12개월 가격에 13개월. 무료 한 달 뒤에 꼬박 1년.";
 "7 days" = "7일";
 "A clear week" = "한가한 주";
+"A free first month could not be started just now. You can subscribe below, and your free month comes straight after." = "지금은 무료 첫 달을 시작할 수 없었어요. 아래에서 구독하면 무료 한 달이 바로 뒤이어 와요.";
 "A notification when something is added" = "무언가 추가되면 알림";
 "A to Z" = "가나다순";
 "Add a day and time" = "날짜와 시간 추가";
 "Add task" = "할 일 추가";
 "Add to Notes" = "메모에 추가";
+"Add {n} tasks" = "할 일 {n}개 추가";
 "Added to Notes" = "메모에 추가됨";
 "Added to {list}" = "{list}에 추가됨";
 "Adding to this list needs a plan. Personal is free." = "이 목록에 추가하려면 요금제가 필요합니다. 개인 목록은 무료입니다.";
+"All as one" = "하나로";
 "All calendars" = "모든 캘린더";
 "All lists" = "모든 목록";
 "All open tasks" = "남은 할 일 전체";
@@ -24,6 +30,7 @@
 "Calendars" = "캘린더";
 "Cancel" = "취소";
 "Cancel any time" = "언제든 취소 가능";
+"Cancel in Settings before {date} and you pay nothing." = "{date} 전에 설정에서 취소하면 아무것도 내지 않아요.";
 "Check the connection and open this screen again. Everything you have written is still here." = "연결을 확인하고 이 화면을 다시 여세요. 쓰신 내용은 모두 그대로 있어요.";
 "Choose the lists, what to show and in what order." = "목록, 표시할 내용, 정렬 순서를 고르세요.";
 "Choose the view, the calendars and the lists." = "보기, 캘린더, 목록을 고르세요.";
@@ -46,11 +53,14 @@
 "Do. — week agenda" = "Do. — 주간 일정";
 "Due today" = "오늘 마감";
 "Due {1}" = "기한 {1}";
+"Each line a task · {n}" = "줄마다 할 일 · {n}";
+"Each line its own note, with its own tick." = "줄마다 체크 표시가 있는 메모가 됩니다.";
 "Events and tasks" = "일정과 할 일";
 "Events only" = "일정만";
 "Every list beside your calendar" = "모든 목록을 캘린더 옆에";
 "Everyone you invite joins free. Each shared list is locked with its own key." = "초대한 사람은 모두 무료로 참여해요. 공유 목록마다 고유한 키로 잠겨 있어요.";
 "Everything in the personal plan" = "개인 플랜의 모든 것";
+"Everything you need to get done" = "해야 할 모든 일";
 "Family" = "가족";
 "Family groceries" = "가족 장보기";
 "Founding member. Sharing with people is included." = "창립 멤버예요. 다른 사람과의 공유가 포함되어 있어요.";
@@ -58,6 +68,7 @@
 "Free" = "무료";
 "Give a task to someone" = "다른 사람에게 할 일 맡기기";
 "Got a code from a friend? You both get a free month." = "친구에게 코드를 받았나요? 둘 다 한 달 무료예요.";
+"How" = "방식";
 "How full each day of the week is." = "주의 각 날이 얼마나 찼는지.";
 "Included" = "포함됨";
 "It could not be kept. Open Do. once, then try again." = "저장하지 못했습니다. Do.를 한 번 연 다음 다시 시도하세요.";
@@ -79,6 +90,7 @@
 "No day or time" = "날짜와 시간 없음";
 "No earlier purchase was found for this Apple ID." = "이 Apple ID로 이전에 구입한 내역을 찾지 못했어요.";
 "Not included" = "포함 안 됨";
+"Notes" = "메모";
 "Nothing after that" = "그 뒤로는 없음";
 "Nothing coming up." = "다가오는 일이 없습니다.";
 "Nothing due today." = "오늘 마감인 일이 없습니다.";
@@ -89,19 +101,24 @@
 "Nothing to do" = "할 일 없음";
 "Nothing today" = "오늘 없음";
 "Omar's birthday" = "오마르 생일";
+"One note, as it was written." = "쓴 그대로 하나의 메모.";
+"One task, with every line in it." = "모든 줄을 담은 할 일 하나.";
 "Only for yourself? See the personal plan" = "나만 쓰나요? 개인 플랜 보기";
 "Open Do. once to bring your lists in." = "Do.를 한 번 열어 목록을 가져오세요.";
 "Open Do. to bring the week in." = "Do.를 열어 이번 주를 가져오세요.";
 "Open Do. to refresh" = "Do.를 열어 새로고침";
 "Order" = "정렬";
 "Overdue and today" = "기한 지남 및 오늘";
+"Page" = "페이지";
 "People use more lists for" = "이런 목록을 더 만들어요";
 "Personal" = "개인";
 "Picture" = "사진";
 "Pictures in notes come with a plan." = "메모 속 사진은 플랜에 포함되어 있습니다.";
 "Plan" = "플랜";
+"Points" = "항목";
 "Privacy Policy" = "개인정보 처리방침";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "추천 코드 {code}가 적용됐어요. 아래에서 구독하면 바로 Do.에 무료 한 달이 나타나요.";
+"Referral code {code} applied. Your first month is free." = "추천 코드 {code}가 적용됐어요. 첫 달은 무료예요.";
 "Reminders, widgets, notes, calendar" = "알림, 위젯, 메모, 캘린더";
 "Renews each month until you cancel in Settings. Paid through Apple." = "설정에서 취소할 때까지 매달 갱신돼요. Apple을 통해 결제돼요.";
 "Renews each year until you cancel in Settings. Paid through Apple." = "설정에서 취소할 때까지 매년 갱신돼요. Apple을 통해 결제돼요.";
@@ -119,6 +136,7 @@
 "Show completed" = "완료한 일 표시";
 "Show times" = "시간 표시";
 "Soonest first" = "가까운 순";
+"Start my free month" = "무료 한 달 시작하기";
 "Studies" = "공부";
 "Sync, and your lists stay private" = "동기화, 그리고 목록은 비공개로";
 "Task" = "할 일";
@@ -130,6 +148,7 @@
 "The Business list only." = "업무 목록만.";
 "The Personal list only." = "개인 목록만.";
 "The Q4 launch" = "4분기 출시";
+"The days ahead, and what is in them." = "다가오는 날들과 그 일정.";
 "The month" = "이번 달";
 "The next seven days, with every event and dated task under its day." = "앞으로 7일, 각 날짜 아래에 모든 일정과 날짜 있는 할 일.";
 "The plans could not be loaded." = "플랜을 불러올 수 없었어요.";
@@ -141,7 +160,9 @@
 "These open with the App Store release. Until then nothing is locked and nothing can be bought." = "App Store 출시와 함께 열려요. 그때까지는 아무것도 잠겨 있지 않고, 아무것도 살 수 없어요.";
 "This week" = "이번 주";
 "Tick off a task" = "할 일 완료";
+"Ticked lines come in already done." = "체크된 줄은 완료된 상태로 들어옵니다.";
 "To do" = "할 일";
+"To-dos" = "할 일";
 "Today" = "오늘";
 "Tomorrow" = "내일";
 "Tomorrow {span} · {t}" = "내일 {span} · {t}";
@@ -153,6 +174,7 @@
 "View" = "보기";
 "Waiting for approval. Do. will unlock by itself when it comes through." = "승인을 기다리는 중이에요. 승인되면 Do.가 자동으로 열려요.";
 "Water bill every 3 months" = "3개월마다 수도 요금";
+"What happens" = "이렇게 진행돼요";
 "What is left of today, from your calendar and your lists." = "캘린더와 목록에서 가져온 오늘 남은 일.";
 "What is next on your calendar beside the lists you choose." = "선택한 목록 옆에 캘린더의 다음 일정을 보여 줍니다.";
 "What is this picture about?" = "이 사진은 무엇에 관한 건가요?";
@@ -168,6 +190,8 @@
 "You are subscribed. Thank you." = "구독 중이에요. 감사합니다.";
 "You have the team plan." = "팀 플랜을 이용 중이에요.";
 "You have the team plan. Thank you." = "팀 플랜을 이용 중이에요. 감사합니다.";
+"Your first payment, {price}, for a full year. Then each year until you cancel." = "첫 결제 {price}, 1년 전체 요금이에요. 그 뒤로 취소할 때까지 매년.";
+"Your first payment, {price}. Then each month until you cancel." = "첫 결제 {price}. 그 뒤로 취소할 때까지 매달.";
 "Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card." = "어느 쪽이든 목록은 내 것이에요. 플랜이 없어도 쓴 내용은 모두 남아서 읽고, 체크하고, 내보낼 수 있어요. 두 플랜 모두 취소할 때까지 매달 또는 매년 자동으로 갱신되며, 언제든 설정 › Apple 계정 › 구독에서 취소할 수 있어요. 결제는 Apple이 처리하며, Do.는 카드 정보를 절대 보지 않아요.";
 "Your open tasks across every list." = "모든 목록의 열린 할 일.";
 "Your whole week on one screen" = "한 화면에 일주일 전체";
@@ -176,6 +200,7 @@
 "a year" = "/년";
 "all day" = "하루 종일";
 "due" = "마감";
+"first month" = "첫 달";
 "left" = "남음";
 "now" = "지금";
 "open to refresh" = "열어서 새로고침";
@@ -193,3 +218,5 @@
 "{n} to do" = "할 일 {n}";
 "{n} to do · {t}" = "할 일 {n}개 · {t}";
 "{n} today" = "오늘 {n}";
+"{zero}. Your free month starts." = "{zero}. 무료 한 달이 시작돼요.";
+"“{h}” is the heading, so it is left out." = "“{h}”은(는) 제목이라 빼고 추가합니다.";

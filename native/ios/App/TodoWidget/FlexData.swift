@@ -117,6 +117,11 @@ enum FlexLink {
     static func add(_ list: String) -> URL { make("add", [("l", list)]) }
     static func list(_ list: String) -> URL { make("list", [("l", list)]) }
     static var calendar: URL { make("calendar") }
+    /// 1.9: the calendar opened on one day, from the week widget's strip
+    static func day(_ d: Date) -> URL {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        return make("calendar", [("d", String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0))])
+    }
     static var today: URL { make("today") }
 }
 

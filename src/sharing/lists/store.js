@@ -36,9 +36,21 @@
   }
   // the record for a list on this device, shared now or once shared
   function teamShareOfList(listId) {
-    var all = teamShares();
-    for (var i = 0; i < all.length; i++) if (all[i].list === listId) return all[i];
-    return null;
+    var all = teamShares(), ended = null;
+    // 1.9 (Ahmed's "Family", 23 Dec 2026): a list can have an ended record and
+    // a later live one. The live one is the truth; reading the ended one
+    // first made Share and Delete say "not shared" while the shared-list
+    // round, which reads them all, put the deleted list straight back.
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].list !== listId) continue;
+      if (!all[i].over) return all[i];
+      if (!ended) ended = all[i];
+    }
+    return ended;
+  }
+  // every live record a list has (normally one)
+  function teamLiveSharesOfList(listId) {
+    return teamShares().filter(function (s) { return s.list === listId && !s.over; });
   }
   // is this list shared with people right now?
   function teamIsShared(listId) {

@@ -302,13 +302,20 @@
       out.day = (day === -1 || (day >= 1 && day <= 31)) ? day : 1;
     }
     var n = e.n | 0;
-    if (unit === "week" && n === 2) {
-      out.n = 2;
+    // 1.9: any step, from Custom (every 4 weeks, every 10 days, every 2 months);
+    // before 1.9 only every 2 days, 2 weeks, 3 and 6 months were offered
+    if (unit === "week" && n >= 2 && n <= 52) {
+      out.n = n;
       out.wk0 = mondayKey(typeof e.wk0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.wk0) ? repAtOf(e.wk0 + " 12:00") : Date.now());
     }
-    if (unit === "month" && (n === 3 || n === 6)) out.n = n;
-    if (unit === "day" && n === 2) {
-      out.n = 2;
+    if (unit === "month" && n >= 2 && n <= 24) {
+      out.n = n;
+      // the year it starts in: a step that is not a part of twelve (5, 7, 18
+      // months) does not fall in the same months each year
+      if (12 % n) out.y0 = (e.y0 | 0) >= 2000 && (e.y0 | 0) <= 2200 ? e.y0 | 0 : new Date().getFullYear();
+    }
+    if (unit === "day" && n >= 2 && n <= 365) {
+      out.n = n;
       out.d0 = typeof e.d0 === "string" && /^\d{4}-\d\d-\d\d$/.test(e.d0) ? e.d0 : repKeyOf(Date.now()).slice(0, 10);
     }
     if (unit === "year" || (out.n && unit !== "day")) {
@@ -397,14 +404,15 @@
   function repOnDay(every, d) {
     var wd = d.getDay();
     switch (every.unit) {
-      case "day": return every.n === 2 ? (daysFrom(every.d0, d) % 2 + 2) % 2 === 0 : true;
+      case "day": return every.n >= 2 ? (daysFrom(every.d0, d) % every.n + every.n) % every.n === 0 : true;
       case "weekday": return wd >= 1 && wd <= 5;
       case "days": return (every.days || []).indexOf(wd) >= 0;
       case "week":
         if ((every.days || []).indexOf(wd) < 0) return false;
-        return every.n === 2 ? (weeksFrom(every.wk0, d) % 2 + 2) % 2 === 0 : true;
+        return every.n >= 2 ? (weeksFrom(every.wk0, d) % every.n + every.n) % every.n === 0 : true;
       case "month":
-        if (every.n && ((d.getMonth() - every.month) % every.n + every.n) % every.n !== 0) return false;
+        // months counted across years (1.9): the same as before for 2, 3, 4 and 6
+        if (every.n && (((d.getFullYear() - (every.y0 || 2000)) * 12 + d.getMonth() - every.month) % every.n + every.n) % every.n !== 0) return false;
         return d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
       case "year": return d.getMonth() === every.month &&
         d.getDate() === dayOfMonthFor(every.day, d.getFullYear(), d.getMonth());
@@ -628,11 +636,15 @@
   // "Every day", "Mon, Wed, Fri", "Every month on the 1st"
   function everyLabel(e) {
     switch (e.unit) {
-      case "day": return e.n === 2 ? "Every other day" : "Every day";
+      case "day": return e.n === 2 ? "Every other day" : e.n > 2 ? TF("Every {n} days", { n: e.n }) : "Every day";
       case "weekday": return "Weekdays";
       case "days": return e.days.length === 7 ? "Every day" : e.days.map(function (d) { return WEEKDAY_SHORT[d]; }).join(", ");
-      case "week": return (e.n === 2 ? "Every 2 weeks on " : "Every ") + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
-      case "month": return (e.n === 3 ? "Every 3 months on the " : e.n === 6 ? "Every 6 months on the " : "Every month on the ") + (e.day === -1 ? "last day" : ordinal(e.day));
+      case "week":
+        if (e.n > 2) return TF("Every {n} weeks on {_1}", { n: e.n, _1: T(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]]) });
+        return (e.n === 2 ? "Every 2 weeks on " : "Every ") + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][e.days[0]];
+      case "month":
+        if (e.n && e.n !== 3 && e.n !== 6) return e.day === -1 ? TF("Every {n} months on the last day", { n: e.n }) : TF("Every {n} months on the {_1}", { n: e.n, _1: T(ordinal(e.day)) });
+        return (e.n === 3 ? "Every 3 months on the " : e.n === 6 ? "Every 6 months on the " : "Every month on the ") + (e.day === -1 ? "last day" : ordinal(e.day));
       case "year": return "Every year on " + (e.day === -1 ? "the last day of " + MONTHS[e.month] : e.day + " " + MONTHS[e.month]);
     }
     return "";

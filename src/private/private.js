@@ -286,11 +286,15 @@
         f.node.querySelector(".pv-cancel").addEventListener("click", function () { render(); });
       });
       del.addEventListener("click", function () {
+        // 1.9: asked first
+        askDelete({ single: true, title: T("Delete this?"), note: T("It goes to Recently deleted. You can bring it back for 30 days."),
+          go: function () {
         var all = loadPrivate(), now = Date.now();
         all.forEach(function (p) { if (p.id === it.id) { p.deleted = true; p.deletedAt = now; p.mt = now; } });
         persistPrivate(all);
         render();
         flashStatus("Moved to Recently deleted.");
+          } });
       });
       return li;
     }

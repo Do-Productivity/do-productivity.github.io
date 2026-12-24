@@ -1,0 +1,117 @@
+  /* ── 1.9 (Ahmed, 23 Dec 2026): Completed and Recently deleted, clearer ──
+     They were small grey capitals at the foot of a list and read as labels.
+     Now two buttons: Completed in the list's own colour, Recently deleted in
+     olive (his pick). Finished tasks get a filled circle with a tick, a
+     deleted one a "Put back" button, and Clear completed sits in the
+     Completed drawer under what it clears. */
+  .completed-section { --cs-c: var(--ink-soft); }
+  .panel.personal .completed-section { --cs-c: var(--red); }
+  .panel.business .completed-section { --cs-c: var(--blue); }
+  .panel.notes .completed-section { --cs-c: var(--green); }
+  .panel.themed .completed-section { --cs-c: var(--tint); }
+  .completed-section.trash, .panel .completed-section.trash, .panel.themed .completed-section.trash { --cs-c: #6b6a2e; }
+  html[data-theme="dark"] .completed-section.trash, html[data-theme="dark"] .panel .completed-section.trash { --cs-c: #c2bf7e; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .panel .completed-section.trash { --cs-c: #c2bf7e; } }
+
+  .completed-section { margin-top: 10px; }
+  .completed-section + .completed-section { margin-top: 8px; }
+  .completed-section .completed-toggle,
+  .panel .completed-section .completed-toggle {
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--cs-c) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cs-c) 24%, transparent);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: start;
+    min-height: 44px;
+  }
+  .completed-section.trash .completed-toggle { color: var(--cs-c); }
+  .completed-section .completed-toggle .arrow { display: none; }
+  .completed-toggle .cs-ico { display: inline-flex; width: 20px; height: 20px; flex: none; color: var(--cs-c); }
+  .completed-toggle .cs-ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .completed-section.trash .cs-ico svg { stroke-width: 1.8; }
+  .completed-section .completed-toggle .count-badge,
+  .panel .completed-section .completed-toggle .count-badge {
+    margin-inline-start: auto;
+    background: color-mix(in srgb, var(--cs-c) 20%, transparent);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+  }
+  .completed-toggle .cs-chev { flex: none; display: inline-flex; width: 16px; height: 16px; color: var(--ink-faint); transition: transform .2s; margin-inline-start: 2px; }
+  .completed-toggle .cs-chev svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .completed-section.open .cs-chev { transform: rotate(90deg); }
+  [dir="rtl"] .completed-toggle .cs-chev { transform: rotate(180deg); }
+  [dir="rtl"] .completed-section.open .completed-toggle .cs-chev { transform: rotate(90deg); }
+
+  /* a finished task: a filled circle with a tick, in the list's colour */
+  .completed-section:not(.trash) .completed-list .task-circle,
+  .completed-section:not(.trash) .completed-list .note-circle {
+    background: var(--cs-c);
+    border-color: var(--cs-c);
+    position: relative;
+  }
+  .completed-section:not(.trash) .completed-list .task-circle::after,
+  .completed-section:not(.trash) .completed-list .note-circle::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 46%;
+    width: 28%; height: 52%;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  /* a deleted one says how it comes back */
+  .completed-section.trash .task-circle,
+  .completed-section.trash .note-circle { visibility: hidden; }
+  .cs-hint { display: none; margin: 8px 4px 2px; font: 500 12.5px/1.4 var(--sans); color: var(--ink-soft); }
+  .completed-section.trash.open .cs-hint { display: block; }
+  .task-putback {
+    flex: none;
+    align-self: center;
+    border: 1px solid color-mix(in srgb, var(--cs-c, var(--ink)) 40%, transparent);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 15px;
+    padding: 5px 11px;
+    font: 600 12.5px/1.1 var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+    margin-inline-end: 2px;
+  }
+  .task-putback::before { content: "\21A9\FE0E"; margin-inline-end: 5px; }
+  [dir="rtl"] .task-putback::before { display: inline-block; transform: scaleX(-1); }
+
+  /* Clear completed: in the drawer, under what it clears, only when open */
+  .completed-section .clear-completed { display: none; }
+  .completed-section.open .clear-completed { display: block; margin: 4px 0 2px auto; padding: 8px 2px; font-size: 13px; }
+  .completed-section.open.cs-none .clear-completed { display: none; }
+
+  /* phones: the drawers come straight under the last task, not at the foot */
+  @media (max-width: 760px) {
+    .panel.expanded .task-list, .panel.expanded .note-list { flex: 0 1 auto; }
+    .completed-section .completed-toggle, .panel .completed-section .completed-toggle {
+      font-size: 14px; letter-spacing: 0; gap: 9px; padding: 8px 11px; min-height: 40px;
+    }
+    .panel .completed-section .completed-toggle .count-badge { font-size: 10.5px; padding: 1px 7px; }
+    .panel .completed-section.trash { margin-top: 7px; }
+    /* the drawer keeps its size; the open tasks above give way and scroll */
+    .panel.expanded .completed-section { flex: none; }
+    .completed-section.open .completed-list { max-height: 34vh; }
+  }
+  /* short screens (the folded Duo, the small iPhone): slimmer still */
+  @media (max-height: 700px) {
+    .completed-section { margin-top: 6px; }
+    .completed-section + .completed-section, .panel .completed-section.trash { margin-top: 5px; }
+    .completed-section .completed-toggle, .panel .completed-section .completed-toggle { min-height: 34px; padding: 5px 10px; font-size: 13px; border-radius: 11px; }
+    .completed-toggle .cs-ico { width: 17px; height: 17px; }
+    .completed-section.open .completed-list { max-height: 19vh; }
+    .cs-hint { margin: 5px 4px 0; font-size: 11.5px; }
+  }

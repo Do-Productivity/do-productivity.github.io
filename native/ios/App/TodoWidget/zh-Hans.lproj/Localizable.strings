@@ -1,15 +1,21 @@
 /* made by build-lang.py from lang/native.json */
 "+{n} more" = "另有 {n} 项";
+"1 month free, then {price} a month" = "1 个月免费，之后每月 {price}";
+"1 month free, then {price} a year" = "1 个月免费，之后每年 {price}";
+"13 months for the price of 12. Your free month, then a full year." = "12 个月的价格，用 13 个月。先是免费的一个月，然后整整一年。";
 "7 days" = "7 天";
 "A clear week" = "清闲的一周";
+"A free first month could not be started just now. You can subscribe below, and your free month comes straight after." = "暂时无法开始免费的第一个月。你可以在下方订阅，免费一个月会紧接着送到。";
 "A notification when something is added" = "有新内容加入时通知你";
 "A to Z" = "按字母顺序";
 "Add a day and time" = "添加日期和时间";
 "Add task" = "添加任务";
 "Add to Notes" = "添加到备注";
+"Add {n} tasks" = "添加 {n} 个任务";
 "Added to Notes" = "已添加到备注";
 "Added to {list}" = "已添加到{list}";
 "Adding to this list needs a plan. Personal is free." = "添加到此列表需要方案。“个人”是免费的。";
+"All as one" = "合为一个";
 "All calendars" = "所有日历";
 "All lists" = "所有列表";
 "All open tasks" = "所有未完成任务";
@@ -24,6 +30,7 @@
 "Calendars" = "日历";
 "Cancel" = "取消";
 "Cancel any time" = "随时可取消";
+"Cancel in Settings before {date} and you pay nothing." = "在 {date} 之前在“设置”中取消，你无需支付任何费用。";
 "Check the connection and open this screen again. Everything you have written is still here." = "请检查网络连接，然后重新打开此页面。你写下的内容都还在。";
 "Choose the lists, what to show and in what order." = "选择列表、显示内容和排序方式。";
 "Choose the view, the calendars and the lists." = "选择视图、日历和列表。";
@@ -46,11 +53,14 @@
 "Do. — week agenda" = "Do. — 周日程";
 "Due today" = "今天到期";
 "Due {1}" = "到期 {1}";
+"Each line a task · {n}" = "每行一个任务 · {n}";
+"Each line its own note, with its own tick." = "每行成为一条笔记，各有自己的勾选。";
 "Events and tasks" = "日程和任务";
 "Events only" = "仅日程";
 "Every list beside your calendar" = "所有列表都在日历旁边";
 "Everyone you invite joins free. Each shared list is locked with its own key." = "你邀请的每个人都免费加入。每个共享列表都用各自的密钥锁定。";
 "Everything in the personal plan" = "个人方案的全部内容";
+"Everything you need to get done" = "你要完成的所有事情";
 "Family" = "家庭";
 "Family groceries" = "家庭采购";
 "Founding member. Sharing with people is included." = "创始成员。已包含与他人共享。";
@@ -58,6 +68,7 @@
 "Free" = "免费";
 "Give a task to someone" = "把任务交给别人";
 "Got a code from a friend? You both get a free month." = "有朋友给的代码？你们都会获得一个月免费。";
+"How" = "方式";
 "How full each day of the week is." = "本周每天的忙碌程度。";
 "Included" = "包含";
 "It could not be kept. Open Do. once, then try again." = "未能保存。请先打开一次 Do.，然后重试。";
@@ -79,6 +90,7 @@
 "No day or time" = "无日期和时间";
 "No earlier purchase was found for this Apple ID." = "未找到此 Apple ID 之前的购买记录。";
 "Not included" = "不包含";
+"Notes" = "笔记";
 "Nothing after that" = "之后没有了";
 "Nothing coming up." = "接下来没有事项。";
 "Nothing due today." = "今天没有到期的事项。";
@@ -89,19 +101,24 @@
 "Nothing to do" = "没有待办";
 "Nothing today" = "今天没有";
 "Omar's birthday" = "奥马尔的生日";
+"One note, as it was written." = "一条笔记，保持原样。";
+"One task, with every line in it." = "一个任务，包含所有行。";
 "Only for yourself? See the personal plan" = "只给自己用？查看个人方案";
 "Open Do. once to bring your lists in." = "打开一次 Do.，把你的列表带进来。";
 "Open Do. to bring the week in." = "打开 Do.，把本周带进来。";
 "Open Do. to refresh" = "打开 Do. 刷新";
 "Order" = "排序";
 "Overdue and today" = "逾期和今天";
+"Page" = "整页";
 "People use more lists for" = "大家还会建这些列表";
 "Personal" = "个人";
 "Picture" = "图片";
 "Pictures in notes come with a plan." = "备注中的图片需要订阅方案。";
 "Plan" = "方案";
+"Points" = "要点";
 "Privacy Policy" = "隐私政策";
 "Referral code {code} applied. Subscribe below and your free month appears in Do. straight after." = "已使用推荐码 {code}。在下方订阅后，你的免费一个月会立刻出现在 Do. 中。";
+"Referral code {code} applied. Your first month is free." = "已使用推荐码 {code}。你的第一个月免费。";
 "Reminders, widgets, notes, calendar" = "提醒、小组件、笔记、日历";
 "Renews each month until you cancel in Settings. Paid through Apple." = "每月自动续订，直到你在“设置”中取消。通过 Apple 付款。";
 "Renews each year until you cancel in Settings. Paid through Apple." = "每年自动续订，直到你在“设置”中取消。通过 Apple 付款。";
@@ -119,6 +136,7 @@
 "Show completed" = "显示已完成";
 "Show times" = "显示时间";
 "Soonest first" = "最近到期优先";
+"Start my free month" = "开始我的免费一个月";
 "Studies" = "学习";
 "Sync, and your lists stay private" = "同步，列表依然私密";
 "Task" = "任务";
@@ -130,6 +148,7 @@
 "The Business list only." = "仅“商务”列表。";
 "The Personal list only." = "仅“个人”列表。";
 "The Q4 launch" = "第四季度发布";
+"The days ahead, and what is in them." = "未来几天，以及每天的安排。";
 "The month" = "本月";
 "The next seven days, with every event and dated task under its day." = "未来七天，每天下面列出所有日程和带日期的任务。";
 "The plans could not be loaded." = "无法载入方案。";
@@ -141,7 +160,9 @@
 "These open with the App Store release. Until then nothing is locked and nothing can be bought." = "这些将随 App Store 版本开放。在此之前，没有任何内容被锁定，也无法购买任何内容。";
 "This week" = "本周";
 "Tick off a task" = "勾掉任务";
+"Ticked lines come in already done." = "已勾选的行会以已完成的状态加入。";
 "To do" = "待办";
+"To-dos" = "待办";
 "Today" = "今天";
 "Tomorrow" = "明天";
 "Tomorrow {span} · {t}" = "明天 {span} · {t}";
@@ -153,6 +174,7 @@
 "View" = "视图";
 "Waiting for approval. Do. will unlock by itself when it comes through." = "正在等待批准。批准后 Do. 会自动解锁。";
 "Water bill every 3 months" = "每 3 个月交水费";
+"What happens" = "接下来会怎样";
 "What is left of today, from your calendar and your lists." = "今天还剩什么，来自你的日历和列表。";
 "What is next on your calendar beside the lists you choose." = "日历上的下一项，与你选择的列表并排显示。";
 "What is this picture about?" = "这张图片是关于什么的？";
@@ -168,6 +190,8 @@
 "You are subscribed. Thank you." = "你已订阅。谢谢你。";
 "You have the team plan." = "你已拥有团队方案。";
 "You have the team plan. Thank you." = "你已拥有团队方案。谢谢你。";
+"Your first payment, {price}, for a full year. Then each year until you cancel." = "第一次付款 {price}，为整整一年。之后每年续订，直到你取消。";
+"Your first payment, {price}. Then each month until you cancel." = "第一次付款 {price}。之后每月续订，直到你取消。";
 "Your lists are yours either way. Without a plan, everything you have written stays: you can read it, tick it off and export it. Both plans renew automatically, each month or each year, until you cancel, which you can do at any time in Settings › Apple Account › Subscriptions. Payment is taken by Apple; Do. never sees a card." = "无论如何，你的列表都属于你。没有方案时，你写下的一切都会保留：可以查看、勾选和导出。两种方案都会按月或按年自动续订，直到你取消，你可以随时在“设置”›“Apple 账户”›“订阅”中取消。付款由 Apple 处理；Do. 永远不会看到你的银行卡。";
 "Your open tasks across every list." = "你所有列表中未完成的任务。";
 "Your whole week on one screen" = "一屏看完整周";
@@ -176,6 +200,7 @@
 "a year" = "每年";
 "all day" = "全天";
 "due" = "到期";
+"first month" = "第一个月";
 "left" = "剩余";
 "now" = "现在";
 "open to refresh" = "打开以刷新";
@@ -193,3 +218,5 @@
 "{n} to do" = "待办 {n}";
 "{n} to do · {t}" = "{n} 项待办 · {t}";
 "{n} today" = "今天 {n}";
+"{zero}. Your free month starts." = "{zero}。你的免费一个月开始。";
+"“{h}” is the heading, so it is left out." = "“{h}”是标题，所以不加入。";
