@@ -7,7 +7,9 @@
           { "/": "/app/", "#": "join=*", "comment": "A shared-list invitation opens Do. on the iPhone (1.5)" },
           { "/": "/app/index.html", "#": "join=*", "comment": "The same, with the page's full name" },
           { "/": "/app/", "#": "ref=*", "comment": "A friend's referral link opens Do. on the iPhone, with the code (1.7)" },
-          { "/": "/app/index.html", "#": "ref=*", "comment": "The same, with the page's full name" }
+          { "/": "/app/index.html", "#": "ref=*", "comment": "The same, with the page's full name" },
+          { "/": "/app/", "#": "link=*", "comment": "The QR code on a computer opens Do. on the iPhone to link that computer (1.10)" },
+          { "/": "/app/index.html", "#": "link=*", "comment": "The same, with the page's full name" }
         ]
       }
     ]
