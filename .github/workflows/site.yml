@@ -1,7 +1,6 @@
 name: site
 
-# Publishes the website: the landing page at the top address, the web app
-# under /app/, and the support and privacy pages. See build-site.py.
+# Publishes the finished pages in site/ exactly as they are.
 
 on:
   push:
@@ -27,10 +26,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: python3 build-site.py _site
+      - name: Stop if a page people rely on is missing
+        run: |
+          for f in index.html sw.js version.json google7a10e0bf2a525cfc.html .well-known/apple-app-site-association \
+                   app/index.html app/sw.js app/version.json app/manifest.json app/lang/pick.js app/tour/14.jpg app/cards/16.jpg \
+                   privacy/index.html support/index.html tutorial/do-tutorial.mp4 tutorial/do-tutorial-tall.mp4; do
+            test -s "site/$f" || { echo "missing: $f"; exit 1; }
+          done
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: site
           # .well-known (the app-link file iPhones read) starts with a dot: keep it
           include-hidden-files: true
 
