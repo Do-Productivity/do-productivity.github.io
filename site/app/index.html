@@ -16,7 +16,7 @@
      media-src and img-src name the website (1.7): on the web the 1-minute
      film, its poster and its subtitles stream from there. The iPhone app
      carries its own copy ('self'), so it plays offline. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cYOczsiYuVQzpuSpisGKUytPgUF6O6SMQDqamXwaQww=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KKvZqSyWbPRDYKlnDjCT+4IMub81N+0s9UaJcYFDgT0=' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://do-productivity.github.io; font-src 'self'; connect-src 'self' https: blob:; manifest-src 'self'; worker-src 'self'; media-src 'self' blob: https://do-productivity.github.io; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f3e9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1814" media="(prefers-color-scheme: dark)">
@@ -7211,7 +7211,7 @@
         <li>Point it at this code and tap <b>Open in Do.</b></li>
         <li>Tap <b>Link</b>. Your lists show here.</li>
       </ol>
-      <p class="wf-calm">No account and no password. Your lists stay in step on both.</p>
+      <p class="wf-calm">Your lists stay in step on both.</p>
     </div>
     <div class="wf-code">
       <div class="qr-box wf-qr" id="wf-qr" role="img" aria-label="A code to scan with your iPhone's Camera"></div>
@@ -13452,7 +13452,7 @@
   // old build while the server had the fix. Poll a tiny version file and
   // reload once when it changes. Data lives in localStorage, so a reload
   // costs nothing.
-  var BUILD = "2026-12-30-0931";
+  var BUILD = "2026-12-30-1055";
 
   function checkForUpdate() {
     // In the shell this would be a reload loop: the bundled file cannot climb
